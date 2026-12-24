@@ -106,8 +106,8 @@ core::PlanResult<Point> FastRrtPlanner::plan(SamplingSpace<Point>& space, const 
     }
     if (!extended) continue;
 
-    // shrinking 모드는 트리 크기 n 에 따라 근방 반경을 줄인다 (Karaman & Frazzoli 2011);
-    // fixed(기본)는 상수 neighbor_radius 를 그대로 써 기존 동작을 보존한다.
+    // Shrinking mode contracts the near radius with the tree size n (Solovey et al. 2020). Fixed
+    // mode, the default, keeps neighbor_radius.
     double radius = near_radius(radius_mode, neighbor_radius, rgg_gamma,
                                static_cast<int>(tree.nodes.size()));
     std::vector<int> nbrs = near(tree, space, q_new, radius);

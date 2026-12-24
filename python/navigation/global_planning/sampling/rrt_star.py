@@ -59,17 +59,18 @@ class RRTStar(_SamplingPlanner["SamplingSpace[Point]"]):
             if not space.is_motion_valid(tree.points[near_idx], q_new):
                 continue
 
-            # shrinking 모드는 트리 크기 n 에 따라 근방 반경을 줄인다 (Karaman & Frazzoli
-            # 2011); fixed(기본)는 상수 neighbor_radius 라 기존 동작을 보존한다.
+            # Shrinking mode contracts the near radius with the tree size n (Solovey et
+            # al. 2020). Fixed mode, the default, keeps neighbor_radius.
             radius = near_radius(radius_mode, neighbor_radius, rgg_gamma, len(tree))
             neighborhood = tree.near(q_new, radius, space)
             new_idx = insert_best_parent(space, tree, q_new, near_idx, neighborhood, recorder)
             rewire(space, tree, new_idx, q_new, neighborhood, recorder)
 
             if space.distance(q_new, goal) <= goal_tol and space.is_motion_valid(q_new, goal):
-                # best_cost 는 채택 시점 스냅샷이다: 이후 rewire 로 현직 goal-parent 의
-                # 체인이 더 싸져도 여기 비교값은 갱신되지 않아, 드물게 근소하게 나쁜
-                # 부모가 유지될 수 있다. 최종 보고 비용은 path_length 재계산이라 정확하다.
+                # best_cost is a snapshot from when this parent was accepted. A later
+                # rewire can make the incumbent's chain cheaper without updating it, so
+                # a slightly worse parent is occasionally kept. The reported cost is
+                # still exact because path_length recomputes it.
                 cand_cost = tree.cost[new_idx] + space.distance(q_new, goal)
                 if cand_cost < best_cost:
                     best_cost = cand_cost

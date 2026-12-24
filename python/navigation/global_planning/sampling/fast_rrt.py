@@ -80,8 +80,8 @@ class FastRRT(_SamplingPlanner["SamplingSpace[Point]"]):
             if q_new is None:
                 continue
 
-            # shrinking 모드는 트리 크기 n 에 따라 근방 반경을 줄인다 (Karaman & Frazzoli
-            # 2011); fixed(기본)는 상수 neighbor_radius 라 기존 동작을 보존한다.
+            # Shrinking mode contracts the near radius with the tree size n (Solovey et
+            # al. 2020). Fixed mode, the default, keeps neighbor_radius.
             radius = near_radius(radius_mode, neighbor_radius, rgg_gamma, len(tree))
             neighborhood = tree.near(q_new, radius, space)
             new_idx = insert_best_parent(space, tree, q_new, near_idx, neighborhood, recorder)

@@ -39,9 +39,9 @@ core::PlanResult<Point> SstPlanner::plan(SamplingSpace<Point>& space, const Poin
   const double prop_min = params_.get_float("prop_duration_min");
   const double prop_max = params_.get_float("prop_duration_max");
   const bool sst_star = params_.get_bool("sst_star");
-  // 차체는 inscribed disc — 점이 아니라 몸체가 벽을 비켜 가야 한다. capability 는
-  // required_capabilities 로 선언되어 로드 단계에서 검증되고, 여기서는 같은 concrete
-  // grid 가 두 view 를 함께 구현하므로 cross-cast 로 SE(2) view 를 얻는다.
+  // The body is the inscribed disc: the whole disc has to clear the walls, not just its centre.
+  // Loading already checked the SE(2) capability declared in required_capabilities. The same
+  // concrete grid implements both views, so a cross-cast reaches the SE(2) one.
   const core::Footprint footprint{params_.get_float("footprint_radius")};
   auto* se2 = dynamic_cast<core::SE2CollisionSpace<core::Pose>*>(&space);
   if (se2 == nullptr) {
@@ -129,8 +129,9 @@ core::PlanResult<Point> SstPlanner::plan(SamplingSpace<Point>& space, const Poin
       x += v * core::libm_cos(theta) * dt;
       y += v * core::libm_sin(theta) * dt;
       Point p{x, y};
-      // 웨이포인트 간격(0.2 m)과 반경이 같은 자릿수라 disc 사슬이 몸체 여유를 근사하고,
-      // 점 수준 corner-cut 은 supercover chord 검사가 마저 막는다.
+      // Waypoints are 0.2 m apart, on the order of the disc radius, so the chain of discs
+      // approximates body clearance. The supercover chord check rules out corner cutting by the
+      // centre.
       if (se2->is_collision(footprint, core::Pose{x, y, theta})) return false;
       if (!space.is_state_valid(p) || !space.is_motion_valid(prev, p)) return false;
       out_wps.push_back(p);

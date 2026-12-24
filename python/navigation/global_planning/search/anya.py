@@ -360,8 +360,9 @@ class Anya(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
             beams = _clear_pieces(free, root, float(y), span_lo, span_hi, splits, eps)
             self._emit(free, root, float(y), beams, found, eps)
             steps = 0
-            # steps 상한은 성분 높이에서 유도한 순수 안전망 — y-범위 검사가 먼저 물므로
-            # 어떤 크기의 맵에서도 sweep 을 조기 종료시키지 않는다 (최적성 유지).
+            # The cap on steps is only a safety net derived from the component height.
+            # The y-range check always triggers first, so it never ends a sweep early on
+            # any map size and optimality is preserved.
             while beams and r0 - 2 <= y <= r1 + 2 and steps < (r1 - r0 + 8):
                 yn = y + direction
                 child: list[tuple[float, float]] = []

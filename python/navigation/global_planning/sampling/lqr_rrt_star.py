@@ -202,7 +202,8 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         self._u_max = params.get_float("control_limit")
         self._vmax = params.get_float("max_velocity")
         self._seed = params.get_int("seed")
-        # 차체는 inscribed disc — 점이 아니라 몸체가 벽을 비켜 가야 한다.
+        # The body is the inscribed disc: the whole disc has to clear the walls, not
+        # just its centre.
         self._footprint = Footprint(params.get_float("footprint_radius"))
         # Riccati solve once: S/K are state-independent for this LTI system.
         self._s, self._k = solve_dlqr(self._q_pos, self._q_vel, self._r_ctrl, self._dt)
@@ -272,9 +273,10 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
             vx = vx + dt * ux
             vy = vy + dt * uy
             cur: Point = (px, py)
-            # disc 는 방향 불변이라 theta 는 형식상 0. 적분 스텝(≤ v_max·dt ≈ 0.3 m)과
-            # 반경이 같은 자릿수라 disc 사슬이 몸체 여유를 근사하고, 점 수준
-            # corner-cut 은 supercover chord 검사가 마저 막는다.
+            # A disc looks the same at every heading, so theta is passed as 0. One
+            # integration step (at most v_max * dt, about 0.3 m) is on the order of the
+            # disc radius, so the chain of discs approximates body clearance, and the
+            # supercover chord check below rules out corner cutting by the centre.
             if space.is_collision(self._footprint, (px, py, 0.0)):
                 return None
             if not space.is_motion_valid(prev, cur):
