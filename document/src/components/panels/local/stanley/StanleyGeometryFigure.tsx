@@ -142,8 +142,8 @@ const StanleyGeometryFigure = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Both errors measured at the front axle: heading error ψ against the path tangent, crosstrack error e as lateral offset from the foot point — steering angle δ corrects both, then ω = v·tanδ/L converts to the unicycle command",
-            "두 오차 모두 전륜축에서 잰다. 경로 접선 대비 heading 오차 ψ, foot point로부터의 측방 오프셋 crosstrack 오차 e. 조향각 δ가 둘을 함께 보정하고, ω = v·tanδ/L로 unicycle 명령으로 바뀐다",
+            "Both errors are measured at the front axle. ψ is the heading error against the path tangent, and e is the lateral offset from the foot point (crosstrack error). The steering angle δ corrects both, and ω = v·tanδ/L converts it to the unicycle command",
+            "두 오차 모두 전륜축에서 잰다. ψ는 경로 접선에 대한 heading 오차이고, e는 foot point에서 옆으로 벗어난 거리(crosstrack 오차)다. 조향각 δ가 둘을 함께 보정하고, ω = v·tanδ/L로 unicycle 명령이 된다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(PANEL, PANEL)}/>}

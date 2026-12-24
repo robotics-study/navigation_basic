@@ -27,17 +27,17 @@ const Dijkstra = () => {
         <>
             <T
                 en={<p>
-                    Dijkstra's algorithm is BFS grown up. Published in 1959 as "a note on two
-                    problems in connexion with graphs", it answers the question BFS cannot: what is
-                    the <em>cheapest</em> path when edges have different costs? Sixty-five years
-                    later it is still the backbone of routing — and, in this section, the direct
-                    parent of A*.
+                    Dijkstra's algorithm extends BFS with edge costs. Published in 1959 in "A Note on
+                    Two Problems in Connexion with Graphs", it answers a question BFS cannot: what is
+                    the <em>cheapest</em> path when edges have different costs? More than sixty years
+                    later it is still a foundation of routing. In this section it is the step between
+                    BFS and A*.
                 </p>}
                 ko={<p>
-                    Dijkstra 알고리즘은 BFS에 비용 개념을 얹은 확장이다. 1959년 "그래프에 관한 두
-                    문제에 대한 소고"로 발표되어, BFS가 답하지 못하는 질문에 답한다. edge 비용이
-                    제각각일 때 <em>가장 싼</em> 경로는 무엇인가? 65년이 지난 지금도 라우팅의
-                    근간이고, 이 섹션에서는 A*로 바로 이어지는 전 단계다.
+                    Dijkstra 알고리즘은 BFS에 edge 비용을 더해 확장한 것이다. 1959년 논문 "A Note on
+                    Two Problems in Connexion with Graphs"로 발표되었다. BFS로는 풀 수 없는 문제,
+                    즉 edge 비용이 서로 다를 때 <em>가장 싼</em> 경로를 찾는 문제를 푼다. 60년이 넘은
+                    지금도 라우팅의 기반으로 쓰인다. 이 섹션에서는 BFS와 A* 사이를 잇는 단계다.
                 </p>}
             />
 
@@ -45,41 +45,43 @@ const Dijkstra = () => {
             <T
                 en={<>
                     <p>
-                        BFS expands nodes in order of <em>discovery time</em>, which coincides with
-                        hop count. Dijkstra makes one substitution: expand in order of{" "}
-                        <em>cost from the start</em>,
+                        BFS expands nodes in the order they were <em>discovered</em>, which is also the
+                        order of hop count. Dijkstra changes one thing. It expands nodes in order of
+                        their <em>cost from the start</em>:
                     </p>
-                    <BlockMath math="g(n) = \min_{\text{paths } s \to n} \sum_{\text{edges}} c(e),"/>
+                    <BlockMath math="g(n) = \min_{\text{paths } s \to n} \sum_{\text{edges}} c(e)"/>
                     <Terms items={[
-                        ["g(n)", <>cost of the cheapest start→<InlineMath math="n"/> path found so far; on settle it equals the true minimum</>],
+                        ["g(n)", <>cost of the cheapest start→<InlineMath math="n"/> path found so far. When the node is settled, it equals the true minimum</>],
                         ["s", "the start node"],
-                        ["c(e)", <><strong>the new ingredient</strong>: each edge <InlineMath math="e"/> now carries its own non-negative cost, replacing BFS's implicit "every hop costs 1"</>],
+                        ["c(e)", <><strong>the new term</strong>: the non-negative cost of edge <InlineMath math="e"/>. In BFS every edge implicitly costs 1</>],
                     ]}/>
                     <p>
-                        maintained with a priority queue instead of a FIFO. Where BFS fixes a node's
-                        parent at first discovery, Dijkstra keeps <em>relaxing</em>: whenever a
-                        cheaper way to a discovered node appears, its <InlineMath math="g"/> and
-                        parent are updated. A node's answer becomes final only when it is popped —
-                        <em>settled</em> — because nothing cheaper can reach it afterwards.
+                        To keep this order, Dijkstra uses a priority queue instead of a FIFO queue. BFS
+                        fixes a node's parent at first discovery, but Dijkstra keeps <em>relaxing</em>:
+                        whenever a cheaper way to a discovered node appears, its{" "}
+                        <InlineMath math="g"/> and parent are updated. A node's cost becomes final only
+                        when it is popped, that is, <em>settled</em>. No cheaper path to it can appear
+                        after that.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        BFS는 노드를 <em>발견 시각</em> 순으로 확장하고, 그것은 hop 수와
-                        일치한다. Dijkstra는 한 가지만 바꾼다. <em>시작점부터의 비용</em>
+                        BFS는 노드를 <em>발견한 순서</em>대로 확장하고, 이 순서는 hop 수 순서와 같다.
+                        Dijkstra는 이 기준 하나만 바꿔, <em>시작점부터의 비용</em>이 작은 순서로
+                        확장한다:
                     </p>
                     <BlockMath math="g(n) = \min_{\text{paths } s \to n} \sum_{\text{edges}} c(e)"/>
                     <Terms items={[
-                        ["g(n)", <>지금까지 찾은 시작→<InlineMath math="n"/> 최소 비용. settle 되는 순간 참 최솟값과 같아진다</>],
+                        ["g(n)", <>지금까지 찾은 시작→<InlineMath math="n"/> 경로의 최소 비용. settle 될 때 실제 최솟값과 같아진다</>],
                         ["s", "시작 노드"],
-                        ["c(e)", <><strong>새로 추가된 재료</strong>: 간선 <InlineMath math="e"/>마다 자기 비용(음수 아님)이 붙는다. BFS의 암묵적 "모든 hop = 1"을 대체한다</>],
+                        ["c(e)", <><strong>새로 추가된 항</strong>: 간선 <InlineMath math="e"/>의 비용(음수 아님). BFS는 모든 간선의 비용을 암묵적으로 1로 본 셈이다</>],
                     ]}/>
                     <p>
-                        순으로 확장하고, 그것을 FIFO 대신 priority queue로 유지한다. BFS가 최초
-                        발견에서 부모를 고정하는 것과 달리 Dijkstra는 계속 <em>relax</em> 한다.
-                        발견된 노드로 가는 더 싼 길이 나타날 때마다 <InlineMath math="g"/>와
-                        부모를 갱신한다. 노드의 답은 꺼내지는 순간, 즉 <em>settle</em> 되는
-                        순간에야 확정된다. 그 뒤로는 더 싼 길이 도달할 수 없기 때문이다.
+                        이 순서를 유지하려고 FIFO 큐 대신 priority queue를 쓴다. BFS는 처음 발견할 때
+                        부모를 고정하지만, Dijkstra는 계속 <em>relax</em> 한다. 이미 발견된 노드로 가는
+                        더 싼 길이 나타날 때마다 <InlineMath math="g"/>와 부모를 갱신한다. 노드의
+                        비용은 큐에서 꺼내질 때, 즉 <em>settle</em> 될 때 확정된다. 그 뒤로는 더 싼 길이
+                        나올 수 없다.
                     </p>
                 </>}
             />
@@ -90,25 +92,28 @@ const Dijkstra = () => {
                     <li><strong>Complete</strong> on finite graphs; <strong>optimal</strong> for
                         non-negative edge costs.</li>
                     <li><strong>Time</strong> <InlineMath math="O((V + E)\log V)"/> with a binary
-                        heap (<InlineMath math="O(E + V\log V)"/> with a Fibonacci heap, mostly of
-                        theoretical interest); <strong>memory</strong> <InlineMath math="O(V)"/>.</li>
-                    <li>Expands nodes in non-decreasing <InlineMath math="g"/> — the frontier is a
-                        cost ripple, which is precisely the blindness A* fixes with a heuristic.</li>
-                    <li>One-to-all by nature: run to exhaustion and you get shortest paths to{" "}
-                        <em>every</em> node, which is how costmap potentials are built.</li>
+                        heap. A Fibonacci heap gives <InlineMath math="O(E + V\log V)"/>, which is
+                        mostly of theoretical interest. <strong>Memory</strong>{" "}
+                        <InlineMath math="O(V)"/>.</li>
+                    <li>Expands nodes in non-decreasing <InlineMath math="g"/>, so the frontier spreads
+                        in every direction along cost contours. A* adds a heuristic to reduce this
+                        undirected search.</li>
+                    <li>Solves the one-to-all problem. Run it until the queue is empty and you get
+                        shortest paths to <em>every</em> node. Costmap potentials are built this
+                        way.</li>
                 </ul>}
                 ko={<ul>
-                    <li>유한 그래프에서 <strong>완전</strong>하고, 음수 아닌 edge 비용에서{" "}
+                    <li>유한 그래프에서 <strong>완전</strong>하고, edge 비용이 음수가 아니면{" "}
                         <strong>최적</strong>이다.</li>
-                    <li><strong>시간</strong>은 binary heap으로{" "}
-                        <InlineMath math="O((V + E)\log V)"/> (Fibonacci heap으로는{" "}
-                        <InlineMath math="O(E + V\log V)"/> 이지만 대체로 이론적 관심사),{" "}
-                        <strong>메모리</strong>는 <InlineMath math="O(V)"/>.</li>
-                    <li>노드를 <InlineMath math="g"/> 비감소 순으로 확장한다. frontier가 비용
-                        등고선처럼 사방으로 퍼진다는 뜻이고, A*가 heuristic으로 고치는 맹목
-                        탐색이 정확히 이것이다.</li>
-                    <li>본질적으로 one-to-all이다. 끝까지 돌리면 <em>모든</em> 노드로의 최단
-                        경로가 나오고, costmap potential이 그렇게 만들어진다.</li>
+                    <li><strong>시간</strong>은 binary heap을 쓰면{" "}
+                        <InlineMath math="O((V + E)\log V)"/>다. Fibonacci heap을 쓰면{" "}
+                        <InlineMath math="O(E + V\log V)"/>지만 주로 이론적인 의미가 있다.{" "}
+                        <strong>메모리</strong>는 <InlineMath math="O(V)"/>다.</li>
+                    <li>노드를 <InlineMath math="g"/>가 감소하지 않는 순서로 확장한다. 그래서
+                        frontier가 비용 등고선을 따라 사방으로 퍼진다. A*는 heuristic을 더해 이
+                        방향성 없는 탐색을 줄인다.</li>
+                    <li>one-to-all 문제를 푼다. 큐가 빌 때까지 돌리면 <em>모든</em> 노드로 가는 최단
+                        경로가 나온다. costmap potential도 이렇게 만든다.</li>
                 </ul>}
             />
 
@@ -116,18 +121,17 @@ const Dijkstra = () => {
             <T
                 en={<p>
                     The state is a min-heap <InlineMath math="Q"/> keyed by{" "}
-                    <InlineMath math="g"/>, plus per-node <InlineMath math="g"/> values and
-                    parents. Each iteration does three things: pop the cheapest node and settle it
-                    (its answer is now final), check the goal, and <em>relax</em> every outgoing
-                    edge — if a cheaper route to a neighbor appears, record it and push the
-                    neighbor:
+                    <InlineMath math="g"/>, plus a <InlineMath math="g"/> value and a parent for each
+                    node. Each iteration pops the cheapest node and settles it, which makes its cost
+                    final. It then checks the goal and <em>relaxes</em> every outgoing edge. If a
+                    cheaper route to a neighbor appears, it is recorded and the neighbor is pushed.
                 </p>}
                 ko={<p>
-                    상태는 <InlineMath math="g"/>를 키로 하는 min-heap <InlineMath math="Q"/>와,
-                    노드별 <InlineMath math="g"/> 값·부모다. 매 반복은 세 가지를 한다. 가장 싼
-                    노드를 꺼내 settle 하고(이제 그 답은 확정이다), 목표인지 확인하고, 나가는
-                    간선을 전부 <em>relax</em> 한다. 이웃으로 가는 더 싼 길이 나타나면 기록하고 그
-                    이웃을 push 한다:
+                    상태는 <InlineMath math="g"/>를 키로 하는 min-heap <InlineMath math="Q"/>와
+                    노드별 <InlineMath math="g"/> 값, 부모로 이루어진다. 매 반복에서 가장 싼 노드를
+                    꺼내 settle 한다. 이때 그 노드의 비용이 확정된다. 이어서 목표인지 확인하고,
+                    나가는 간선을 모두 <em>relax</em> 한다. 이웃으로 가는 더 싼 길이 나오면 기록하고
+                    그 이웃을 push 한다.
                 </p>}
             />
             <Pseudocode code={`Q ← min-heap keyed by g;  g[start] ← 0;  push (0, start)   # 1
@@ -145,11 +149,12 @@ return failure`}/>
             <T
                 en={<ol>
                     <li>Put the start in the heap with cost 0.</li>
-                    <li>Pop the cheapest frontier node — by the theorem below, its{" "}
+                    <li>Pop the cheapest frontier node. By the theorem below, its{" "}
                         <InlineMath math="g"/> is now the true shortest distance.</li>
-                    <li>Skip stale entries: the same node may sit in the heap several times with
-                        outdated costs (the <em>lazy queue</em> idiom — no decrease-key needed).</li>
-                    <li>Check the goal at pop time; popping it settles it, so the path is
+                    <li>Skip stale entries. The same node may sit in the heap several times with
+                        outdated costs. This is called a <em>lazy queue</em>, and it needs no
+                        decrease-key.</li>
+                    <li>Check the goal at pop time. A popped node is settled, so the path is
                         optimal.</li>
                     <li>Relax every outgoing edge: if going through <InlineMath math="n"/> is
                         cheaper than the best known route to <InlineMath math="n'"/>, record the
@@ -157,45 +162,47 @@ return failure`}/>
                 </ol>}
                 ko={<ol>
                     <li>시작 노드를 비용 0으로 heap에 넣는다.</li>
-                    <li>frontier에서 가장 싼 노드를 꺼낸다. 아래 정리에 의해 이 시점의{" "}
+                    <li>frontier에서 가장 싼 노드를 꺼낸다. 아래 정리에 의해 이때의{" "}
                         <InlineMath math="g"/>가 실제 최단 거리다.</li>
                     <li>stale 항목은 건너뛴다. 같은 노드가 갱신 전 비용으로 heap에 여러 번
-                        들어 있을 수 있다 (<em>lazy queue</em> 관용구, decrease-key 불필요).</li>
-                    <li>goal 검사를 pop 시점에 한다. 꺼내지는 순간 settle 되므로 경로는 최적이다.</li>
-                    <li>나가는 간선을 전부 relax 한다. <InlineMath math="n"/>을 거치는 길이{" "}
-                        <InlineMath math="n'"/>의 지금까지 최선보다 싸면, 개선을 기록하고{" "}
-                        <InlineMath math="n'"/>을 (다시) push 한다.</li>
+                        들어 있을 수 있다. 이 방식을 <em>lazy queue</em>라 하며, decrease-key가
+                        필요 없다.</li>
+                    <li>목표 검사는 pop 시점에 한다. 꺼낸 노드는 settle 되므로 이때의 경로가
+                        최적이다.</li>
+                    <li>나가는 간선을 모두 relax 한다. <InlineMath math="n"/>을 거치는 길이{" "}
+                        <InlineMath math="n'"/>까지 지금까지 알려진 가장 싼 길보다 더 싸면,
+                        기록하고 <InlineMath math="n'"/>을 (다시) push 한다.</li>
                 </ol>}
             />
             <T
                 en={<p>
-                    The push in the relaxation step is the <em>lazy queue</em> idiom this
-                    repository uses: instead of a decrease-key structure, stale entries are simply
-                    skipped when popped (the settled check). It costs a few extra queue entries and
-                    buys a much simpler implementation.
+                    This repository uses the lazy queue. Instead of a structure that supports
+                    decrease-key, it pushes duplicates and skips stale entries when they are popped
+                    (the settled check). The queue holds a few extra entries, and the implementation
+                    is much simpler.
                 </p>}
                 ko={<p>
-                    relaxation 단계의 push가 이 저장소가 쓰는 <em>lazy queue</em> 관용구다.
-                    decrease-key 자료구조 대신, 낡은 항목은 꺼낼 때 건너뛴다 (settle 검사). 큐
-                    항목 몇 개를 더 쓰는 대신 구현이 훨씬 단순해진다.
+                    이 저장소도 lazy queue를 쓴다. decrease-key를 지원하는 자료구조 대신 중복해서
+                    push 하고, stale 항목은 꺼낼 때 settle 여부를 검사해 건너뛴다. 큐 항목이 조금
+                    늘지만 구현은 훨씬 단순해진다.
                 </p>}
             />
 
             <h2>{t("Why Greedy Works", "Greedy가 왜 통하는가")}</h2>
             <T
                 en={<p>
-                    Settling the cheapest frontier node looks greedy, and greedy usually breaks.
-                    Here it doesn't, for one reason: <strong>edge costs are non-negative</strong>.
-                    Any path that would improve on the node being settled must leave through the
-                    frontier — and every frontier exit is already at least as expensive. The formal
-                    version is folded below.
+                    Settling the cheapest frontier node is a greedy choice, and greedy choices often
+                    fail to give an optimal answer. It works here because{" "}
+                    <strong>edge costs are non-negative</strong>. Any better path to the node being
+                    settled would have to pass through some other frontier node, and every frontier
+                    node already costs at least as much. The formal proof is folded below.
                 </p>}
                 ko={<p>
-                    가장 싼 frontier 노드를 settle 하는 것은 greedy 전략이고, greedy는 대개
-                    최적성을 보장하지 못한다. 그런데 여기서는 통한다. 이유는 하나,{" "}
-                    <strong>edge 비용이 음수가 아니기 때문</strong>이다. settle 되는 노드보다 나은
-                    경로가 있다면 frontier를 거쳐 나가야 하는데, frontier의 모든 출구가 이미
-                    그만큼 비싸다. 형식적 서술은 아래에 접어 두었다.
+                    가장 싼 frontier 노드를 settle 하는 것은 greedy 선택이다. greedy는 최적성을 보장하지
+                    못하는 경우가 많지만, 여기서는{" "}
+                    <strong>edge 비용이 음수가 아니기 때문에</strong> 성립한다. settle 되는 노드로 가는
+                    더 싼 경로가 있다면 다른 frontier 노드를 거쳐야 한다. 그런데 frontier 노드의 비용은
+                    모두 이미 그 이상이다. 엄밀한 증명은 아래에 접어 두었다.
                 </p>}
             />
             <Proof title={t("Theorem (settled means final)", "정리 (settle = 확정)")}>
@@ -219,34 +226,36 @@ return failure`}/>
                             ["g(\\cdot)", "cheapest cost found so far; relaxing (u, v) already offered v the value δ(s,u) + c(u,v)"],
                         ]}/>
                         <p>
-                            <InlineMath math="\Rightarrow v"/> pops before <InlineMath math="n"/> —
-                            contradiction. One negative edge breaks the middle step; that failure
-                            mode is Bellman–Ford's reason to exist. <InlineMath math="\blacksquare"/>
+                            So <InlineMath math="v"/> would have been popped before{" "}
+                            <InlineMath math="n"/>, a contradiction. A negative edge breaks the middle
+                            inequality. Graphs with negative edges need an algorithm such as
+                            Bellman–Ford. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 간선 비용 <InlineMath math="\ge 0"/>. 꺼낸 순서에
-                            대한 귀납으로, settle 된 모든 <InlineMath math="u"/>는 이미{" "}
-                            <InlineMath math="g(u) = \delta(s, u)"/>다. 귀류법으로{" "}
-                            <InlineMath math="n"/>이 <InlineMath math="g(n) > \delta(s, n)"/>으로
-                            꺼내졌다고 하자.
+                            <strong>가정.</strong> 간선 비용은 <InlineMath math="\ge 0"/>이다. 꺼낸
+                            순서에 대한 귀납법을 쓴다. 이미 settle 된 모든 <InlineMath math="u"/>는{" "}
+                            <InlineMath math="g(u) = \delta(s, u)"/>를 만족한다. 이제{" "}
+                            <InlineMath math="n"/>이 <InlineMath math="g(n) > \delta(s, n)"/>인
+                            상태로 꺼내졌다고 하자.
                         </p>
                         <p>
-                            <InlineMath math="n"/>으로 가는 최단 경로 <InlineMath math="\sigma"/>
-                            에서, settle 집합을 처음 벗어나는 간선을 <InlineMath math="(u, v)"/>라
-                            하면:
+                            <InlineMath math="n"/>으로 가는 최단 경로 <InlineMath math="\sigma"/>에서
+                            settle 집합을 처음 벗어나는 간선을 <InlineMath math="(u, v)"/>라 하면
+                            다음이 성립한다.
                         </p>
                         <BlockMath math="g(v) \;\overset{\text{relaxed}}{\le}\; \delta(s, u) + c(u, v) \;\overset{c\,\ge\,0}{\le}\; \delta(s, n) \;<\; g(n)"/>
                         <Terms items={[
-                            ["\\delta(s, x)", <>시작→<InlineMath math="x"/>의 참 최단 비용</>],
-                            ["(u, v)", <>최단 경로 <InlineMath math="\sigma"/>가 settle 집합을 처음 벗어나는 간선. <InlineMath math="u"/>는 settle 됨, <InlineMath math="v"/>는 아직</>],
-                            ["g(\\cdot)", "지금까지 찾은 최소 비용. (u, v)를 relax 할 때 v는 이미 δ(s,u) + c(u,v)를 제안받았다"],
+                            ["\\delta(s, x)", <>시작→<InlineMath math="x"/>의 실제 최단 비용</>],
+                            ["(u, v)", <>최단 경로 <InlineMath math="\sigma"/>가 settle 집합을 처음 벗어나는 간선. <InlineMath math="u"/>는 settle 되었고 <InlineMath math="v"/>는 아직 아니다</>],
+                            ["g(\\cdot)", "지금까지 찾은 최소 비용. (u, v)를 relax 할 때 g(v)는 이미 δ(s,u) + c(u,v) 이하가 되었다"],
                         ]}/>
                         <p>
-                            <InlineMath math="\Rightarrow v"/>가 <InlineMath math="n"/>보다 먼저
-                            꺼내진다. 모순. 음수 간선 하나가 가운데 부등호를 깨는데, 그 실패
-                            모드가 Bellman–Ford의 존재 이유다. <InlineMath math="\blacksquare"/>
+                            따라서 <InlineMath math="v"/>가 <InlineMath math="n"/>보다 먼저 꺼내졌어야
+                            하므로 모순이다. 음수 간선이 있으면 가운데 부등호가 깨진다. 그런
+                            그래프에는 Bellman–Ford 같은 알고리즘이 필요하다.{" "}
+                            <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                 />
@@ -255,35 +264,36 @@ return failure`}/>
             <h2>Demo</h2>
             <T
                 en={<p>
-                    The sandbox runs BFS and Dijkstra on the same problem, 8-connected so that
-                    diagonal steps cost <InlineMath math="\sqrt{2}"/>. Toggle the queue type and
-                    watch two things: the frontier changes from hop-rings to a cost-ripple, and the
-                    reported path cost drops — the fewest-edge path is not the cheapest one.
+                    The sandbox solves the same problem with BFS and with Dijkstra. The grid is
+                    8-connected, so diagonal steps cost <InlineMath math="\sqrt{2}"/>. Switch the queue
+                    type and compare. The frontier changes from hop rings to cost contours, and the
+                    reported path cost goes down. A path with the fewest edges is not necessarily the
+                    cheapest.
                 </p>}
                 ko={<p>
-                    sandbox는 같은 문제를 BFS와 Dijkstra로 푼다. 대각 스텝이{" "}
-                    <InlineMath math="\sqrt{2}"/> 비용을 갖도록 8-connected다. 큐 종류를 바꿔 가며
-                    두 가지를 보라. frontier가 hop 동심원에서 비용 등고선으로 바뀌는 것, 그리고
-                    보고되는 path cost가 내려가는 것. 최소 edge 경로는 최소 비용 경로가 아니다.
+                    sandbox는 같은 문제를 BFS와 Dijkstra로 각각 푼다. 8-connected grid라 대각 스텝의
+                    비용은 <InlineMath math="\sqrt{2}"/>다. 큐 종류를 바꿔 가며 비교해 보라. frontier가
+                    hop 동심원에서 비용 등고선으로 바뀌고, path cost가 내려간다. edge 수가 최소라고
+                    해서 비용도 최소인 것은 아니다.
                 </p>}
             />
             <DijkstraSandbox/>
             <TraceReplay algo="dijkstra" maps={["maze01", "open01"]} label={t(
-                "Real traces from the repository's Dijkstra demo on the benchmark maps",
-                "저장소 Dijkstra demo가 벤치마크 맵에서 방출한 실제 trace",
+                "Traces recorded from the repository's Dijkstra demo on the benchmark maps",
+                "저장소의 Dijkstra demo를 벤치마크 맵에서 실행해 기록한 trace",
             )}/>
 
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    In this repository Dijkstra is the degenerate case of the shared best-first
-                    core: the same loop as A* with the heuristic switched off
-                    (<InlineMath math="f = g"/>). The subclass below is nearly empty on purpose.
+                    In this repository Dijkstra and A* share one best-first core. Dijkstra is the same
+                    loop with the heuristic switched off (<InlineMath math="f = g"/>), so the subclass
+                    below is nearly empty.
                 </p>}
                 ko={<p>
-                    이 저장소에서 Dijkstra는 공유 best-first 코어의 퇴화 사례다. A*와 같은
-                    루프에서 heuristic만 끈 것이다 (<InlineMath math="f = g"/>). 아래 subclass가
-                    거의 비어 있는 것은 의도된 것이다.
+                    이 저장소에서 Dijkstra와 A*는 하나의 best-first 코어를 공유한다. Dijkstra는 같은
+                    루프에서 heuristic을 끈 것이다 (<InlineMath math="f = g"/>). 그래서 아래 subclass는
+                    거의 비어 있다.
                 </p>}
             />
             <CodeTabs
@@ -322,8 +332,8 @@ return failure`}/>
                     },
                 ]}
                 caption={t(
-                    "The near-empty Dijkstra subclass and the shared best-first core it rides on",
-                    "거의 비어 있는 Dijkstra subclass와 그것이 올라타는 공유 best-first 코어",
+                    "The Dijkstra subclass and the best-first core it shares with A*",
+                    "Dijkstra subclass와, A*와 공유하는 best-first 코어",
                 )}
             />
 

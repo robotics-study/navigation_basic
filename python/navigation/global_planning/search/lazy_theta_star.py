@@ -1,6 +1,6 @@
 """Lazy Theta* — any-angle path planning with deferred line-of-sight.
 
-Nash & Koenig (2010). Structurally identical to Theta* (Nash et al. 2007) but it
+Nash, Koenig & Tovey (2010). Structurally identical to Theta* (Nash et al. 2007) but it
 changes *when* line of sight is checked. On generating a successor it
 OPTIMISTICALLY assumes the grandparent is visible (Path 2), setting
 parent(s2)=parent(s) and g(s2)=g(parent(s))+euclid without any check. The single
@@ -11,7 +11,7 @@ so the generator is always a visible fallback). This yields one line-of-sight
 check per *expanded vertex* instead of one per *edge*. Per instance the returned
 path can differ slightly from Theta*'s in either direction (the optimistic
 assumption changes tie-breaking), but path lengths stay comparable in aggregate
-("without an increase in path length", Nash & Koenig 2010) — and far fewer checks.
+(Nash, Koenig & Tovey 2010) — and far fewer checks.
 
 Does NOT subclass ``_BestFirstSearch`` (its octile heuristic + grid relaxation are
 wrong for any-angle) and does NOT import Theta* (algorithm modules must not depend
@@ -83,7 +83,7 @@ class LazyThetaStar(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
             _, _, s = heapq.heappop(frontier)
             if s in closed:
                 continue
-            # set_vertex — the deferred line-of-sight check (Nash & Koenig 2010). The
+            # set_vertex — the deferred line-of-sight check (Nash et al. 2010). The
             # parent was assumed visible when s was generated; verify it only now, once
             # per expanded vertex.
             p = parent[s]
@@ -123,7 +123,7 @@ class LazyThetaStar(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
                     continue
                 # Lazy Path 2: OPTIMISTICALLY assume line_of_sight(p, s2) instead of
                 # checking it here — the check is deferred to set_vertex when s2 pops
-                # (Nash & Koenig 2010).
+                # (Nash et al. 2010).
                 ecost = _euclid(p, s2)
                 cand = g[p] + ecost
                 if s2 not in g or cand < g[s2]:

@@ -44,16 +44,14 @@ const GlobalPlanning = () => {
         <>
             <T
                 en={<p>
-                    Global planning answers the first question of navigation: <em>given a map, how do
-                    I get from here to there at all?</em> Everything else in the stack — trajectory
-                    tracking, obstacle dodging, coordination — assumes some notion of a route already
-                    exists. This section studies the algorithms that produce that route.
+                    Global planning finds a route from the start to the goal on a given map. Path
+                    tracking, obstacle avoidance, and multi-robot coordination usually assume that
+                    such a route already exists. This section covers the algorithms that produce it.
                 </p>}
                 ko={<p>
-                    Global planning은 navigation의 첫 질문에 답한다: <em>지도가 주어졌을 때,
-                    여기서 저기까지 도대체 어떻게 가는가?</em> trajectory 추종, 장애물 회피,
-                    다중 로봇 조율 같은 스택의 나머지는 모두 "경로가 이미 있다"는 전제 위에서
-                    동작한다. 이 섹션은 그 경로를 만들어 내는 알고리즘들을 다룬다.
+                    Global planning은 주어진 지도에서 시작점부터 목표까지 가는 경로를 찾는 일이다.
+                    경로 추종, 장애물 회피, 다중 로봇 조율은 대개 이 경로가 이미 있다고 보고
+                    동작한다. 이 섹션에서는 그 경로를 만드는 알고리즘을 다룬다.
                 </p>}
             />
 
@@ -61,39 +59,40 @@ const GlobalPlanning = () => {
             <T
                 en={<>
                     <p>
-                        Formally: given a map of the environment, a start
+                        Given a map of the environment, a start
                         state <InlineMath math="s"/>, and a goal state <InlineMath math="g"/>, find a
-                        collision-free path from <InlineMath math="s"/> to <InlineMath math="g"/> —
-                        ideally one that minimizes a cost such as length, and ideally with a
-                        guarantee (optimality, or a bound on suboptimality). Three assumptions
-                        distinguish it from what comes later in the stack:
+                        collision-free path from <InlineMath math="s"/> to <InlineMath math="g"/>.
+                        The path should minimize a cost such as length if possible, and a guarantee of
+                        optimality or bounded suboptimality is desirable. Three assumptions
+                        distinguish this problem from the later parts of the stack:
                     </p>
                     <ul>
-                        <li>The map is <strong>known in advance</strong> (occupancy grid, graph, or
-                            geometric obstacle list).</li>
-                        <li>Planning happens <strong>before moving</strong> — we can afford to think
-                            in milliseconds-to-seconds, not microseconds.</li>
-                        <li>The robot is simplified — usually a point or disk; kinematics and
-                            dynamics are mostly someone else's problem (with exceptions like
-                            Hybrid A* and kinodynamic planners).</li>
+                        <li>The map is <strong>known in advance</strong> as an occupancy grid, a graph,
+                            or a list of geometric obstacles. D* Lite and AD* are exceptions: they start
+                            without a map.</li>
+                        <li>Planning happens <strong>before moving</strong>, so it can take
+                            milliseconds to seconds.</li>
+                        <li>The robot is simplified, usually to a point or a disk. Kinematics and
+                            dynamics are mostly left to other stages. Hybrid A* and the kinodynamic
+                            planners are exceptions.</li>
                     </ul>
                 </>}
                 ko={<>
                     <p>
-                        형식적으로: 환경 지도와 시작 상태 <InlineMath math="s"/>, 목표 상태{" "}
+                        환경 지도와 시작 상태 <InlineMath math="s"/>, 목표 상태{" "}
                         <InlineMath math="g"/>가 주어졌을 때, <InlineMath math="s"/>에서{" "}
                         <InlineMath math="g"/>로 가는 충돌 없는 경로를 찾는다. 가능하면 길이 같은
-                        비용을 최소화하고, 최적성이나 준최적 한계 같은 보장도 갖추면 좋다. 스택의
-                        뒷단과 구분되는 가정이 셋 있다:
+                        비용을 최소화하고, 최적성이나 준최적 한계를 보장하면 더 좋다. 스택의
+                        뒷단과 구분되는 가정이 세 가지 있다:
                     </p>
                     <ul>
-                        <li>지도를 <strong>미리 알고 있다</strong> (occupancy grid, graph, 기하
-                            장애물 리스트).</li>
-                        <li><strong>움직이기 전에</strong> 계획한다. 마이크로초가 아니라
-                            밀리초에서 초 단위로 생각할 여유가 있다.</li>
-                        <li>로봇을 단순화한다. 보통 점이나 원판으로 취급하고, 기구학·동역학은
-                            대개 다른 단계의 몫이다 (Hybrid A*, kinodynamic 계열 같은 예외가
-                            있다).</li>
+                        <li>지도를 <strong>미리 알고 있다</strong>. 지도는 occupancy grid, graph, 기하
+                            장애물 리스트 등으로 주어진다. 지도 없이 출발하는 D* Lite와 AD*는
+                            예외다.</li>
+                        <li><strong>움직이기 전에</strong> 계획한다. 그래서 밀리초에서 초 단위의
+                            시간을 쓸 수 있다.</li>
+                        <li>로봇을 단순화한다. 보통 점이나 원판으로 취급하고, 기구학과 동역학은 대개
+                            다른 단계에서 다룬다. Hybrid A*와 kinodynamic 계열은 예외다.</li>
                     </ul>
                 </>}
             />
@@ -102,22 +101,21 @@ const GlobalPlanning = () => {
             <StackDiagram/>
             <T
                 en={<p>
-                    The global planner consumes the map and produces a path; the local planner
-                    consumes that path and produces motor commands, reacting to obstacles the map
-                    didn't know about. The division of labor is deliberate: the global planner is
-                    allowed to be slow and thorough because it runs rarely, while the local planner
-                    must be fast and myopic because it runs every control cycle. When the world
-                    changes enough that the path becomes invalid, the global planner replans —
-                    incremental algorithms (D* Lite, AD*) exist precisely to make that replanning
-                    cheap.
+                    The global planner takes the map and produces a path. The local planner takes
+                    that path and produces velocity commands, reacting to obstacles that are not on
+                    the map. The global planner runs rarely, so it can take its time and consider the
+                    whole map. The local planner runs every control cycle, so it has to be fast and
+                    looks only at the robot's surroundings. When the environment changes and the path
+                    is no longer valid, the global planner replans. Incremental algorithms (LPA*, D*
+                    Lite, AD*) reduce the cost of that replanning.
                 </p>}
                 ko={<p>
-                    Global planner는 지도를 소비해 경로를 내놓고, local planner는 그 경로를
-                    소비해 모터 명령을 내놓으며 지도에 없던 장애물에 반응한다. 이 분업은 의도된
-                    것이다: global planner는 드물게 돌기 때문에 느리고 꼼꼼해도 되고, local
-                    planner는 매 제어 주기마다 돌기 때문에 빠르고 근시안적이어야 한다. 세상이
-                    변해 경로가 무효가 되면 global planner가 다시 계획한다. incremental 계열
-                    (D* Lite, AD*)은 바로 그 재계획을 싸게 만들기 위해 존재한다.
+                    Global planner는 지도를 받아 경로를 만든다. local planner는 그 경로를 받아 속도
+                    명령을 만들고, 지도에 없던 장애물에 반응한다. global planner는 가끔 실행되므로
+                    시간을 들여 지도 전체를 살펴도 된다. local planner는 매 제어 주기마다 실행되므로
+                    빨라야 하고, 로봇 주변만 본다. 환경이 변해 경로를 쓸 수 없게 되면 global
+                    planner가 다시 계획한다. incremental 계열(LPA*, D* Lite, AD*)은 이 재계획의
+                    비용을 줄이는 알고리즘이다.
                 </p>}
             />
 
@@ -125,44 +123,42 @@ const GlobalPlanning = () => {
             <T
                 en={<>
                     <p>
-                        The fundamental obstacle is that the space of positions is continuous. The
-                        two families in this section are two answers to "how do you search an
-                        uncountable set":
+                        The space of positions is continuous, so it cannot be enumerated. The two
+                        families in this section handle this in different ways:
                     </p>
                     <ul>
                         <li>
-                            <strong>Graph search</strong> discretizes first — impose a grid or graph,
-                            then search it exactly. You inherit strong guarantees (completeness,
-                            optimality on the graph) at the cost of resolution: the answer is only as
-                            good as the discretization, and grids explode combinatorially with
-                            dimension.
+                            <strong>Graph search</strong> discretizes the space first, as a grid or a
+                            graph, and then searches it systematically. It is complete, and can be
+                            optimal, on that graph. The quality of the answer depends on the resolution,
+                            and the size of a grid grows exponentially with the dimension.
                         </li>
                         <li>
-                            <strong>Sampling</strong> keeps the space continuous and probes it with
-                            random samples, connecting them into trees (RRT family) or roadmaps (PRM
-                            family). Guarantees weaken to <em>probabilistic</em> completeness and{" "}
-                            <em>asymptotic</em> optimality — but the approach scales to high
-                            dimensions and awkward constraint sets where grids are hopeless.
+                            <strong>Sampling</strong> keeps the space continuous, draws random samples
+                            from it, and connects them into trees (RRT family) or roadmaps (PRM
+                            family). The guarantees weaken to <em>probabilistic</em> completeness and{" "}
+                            <em>asymptotic</em> optimality, but the approach extends to high-dimensional
+                            spaces and complex constraints that grids cannot handle.
                         </li>
                     </ul>
                 </>}
                 ko={<>
                     <p>
-                        근본 장애물은 위치 공간이 연속이라는 것이다. 이 섹션의 두 계열은 "셀 수
-                        없는 집합을 어떻게 탐색하는가"에 대한 두 가지 답이다:
+                        위치 공간은 연속이라 모든 위치를 하나씩 살펴볼 수 없다. 이 섹션의 두 계열은 이
+                        문제를 서로 다르게 다룬다:
                     </p>
                     <ul>
                         <li>
-                            <strong>Graph search</strong>는 먼저 이산화한다. 격자나 그래프를 씌운 뒤
-                            그것을 정확하게 탐색한다. 강한 보장(완전성, 그래프 위 최적성)을 얻는
-                            대신 해상도가 대가다. 답의 품질은 이산화 해상도가 결정하고, 격자
-                            크기는 차원에 따라 조합적으로 폭발한다.
+                            <strong>Graph search</strong>는 공간을 먼저 격자나 그래프로 이산화한 뒤
+                            체계적으로 탐색한다. 그 그래프 위에서는 완전하고, 최적성도 보장할 수
+                            있다. 대신 답의 품질이 해상도에 좌우되고, 격자의 크기는 차원에 따라
+                            지수적으로 커진다.
                         </li>
                         <li>
-                            <strong>Sampling</strong>은 공간을 연속인 채로 두고 무작위 샘플로
-                            찔러 본 뒤, 트리(RRT 계열)나 roadmap(PRM 계열)으로 잇는다. 보장은{" "}
+                            <strong>Sampling</strong>은 공간을 연속인 채로 두고 무작위 표본을 뽑아
+                            트리(RRT 계열)나 roadmap(PRM 계열)으로 잇는다. 보장은{" "}
                             <em>확률적</em> 완전성과 <em>점근적</em> 최적성으로 약해지지만, 격자로는
-                            감당할 수 없는 고차원 공간과 복잡한 제약으로도 확장된다.
+                            감당할 수 없는 고차원 공간과 복잡한 제약에도 쓸 수 있다.
                         </li>
                     </ul>
                 </>}
@@ -193,8 +189,8 @@ const GlobalPlanning = () => {
                     <td>{t("asymptotically optimal (RRT*, BIT*)", "점근 최적 (RRT*, BIT*)")}</td>
                 </tr>
                 <tr>
-                    <td>{t("scales with", "규모 한계")}</td>
-                    <td>{t("map size / dimension", "맵 크기·차원")}</td>
+                    <td>{t("hard cases", "어려운 경우")}</td>
+                    <td>{t("large maps, high dimensions", "큰 맵, 높은 차원")}</td>
                     <td>{t("narrow passages", "좁은 통로")}</td>
                 </tr>
                 <tr>
@@ -207,18 +203,17 @@ const GlobalPlanning = () => {
 
             <T
                 en={<p>
-                    The difference is easiest to see when both families attack the <em>same</em>{" "}
-                    problem. Below, A* and RRT* are handed one map and one start–goal pair. A* sweeps
-                    a cost contour outward cell by cell — orderly, exhaustive, guaranteed. RRT* throws
-                    a tree of random samples at the space until one branch reaches the goal —
-                    scattershot, but never enumerating a grid. Watch where each spends its effort.
+                    The demo below gives A* and RRT* the same map, start, and goal. A* expands cells
+                    outward from the start in order of estimated cost and returns the optimal path on
+                    the grid. RRT* does not use a grid. It grows a tree through random samples and
+                    keeps improving the path after a branch first reaches the goal. Compare which
+                    parts of the space each one explores.
                 </p>}
                 ko={<p>
-                    두 계열의 차이는 <em>같은</em> 문제를 함께 풀릴 때 가장 잘 보인다. 아래는 A*와
-                    RRT*에게 맵 하나와 시작·목표 한 쌍을 준 것이다. A*는 비용 등고선을 셀 단위로
-                    바깥으로 쓸어 나간다. 질서정연하고 빠짐없고 보장이 있다. RRT*는 무작위 표본의
-                    트리를 공간에 던져 한 가지가 목표에 닿을 때까지 뻗는다. 산발적이지만 격자를
-                    열거하지는 않는다. 각자 어디에 힘을 쓰는지 지켜보라.
+                    아래 demo에서는 A*와 RRT*가 같은 맵에서 같은 시작점과 목표로 경로를 찾는다. A*는
+                    시작점에서부터 추정 비용이 작은 순서로 셀을 확장하고, 격자 위의 최적 경로를
+                    찾는다. RRT*는 격자를 쓰지 않는다. 무작위 표본으로 트리를 키우고, 가지가 목표에
+                    닿은 뒤에도 경로를 계속 개선한다. 각각 공간의 어느 부분을 탐색하는지 비교해 보라.
                 </p>}
             />
             <SearchVsSampleLive/>
@@ -227,36 +222,45 @@ const GlobalPlanning = () => {
             <T
                 en={<>
                     <p>
-                        The pages build on each other, and the sidebar lists them in exactly this
-                        order. Graph search: <strong>BFS → Dijkstra → A*</strong> establishes costs
-                        and heuristics; <strong>JPS</strong> exploits grid symmetry for speed;
-                        any-angle methods (<strong>Theta* → Lazy Theta* → Visibility A* →
-                        Anya</strong>) remove the grid's 45° artifacts; incremental/anytime variants
-                        (<strong>D* Lite → ARA* → AD*</strong>) relax "plan once, perfectly"; and{" "}
-                        <strong>Hybrid A*</strong> adds vehicle kinematics. Sampling:{" "}
-                        <strong>PRM → PRM*</strong> builds roadmaps, <strong>RRT →
-                        RRT-Connect</strong> grows trees, <strong>RRT* → Informed RRT* →
-                        Fast-RRT</strong> makes them optimal, the batch family (<strong>FMT* →
-                        BIT* → ABIT* → AIT* → EIT* → FCIT*</strong>) sharpens the search, and the
-                        kinodynamic trio (<strong>SST → Kinodynamic RRT* → LQR-RRT*</strong>)
-                        plans for bodies with momentum.
+                        Later pages assume the earlier ones, and the sidebar follows the same order.
+                    </p>
+                    <p>
+                        In graph search, <strong>BFS → Dijkstra → A*</strong> introduces costs and
+                        heuristics. <strong>JPS</strong> uses grid symmetry to go faster. The any-angle
+                        methods (<strong>Theta* → Lazy Theta* → Visibility A* → Anya</strong>) remove
+                        the 45° turns that a grid imposes. The incremental and anytime variants
+                        (<strong>LPA* → D* Lite → ARA* → AD*</strong>) handle changing maps and limited
+                        planning time. <strong>Hybrid A*</strong> adds vehicle kinematics.
+                    </p>
+                    <p>
+                        In sampling, <strong>PRM → PRM*</strong> builds roadmaps and <strong>RRT →
+                        RRT-Connect</strong> grows trees. <strong>RRT* → Informed RRT* →
+                        Fast-RRT</strong> improves path quality and convergence. The batch family
+                        (<strong>FMT* → BIT* → ABIT* → AIT* → EIT* → FCIT*</strong>) processes samples
+                        in batches and orders the search over them. The kinodynamic planners
+                        (<strong>SST → Kinodynamic RRT* → LQR-RRT*</strong>) take the robot's dynamics
+                        into account.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        각 페이지는 앞 내용을 전제로 하고, 사이드바가 정확히 이 순서로 나열한다.
-                        graph search는 <strong>BFS → Dijkstra → A*</strong>로 비용과 heuristic을
-                        다지고, <strong>JPS</strong>가 격자 대칭성으로 속도를 얻고, any-angle
-                        계열(<strong>Theta* → Lazy Theta* → Visibility A* → Anya</strong>)이 격자
-                        특유의 45° 꺾임을 없애고, incremental·anytime 변형(<strong>D* Lite →
-                        ARA* → AD*</strong>)이 "한 번에 완벽하게"라는 가정을 풀고,{" "}
-                        <strong>Hybrid A*</strong>가 차량 기구학을 더한다. sampling은{" "}
-                        <strong>PRM → PRM*</strong>이 roadmap을 세우고, <strong>RRT →
-                        RRT-Connect</strong>가 트리를 키우고, <strong>RRT* → Informed RRT* →
-                        Fast-RRT</strong>가 최적으로 끌어올리고, batch 계열(<strong>FMT* → BIT* →
-                        ABIT* → AIT* → EIT* → FCIT*</strong>)이 탐색을 벼리고, kinodynamic
-                        삼형제(<strong>SST → Kinodynamic RRT* → LQR-RRT*</strong>)가 관성을 가진
-                        몸을 위해 계획한다.
+                        뒤 페이지는 앞 페이지의 내용을 전제로 하고, 사이드바도 같은 순서다.
+                    </p>
+                    <p>
+                        graph search에서는 <strong>BFS → Dijkstra → A*</strong>로 비용과 heuristic을
+                        익힌다. <strong>JPS</strong>는 격자의 대칭성을 이용해 속도를 높인다. any-angle
+                        계열(<strong>Theta* → Lazy Theta* → Visibility A* → Anya</strong>)은 격자
+                        때문에 생기는 45° 꺾임을 없앤다. incremental·anytime 계열(<strong>LPA* → D*
+                        Lite → ARA* → AD*</strong>)은 지도가 바뀌거나 계획 시간이 부족한 상황을
+                        다룬다. <strong>Hybrid A*</strong>는 차량 기구학을 더한다.
+                    </p>
+                    <p>
+                        sampling에서는 <strong>PRM → PRM*</strong>가 roadmap을 만들고, <strong>RRT →
+                        RRT-Connect</strong>가 트리를 키운다. <strong>RRT* → Informed RRT* →
+                        Fast-RRT</strong>는 경로 품질과 수렴 속도를 개선한다. batch
+                        계열(<strong>FMT* → BIT* → ABIT* → AIT* → EIT* → FCIT*</strong>)은 표본을
+                        묶음으로 뽑아 놓고 탐색 순서를 정한다. kinodynamic 계열(<strong>SST →
+                        Kinodynamic RRT* → LQR-RRT*</strong>)은 로봇의 동역학을 고려한다.
                     </p>
                 </>}
             />

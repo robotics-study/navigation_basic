@@ -11,11 +11,11 @@ namespace navigation::global_planning {
 // idea (a reverse search over the random geometric graph yields an adaptive
 // cost-to-go heuristic for a forward best-first search, with edges found in
 // collision fed back) by ALSO estimating validation effort — how expensive the
-// remaining path is to collision-check — so that among near-equal-cost candidates
-// the forward search prefers cheaper-to-validate ones, surfacing feasible
-// solutions sooner.
+// remaining path is to collision-check. The paper's forward search looks for a first
+// solution in order of least remaining effort and then uses the cost heuristics to
+// improve it.
 //
-// Faithful core implemented here: per batch, grow the RGG with informed samples
+// Simplified core implemented here: per batch, grow the RGG with informed samples
 // (Gammell et al. 2014), filter against a persistent set of edges found in
 // collision, run two independent single-criterion Dijkstra passes from the goal
 // (cost-to-go via distance, effort-to-go via a step_size discretization proxy),
@@ -23,7 +23,10 @@ namespace navigation::global_planning {
 // (g + h_hat, effort_g + e_hat) — cost primary, effort the tie-break.
 //
 // Documented simplifications vs. the paper: the reverse search is recomputed each
-// batch rather than repaired incrementally; the two heuristics come from two clean
+// batch rather than repaired incrementally; the forward search always orders by cost
+// and uses effort only to break ties, whereas the paper picks the least remaining
+// effort among edges that can meet a suboptimality bound (infinite until the first
+// solution); the two heuristics come from two clean
 // independent Dijkstra passes rather than a joint treatment; effort is the simple
 // distance/step_size proxy rather than a learned validator-cost model.
 class EitStarPlanner final : public core::SamplingPlanner {

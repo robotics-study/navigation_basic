@@ -148,9 +148,9 @@ const HOME_DESC: Record<Lang, string> = {
         "Theta*, JPS, Anya) and sampling-based planners (RRT, RRT*, PRM, Informed RRT*, BIT*), " +
         "with interactive step-by-step search visualizations and C++/Python implementations.",
     ko:
-        "로봇 navigation 알고리즘 학습 노트: graph search (Dijkstra, A*, D* Lite, Theta*, " +
-        "JPS, Anya)와 sampling 기반 planner (RRT, RRT*, PRM, Informed RRT*, BIT*). " +
-        "탐색 과정을 step-by-step으로 재생하는 인터랙티브 시각화와 C++/Python 구현.",
+        "로봇 navigation 알고리즘 학습 노트. Graph search(Dijkstra, A*, D* Lite, Theta*, " +
+        "JPS, Anya)와 sampling 기반 planner(RRT, RRT*, PRM, Informed RRT*, BIT*)를 " +
+        "단계별 탐색 시각화와 C++/Python 구현으로 다룬다.",
 }
 
 // 알고리즘 → 페이지 메타. 설명은 한 줄 소개(내용 요약) + 주요 절 제목으로 만든다.

@@ -10,8 +10,10 @@ import {informedSample} from "./informed_rrt_star";
 // r_n)로 간선 수를 묶는데, FCIT*는 반경을 버리고 누적된 모든 표본을 서로 잇는 완전
 // 연결 그래프를 탐색한다. 반경이 막던 먼 두 표본 사이 직행 간선을 허용해, 반경
 // 그래프가 놓치는 지름길을 A* 정렬로 잡는다. 대신 간선 수가 O(n^2)이라 배치 크기를
-// 작게 유지한다. AIT*처럼 goal로부터의 역방향 Dijkstra가 장애물 인지 heuristic을
-// 만들고, 전방 A*가 간선을 lazy 검증하며 무효 간선을 invalid_edges에 영구 누적한다.
+// 작게 유지한다. 원 논문은 BIT*를 확장하며 역방향 탐색 없이 미리 정한 admissible
+// 추정을 쓴다. 이 구현은 대신 AIT*처럼 goal로부터의 역방향 Dijkstra로 장애물 인지
+// heuristic을 만든다. 전방 A*는 간선을 lazy 검증하며 무효 간선을 invalid_edges에
+// 영구 누적한다.
 //
 // 표본은 두 RNG 스트림에서 나온다: 아직 해가 없으면 map RNG(space.sample())로 전
 // 공간을, 해가 생기면 planner RNG로 informed 타원 안을 뽑는다. informed_sample이 두

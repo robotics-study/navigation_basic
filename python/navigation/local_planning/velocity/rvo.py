@@ -3,7 +3,8 @@ DOI 10.1109/ROBOT.2008.4543489): identical to VO except each cone's apex is
 shifted from the obstacle's velocity toward the midpoint of both agents'
 velocities (`reciprocity`, 0.5 by default), so each side of a symmetric
 encounter absorbs half the avoidance effort instead of both assuming the
-other holds course -- the fix for VO's reciprocal-dance oscillation.
+other holds course -- the fix for VO's reciprocal-dance oscillation. Static
+obstacles do not avoid anyone, so their cones keep the plain VO apex.
 """
 
 from __future__ import annotations
@@ -53,5 +54,5 @@ class Rvo(VelocityObstaclePlanner):
             self._max_speed,
             self._speed_samples,
             self._angle_samples,
-            apex_of=lambda o: rvo_apex(v_self, o.velocity, reciprocity),
+            apex_of=lambda o: rvo_apex(v_self, o.velocity, reciprocity if o.reciprocates else 0.0),
         )

@@ -98,12 +98,12 @@ const StanleyScene = ({panel = 340}: {panel?: number}) => {
                                      onCommit={setWheelbase}/>
                     </div>
                     <ul className="text-xs text-muted text-left max-w-[28rem] list-none space-y-0.5">
-                        <li>{t("k_gain — crosstrack correction strength: higher snaps back onto the path faster, lower drifts back gently.",
-                            "k_gain은 crosstrack 보정 세기다. 올리면 경로로 더 빠르게 되돌아 붙고, 내리면 느슨하게 천천히 붙는다.")}</li>
-                        <li>{t("k_soft — softens the steering law at low speed so it does not spike as speed approaches zero.",
-                            "k_soft는 저속에서 조향 법칙을 완화해 속도가 0에 가까워질 때 조향이 튀지 않게 한다.")}</li>
-                        <li>{t("L — the virtual wheelbase used to turn steering angle into a turn rate: larger L turns more gently.",
-                            "L은 조향각을 회전율로 바꾸는 가상 축간거리다. L이 클수록 더 완만하게 돈다.")}</li>
+                        <li>{t("k_gain — strength of the crosstrack correction. Raise it and the robot returns to the path faster; lower it and it returns slowly.",
+                            "k_gain: crosstrack 보정의 세기. 올리면 경로로 더 빨리 돌아오고, 내리면 천천히 돌아온다.")}</li>
+                        <li>{t("k_soft — softens the steering law at low speed so that steering does not spike as speed approaches zero.",
+                            "k_soft: 저속에서 조향 법칙을 완화해, 속도가 0에 가까워져도 조향이 튀지 않게 한다.")}</li>
+                        <li>{t("L — virtual wheelbase used to convert the steering angle into a turn rate. A larger L turns more gently.",
+                            "L: 조향각을 회전율로 바꿀 때 쓰는 가상 축간거리. 클수록 더 완만하게 돈다.")}</li>
                     </ul>
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
                         {(["weak_gain", "strong_gain", "sharp_corner"] as const).map((id) => (
@@ -121,8 +121,8 @@ const StanleyScene = ({panel = 340}: {panel?: number}) => {
                         ))}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
-                        {t("weak k_gain drifts back to the path slowly · strong k_gain snaps back fast",
-                            "약한 k_gain은 경로로 천천히 되돌아 붙고, 강한 k_gain은 곧바로 되돌아 붙는다")}
+                        {t("weak k_gain returns to the path slowly · strong k_gain returns quickly",
+                            "k_gain이 약하면 경로로 천천히 돌아오고, 강하면 빨리 돌아온다")}
                     </div>
                 </div>
             }
@@ -134,8 +134,8 @@ const StanleySandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Stanley: from an offset start, a weak k_gain drifts back to the path slowly while a strong k_gain snaps back fast; the sharp-corner preset shows the heading and crosstrack terms steering through right angles together",
-            "라이브 Stanley. 오프셋 시작에서 약한 k_gain은 경로로 천천히 되돌아 붙고 강한 k_gain은 곧바로 붙는다. 급코너 프리셋은 heading 항과 crosstrack 항이 직각 코너를 함께 조향하는 모습을 보여준다",
+            "Live Stanley. Starting off the path, the robot returns slowly with a weak k_gain and quickly with a strong one. In the sharp-corner preset the heading and crosstrack terms together steer it through right angles",
+            "라이브 Stanley. 경로에서 벗어난 위치에서 출발하면, k_gain이 약할 때는 천천히, 강할 때는 빨리 경로로 돌아온다. 급코너 프리셋에서는 heading 항과 crosstrack 항이 함께 작용해 직각 코너를 돈다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<StanleyScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

@@ -82,8 +82,8 @@ const AnyaScene = ({panel = 340}: {panel?: number}) => {
                         </span>
                     </div>
                     <div className="text-xs text-muted text-center">
-                        {t("the red path bends exactly on grid corners",
-                            "빨간 경로는 정확히 격자 꼭짓점에서 꺾인다")}
+                        {t("the red path turns at grid corners",
+                            "빨간 경로는 격자 꼭짓점에서 꺾인다")}
                         {" · "}
                         {t("drag cells to draw walls · drag the endpoints",
                             "셀을 드래그해 벽을 그리고, 끝점을 끌어 보라")}
@@ -98,8 +98,8 @@ const AnyaSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Anya around a block: the red path hugs the block's corners — lattice points no cell centre can express — and undercuts the dashed Visibility A* path",
-            "블록을 도는 라이브 Anya. 빨간 경로가 블록 모서리(어떤 셀 중심도 표현 못 하는 격자점)를 스치며, 점선 Visibility A* 경로보다 짧다",
+            "Live Anya around a block. The red path turns at the block's corners, which are grid vertices and not cell centres, so it is shorter than the dashed Visibility A* path",
+            "블록을 돌아가는 라이브 Anya. 빨간 경로는 셀 중심이 아닌 블록 모서리(격자 꼭짓점)에서 꺾이므로 점선 Visibility A* 경로보다 짧다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<AnyaScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

@@ -88,8 +88,8 @@ const RegulationCurveFigure = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Both regulations are the same linear ramp shape — speed falls off to zero as radius or clearance shrinks toward zero, and reaches v_max once the radius clears r_min (curvature) or the clearance clears d_prox (proximity)",
-            "두 규제 모두 같은 선형 램프 모양이다. 회전 반경이나 장애물 거리가 0에 가까워질수록 속도도 0에 가까워지고, 반경이 r_min(곡률)을 넘거나 거리가 d_prox(근접)를 넘으면 v_max에 도달한다",
+            "Both regulations are linear ramps of the same shape. The speed cap falls to zero as the radius or the clearance goes to zero, and reaches v_max once the radius exceeds r_min (curvature) or the clearance exceeds d_prox (proximity)",
+            "두 규제 모두 같은 모양의 선형 램프다. 회전 반경이나 장애물과의 여유 거리가 0에 가까워지면 속도 상한도 0에 가까워지고, 반경이 r_min(곡률)을 넘거나 거리가 d_prox(근접)를 넘으면 v_max가 된다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(PANEL_W, PANEL_H)}/>}

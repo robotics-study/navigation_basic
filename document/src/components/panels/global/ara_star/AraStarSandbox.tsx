@@ -73,7 +73,7 @@ const AraScene = ({panel = 340}: {panel?: number}) => {
                         ))}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
-                        {t("total expanded — reuse", "총 확장 — 재사용")}{" "}
+                        {t("total expansions: ARA*", "총 확장: ARA*")}{" "}
                         <span className="font-semibold" style={{color: "var(--accent)"}}>{araExpanded}</span>
                         {" vs "}
                         {t("weighted A* from scratch each ε", "매번 weighted A* 재실행")}{" "}
@@ -89,8 +89,8 @@ const AraStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live ARA*: each ε iteration publishes a path (watch the red path shorten), and the per-iteration counters show later iterations costing almost nothing thanks to reuse",
-            "라이브 ARA*. ε 반복마다 경로가 발표되고(빨간 경로가 짧아지는 것을 보라), 반복별 카운터는 재사용 덕에 뒤 반복이 거의 공짜임을 보여 준다",
+            "Live ARA*. Each ε iteration produces a red path, and the counters show how many nodes each iteration expanded and what the path costs",
+            "라이브 ARA*. ε 반복마다 빨간 경로가 나오고, 카운터가 반복별 확장 수와 경로 비용을 보여 준다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<AraScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

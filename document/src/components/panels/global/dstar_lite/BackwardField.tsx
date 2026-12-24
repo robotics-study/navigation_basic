@@ -79,8 +79,8 @@ const Scene = () => {
                 </Layer>
             </Stage>
             <div className="text-xs text-muted text-center">
-                {t("drag the robot — the cost-to-goal field g stays valid wherever it moves",
-                    "로봇을 끌어 보라. goal 기준 비용장 g는 로봇이 어디로 가든 그대로 유효하다")}
+                {t("Drag the robot. The cost-to-goal field g stays valid wherever it moves",
+                    "로봇을 끌어 보라. goal까지의 비용장 g는 로봇이 어디로 가든 그대로 유효하다")}
             </div>
         </div>
     )
@@ -90,8 +90,8 @@ const BackwardField = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Why D* Lite searches backward: g measures cost-to-goal, so the moving robot never invalidates it — only newly discovered walls do",
-            "D* Lite가 backward로 탐색하는 이유. g는 goal 까지의 비용이라 로봇의 이동은 그것을 무효화하지 않는다. 무효화하는 것은 새로 발견된 벽뿐이다",
+            "Why D* Lite searches backward. g measures the cost to the goal, so the robot's motion does not invalidate it. Only newly discovered walls do",
+            "D* Lite가 backward로 탐색하는 이유. g는 goal까지의 비용이라 로봇이 움직여도 무효가 되지 않는다. 새로 발견된 벽만 g를 무효로 만든다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

@@ -25,7 +25,7 @@ VelocitySelection Rvo::select_velocity(const core::Point& v_pref,
   return select_sampled_velocity(
       v_pref, obstacles, pos, agent_radius_, neighbor_dist_, time_horizon_, max_speed_,
       speed_samples_, angle_samples_, [v_self, reciprocity](const DynamicObstacle& o) {
-        return rvo_apex(v_self, o.velocity, reciprocity);
+        return rvo_apex(v_self, o.velocity, o.reciprocates ? reciprocity : 0.0);
       });
 }
 

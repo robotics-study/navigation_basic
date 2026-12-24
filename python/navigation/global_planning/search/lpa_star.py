@@ -2,12 +2,12 @@
 
 Koenig & Likhachev (2001, "Incremental A*", NIPS 14 — the conference paper that
 introduced LPA*); journal version Koenig, Likhachev & Furcy (2004). The simple
-version of the journal paper, verbatim: g(s)/rhs(s) estimate the start distance of s
+version of the journal paper: g(s)/rhs(s) estimate the start distance of s
 (FORWARD search — D* Lite's backward twin), U holds exactly the locally-inconsistent
 vertices keyed by [min(g,rhs)+h(goal,s); min(g,rhs)], and a cost change re-seeds only
 the affected vertices' rhs. The heuristic reference is the FIXED goal, so keys stay
-comparable across replans — no k_m offset (that exists only because D* Lite's search
-root moves with the robot).
+comparable across replans — no k_m offset (D* Lite needs one because it measures its
+heuristic to the moving robot; its search root, the goal, stays fixed).
 
 The planner is stateful ACROSS plan() calls: round 0 seeds its model from the map's
 full ground truth (occupied_cells) and runs one full burst; each scenario revision
@@ -100,7 +100,7 @@ class LpaStar(GlobalPlanner[Cell, "DynamicGridSpace[Cell]"]):
     def _calc_key(self, s: Cell) -> _Key:
         # CalculateKey(u) = [min(g,rhs) + h(goal,u); min(g,rhs)]. No k_m term: the
         # heuristic's reference (the goal) never moves, so keys stay comparable
-        # across replans — the exact contrast with D* Lite's moving-root key.
+        # across replans — the exact contrast with D* Lite's robot-relative key.
         m = min(self._g_of(s), self._rhs_of(s))
         return (m + _octile(s, self._goal), m)
 
@@ -164,9 +164,10 @@ class LpaStar(GlobalPlanner[Cell, "DynamicGridSpace[Cell]"]):
                 rec.node_expanded(u, min(self._g_of(u), self._rhs_of(u)))
             knew = self._calc_key(u)
             if ktop < knew:
-                # Key-invariant (no k_m here): a popped key can only be stale from
-                # the pop itself. Re-inserting it is therefore dead code by proof —
-                # kept verbatim from the paper's pseudocode, and provably inert.
+                # This stale-key check is from D* Lite (Koenig & Likhachev 2002), whose
+                # moving heuristic reference makes stored keys go stale; LPA*'s own
+                # pseudocode has no such branch. It never runs here: the goal is fixed
+                # and every g/rhs change re-inserts the vertex under its current key.
                 self._queue_insert(u, knew)
             elif self._g_of(u) > self._rhs_of(u):
                 self._g[u] = self._rhs_of(u)  # over-consistent: accept it, relax successors
@@ -231,7 +232,7 @@ class LpaStar(GlobalPlanner[Cell, "DynamicGridSpace[Cell]"]):
             self._rhs[start] = 0.0
             self._queue_insert(start, self._calc_key(start))
         else:
-            # Fixed endpoints are the algorithm: re-rooting is D* Lite's job.
+            # LPA* assumes fixed endpoints; a moving start is D* Lite's problem.
             if start != self._start or goal != self._goal:
                 raise ValueError(
                     "LpaStar is fixed-start/fixed-goal; re-planning with a moved "

@@ -120,9 +120,10 @@ void LpaStarPlanner::compute_shortest_path() {
     if (recorder_) recorder_->node_expanded(u, std::min(get_g(u), get_rhs(u)));
     Key knew = calc_key(u);
     if (ktop < knew) {
-      // Key-invariant (no k_m here): a popped key can only be stale from the pop
-      // itself. Re-inserting it is therefore dead code by proof — kept verbatim
-      // from the paper's pseudocode, and provably inert.
+      // This stale-key check is from D* Lite (Koenig & Likhachev 2002), whose moving
+      // heuristic reference makes stored keys go stale; LPA*'s own pseudocode has no
+      // such branch. It never runs here: the goal is fixed and every g/rhs change
+      // re-inserts the vertex under its current key.
       queue_insert(u, knew);
     } else if (get_g(u) > get_rhs(u)) {
       g_[u] = get_rhs(u);  // over-consistent: accept it, relax successors
@@ -189,10 +190,10 @@ core::PlanResult<core::Cell> LpaStarPlanner::plan(DynamicGridSpace<Cell>& space,
     rhs_[start] = 0.0;
     queue_insert(start, calc_key(start));
   } else {
-    // Fixed endpoints are the algorithm: re-rooting is D* Lite's job.
+    // LPA* assumes fixed endpoints; a moving start is D* Lite's problem.
     if (!(start == start_) || !(goal == goal_)) {
       throw std::invalid_argument(
-          "LpaStarPlanner is fixed-start/fixed-goal; re-planning with a moved root is "
+          "LpaStarPlanner is fixed-start/fixed-goal; re-planning with a moved start is "
           "D* Lite, not LPA*");
     }
     if (recorder != nullptr) recorder_ = recorder;  // later rounds may carry a fresh recorder

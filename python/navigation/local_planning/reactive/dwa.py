@@ -119,10 +119,10 @@ class Dwa(ObstacleLocalPlanner):
         return cost, heading, clearance, velocity, admissible
 
     def _decelerate(self, v_a: float, omega_a: float, dt: float) -> tuple[float, float]:
-        # No admissible candidate survived this tick (e.g. boxed in on every
-        # side): brake at the kinematic limits rather than execute an
-        # unscored guess. Persistent triggering here is a local minimum, which
-        # the simulator's stall detector reports honestly as STALLED.
+        # No admissible candidate this tick: every velocity in the window hits
+        # something or cannot stop in time. Brake at the kinematic limits rather
+        # than execute an unscored guess. If this keeps happening the simulator
+        # ends the run as STALLED.
         v_cmd = max(0.0, v_a - self._accel * dt)
         sign = 1.0 if omega_a > 0.0 else (-1.0 if omega_a < 0.0 else 0.0)
         omega_cmd = omega_a - sign * min(abs(omega_a), self._accel_omega * dt)

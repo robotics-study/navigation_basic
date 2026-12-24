@@ -196,7 +196,7 @@ std::vector<DynamicObstacle> static_obstacles(core::ObstacleQuery& space, const 
                                               double sensor_radius, double obstacle_radius) {
   std::vector<DynamicObstacle> out;
   for (const core::Point& p : space.occupied_within(center, sensor_radius)) {
-    out.push_back(DynamicObstacle{p, core::Point{0.0, 0.0}, obstacle_radius});
+    out.push_back(DynamicObstacle{p, core::Point{0.0, 0.0}, obstacle_radius, false});
   }
   return out;
 }
@@ -248,7 +248,8 @@ VelocitySelection select_sampled_velocity(
 }
 
 HalfPlane orca_half_plane(const core::Point& rel_pos, const core::Point& rel_vel,
-                         const core::Point& v_self, double combined_radius, double tau, double dt) {
+                         const core::Point& v_self, double combined_radius, double tau, double dt,
+                         double responsibility) {
   double px = rel_pos.x, py = rel_pos.y;
   double vx = rel_vel.x, vy = rel_vel.y;
   double dist_sq = px * px + py * py;
@@ -302,7 +303,7 @@ HalfPlane orca_half_plane(const core::Point& rel_pos, const core::Point& rel_vel
     normal = core::Point{unit_wx, unit_wy};
     u = core::Point{(r * inv_dt - w_len) * unit_wx, (r * inv_dt - w_len) * unit_wy};
   }
-  core::Point point{v_self.x + 0.5 * u.x, v_self.y + 0.5 * u.y};
+  core::Point point{v_self.x + responsibility * u.x, v_self.y + responsibility * u.y};
   return {point, normal};
 }
 

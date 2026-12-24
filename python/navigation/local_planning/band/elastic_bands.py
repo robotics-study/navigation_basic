@@ -100,8 +100,8 @@ class ElasticBandsPlanner(ObstacleLocalPlanner):
             cx, cy = centers[i]
 
             # Internal contraction: pulls bubble i toward both neighbors (keeps
-            # the band taut). Tangential component kept -- it is what equalizes
-            # bubble spacing along the band.
+            # the band taut). Both pulls have unit length, so the force
+            # responds to bends in the band, not to uneven bubble spacing.
             fcx = fcy = 0.0
             for j in (i - 1, i + 1):
                 nx, ny = centers[j]
@@ -132,10 +132,10 @@ class ElasticBandsPlanner(ObstacleLocalPlanner):
             frx *= self._k_repulsion
             fry *= self._k_repulsion
 
-            # Tangent-component removal applies to the repulsive force only
-            # (Quinlan & Khatib 1993): its tangential part would slide bubbles
-            # along the band and bunch them together, whereas the contraction
-            # force's tangential part is exactly what equalizes spacing above.
+            # The tangential part of the repulsion would slide bubbles along the
+            # band and bunch them together, so it is removed. Quinlan & Khatib
+            # 1993 remove it from the total force; the contraction force here is
+            # left as it is.
             tx = centers[i + 1][0] - centers[i - 1][0]
             ty = centers[i + 1][1] - centers[i - 1][1]
             t_sq = tx * tx + ty * ty

@@ -129,6 +129,9 @@ export function runVfh(opts: VfhOptions): TraceEvent[] {
 
     const candidateDirection = (valley: Valley, kTarget: number, goalDir: number): number => {
         const [start, end, width] = valley
+        // 모든 sector가 열려 있으면 valley에 경계가 없다. start/end는 원형 배열을 자른
+        // 위치일 뿐이다.
+        if (width === n) return goalDir
         // wide-valley 임계값의 절반이 target bearing을 "goal 직진 신뢰"로 받아들이기
         // 위한 최소 border standoff도 겸한다 — 막힌 이웃 바로 옆 target sector는
         // 로봇의 다음 위치 갱신 한 번으로 valley 밖으로 밀려날 수 있어(장애물 경계는

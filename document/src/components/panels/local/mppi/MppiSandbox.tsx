@@ -89,22 +89,22 @@ const MppiScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "K — how many control sequences are sampled each tick; more samples cover the space better but cost more",
+                            "K — number of control sequences sampled each tick. More samples cover the space better but cost more",
                             "K: 매 tick 뽑는 제어열 표본 수. 많을수록 공간을 잘 덮지만 계산이 늘어난다",
                         )}</span>
                         <span>{t(
-                            "λ — softmax temperature; small λ concentrates weight on the cheapest sample, large λ averages them uniformly",
+                            "λ — softmax temperature. Small λ concentrates weight on the cheapest sample, large λ averages the samples uniformly",
                             "λ: softmax 온도. 작으면 최소비용 표본에 가중치가 몰리고, 크면 표본을 균일하게 평균한다",
                         )}</span>
                         <span>{t(
-                            "σ_v — spread of the velocity noise; wider explores more but the average gets noisier",
-                            "σ_v: 속도 노이즈의 퍼짐. 넓으면 더 탐색하지만 평균이 거칠어진다",
+                            "σ_v — spread of the velocity noise. A wider spread explores more but makes the average noisier",
+                            "σ_v: 속도 노이즈의 표준편차. 크면 더 넓게 탐색하지만 평균이 거칠어진다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
-                            "faint arcs = the K sampled rollouts this tick · blue chain = the softmax weighted-average sequence that is actually executed (first control only) · gray trail = where the robot went",
-                            "옅은 원호 = 이번 tick의 K개 표본 rollout · 파란 사슬 = 실제로 실행되는 softmax 가중 평균 제어열(첫 제어만) · 회색 trail = 로봇이 지나간 자취",
+                            "faint arcs = the K rollouts sampled this tick · blue chain = the sequence after the softmax-weighted update; only its first control is executed · gray trail = where the robot went",
+                            "옅은 원호 = 이번 tick의 표본 rollout K개 · 파란 사슬 = softmax 가중 평균으로 갱신한 제어열, 첫 제어만 실행한다 · 회색 trail = 로봇이 지나간 자취",
                         )}
                     </div>
                 </div>
@@ -117,8 +117,8 @@ const MppiSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live MPPI: the faint fan is the K rollouts sampled this tick, the blue chain is their softmax weighted average — the sequence actually executed. Raise λ toward uniform weighting and watch it drift, or drop it and watch it chase one sample",
-            "라이브 MPPI. 옅은 부채꼴은 이번 tick 뽑은 K개 rollout이고, 파란 사슬은 그것의 softmax 가중 평균, 즉 실제로 실행되는 제어열이다. λ를 올려 균일 가중으로 가면 표류하고, 내리면 한 표본을 쫓는 모습을 볼 수 있다",
+            "Live MPPI. The faint fan is the K rollouts sampled this tick, and the blue chain is the control sequence updated by their softmax-weighted average. A large λ weights the samples almost uniformly, and a small λ follows a single sample",
+            "라이브 MPPI. 옅은 부채꼴은 이번 tick에 뽑은 K개 rollout이고, 파란 사슬은 그 softmax 가중 평균으로 갱신한 제어열이다. λ가 크면 표본을 거의 균일하게 평균하고, 작으면 표본 하나를 따른다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<MppiScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

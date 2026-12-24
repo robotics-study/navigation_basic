@@ -16,7 +16,7 @@ const data: ICategoryIntro[] = [
         key: "search",
         contents: lazy(() => import("./GraphSearch")),
         sections: [
-            {en: "What Graph Search Is", ko: "Graph Search 란"},
+            {en: "What Graph Search Is", ko: "Graph Search란"},
             {en: "The Search Model", ko: "탐색 모델"},
             {en: "Guarantees", ko: "보장"},
             {en: "A Map of the Algorithms", ko: "알고리즘 지도"},
@@ -26,7 +26,7 @@ const data: ICategoryIntro[] = [
         key: "sampling",
         contents: lazy(() => import("./Sampling")),
         sections: [
-            {en: "Why Sample", ko: "왜 sampling 인가"},
+            {en: "Why Sample", ko: "왜 sampling인가"},
             {en: "The Building Blocks", ko: "구성 요소"},
             {en: "Trees and Roadmaps", ko: "Tree와 Roadmap"},
             {en: "Guarantees", ko: "보장"},

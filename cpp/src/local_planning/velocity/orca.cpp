@@ -18,7 +18,8 @@ std::vector<HalfPlane> Orca::half_planes_for(const std::vector<DynamicObstacle>&
     core::Point rel_pos{o.position.x - pos.x, o.position.y - pos.y};
     if (std::hypot(rel_pos.x, rel_pos.y) >= neighbor_dist_ + o.radius) continue;
     core::Point rel_vel{v_self.x - o.velocity.x, v_self.y - o.velocity.y};
-    planes.push_back(orca_half_plane(rel_pos, rel_vel, v_self, agent_radius_ + o.radius, tau, dt));
+    planes.push_back(orca_half_plane(rel_pos, rel_vel, v_self, agent_radius_ + o.radius, tau, dt,
+                                     o.reciprocates ? 0.5 : 1.0));
   }
   return planes;
 }

@@ -79,7 +79,7 @@ const BitStarScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label={t("batches", "배치")} value={numBatches} min={1} max={8} step={1} onCommit={setNumBatches}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("resample", "다시 추첨")}
+                            {t("resample", "다시 뽑기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -120,8 +120,8 @@ const BitStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live BIT* through a pillar field: raise the batch count and the informed ellipse tightens the incumbent toward the taut corner path, while Informed RRT* on the same sample budget has often not found a path yet — the edge queue reaches the goal with far fewer samples",
-            "기둥밭을 꿰는 라이브 BIT*. 배치 수를 늘리면 informed 타원이 현직 해를 모서리에 밀착한 팽팽한 경로로 조여 가는데, 같은 표본 예산의 Informed RRT*는 아직 경로를 못 찾은 경우가 많다. 간선 큐가 훨씬 적은 표본으로 목표에 닿는다",
+            "BIT* through a pillar field. With more batches the path shortens until it hugs the pillar corners. Informed RRT* with the same sample budget has often not found a path yet, because BIT*'s edge queue reaches the goal with far fewer samples",
+            "기둥 사이를 지나는 BIT*. 배치 수를 늘리면 경로가 기둥 모서리에 붙을 만큼 짧아진다. 같은 표본 예산의 Informed RRT*는 아직 경로를 못 찾은 경우가 많다. BIT*는 간선 큐 덕분에 훨씬 적은 표본으로 목표에 닿는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<BitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

@@ -68,12 +68,12 @@ core::PlanResult<Point> EitStarPlanner::plan(SamplingSpace<Point>& space, const 
   const int start_idx = 0, goal_idx = 1;
   std::set<Edge> invalid_edges;
   double c_best = kInf;
+  // Incumbent (cost, effort) and its path. The path is stored because the shrinking
+  // RGG radius can drop an edge it uses, so a later batch's tree may only reach a
+  // worse one.
+  std::pair<double, double> best{kInf, kInf};
+  std::vector<Point> best_path;
   int expanded = 0;
-  // Forward-search cost/parent from the final batch — the incumbent is read off
-  // these once batches are exhausted (batch-recomputed reverse/forward search, per
-  // the documented simplification of the AIT*/EIT* lineage).
-  std::vector<double> g{kInf, kInf};
-  std::vector<int> parent{-1, -1};
 
   // Number of step_size-sized sub-segments a discretized validator would check on
   // edge (a,b): a capability-free proxy for collision-check cost (Strub & Gammell 2022).
@@ -125,15 +125,16 @@ core::PlanResult<Point> EitStarPlanner::plan(SamplingSpace<Point>& space, const 
     std::vector<double> e_hat = dijkstra_from(goal_idx, adjacency, eff_w);
 
     // --- forward search: lazy-deletion best-first over (cost, effort) ----------
-    g.assign(static_cast<size_t>(n), kInf);
+    std::vector<double> g(static_cast<size_t>(n), kInf);
     std::vector<double> effort_g(static_cast<size_t>(n), kInf);
-    parent.assign(static_cast<size_t>(n), -1);
+    std::vector<int> parent(static_cast<size_t>(n), -1);
     std::vector<char> closed(static_cast<size_t>(n), 0);
     g[static_cast<size_t>(start_idx)] = 0.0;
     effort_g[static_cast<size_t>(start_idx)] = 0.0;
     // Key (g + h_hat, effort_g + e_hat, idx): std::tuple compares lexicographically,
-    // so cost is primary and effort the tie-break exactly as the paper intends; idx
-    // makes the order deterministic.
+    // so cost is primary and effort the tie-break; idx makes the order deterministic.
+    // The paper instead orders by least remaining effort until a first solution is
+    // found (Strub & Gammell 2022).
     using FEntry = std::tuple<double, double, int>;
     std::priority_queue<FEntry, std::vector<FEntry>, std::greater<FEntry>> heap;
     heap.emplace(h_hat[static_cast<size_t>(start_idx)], e_hat[static_cast<size_t>(start_idx)],
@@ -184,21 +185,26 @@ core::PlanResult<Point> EitStarPlanner::plan(SamplingSpace<Point>& space, const 
         }
       }
     }
+
+    // Compared once the batch is done, so equal-cost improvements in effort count.
+    std::pair<double, double> found{g[static_cast<size_t>(goal_idx)],
+                                    effort_g[static_cast<size_t>(goal_idx)]};
+    if (found < best) {
+      best = found;
+      best_path = reconstruct(parent);
+    }
   }
 
-  // --- extract incumbent from the final batch's forward tree -----------------
-  bool success = g[static_cast<size_t>(goal_idx)] < kInf;
-  std::vector<Point> path;
-  if (success) path = reconstruct(parent);
-  double cost = success ? path_length(space, path) : 0.0;
-  if (success && recorder) recorder->path_found(path);
+  bool success = best.first < kInf;
+  double cost = success ? path_length(space, best_path) : 0.0;
+  if (success && recorder) recorder->path_found(best_path);
 
   double rt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   int n = static_cast<int>(points.size());
   emit_finished_batch(recorder, success, cost, expanded, n, n, rt);
   core::PlanResult<Point> result;
   result.success = success;
-  result.path = std::move(path);
+  result.path = std::move(best_path);
   result.cost = cost;
   result.stats = {expanded, n, expanded, n};
   return result;

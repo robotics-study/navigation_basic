@@ -86,7 +86,7 @@ const RrtStarScene = ({panel = 340}: {panel?: number}) => {
                         </button>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("regrow", "다시 성장")}
+                            {t("regrow", "다시 키우기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -118,8 +118,8 @@ const RrtStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live RRT* around a single block: raise the iteration budget and the red path pulls taut toward the bound while the dashed RRT path stays frozen at its first jagged answer",
-            "블록 하나를 도는 라이브 RRT*. 반복 예산을 올리면 빨간 경로가 하한 쪽으로 팽팽해지는데, 점선 RRT 경로는 처음의 삐죽한 답에서 얼어붙어 있다",
+            "RRT* around a single block. As the iteration budget grows, the red path approaches the bound, while the dashed RRT path stays at its first jagged answer",
+            "블록 하나를 도는 RRT*. 반복 예산을 올리면 빨간 경로는 하한에 가까워지고, 점선 RRT 경로는 처음 찾은 삐죽삐죽한 경로 그대로 남는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<RrtStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

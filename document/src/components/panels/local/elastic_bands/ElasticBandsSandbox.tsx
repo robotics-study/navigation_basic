@@ -159,18 +159,18 @@ const ElasticBandsScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "k_repulsion — how hard bubbles are shoved off obstacles; raise it and the band bows farther from walls",
-                            "k_repulsion: bubble를 장애물에서 밀어내는 힘. 올리면 밴드가 벽에서 더 멀리 부푼다",
+                            "k_repulsion: how hard obstacles push the bubbles away. Raise it and the band bends farther from walls",
+                            "k_repulsion: bubble을 장애물에서 밀어내는 힘의 세기. 올리면 밴드가 벽에서 더 멀리 휜다",
                         )}</span>
                         <span>{t(
-                            "rho_influence — reach of that push; widen it and farther walls already bend the band",
-                            "rho_influence: 반발이 미치는 거리. 넓히면 더 먼 벽에도 밴드가 미리 휜다",
+                            "rho_influence: how far that push reaches. Increase it and more distant walls also bend the band",
+                            "rho_influence: 반발력이 미치는 거리. 늘리면 더 먼 벽에도 밴드가 반응해 휜다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
-                            "draw a wall across the band mid-flight and watch it deform live, or erase it to see the band recover",
-                            "재생 중에 밴드 위로 벽을 그려 실시간으로 밀려나는 모습을 보거나, 지워서 밴드가 회복되는 모습을 보라",
+                            "Draw a wall across the band during replay to see it deform, then erase the wall to see it recover",
+                            "재생 중에 밴드 위로 벽을 그리면 밴드가 밀려나고, 벽을 지우면 다시 회복한다",
                         )}
                     </div>
                 </div>
@@ -183,8 +183,8 @@ const ElasticBandsSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Elastic Bands: the translucent chain of bubbles is the band deforming this tick — raise k_repulsion to push it farther from obstacles, or paint a wall across it mid-replay to watch it shove the band aside in real time",
-            "라이브 Elastic Bands. 반투명 bubble 사슬이 이번 tick 변형된 밴드다. k_repulsion을 올리면 장애물에서 더 멀리 밀려나고, 재생 도중 밴드 위에 벽을 그리면 실시간으로 밀려나는 모습을 볼 수 있다",
+            "Elastic Bands running live. The translucent chain of bubbles is the band after this tick's deformation. Raise k_repulsion to push it farther from obstacles, or paint a wall across it during replay to see the band move aside",
+            "Elastic Bands 실시간 실행. 반투명한 bubble 사슬이 이번 tick에 변형된 밴드다. k_repulsion을 올리면 장애물에서 더 멀리 밀려나고, 재생 도중 밴드 위에 벽을 그리면 밴드가 옆으로 비켜난다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<ElasticBandsScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

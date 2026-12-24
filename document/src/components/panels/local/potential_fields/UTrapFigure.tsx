@@ -69,8 +69,8 @@ const UTrapFigure = ({scale = 1}: {scale?: number}) => {
             </Stage>
             <div className="text-xs text-muted text-center" style={{maxWidth: W * scale}}>
                 {t(
-                    "front wall repulsion cancels the goal's pull while the side walls' lateral push cancels itself by symmetry — the robot stops on the axis, short of the goal",
-                    "정면 벽의 반발이 목표로의 인력과 상쇄되고, 좌우 벽의 옆 성분은 대칭이라 스스로 상쇄된다. 로봇은 축 위, 목표에 못 미친 지점에서 멈춘다",
+                    "repulsion from the front wall cancels the goal's pull, and the lateral pushes from the two sides cancel each other by symmetry. The robot stops on the axis, short of the goal",
+                    "정면 벽의 반발이 목표로 당기는 인력과 상쇄되고, 양옆에서 미는 힘은 대칭이라 서로 상쇄된다. 로봇은 축 위, 목표에 못 미친 지점에서 멈춘다",
                 )}
             </div>
         </div>
@@ -81,8 +81,8 @@ const UTrapEquilibrium = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The U-trap on the algorithm's own axis of symmetry: lateral repulsion cancels by mirror symmetry, and where the remaining front-wall repulsion exactly balances the goal's pull, the resultant force is zero",
-            "알고리즘 자신의 대칭축 위 U-trap. 좌우 반발은 거울 대칭으로 상쇄되고, 남은 정면 벽 반발이 목표 인력과 정확히 맞서는 지점에서 합력이 0이 된다",
+            "The U-trap seen along its axis of symmetry. Lateral repulsion cancels by symmetry, and the resultant force is zero where the front-wall repulsion balances the goal's pull",
+            "대칭축을 따라 본 U-trap. 좌우 반발은 대칭으로 상쇄되고, 정면 벽의 반발이 목표 인력과 같아지는 지점에서 합력이 0이 된다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<UTrapFigure scale={modalScale(W, H)}/>}

@@ -66,7 +66,9 @@ bool cell_free(const std::unordered_set<Cell>& free, int cx, int cy) {
 }
 
 bool is_corner(const std::unordered_set<Cell>& free, int x, int y) {
-  // Convex/reflex obstacle corner iff its four incident cells mix free and blocked.
+  // Candidate turning point: a grid vertex whose four incident cells mix free and
+  // blocked. This covers every obstacle corner but also points along a flat wall;
+  // those only add roots and do not affect optimality.
   const std::array<std::pair<int, int>, 4> cells{{{x - 1, y - 1}, {x, y - 1},
                                                   {x - 1, y}, {x, y}}};
   int blocked = 0;

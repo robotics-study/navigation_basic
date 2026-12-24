@@ -27,137 +27,121 @@ const Rvo = () => {
         <>
             <T
                 en={<p>
-                    VO's cone puts its apex at the obstacle's own velocity, extrapolated forward
-                    unchanged — a fine model for a wall, and a fiction for another VO-driven agent
-                    that is, at that very instant, avoiding <em>this</em> robot right back. Two such
-                    agents on a symmetric head-on course fall into a swerve-then-relapse loop
-                    forever, because neither cone ever accounts for the fact that the other's
-                    velocity was itself a reaction. Jur van den Berg, Ming Lin and Dinesh Manocha's
-                    2008 Reciprocal Velocity Obstacle keeps every piece of VO's geometry — the same
-                    truncated cone, the same candidate scan — and changes exactly one thing: where
-                    the apex sits.
+                    VO places the apex of its cone at the obstacle's velocity and assumes that velocity stays
+                    constant. This works for a wall. It does not work for another VO-driven agent that is
+                    avoiding <em>this</em> robot at the same time. On a symmetric head-on course, two such agents
+                    keep swerving and returning, because neither cone accounts for the fact that the other's
+                    velocity was itself a reaction. The Reciprocal Velocity Obstacle (RVO), published by Jur van
+                    den Berg, Ming Lin and Dinesh Manocha in 2008, keeps VO's truncated cone and candidate scan
+                    and changes only the position of the apex.
                 </p>}
                 ko={<p>
-                    VO의 원뿔은 apex를 obstacle 자신의 속도, 즉 바뀌지 않고 앞으로 그대로 외삽한
-                    값에 둔다. 벽에는 좋은 모델이지만, 바로 그 순간에 <em>이</em> 로봇을 마찬가지로
-                    피하고 있는 다른 VO 기반 agent에는 허구다. 그런 agent 둘을 대칭적인 정면
-                    마주침 코스에 두면 회피와 재발을 영원히 반복하는 고리에 빠지는데, 어느 쪽
-                    원뿔도 상대의 속도 자체가 반응이었다는 사실을 반영하지 못하기 때문이다.
-                    Jur van den Berg, Ming Lin, Dinesh Manocha의 2008년 Reciprocal Velocity
-                    Obstacle(RVO)은 VO의 기하는 전부 그대로 둔다. 같은 truncated cone, 같은 후보
-                    스캔이다. 딱 한 가지, apex의 위치만 바꾼다.
+                    VO는 원뿔의 apex를 obstacle의 속도에 두고, 그 속도가 변하지 않는다고 가정한다. 벽에는 잘 맞는
+                    가정이다. 하지만 상대가 동시에 <em>이</em> 로봇을 피하고 있는 VO agent라면 맞지 않는다. 이런
+                    agent 둘이 대칭인 정면 코스에서 만나면 피했다가 돌아오기를 반복한다. 상대의 속도가 자신에 대한
+                    반응이었다는 사실을 어느 쪽 원뿔도 반영하지 못하기 때문이다. Jur van den Berg, Ming Lin,
+                    Dinesh Manocha가 2008년에 발표한 Reciprocal Velocity Obstacle(RVO)은 VO의 truncated cone과
+                    후보 스캔을 그대로 쓰고 apex의 위치만 바꾼다.
                 </p>}
             />
 
             <h2>{t("Splitting the Avoidance in Half", "회피 책임을 절반씩 나눈다")}</h2>
             <T
                 en={<p>
-                    Instead of anchoring the cone at the obstacle's velocity alone, RVO shifts the
-                    apex toward the midpoint of both agents' current velocities:
+                    RVO does not place the apex at the obstacle's velocity alone. It shifts the apex toward this
+                    robot's own velocity, to the midpoint of the two in the standard case:
                 </p>}
                 ko={<p>
-                    원뿔을 obstacle의 속도 하나에만 고정하는 대신, RVO는 apex를 두 agent 현재
-                    속도의 중점 쪽으로 옮긴다:
+                    RVO는 apex를 obstacle의 속도에 두지 않고 자기 속도 쪽으로 옮긴다. 기본 설정에서는 두 속도의
+                    중점에 놓인다:
                 </p>}
             />
             <BlockMath math="\text{apex} = (1 - \rho)\, v_{\text{other}} + \rho\, v_{\text{self}}"/>
             <T
                 en={<Terms items={[
-                    ["\\text{apex}", "the RVO cone's apex — everything else about the cone (axis, half-angle, truncation) is unchanged from VO"],
-                    ["v_{\\text{other}}", "the neighboring agent's (or static obstacle's) current velocity — VO's own apex, recovered at \\rho = 0"],
-                    ["v_{\\text{self}}", "this robot's own current velocity, projected from its heading and speed — new to RVO"],
-                    ["\\rho", <>reciprocity — new to RVO. 0 recovers plain VO exactly (apex = <InlineMath math="v_{\\text{other}}"/>);
-                        1 collapses the apex onto <InlineMath math="v_{\\text{self}}"/>; van den Berg et al.'s original formulation
-                        fixes it at 0.5, splitting the avoidance burden evenly</>],
+                    ["\\text{apex}", "the apex of the RVO cone. The axis, half-angle, and truncation are the same as in VO"],
+                    ["v_{\\text{other}}", <>current velocity of the neighboring agent or static obstacle. This is VO's apex,
+                        recovered at <InlineMath math="\rho = 0"/></>],
+                    ["v_{\\text{self}}", "this robot's current velocity, computed from its heading and speed (new in RVO)"],
+                    ["\\rho", <>reciprocity (new in RVO). At 0 the apex is <InlineMath math="v_{\text{other}}"/>, which is
+                        plain VO. At 1 the apex is <InlineMath math="v_{\text{self}}"/>, so the robot sees no need to
+                        change its current velocity. The basic formulation of van den Berg et al. corresponds to 0.5,
+                        which splits the avoidance evenly</>],
                 ]}/>}
                 ko={<Terms items={[
-                    ["\\text{apex}", "RVO 원뿔의 apex. 원뿔의 다른 모든 것(축, 반각, truncation)은 VO에서 바뀌지 않는다"],
-                    ["v_{\\text{other}}", "이웃 agent(또는 정적 obstacle)의 현재 속도. \\rho = 0에서 VO 자신의 apex가 그대로 복원된다"],
-                    ["v_{\\text{self}}", "이 로봇 자신의 현재 속도. heading과 속력에서 사영한 값. RVO에서 새로 추가된 항"],
-                    ["\\rho", <>reciprocity. RVO에서 새로 추가된 항. 0이면 정확히 순수 VO(apex ={" "}
-                        <InlineMath math="v_{\\text{other}}"/>)가 복원되고, 1이면 apex가{" "}
-                        <InlineMath math="v_{\\text{self}}"/>에 붕괴한다. van den Berg 등의 원 논문은
-                        0.5로 고정해 회피 부담을 절반씩 나눈다</>],
+                    ["\\text{apex}", "RVO 원뿔의 apex. 축, 반각, truncation은 VO와 같다"],
+                    ["v_{\\text{other}}", <>이웃 agent 또는 정적 obstacle의 현재 속도. VO의 apex이며{" "}
+                        <InlineMath math="\rho = 0"/>일 때의 apex와 같다</>],
+                    ["v_{\\text{self}}", "이 로봇의 현재 속도. heading과 속력으로 계산한다 (RVO에서 새로 추가된 항)"],
+                    ["\\rho", <>reciprocity (RVO에서 새로 추가된 항). 0이면 apex가{" "}
+                        <InlineMath math="v_{\text{other}}"/>가 되어 VO와 같다. 1이면 apex가{" "}
+                        <InlineMath math="v_{\text{self}}"/>가 되어 로봇은 현재 속도를 바꿀 필요가 없다고 본다. van den
+                        Berg 등의 기본 정식화는 0.5에 해당하며 회피를 절반씩 나눈다</>],
                 ]}/>}
             />
             <T
                 en={<p>
-                    At <InlineMath math="\rho = 0.5"/> the apex sits at the average of both
-                    velocities rather than at either one alone — each agent's cone now already
-                    reflects that <em>it too</em> is expected to move, not just the other side.
-                    That single shift is enough to turn a mutual fiction into a mutual acknowledgment,
-                    and it is the entire difference between this page and the last: same cone
-                    shape, same candidate scan, same cost function — only the anchor point changes.
+                    At <InlineMath math="\rho = 0.5"/> the apex is the average of the two velocities. Each
+                    agent's cone then reflects that it will do part of the avoiding <em>itself</em> and that the
+                    other agent will do the rest. The cone shape, candidate scan, and cost function are the same
+                    as in VO.
                 </p>}
                 ko={<p>
-                    <InlineMath math="\rho = 0.5"/>에서 apex는 둘 중 하나가 아니라 두 속도의
-                    평균에 놓인다. 이제 각 agent의 원뿔은 상대만이 아니라 <em>자기 자신도</em>{" "}
-                    움직일 것으로 기대된다는 사실을 이미 반영하고 있다. 그 한 번의 이동만으로
-                    상호 허구가 상호 인정으로 바뀐다. 그리고 이것이 이 페이지와 앞 페이지의
-                    전부다. 같은 원뿔 모양, 같은 후보 스캔, 같은 비용 함수. 오직 anchor
-                    지점만 바뀐다.
+                    <InlineMath math="\rho = 0.5"/>이면 apex는 두 속도의 평균에 놓인다. 이때 각 agent의 원뿔에는{" "}
+                    <em>자신이</em> 회피의 일부를 맡고 나머지는 상대가 맡는다는 전제가 들어간다. 원뿔의 모양, 후보
+                    스캔, 비용 함수는 VO와 같다.
                 </p>}
             />
 
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
-                    <li><strong>Identical cost to VO: <InlineMath math="O(m \cdot n_s)"/>.</strong>{" "}
-                        Shifting the apex is <InlineMath math="O(1)"/> extra work per obstacle; the
-                        candidate grid, scan, and penalty cost are untouched.</li>
+                    <li><strong>Same cost as VO: <InlineMath math="O(m \cdot n_s)"/>.</strong>{" "}
+                        Shifting the apex adds <InlineMath math="O(1)"/> work per obstacle.</li>
                     <li><strong><InlineMath math="v_{\text{self}}"/> is a nonholonomic
-                        approximation.</strong> This implementation reads it off the robot's current
-                        forward speed and heading (<InlineMath math="v\cos\theta,\ v\sin\theta"/>),
-                        not a freely-chosen 2D velocity — a differential-drive robot cannot actually
-                        hold an arbitrary lateral velocity, so the midpoint apex is itself only an
-                        approximation of what the original (holonomic-agent) paper assumes.</li>
-                    <li><strong>Fixes the two-body symmetric case cleanly.</strong> The proof below
-                        shows the head-on oscillation from VO's page has no analog here at{" "}
-                        <InlineMath math="\rho=0.5"/>: the apex sits at a point that does not itself
-                        shift depending on which of the two mirrored evasive velocities either agent
-                        happens to be running.</li>
-                    <li><strong>Still heuristic beyond two agents.</strong> The reciprocal-apex
-                        argument is built and verified for exactly one other agent at a time; nothing
-                        in the rule coordinates <em>which</em> way several agents should split around
-                        each other when more than one cone binds at once — see the next section.</li>
-                    <li><strong>No stronger guarantee than VO's.</strong> RVO is still a finite
-                        sampled grid scored by distance-to-preferred plus a penalty — no formal
-                        completeness or collision-free proof, just a fix to one specific failure
-                        mode.</li>
+                        approximation.</strong> The original paper assumes holonomic agents that can take any 2D
+                        velocity. A differential-drive robot cannot move sideways, so this implementation computes
+                        its velocity from forward speed and heading,{" "}
+                        <InlineMath math="(v\cos\theta,\ v\sin\theta)"/>.</li>
+                    <li><strong>Removes the oscillation in the symmetric two-agent case.</strong> The proof below
+                        shows that at <InlineMath math="\rho=0.5"/> the apex stays at the same point whichever pair
+                        of symmetric velocities the two agents take, so the head-on oscillation of VO does not
+                        occur.</li>
+                    <li><strong>Still heuristic beyond two agents.</strong> The argument for the reciprocal apex
+                        considers one other agent at a time. When several cones are active at once, nothing in the
+                        rule coordinates <em>which</em> way the agents should pass each other. See The Crowded
+                        Deadlock below.</li>
+                    <li><strong>No general guarantee.</strong> The original paper proves collision-free and
+                        oscillation-free motion for two agents that choose to pass on the same side. This does not
+                        extend to many agents or to a search over a finite velocity grid, and there is no
+                        completeness guarantee.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>VO와 동일한 비용 <InlineMath math="O(m \cdot n_s)"/>.</strong>{" "}
-                        apex를 옮기는 건 obstacle당 <InlineMath math="O(1)"/> 추가 작업뿐이고,
-                        후보 격자·스캔·페널티 비용은 그대로다.</li>
+                    <li><strong>VO와 같은 비용 <InlineMath math="O(m \cdot n_s)"/>.</strong>{" "}
+                        apex를 옮기는 데 obstacle당 <InlineMath math="O(1)"/>의 계산만 추가된다.</li>
                     <li><strong><InlineMath math="v_{\text{self}}"/>는 비홀로노믹 근사다.</strong>{" "}
-                        이 구현은 이를 로봇의 현재 전진 속력과 heading에서 읽는다
-                        (<InlineMath math="v\cos\theta,\ v\sin\theta"/>). 자유롭게 고를 수 있는
-                        2D 속도가 아니다. 차동 구동 로봇은 실제로 임의의 횡방향 속도를 가질 수
-                        없으므로, 중점 apex 자체가 원 논문(홀로노믹 agent를 가정)의 근사일
-                        뿐이다.</li>
-                    <li><strong>2체 대칭 케이스는 깔끔하게 고친다.</strong> 아래 증명은{" "}
-                        <InlineMath math="\rho=0.5"/>에서 VO 페이지의 head-on 진동에 대응하는
-                        현상이 없음을 보인다. apex가, 둘 중 어느 거울상 회피 속도를 실행 중이든
-                        그에 따라 움직이지 않는 지점에 놓이기 때문이다.</li>
-                    <li><strong>둘을 넘어서면 여전히 휴리스틱이다.</strong> reciprocal apex
-                        논증은 한 번에 상대 agent 하나만을 두고 구성되고 검증된다. 원뿔이 여러 개
-                        동시에 걸릴 때 여러 agent가 <em>어느 쪽으로</em> 서로 갈라져야 하는지
-                        조율하는 것은 규칙 어디에도 없다. 다음 절을 보라.</li>
-                    <li><strong>VO보다 강한 보장은 없다.</strong> RVO도 여전히 선호 속도까지의
-                        거리 + 페널티로 채점되는 유한 표본 격자다. 형식적 완전성이나 충돌 없음
-                        증명은 없다. 딱 한 가지 실패 모드에 대한 수정일 뿐이다.</li>
+                        원 논문은 임의의 2D 속도를 낼 수 있는 홀로노믹 agent를 가정한다. 차동 구동 로봇은 옆으로 움직일
+                        수 없으므로, 이 구현은 전진 속력과 heading으로 속도{" "}
+                        <InlineMath math="(v\cos\theta,\ v\sin\theta)"/>를 계산한다.</li>
+                    <li><strong>대칭인 두 agent의 진동을 없앤다.</strong> 아래 증명에서 보듯{" "}
+                        <InlineMath math="\rho=0.5"/>이면 두 agent가 어떤 대칭 속도 쌍을 택하든 apex가 같은 점에
+                        머문다. 그래서 VO의 head-on 진동이 일어나지 않는다.</li>
+                    <li><strong>agent가 셋 이상이면 여전히 휴리스틱이다.</strong> reciprocal apex의 근거는 상대
+                        agent 하나만 고려한 것이다. 원뿔 여러 개가 동시에 걸릴 때 agent들이 서로 <em>어느 쪽으로</em>{" "}
+                        지나가야 하는지 조율하는 규칙은 없다. 아래 밀집 환경의 교착 절에서 다룬다.</li>
+                    <li><strong>일반적인 보장은 없다.</strong> 원 논문은 두 agent가 같은 쪽으로 지나가기로 할 때 충돌과
+                        진동이 없음을 증명한다. 이 결과는 agent가 많거나 유한한 속도 격자에서 탐색하는 경우까지 확장되지
+                        않으며, 완전성도 보장하지 않는다.</li>
                 </ul>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    Line for line, this is VO's algorithm — the pseudocode differs in exactly one
-                    place: how the apex passed into each cone is computed.
+                    The algorithm is the same as VO's except for how the apex passed to each cone is computed.
                 </p>}
                 ko={<p>
-                    한 줄 한 줄이 VO의 알고리즘이다. pseudocode는 딱 한 곳, 각 원뿔에 넘기는
-                    apex를 계산하는 방식에서만 다르다.
+                    VO의 알고리즘과 같고, 각 원뿔에 넘기는 apex를 계산하는 방식만 다르다.
                 </p>}
             />
             <Pseudocode code={`statics ← occupied_cells_within(neighbor_dist) as velocity-0 obstacles     # 1
@@ -165,150 +149,134 @@ obstacles ← neighbors + statics                                            # 2
 v_pref ← toward(goal), capped at max_speed, tapered near goal              # 3
 v_self ← (v · cos(theta), v · sin(theta))                                  # 4
 cones ← [truncated_vo_cone(o.pos − pos, r_self + o.r,                      # 5
-                            rvo_apex(v_self, o.velocity, reciprocity), tau)
+                            rvo_apex(v_self, o.velocity,
+                                     reciprocity if o is an agent else 0), tau)
          for o in obstacles if dist(o.pos, pos) < neighbor_dist + o.r]
 candidates ← [v_pref] + polar_grid(max_speed, speed_samples, angle_samples) # 6
-best ← v_pref, best_cost ← 0                                               # 7
+best ← v_pref, best_cost ← ∞                                               # 7
 for v in candidates:                                                        # 8
-    violated ← any(in_velocity_obstacle(v, c) for c in cones)               # 9
-    cost ← dist(v, v_pref) + (PENALTY if violated else 0)                  # 10
-    if cost < best_cost: best, best_cost ← v, cost                         # 11
-return velocity_to_command(best, theta, max_omega, heading_gain)           # 12`}/>
+    violated ← any(in_velocity_obstacle(v, c) for c in cones)
+    cost ← dist(v, v_pref) + (PENALTY if violated else 0)                  # 9
+    if cost < best_cost: best, best_cost ← v, cost                         # 10
+return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`}/>
             <T
                 en={<ol>
-                    <li>Static obstacles fold in as velocity-0 bodies, exactly as on VO's page.</li>
-                    <li>Neighbors and statics are concatenated before scanning — the apex shift below
-                        applies uniformly to both (a wall's own velocity is always zero, so its apex
-                        collapses toward <InlineMath math="\rho \cdot v_{\text{self}}"/> alone).</li>
-                    <li>The preferred velocity is identical to VO's — goal-seeking, tapering near
-                        the goal.</li>
-                    <li><strong>The one new line.</strong> The robot's own current velocity is
-                        recovered from its forward speed and heading, not stored as a free 2D
-                        vector — the nonholonomic approximation flagged above.</li>
-                    <li>Each cone's apex is now <InlineMath math="\text{rvo\_apex}(v_{\text{self}},
-                        o.\text{velocity}, \rho)"/> instead of <InlineMath math="o.\text{velocity}"/>{" "}
-                        alone — every other part of the cone (axis, half-angle, truncation by{" "}
-                        <InlineMath math="\tau"/>) is untouched from VO's derivation.</li>
-                    <li>The candidate grid is bit-identical to VO's: <InlineMath math="v_{\text{pref}}"/>{" "}
-                        first, then the same deterministic polar sweep.</li>
-                    <li>Same zero-cost initialization as VO — an unobstructed tick still never has
-                        to check a single cone to know it has already won.</li>
-                    <li>Same scan, same strict tie-break rule.</li>
-                    <li>Same cost function: distance to <InlineMath math="v_{\text{pref}}"/>, plus
-                        the fixed penalty for violating any cone.</li>
-                    <li>Same guaranteed win for any truly admissible candidate over one that merely
-                        minimizes penetration.</li>
-                    <li>Same differential-drive projection as VO's final step.</li>
+                    <li>Static obstacles become zero-velocity bodies, as in VO.</li>
+                    <li>Neighbors and static obstacles are concatenated. The apex shift below applies to
+                        neighbors only. A wall does not avoid anyone, so it uses <InlineMath math="\rho = 0"/>{" "}
+                        and its apex stays at zero velocity, as in VO.</li>
+                    <li>The preferred velocity is the same as in VO. It points at the goal and decreases near
+                        it.</li>
+                    <li><strong>New in RVO.</strong> Compute the robot's own velocity from its forward speed and
+                        heading. This is the nonholonomic approximation mentioned above.</li>
+                    <li>The apex of each cone is <InlineMath math="\text{rvo\_apex}(v_{\text{self}},
+                        o.\text{velocity}, \rho)"/> instead of <InlineMath math="o.\text{velocity}"/>. The axis,
+                        the half-angle, and the truncation at <InlineMath math="\tau"/> are the same as in VO.</li>
+                    <li>The candidate grid is the same as in VO: <InlineMath math="v_{\text{pref}}"/>{" "}
+                        first, then the fixed polar sweep.</li>
+                    <li>The best cost starts at infinity. If <InlineMath math="v_{\text{pref}}"/> violates no cone
+                        its cost is 0 and it wins.</li>
+                    <li>Every candidate is checked against all cones.</li>
+                    <li>The cost is the distance to <InlineMath math="v_{\text{pref}}"/>, plus a fixed penalty for
+                        violating any cone. An admissible candidate therefore always beats a violating one.</li>
+                    <li>The strict less-than keeps the earlier candidate when costs are equal.</li>
+                    <li>The chosen velocity is converted to a differential-drive command, as in VO.</li>
                 </ol>}
                 ko={<ol>
-                    <li>정적 obstacle은 VO 페이지와 똑같이 속도 0인 몸체로 접힌다.</li>
-                    <li>이웃과 정적 obstacle을 이어 붙인 뒤 스캔한다. 아래 apex 이동은 둘 모두에
-                        똑같이 적용된다(벽 자신의 속도는 항상 0이라, 벽의 apex는{" "}
-                        <InlineMath math="\rho \cdot v_{\text{self}}"/> 하나로 붕괴한다).</li>
-                    <li>선호 속도는 VO와 동일하다. goal을 향하고, goal 근처에서 줄어든다.</li>
-                    <li><strong>새로 추가된 한 줄.</strong> 로봇 자신의 현재 속도를 자유로운
-                        2D 벡터로 저장해 두는 대신 전진 속력과 heading에서 되살린다. 위에서 짚은
-                        비홀로노믹 근사다.</li>
-                    <li>각 원뿔의 apex는 이제 <InlineMath math="o.\text{velocity}"/> 하나가
-                        아니라 <InlineMath math="\text{rvo\_apex}(v_{\text{self}},
-                        o.\text{velocity}, \rho)"/>다. 원뿔의 나머지(축, 반각,{" "}
-                        <InlineMath math="\tau"/>에 의한 truncation)는 VO의 유도에서 전혀
-                        바뀌지 않았다.</li>
-                    <li>후보 격자는 VO와 bit-identical하다. <InlineMath math="v_{\text{pref}}"/>가
-                        먼저, 그다음 같은 결정적 극좌표 스캔이다.</li>
-                    <li>VO와 같은 비용 0 초기화. 막힌 게 없는 tick은 여전히 원뿔을 하나도
-                        검사하지 않고도 이미 이겼다는 걸 안다.</li>
-                    <li>같은 스캔, 같은 strict 동률 처리 규칙.</li>
-                    <li>같은 비용 함수. <InlineMath math="v_{\text{pref}}"/>까지의 거리에 원뿔
-                        위반 시 고정 페널티.</li>
-                    <li>침투를 최소화할 뿐인 후보보다 진짜 admissible한 후보가 항상 이기는 것도
-                        동일하다.</li>
-                    <li>VO의 마지막 단계와 같은 차동 구동 투영.</li>
+                    <li>정적 obstacle은 VO와 마찬가지로 속도가 0인 물체로 바꾼다.</li>
+                    <li>이웃과 정적 obstacle을 이어 붙인다. 아래의 apex 이동은 이웃에만 적용된다. 벽은 피해 주지 않으므로{" "}
+                        <InlineMath math="\rho = 0"/>으로 두고, apex는 VO처럼 속도 0에 그대로 있다.</li>
+                    <li>선호 속도는 VO와 같다. goal을 향하고 goal 근처에서 줄어든다.</li>
+                    <li><strong>RVO에서 추가된 단계.</strong> 전진 속력과 heading으로 로봇 자신의 속도를 계산한다.
+                        위에서 말한 비홀로노믹 근사다.</li>
+                    <li>각 원뿔의 apex로 <InlineMath math="o.\text{velocity}"/> 대신{" "}
+                        <InlineMath math="\text{rvo\_apex}(v_{\text{self}},
+                        o.\text{velocity}, \rho)"/>를 쓴다. 축과 반각, <InlineMath math="\tau"/>에서 자르는 방식은
+                        VO와 같다.</li>
+                    <li>후보 격자는 VO와 같다. <InlineMath math="v_{\text{pref}}"/>가 맨 앞이고, 그다음이 고정된
+                        극좌표 격자다.</li>
+                    <li>최소 비용은 무한대로 초기화한다. <InlineMath math="v_{\text{pref}}"/>가 어떤 원뿔도 위반하지
+                        않으면 비용이 0이라 그대로 선택된다.</li>
+                    <li>후보마다 모든 원뿔과 대조한다.</li>
+                    <li>비용은 <InlineMath math="v_{\text{pref}}"/>까지의 거리이고, 원뿔을 위반하면 고정 페널티를
+                        더한다. 그래서 admissible한 후보는 항상 위반 후보를 이긴다.</li>
+                    <li>부등호가 엄격하므로 비용이 같으면 먼저 나온 후보가 유지된다.</li>
+                    <li>고른 속도를 VO와 같은 방식으로 차동 구동 명령으로 바꾼다.</li>
                 </ol>}
             />
             <Proof title={t("Why reciprocity 0.5 breaks the two-body oscillation", "reciprocity 0.5가 2체 진동을 끊는 이유")}>
                 <T
                     en={<>
                         <p>
-                            <strong>Setup.</strong> Same symmetric two-agent course as VO's proof:
-                            A and B mirror images through the midpoint, both running{" "}
-                            <InlineMath math="\rho = 0.5"/>. Suppose a symmetric fixed point exists —
-                            some velocity <InlineMath math="v^*"/> such that A commits
-                            to <InlineMath math="v^*"/> and B, by the mirror symmetry, commits
-                            to <InlineMath math="-v^*"/>, tick after tick.
+                            <strong>Setup.</strong> Take the symmetric two-agent course from the VO proof. A and B
+                            are point-symmetric about the midpoint, and both use{" "}
+                            <InlineMath math="\rho = 0.5"/>. Suppose A moves at some
+                            velocity <InlineMath math="v^*"/> and B, by symmetry, moves
+                            at <InlineMath math="-v^*"/>.
                         </p>
                         <BlockMath math="\text{apex}_A = 0.5\, v_A + 0.5\, v_B = 0.5\, v^* + 0.5\,(-v^*) = 0"/>
                         <Terms items={[
-                            ["\\text{apex}_A", "A's cone apex at this fixed point"],
-                            ["v_A,\\ v_B", "A's and B's own current velocities — both equal to the fixed point's v* and -v* respectively"],
+                            ["\\text{apex}_A", "apex of A's cone in this state"],
+                            ["v_A,\\ v_B", <>current velocities of A and B, equal to <InlineMath math="v^*"/>{" "}
+                                and <InlineMath math="-v^*"/></>],
                         ]}/>
                         <p>
-                            The same computation gives <InlineMath math="\text{apex}_B = 0"/> as
-                            well — at <InlineMath math="\rho = 0.5"/>, both apexes land at the
-                            velocity-space origin regardless of what <InlineMath math="v^*"/>{" "}
-                            actually is, because the two terms are exact opposites and cancel. This
-                            is the property VO's apex never has: there,{" "}
-                            <InlineMath math="\text{apex}_A = v_B = -v^*"/> depends explicitly on
-                            whichever evasive velocity B is currently running.
+                            The same computation gives <InlineMath math="\text{apex}_B = 0"/>.
+                            At <InlineMath math="\rho = 0.5"/> the two terms cancel, so both apexes are at the
+                            origin of velocity space whatever <InlineMath math="v^*"/> is. In VO, by
+                            contrast, <InlineMath math="\text{apex}_A = v_B = -v^*"/> depends on the evasive velocity
+                            B is currently using.
                         </p>
                         <p>
-                            <strong>Consequence.</strong> Both cones are now centered at the same
-                            fixed point (the origin) regardless of which mirrored
-                            pair <InlineMath math="(v^*, -v^*)"/> is running — the cone A sees does
-                            not shift depending on B's choice, and vice versa. With
-                            relative position mirrored as well (<InlineMath math="\text{rel}_A =
-                            -\text{rel}_B"/>), the two cones are themselves exact mirror images
-                            (same half-angle <InlineMath math="\phi"/>, opposite axis):
+                            <strong>Consequence.</strong> The apexes do not move whichever symmetric
+                            pair <InlineMath math="(v^*, -v^*)"/> is in use, so A's cone does not depend on B's
+                            choice, and vice versa. The relative positions are also opposite
+                            (<InlineMath math="\text{rel}_A = -\text{rel}_B"/>), so the two cones have the same
+                            half-angle <InlineMath math="\phi"/> and opposite axes:
                         </p>
                         <BlockMath math="v^* \notin \text{cone}_A \iff -v^* \notin \text{cone}_B"/>
                         <p>
-                            So once A finds an admissible <InlineMath math="v^*"/> clearing its own
-                            (now apex-stable) cone, B's mirrored choice <InlineMath math="-v^*"/>{" "}
-                            clears its cone automatically, by the same geometry — and neither cone
-                            moves out from under that choice at the next tick, because the apex
-                            never depended on <InlineMath math="v^*"/> in the first place. The
-                            mirrored pair is a genuine fixed point, not a state that gets undone one
-                            tick later the way VO's straight-line relapse was. <InlineMath math="\blacksquare"/>
+                            If A finds an admissible <InlineMath math="v^*"/> outside its cone, B's symmetric
+                            choice <InlineMath math="-v^*"/> is outside B's cone as well. At the next tick the apexes
+                            are still at the origin, so adopting these velocities does not make the previously
+                            blocked <InlineMath math="v_{\text{pref}}"/> admissible again. The relapse seen in VO does
+                            not occur, and the pair is a fixed point as long as the relative position changes
+                            little. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                     ko={<>
                         <p>
-                            <strong>설정.</strong> VO 증명과 같은 대칭 2-agent 코스. A와 B는
-                            중점을 기준으로 거울상이고 둘 다 <InlineMath math="\rho = 0.5"/>를
-                            쓴다. 대칭 고정점이 존재한다고 하자. 곧 A는 어떤 속도{" "}
-                            <InlineMath math="v^*"/>에 정착하고, 거울 대칭에 의해 B는{" "}
-                            <InlineMath math="-v^*"/>에 tick마다 계속 정착한다고 하자.
+                            <strong>설정.</strong> VO 증명에서 쓴 대칭인 두 agent 코스를 그대로 쓴다. A와 B는 중점에
+                            대해 점대칭이고 둘 다 <InlineMath math="\rho = 0.5"/>를 쓴다. A가 어떤 속도{" "}
+                            <InlineMath math="v^*"/>로 움직이고, 대칭에 따라 B는 <InlineMath math="-v^*"/>로 움직인다고
+                            하자.
                         </p>
                         <BlockMath math="\text{apex}_A = 0.5\, v_A + 0.5\, v_B = 0.5\, v^* + 0.5\,(-v^*) = 0"/>
                         <Terms items={[
-                            ["\\text{apex}_A", "이 고정점에서 A의 원뿔 apex"],
-                            ["v_A,\\ v_B", "A와 B 자신의 현재 속도. 고정점의 v*와 -v*와 각각 같다"],
+                            ["\\text{apex}_A", "이 상태에서 A의 원뿔 apex"],
+                            ["v_A,\\ v_B", <>A와 B의 현재 속도. 각각 <InlineMath math="v^*"/>와{" "}
+                                <InlineMath math="-v^*"/>다</>],
                         ]}/>
                         <p>
-                            같은 계산으로 <InlineMath math="\text{apex}_B = 0"/>도 나온다.{" "}
-                            <InlineMath math="\rho = 0.5"/>에서는 <InlineMath math="v^*"/>가
-                            실제로 무엇이든 상관없이 두 apex 모두 속도공간 원점에 놓인다. 두 항이
-                            정확히 반대라 상쇄되기 때문이다. 이것이 VO의 apex는 결코 갖지 못하는
-                            성질이다. VO에서는 <InlineMath math="\text{apex}_A = v_B = -v^*"/>가
-                            B가 지금 실행 중인 회피 속도가 정확히 무엇인지에 명시적으로 좌우된다.
+                            같은 계산으로 <InlineMath math="\text{apex}_B = 0"/>이다.{" "}
+                            <InlineMath math="\rho = 0.5"/>이면 두 항이 상쇄되므로, <InlineMath math="v^*"/>가
+                            무엇이든 두 apex는 모두 속도 공간의 원점에 놓인다. 반면 VO에서는{" "}
+                            <InlineMath math="\text{apex}_A = v_B = -v^*"/>라서 apex가 B의 현재 회피 속도에 따라
+                            달라진다.
                         </p>
                         <p>
-                            <strong>결론.</strong> 어느 거울상 쌍 <InlineMath math="(v^*, -v^*)"/>가
-                            실행 중이든 상관없이 두 원뿔 모두 같은 고정점(원점)에 중심을 둔다. A가
-                            보는 원뿔은 B의 선택에 따라 움직이지 않고, 그 반대도 마찬가지다.
-                            상대 위치도 거울상이므로(<InlineMath math="\text{rel}_A =
-                            -\text{rel}_B"/>) 두 원뿔 자체도 정확히 거울상이다(같은 반각{" "}
-                            <InlineMath math="\phi"/>, 반대 축):
+                            <strong>결론.</strong> 두 agent가 어떤 대칭 쌍 <InlineMath math="(v^*, -v^*)"/>를 쓰든
+                            apex는 움직이지 않는다. 그래서 A의 원뿔은 B의 선택에 좌우되지 않고, 그 반대도 마찬가지다.
+                            상대 위치도 부호가 반대이므로(<InlineMath math="\text{rel}_A =
+                            -\text{rel}_B"/>) 두 원뿔은 반각 <InlineMath math="\phi"/>가 같고 축이 반대다:
                         </p>
                         <BlockMath math="v^* \notin \text{cone}_A \iff -v^* \notin \text{cone}_B"/>
                         <p>
-                            그래서 A가 자기 원뿔(이제 apex가 안정된)을 벗어나는 admissible{" "}
-                            <InlineMath math="v^*"/>를 찾으면, B의 거울상 선택{" "}
-                            <InlineMath math="-v^*"/>도 같은 기하에 의해 자동으로 자기 원뿔을
-                            벗어난다. 그리고 apex가 애초에 <InlineMath math="v^*"/>에 좌우되지
-                            않았으므로 다음 tick에도 어느 원뿔도 그 선택 밑에서 움직이지 않는다.
-                            거울상 쌍은 VO의 직선 재발처럼 한 tick 뒤에 무효화되는 상태가 아니라
-                            진짜 고정점이다. <InlineMath math="\blacksquare"/>
+                            A가 자기 원뿔 밖에서 admissible한 <InlineMath math="v^*"/>를 찾으면, B의 대칭인 선택{" "}
+                            <InlineMath math="-v^*"/>도 B의 원뿔 밖에 있다. 다음 tick에도 apex는 원점에 있으므로, 이
+                            속도를 택했다고 해서 막혀 있던 <InlineMath math="v_{\text{pref}}"/>가 다시 admissible해지지
+                            않는다. 따라서 VO에서 본 재발이 일어나지 않고, 상대 위치가 크게 변하지 않는 동안 이 속도 쌍은
+                            고정점이 된다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                 />
@@ -317,73 +285,54 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 12`
             <h2>{t("The Crowded Deadlock", "밀집 환경의 교착")}</h2>
             <T
                 en={<p>
-                    The proof above is explicitly a two-body argument — it needs exactly one other
-                    agent's velocity to average against, and the apex-cancellation trick only works
-                    because there is exactly one term to cancel against. Add more agents around a
-                    shared crossing point and the cones multiply, but the reciprocal apex still only
-                    ever splits the responsibility between <em>this</em> robot and one obstacle at a
-                    time — nothing coordinates which of several simultaneously-binding cones the
-                    candidate scan should escape through first, or in which consistent rotational
-                    sense a whole group should slip past each other.
+                    The proof above covers only two agents. The apex terms cancel because there is a single other
+                    velocity to average with. With more agents around a shared crossing point there are more
+                    cones, but each reciprocal apex still splits the responsibility between <em>this</em> robot
+                    and one obstacle. Nothing decides which of several active cones the robot should escape first,
+                    or in which rotational direction a whole group should pass.
                 </p>}
                 ko={<p>
-                    위 증명은 명시적으로 2체 논증이다. 평균을 낼 다른 agent의 속도가 정확히
-                    하나 있어야 하고, apex가 상쇄되는 트릭도 상쇄할 항이 정확히 하나이기 때문에
-                    성립한다. 공유 교차점 주변에 agent를 더 두면 원뿔은 늘어나지만, reciprocal
-                    apex는 여전히 <em>이</em> 로봇과 obstacle 하나 사이의 책임만 매번 나눌 뿐이다.
-                    동시에 여러 원뿔이 걸릴 때 후보 스캔이 어느 원뿔을 먼저 빠져나가야 하는지,
-                    또는 그룹 전체가 일관된 회전 방향으로 서로를 비켜 가야 하는지는 아무것도
-                    조율해 주지 않는다.
+                    위 증명은 agent가 둘일 때만 성립한다. apex의 두 항이 상쇄되는 것은 평균을 낼 상대 속도가 하나뿐이기
+                    때문이다. 교차점 주변에 agent가 늘어나면 원뿔도 늘어나지만, 각 reciprocal apex는 여전히{" "}
+                    <em>이</em> 로봇과 obstacle 하나 사이의 책임만 나눈다. 여러 원뿔이 동시에 걸렸을 때 어느 것부터
+                    벗어나야 하는지, 전체가 어느 회전 방향으로 비켜 가야 하는지 정해 주는 규칙은 없다.
                 </p>}
             />
             <T
                 en={<p>
-                    Push the symmetry further than the two-body case: put several agents at the
-                    vertices of a regular polygon, each heading for the antipodal point straight
-                    through the shared center. Every agent's candidate scan is now blocked by{" "}
-                    <InlineMath math="n-1"/> cones at once instead of one, and rotational symmetry
-                    means every agent sees the identical geometry rotated — whichever side one
-                    picks to swerve toward, its neighbors pick the same relative side by the same
-                    symmetry argument that made the two-body proof work, except now that leaves
-                    every agent's chosen escape blocked by the next agent's identical escape rather
-                    than clearing it. The group can freeze in a mutual near-standstill rather than
-                    finding the rotational shuffle that would let everyone through — a scenario the
-                    scripted circle-swap preset below is deliberately built to avoid (its lane
-                    offsets break the exact rotational symmetry that causes the freeze), precisely
-                    because a literal antipodal swap does not resolve cleanly under RVO.
+                    Consider several agents at the vertices of a regular polygon, each heading for the opposite
+                    vertex through the shared center. Every agent now faces up
+                    to <InlineMath math="n-1"/> cones at once. By rotational symmetry all agents see the same
+                    geometry, rotated, so they all swerve to the same relative side. With two agents this was
+                    enough to pass. Here, each agent's escape can be blocked by its neighbor making the same move,
+                    and the group can come to a near standstill instead of rotating around the center. The
+                    circle-swap preset below avoids this situation. Its lanes are offset from the center, which
+                    breaks the rotational symmetry.
                 </p>}
                 ko={<p>
-                    대칭을 2체 케이스보다 더 밀어붙여 보자. agent 여럿을 정다각형의 꼭짓점에
-                    두고, 각자 공유 중심을 정확히 관통해 대척점을 향하게 한다. 이제 모든
-                    agent의 후보 스캔은 하나가 아니라 <InlineMath math="n-1"/>개의 원뿔에
-                    동시에 막힌다. 회전 대칭이라는 것은 모든 agent가 회전된 동일한 기하를
-                    본다는 뜻이고, 어느 쪽으로 회피하든 이웃도 2체 증명을 성립시켰던 것과 같은
-                    대칭 논증으로 같은 상대 쪽을 고른다. 다만 이번엔 그것이 서로를 벗어나게
-                    해주는 게 아니라, 각 agent가 고른 회피가 바로 다음 agent의 똑같은 회피에
-                    막히는 결과를 낳는다. 그룹은 모두가 빠져나갈 회전형 셔플을 찾는 대신 상호
-                    거의 정지 상태로 얼어붙을 수 있다. 아래 scripted circle-swap 프리셋이
-                    의도적으로 이 상황을 피해 구성된 이유이기도 하다(레인 오프셋이 얼어붙음을
-                    일으키는 정확한 회전 대칭을 깬다). 말 그대로의 대척점 스왑은 RVO에서
-                    깔끔하게 풀리지 않기 때문이다.
+                    agent 여럿을 정다각형의 꼭짓점에 놓고, 각자 공통의 중심을 지나 맞은편 꼭짓점으로 가게 해 보자.
+                    이제 각 agent는 최대 <InlineMath math="n-1"/>개의 원뿔을 동시에 마주한다. 회전 대칭이므로 모든
+                    agent가 보는 기하는 회전만 다를 뿐 같고, 모두 자기 기준으로 같은 쪽으로 피한다. agent가 둘일 때는
+                    이것으로 충분히 지나갈 수 있었다. 여기서는 똑같이 움직이는 옆 agent가 회피 경로를 막을 수 있다. 그러면
+                    전체가 중심을 돌아 빠져나가지 못하고 거의 멈춘 상태가 된다. 아래 circle-swap 프리셋은 이 상황을
+                    피하도록 구성했다. 레인을 중심에서 어긋나게 놓아 회전 대칭을 깼다.
                 </p>}
             />
 
             <h2>Demo</h2>
             <T
                 en={<p>
-                    Head-on is the same near-symmetric course VO oscillated on — drag reciprocity
-                    down toward 0 and watch the oscillation return, or leave it at 0.5 and watch both
-                    agents settle onto a single consistent swerve with a far more comfortable margin.
-                    Circle swap runs four agents through a shared crossing region with its rotational
-                    symmetry deliberately broken (a per-lane offset), so all four resolve without the
-                    deadlock described above.
+                    Head-on is the same nearly symmetric course on which VO oscillated. Lower reciprocity toward 0
+                    and the oscillation returns. At 0.5 both agents keep one consistent swerve and pass with a gap of
+                    about 12 cm, compared with about 2 cm for VO. Circle swap sends four agents through a shared
+                    crossing region on offset lanes. With the default settings the offsets alone are enough for all
+                    four to pass without swerving, and the deadlock described above does not occur.
                 </p>}
                 ko={<p>
-                    head-on은 VO가 진동했던 그 거의 대칭인 코스와 같다. reciprocity를 0 쪽으로
-                    내리면 진동이 되살아나고, 0.5로 두면 두 agent 모두 훨씬 여유 있는 마진으로
-                    일관된 회피 하나에 정착하는 모습을 볼 수 있다. circle swap은 회전 대칭을
-                    의도적으로 깬(레인별 오프셋) 공유 교차 영역을 네 agent가 통과하는 모습이라,
-                    위에서 설명한 교착 없이 넷 모두 풀린다.
+                    head-on은 VO가 진동했던 거의 대칭인 코스다. reciprocity를 0 쪽으로 내리면 진동이 다시 나타난다.
+                    0.5에서는 두 agent가 한 방향의 회피를 유지하며 약 12cm 간격으로 지나간다. VO에서는 약 2cm였다.
+                    circle swap은 네 agent가 서로 어긋난 레인으로 같은 교차 영역을 지나가는 장면이다. 기본 설정에서는
+                    이 오프셋만으로 충분해서 네 agent 모두 방향을 틀지 않고 지나가며, 위에서 설명한 교착은 생기지 않는다.
                 </p>}
             />
             <RvoSandbox/>
@@ -391,20 +340,15 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 12`
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    <InlineMath math="\text{rvo.py}"/>/<InlineMath math="\text{rvo.cpp}"/> add
-                    exactly the reciprocity parameter and the apex-shift call — everything else
-                    (cone geometry, candidate grid, penalty scan) is the shared module from VO's
-                    page, unchanged. That same module short-circuits to a standstill once a pair
-                    has already penetrated: at that distance there is no tangent left to build and
-                    nothing left to select, so it commands v = 0 rather than picking an arbitrary
-                    velocity out of a fully forbidden set.
+                    <InlineMath math="\text{rvo.py}"/> and <InlineMath math="\text{rvo.cpp}"/> add the reciprocity
+                    parameter and the apex shift. The cone geometry, candidate grid, and penalized scan come from the
+                    module shared with VO. As in VO, once two bodies overlap there is no tangent and no admissible
+                    velocity, so the module commands v = 0.
                 </p>}
                 ko={<p>
-                    <InlineMath math="\text{rvo.py}"/>/<InlineMath math="\text{rvo.cpp}"/>는
-                    reciprocity 파라미터와 apex 이동 호출만 추가한다. 나머지(원뿔 기하, 후보
-                    격자, 페널티 스캔)는 VO 페이지의 공유 모듈 그대로다. 그 공유 모듈은 쌍이 이미
-                    겹친 순간에도 정지로 단락한다. 그때는 만들 접선이 없고 고을 속도도 남지 않으니,
-                    금지된 집합 전체에서 임의의 속도를 고르는 대신 v = 0을 명령한다.
+                    <InlineMath math="\text{rvo.py}"/>와 <InlineMath math="\text{rvo.cpp}"/>는 reciprocity
+                    파라미터와 apex 이동을 추가한다. 원뿔 기하, 후보 격자, 페널티 스캔은 VO와 공유하는 모듈의 것을 쓴다.
+                    VO와 마찬가지로 두 물체가 이미 겹치면 접선도 admissible한 속도도 없으므로 v = 0을 명령한다.
                 </p>}
             />
             <CodeTabs
@@ -453,8 +397,8 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 12`
                     },
                 ]}
                 caption={t(
-                    "The reciprocal apex shift on top of VO's shared cone/candidate machinery, embedded from the repository sources",
-                    "VO의 공유 원뿔/후보 기반 위에 얹은 reciprocal apex 이동. 저장소 소스를 그대로 embed 한 것이다",
+                    "The reciprocal apex shift on top of the cone and candidate code shared with VO, embedded from the repository sources",
+                    "VO와 공유하는 원뿔·후보 코드에 더해진 reciprocal apex 이동. 저장소 소스를 그대로 불러온 것이다",
                 )}
             />
 
@@ -464,7 +408,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 12`
                     J. van den Berg, M. Lin, D. Manocha,{" "}
                     <a href="https://doi.org/10.1109/ROBOT.2008.4543489" target="_blank" rel="noopener noreferrer">
                         <em>Reciprocal Velocity Obstacles for Real-Time Multi-Agent Navigation</em>
-                    </a>, Proceedings of IEEE International Conference on Robotics and Automation (ICRA), 2008.
+                    </a>, Proceedings of IEEE International Conference on Robotics and Automation (ICRA), 2008, pp. 1928–1935.
                 </li>
             </ol>
         </>

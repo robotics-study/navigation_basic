@@ -92,8 +92,8 @@ const GridAsGraph = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "A grid is a graph: free cells are vertices, neighbor relations are edges — switching 4→8 changes the edge set, not the algorithm",
-            "grid는 그래프다. 자유 셀이 vertex, 이웃 관계가 edge이고, 4→8 전환은 알고리즘이 아니라 edge 집합을 바꾼다",
+            "A grid is a graph: free cells are vertices and neighbor relations are edges. Switching from 4- to 8-connected changes only the edge set, and the algorithm stays the same",
+            "grid는 그래프다. 자유 셀이 vertex이고 이웃 관계가 edge다. 4-connected를 8-connected로 바꾸면 edge 집합만 달라지고 알고리즘은 그대로다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

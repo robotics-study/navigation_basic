@@ -157,7 +157,7 @@ def test_frontal_obstacle_with_open_side_steers_toward_opening_and_reports_bins(
     )
     params = _config(tmp_path)
     planner = Vfh(params)
-    state = RobotState(pose=(2.5, 3.5, 0.0))
+    state = RobotState(pose=(2.8, 3.5, 0.0))
     task = LocalTask(goal=(10.0, 3.5, 0.0))
 
     trace_path = tmp_path / "vfh.trace.jsonl"
@@ -169,6 +169,9 @@ def test_frontal_obstacle_with_open_side_steers_toward_opening_and_reports_bins(
     assert len(hist_events) == 1
     data = hist_events[0]["data"]
     assert len(hist_events[0]["bins"]) == params.get_int("num_sectors")
+    # Close enough that the block really closes sectors; otherwise the direction
+    # below would say nothing about avoiding it.
+    assert max(hist_events[0]["bins"]) >= data["threshold"]
     # Open side is north (+y): selected_direction should sit well off the
     # blocked eastward goal bearing (0 rad) and swing positive (CCW, toward +y).
     assert data["selected_direction"] > math.radians(20.0)
@@ -177,3 +180,20 @@ def test_frontal_obstacle_with_open_side_steers_toward_opening_and_reports_bins(
     candidate_events = [line for line in lines if line["event"] == "candidate_evaluated"]
     assert len(candidate_events) >= 1
     assert sum(1 for e in candidate_events if e["data"]["selected"] == 1.0) == 1
+
+
+# --- (behavior) nothing inside the window -> steer straight at the goal --------
+@pytest.mark.parametrize("goal", [(8.5, 4.5), (8.5, 4.2), (4.5, 8.5), (0.5, 4.4), (2.0, 1.0)])
+def test_open_field_steers_straight_at_the_goal(tmp_path: Path, goal: tuple[float, float]) -> None:
+    # With every sector open the valley has no border, so goals whose bearing is
+    # near sector 0 must not be treated as hugging one.
+    grid = grid_from(["." * 9] * 9)
+    params = _config(tmp_path)
+    buf = io.StringIO()
+    Vfh(params).compute_command(
+        grid, RobotState(pose=(4.5, 4.5, 0.0)), LocalTask(goal=(*goal, 0.0)),
+        params.get_float("control_dt"), TraceRecorder(buf))
+    events = [json.loads(line) for line in buf.getvalue().splitlines()]
+    data = next(e for e in events if e["event"] == "histogram_updated")["data"]
+    assert data["target_direction"] == pytest.approx(math.atan2(goal[1] - 4.5, goal[0] - 4.5))
+    assert data["selected_direction"] == data["target_direction"]

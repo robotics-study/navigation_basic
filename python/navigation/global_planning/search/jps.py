@@ -5,8 +5,8 @@ expansions are wasted on symmetric permutations of the same path. JPS breaks tha
 symmetry: instead of every neighbour, a node's successors are the *jump points*
 reached by scanning each canonical direction until an obstacle / the goal / a cell
 that has a *forced neighbour* (a neighbour reachable optimally only through the
-current cell because of an adjacent obstacle). It returns exactly the same optimal
-paths as 8-connected A* while expanding far fewer nodes.
+current cell because of an adjacent obstacle). It returns a path of the same
+optimal cost as 8-connected A* while expanding far fewer nodes.
 
 This repository's grid forbids corner-cutting (a diagonal step needs both shared
 orthogonal cells free — see ``OccupancyGrid2D.neighbors``), so the pruning uses the
@@ -22,7 +22,8 @@ jump primitive is a single-cell occupancy/bounds oracle — exactly
 ``DynamicGridSpace`` and reads no ground-truth neighbour list. Octile costs are
 computed here (like Theta* computes its own Euclidean distance) because the bound
 space exposes no ``heuristic``; the formula matches ``OccupancyGrid2D.heuristic`` so
-the returned cost equals the 8-connected A* optimum bit-for-bit.
+the returned cost equals the 8-connected A* optimum up to floating-point rounding (the
+step costs are summed in a different order, so the last digits can differ).
 """
 
 from __future__ import annotations

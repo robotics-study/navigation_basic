@@ -15,16 +15,15 @@ const Bfs = () => {
         <>
             <T
                 en={<p>
-                    Breadth-first search is where graph search begins. It has no priority queue, no
-                    costs, no heuristic — just a FIFO queue and one invariant — and that is exactly
-                    why it is worth studying first: every planner in this section is BFS with one
-                    of those missing pieces added.
+                    Breadth-first search (BFS) is the starting point of graph search. It has no
+                    priority queue, no costs, and no heuristic, only a FIFO queue and one invariant.
+                    That simplicity makes it a good algorithm to study first. Most planners in this
+                    section can be read as BFS with one or more of those missing pieces added.
                 </p>}
                 ko={<p>
-                    Breadth-first search는 graph search의 출발점이다. priority queue도, 비용도,
-                    heuristic도 없이 FIFO 큐와 불변식 하나만 갖고 있다. 바로 그래서 처음 공부할
-                    가치가 있다. 이 섹션의 모든 planner는 BFS에 그 빠진 조각 중 하나를 더한
-                    것이다.
+                    Breadth-first search(BFS)는 graph search의 출발점이다. priority queue도, 비용도,
+                    heuristic도 없고 FIFO 큐와 불변식 하나만 쓴다. 단순해서 처음 공부하기에 좋다. 이
+                    섹션의 planner는 대부분 BFS에 이 빠진 요소를 하나 이상 더한 것으로 볼 수 있다.
                 </p>}
             />
 
@@ -32,31 +31,32 @@ const Bfs = () => {
             <T
                 en={<>
                     <p>
-                        Explore the graph in <em>waves</em>. First visit everything one edge away
-                        from the start, then everything two edges away, and so on. The FIFO queue
-                        enforces this by construction: nodes discovered earlier are expanded
-                        earlier, so the frontier is always a ring of (almost) equal hop count.
+                        BFS explores the graph in waves. It first visits everything one edge away
+                        from the start, then everything two edges away, and so on. This follows from
+                        the FIFO queue: nodes discovered earlier are expanded earlier, so the hop
+                        counts in the frontier never differ by more than one.
                     </p>
                     <p>
-                        The invariant that makes it correct: <strong>when a node is first
+                        Correctness rests on one invariant: <strong>when a node is first
                         discovered, the path that discovered it is a fewest-edge path</strong>. So
-                        each node's parent is fixed once, at discovery — there is no relaxation, no
-                        "found a better way later". This is also why BFS is so cheap: one queue
-                        operation and one set lookup per edge.
+                        each node's parent is fixed once, at discovery. There is no relaxation, and
+                        no better path turns up later. This is also why BFS is cheap: each node
+                        enters and leaves the queue once, and each edge costs one set lookup.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        그래프를 <em>파도</em>처럼 훑는다. 시작점에서 edge 하나 거리인 곳을 전부
-                        방문하고, 다음은 둘 거리, 그 다음은 셋. FIFO 큐가 이것을 구조적으로
-                        강제한다. 먼저 발견된 노드가 먼저 확장되므로, frontier는 항상 (거의) 같은
-                        hop 수의 고리다.
+                        BFS는 그래프를 물결이 퍼지듯 탐색한다. 시작점에서 edge 하나만큼 떨어진 곳을
+                        모두 방문하고, 다음은 둘, 그다음은 셋만큼 떨어진 곳으로 넘어간다. 이 순서는
+                        FIFO 큐에서 나온다. 먼저 발견된 노드가 먼저 확장되므로, frontier에 있는
+                        노드들의 hop 수는 많아야 1 차이 난다.
                     </p>
                     <p>
-                        정확성을 만드는 불변식은 이것이다. <strong>노드가 처음 발견되는 순간, 그
-                        발견 경로가 곧 최소 edge 경로다</strong>. 그래서 부모는 발견 시점에 한 번
-                        고정되고, relaxation도 "나중에 더 나은 길 발견"도 없다. BFS가 이렇게 가벼운
-                        이유이기도 하다. edge 하나당 큐 연산 한 번, 집합 조회 한 번이 전부다.
+                        BFS의 정확성은 다음 불변식에서 나온다. <strong>노드가 처음 발견될 때, 그
+                        노드를 발견한 경로가 최소 edge 경로다</strong>. 그래서 부모는 발견 시점에 한
+                        번 정해지고 바뀌지 않는다. relaxation이 없고, 나중에 더 나은 길이 발견되는
+                        일도 없다. BFS가 가벼운 이유이기도 하다. 노드마다 큐에 한 번 들어갔다
+                        나오고, edge마다 집합 조회를 한 번 할 뿐이다.
                     </p>
                 </>}
             />
@@ -65,38 +65,38 @@ const Bfs = () => {
             <T
                 en={<ul>
                     <li><strong>Complete</strong> on finite graphs.</li>
-                    <li><strong>Optimal in hop count</strong>; optimal in cost only when all edges
-                        cost the same.</li>
+                    <li><strong>Optimal in hop count</strong>. Cost optimality is guaranteed only
+                        when all edges cost the same.</li>
                     <li><strong>Time</strong> <InlineMath math="O(V + E)"/>,{" "}
-                        <strong>memory</strong> <InlineMath math="O(V)"/> — no priority queue, so
-                        both bounds are as tight as graph traversal gets.</li>
-                    <li>Each node is enqueued at most once; there is no re-expansion of any kind.</li>
+                        <strong>memory</strong> <InlineMath math="O(V)"/>. With no priority queue,
+                        there is no log factor.</li>
+                    <li>Each node is enqueued at most once and never re-expanded.</li>
                 </ul>}
                 ko={<ul>
                     <li>유한 그래프에서 <strong>완전</strong>하다.</li>
                     <li><strong>hop 수 기준 최적</strong>이다. 비용 기준 최적은 모든 edge 비용이
-                        같을 때만 성립한다.</li>
+                        같을 때만 보장된다.</li>
                     <li><strong>시간</strong> <InlineMath math="O(V + E)"/>,{" "}
-                        <strong>메모리</strong> <InlineMath math="O(V)"/>. priority queue가 없어
-                        둘 다 그래프 순회의 이론적 하한이다.</li>
-                    <li>노드는 최대 한 번 큐에 들어가고, 어떤 종류의 재확장도 없다.</li>
+                        <strong>메모리</strong> <InlineMath math="O(V)"/>. priority queue를 쓰지
+                        않으므로 log 항이 없다.</li>
+                    <li>각 노드는 큐에 최대 한 번 들어가고, 재확장되지 않는다.</li>
                 </ul>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    Two data structures carry everything: a FIFO <em>queue</em> holding the
-                    frontier, and a <em>discovered</em> set that guarantees each node enters the
-                    queue at most once. The loop repeats three moves — pop the front, check the
-                    goal, and enqueue any neighbor seen for the first time (fixing its parent at
-                    that moment):
+                    BFS uses two data structures: a FIFO <em>queue</em> holding the frontier, and
+                    a <em>discovered</em> set that guarantees each node enters the queue at most
+                    once. Each iteration pops the front node, checks whether it is the goal, and
+                    enqueues every neighbor seen for the first time. The neighbor's parent is fixed
+                    at that moment.
                 </p>}
                 ko={<p>
-                    자료구조 두 개가 전부다. frontier를 담는 FIFO <em>queue</em>와, 각 노드가
-                    큐에 최대 한 번만 들어가게 보장하는 <em>discovered</em> 집합. 루프는 세 동작의
-                    반복이다. 맨 앞을 꺼내고, 목표인지 확인하고, 처음 보는 이웃을 큐에 넣는다
-                    (부모는 그 순간 고정된다):
+                    자료구조는 두 개를 쓴다. FIFO <em>queue</em>는 frontier를 담고,{" "}
+                    <em>discovered</em> 집합은 각 노드가 큐에 최대 한 번만 들어가도록 보장한다. 매
+                    반복에서 큐의 맨 앞 노드를 꺼내고, 목표인지 확인하고, 처음 보는 이웃을 큐에
+                    넣는다. 이웃의 부모는 이때 정해진다.
                 </p>}
             />
             <Pseudocode code={`queue ← FIFO [start];  discovered ← {start}   # 1
@@ -112,31 +112,30 @@ return failure`}/>
             <T
                 en={<ol>
                     <li>Start with the start node in the queue, marked discovered.</li>
-                    <li>Pop the <em>front</em> — the oldest, hence shallowest, node. This is what
-                        makes the search proceed in hop-rings.</li>
-                    <li>Check the goal; the first time it is popped, its path has the fewest
+                    <li>Pop the <em>front</em> node. It is the oldest in the queue, and therefore
+                        the shallowest, so the search proceeds in rings of equal hop count.</li>
+                    <li>Check the goal. When the goal is popped, its path has the fewest
                         edges.</li>
-                    <li>Enqueue each neighbor seen for the first time, fixing its parent at that
-                        moment — by the FIFO order, that first discovery is already a fewest-edge
-                        route.</li>
+                    <li>Enqueue each neighbor seen for the first time and fix its parent. Because
+                        of the FIFO order, that first discovery is already a fewest-edge route.</li>
                 </ol>}
                 ko={<ol>
-                    <li>시작 노드를 큐에 넣고 발견 표시한다.</li>
-                    <li>큐의 <em>맨 앞</em>, 즉 가장 오래되고 가장 얕은 노드를 꺼낸다. 탐색이 hop
-                        동심원으로 진행되는 이유다.</li>
-                    <li>goal 인지 확인한다. 처음 꺼내지는 순간의 경로가 최소 edge 경로다.</li>
-                    <li>처음 보는 이웃을 큐 뒤에 넣고 그 순간 부모를 고정한다. FIFO 순서 덕에 그
-                        최초 발견이 이미 최소 edge 경로다.</li>
+                    <li>시작 노드를 큐에 넣고 발견 표시를 한다.</li>
+                    <li>큐의 <em>맨 앞</em> 노드를 꺼낸다. 가장 오래되었고, 따라서 hop 깊이가 가장
+                        얕은 노드다. 탐색이 hop 동심원을 그리며 진행되는 이유다.</li>
+                    <li>목표인지 확인한다. 목표가 꺼내졌을 때의 경로가 최소 edge 경로다.</li>
+                    <li>처음 보는 이웃을 큐 뒤에 넣고 부모를 정한다. FIFO 순서 덕분에 처음 발견한
+                        경로가 이미 최소 edge 경로다.</li>
                 </ol>}
             />
             <T
                 en={<p>
-                    Note what is <em>not</em> here: edge costs never influence the order. The queue
-                    position depends only on when a node was discovered — its hop depth.
+                    Edge costs never influence the order. A node's position in the queue depends
+                    only on when it was discovered, which follows its hop depth.
                 </p>}
                 ko={<p>
-                    여기 <em>없는</em> 것에 주목하라. edge 비용은 순서에 전혀 개입하지 않는다. 큐
-                    위치는 노드가 언제 발견됐는가, 즉 hop 깊이만으로 정해진다.
+                    edge 비용은 순서에 전혀 영향을 주지 않는다. 큐에서의 위치는 노드가 언제
+                    발견됐는지로만 정해지고, 이 순서는 hop 깊이를 따른다.
                 </p>}
             />
 
@@ -144,75 +143,75 @@ return failure`}/>
             <T
                 en={<>
                     <p>
-                        BFS returns the path with the fewest edges. On a 4-connected grid where
-                        every step costs 1, fewest edges <em>is</em> cheapest, and BFS is exactly as
-                        optimal as Dijkstra. The moment edges stop being equal — diagonal steps
-                        costing <InlineMath math="\sqrt{2}"/>, terrain weights, turn penalties —
-                        "fewest" and "cheapest" part ways, and BFS confidently returns the wrong
-                        answer.
+                        BFS returns a path with the fewest edges. On a 4-connected grid where every
+                        step costs 1, the fewest-edge path is also the cheapest, so BFS is as optimal
+                        as Dijkstra. This breaks when edge costs differ, for example when diagonal
+                        steps cost <InlineMath math="\sqrt{2}"/>, or when terrain weights or turn
+                        penalties are added. The fewest-edge path may then not be the cheapest, and
+                        BFS has no way to tell.
                     </p>
                     <p>
-                        The map below was built to show this: BFS finds a path with fewer edges
-                        through the diagonal shortcut, but its true cost is higher than the path
-                        Dijkstra takes. Play both and compare the reported path costs.
+                        The map below shows such a case. BFS and Dijkstra both return paths with 12
+                        edges, but the BFS path takes more diagonal steps, so it costs 14.90 against
+                        13.24 for Dijkstra. Play both and compare the reported path costs.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        BFS는 edge 수가 가장 적은 경로를 반환한다. 모든 스텝 비용이 1 인
-                        4-connected grid에서는 최소 edge가 곧 최소 비용이라, BFS는 Dijkstra와
-                        똑같이 최적이다. edge 비용이 서로 달라지는 순간, 즉 대각 스텝이{" "}
-                        <InlineMath math="\sqrt{2}"/>가 되고 지형 가중치나 회전 페널티가 붙는
-                        순간, "최소 edge"와 "최소 비용"은 갈라지고, BFS는 그 사실을 알지
-                        못한 채 틀린 답을 내놓는다.
+                        BFS는 edge 수가 가장 적은 경로를 반환한다. 모든 스텝의 비용이 1인
+                        4-connected grid에서는 최소 edge 경로가 최소 비용 경로이기도 하므로, BFS도
+                        Dijkstra처럼 최적이다. 대각 스텝의 비용이 <InlineMath math="\sqrt{2}"/>이거나
+                        지형 가중치, 회전 페널티가 붙어 edge 비용이 서로 달라지면 이 관계가 깨진다.
+                        이때는 edge 수가 가장 적은 경로가 가장 싸다는 보장이 없는데, BFS는 비용을
+                        보지 않으므로 이를 구분하지 못한다.
                     </p>
                     <p>
-                        아래 맵은 그것을 보여 주려고 만든 것이다. BFS는 대각 지름길로 edge 수가
-                        더 적은 경로를 찾지만, 실제 비용은 Dijkstra의 경로보다 높다. 둘 다
-                        재생해서 보고된 path cost를 비교해 보라.
+                        아래 맵이 그런 예다. BFS와 Dijkstra가 찾은 경로는 둘 다 edge가 12개지만, BFS
+                        경로에는 대각 스텝이 더 많다. 그래서 비용은 BFS가 14.90, Dijkstra가
+                        13.24다. 둘 다 재생해서 path cost를 비교해 보라.
                     </p>
                 </>}
             />
             <TraceReplay algo="bfs" maps={["bfs_hopcost01"]} label={t(
-                "BFS on the counterexample map: fewest edges, not lowest cost",
-                "counterexample 맵 위의 BFS. edge 수는 최소지만 비용은 최소가 아니다",
+                "BFS on the counterexample map: fewest edges, but not the lowest cost",
+                "반례 맵에서 실행한 BFS. edge 수는 최소지만 비용은 최소가 아니다",
             )}/>
             <TraceReplay algo="dijkstra" maps={["bfs_hopcost01"]} label={t(
-                "Dijkstra on the same map returns the genuinely cheapest path",
-                "같은 맵의 Dijkstra는 진짜 최소 비용 경로를 반환한다",
+                "Dijkstra on the same map returns the lowest-cost path",
+                "같은 맵에서 실행한 Dijkstra. 최소 비용 경로를 반환한다",
             )}/>
 
             <h2>Demo</h2>
             <T
                 en={<p>
-                    Watch the frontier: it grows as concentric rings around the start, utterly
-                    indifferent to where the goal is. Compare the ring shape against Dijkstra's
-                    cost-ripple and A*'s directed wedge on their pages — same skeleton, different
+                    The frontier grows in concentric rings around the start, regardless of where the
+                    goal is. Compare this shape with Dijkstra's cost contours and A*'s goal-directed
+                    wedge on their pages. The loop is almost the same, and the main difference is the
                     queue.
                 </p>}
                 ko={<p>
-                    frontier를 보라. 목표가 어디 있든 아랑곳없이 시작점 둘레의 동심원으로
-                    자란다. 이 고리 모양을 Dijkstra 페이지의 비용 등고선, A* 페이지의 방향성 있는
-                    쐐기와 비교해 보라. 뼈대는 같고 큐만 다르다.
+                    frontier는 목표의 위치와 상관없이 시작점을 중심으로 동심원을 그리며 커진다. 이
+                    모양을 Dijkstra 페이지의 비용 등고선, A* 페이지의 목표 쪽으로 뻗는 쐐기 모양과
+                    비교해 보라. 루프의 뼈대는 거의 같고, 큐가 다르다.
                 </p>}
             />
             <BfsSandbox/>
             <TraceReplay algo="bfs" maps={["maze01", "open01"]} label={t(
-                "Real traces from the repository's BFS demo on the benchmark maps",
-                "저장소 BFS demo가 벤치마크 맵에서 방출한 실제 trace",
+                "Traces recorded from the repository's BFS demo on the benchmark maps",
+                "저장소의 BFS demo를 벤치마크 맵에서 실행해 기록한 trace",
             )}/>
 
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    BFS is the one planner in this section that does not use the shared best-first
-                    core — a FIFO queue needs no priority ordering. The sources below are embedded
-                    directly from the repository.
+                    BFS has its own loop and does not use the best-first core that Dijkstra and A*
+                    share, because a FIFO queue needs no priority ordering. The code below is the
+                    repository source.
                 </p>}
                 ko={<p>
-                    BFS는 이 섹션에서 유일하게 공유 best-first 코어를 쓰지 않는 planner다. FIFO
-                    큐에는 우선순위 정렬이 필요 없기 때문이다. 아래 코드는 저장소 소스를 그대로
-                    embed 한 것이다.
+                    BFS는 Dijkstra와 A*가 공유하는 best-first 코어를 쓰지 않고 자체 루프로
+                    구현했다. FIFO 큐에는 우선순위 정렬이 필요 없기 때문이다. 아래 코드는 저장소의
+                    소스 그대로다.
                 </p>}
             />
             <CodeTabs
@@ -237,8 +236,8 @@ return failure`}/>
                     },
                 ]}
                 caption={t(
-                    "The complete BFS implementation, embedded from the repository sources",
-                    "BFS 전체 구현. 저장소 소스를 그대로 embed 한 것이다",
+                    "The complete BFS implementation",
+                    "BFS 전체 구현",
                 )}
             />
 
@@ -261,7 +260,7 @@ return failure`}/>
                     <a href="https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/"
                        target="_blank" rel="noopener noreferrer">
                         <em>Introduction to Algorithms</em>
-                    </a>, MIT Press — chapter on elementary graph algorithms.
+                    </a>, MIT Press, chapter on elementary graph algorithms.
                 </li>
             </ol>
         </>

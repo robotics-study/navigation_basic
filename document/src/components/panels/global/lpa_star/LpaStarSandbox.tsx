@@ -88,7 +88,7 @@ const LpaStarScene = ({panel = 340}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5 text-xs text-muted text-center tabular-nums">
                     <div>
-                        {t("expanded — repair", "확장 노드 — 수리")}{" "}
+                        {t("expanded: LPA*", "확장 노드: LPA*")}{" "}
                         <span className="font-semibold" style={{color: "var(--accent)"}}>{repairExpanded}</span>
                         {" vs "}
                         {t("A* from scratch each change", "바뀔 때마다 A* 재실행")}{" "}
@@ -113,8 +113,8 @@ const LpaStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live LPA*: the map is known from round 0 — clicking a cell communicates a cost change and the planner repairs its search locally instead of restarting",
-            "라이브 LPA*. 지도는 round 0부터 알려져 있고, 셀을 클릭하면 cost 변경이 전달된다. planner는 탐색을 다시 시작하지 않고 손상된 부분만 국소적으로 수리한다",
+            "Live LPA*. The map is known from round 0. Clicking a cell communicates a cost change, and the planner repairs only the affected part of its search",
+            "라이브 LPA*. 지도는 round 0부터 알려져 있다. 셀을 클릭하면 cost 변경이 전달되고, planner는 영향을 받은 부분만 수리한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<LpaStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

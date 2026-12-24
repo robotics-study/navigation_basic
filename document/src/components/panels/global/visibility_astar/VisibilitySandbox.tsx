@@ -88,8 +88,8 @@ const VisibilitySandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Visibility A* on staggered slabs: a handful of expansions, and a path strictly shorter than Theta*'s — the dashed overlay misses one taut turn between the slabs",
-            "엇갈린 슬래브 위의 라이브 Visibility A*. 확장 몇 번 만에, Theta*보다 엄밀히 짧은 경로가 나온다. 점선 겹치기는 슬래브 사이 taut 턴 하나를 놓친다",
+            "Live Visibility A* on staggered slabs. It needs few expansions, and its path is shorter than the dashed Theta* path, which turns at a worse cell",
+            "엇갈린 슬래브에서 실행하는 라이브 Visibility A*. 확장 수가 적고, 점선으로 겹친 Theta*보다 짧은 경로를 찾는다. Theta*는 덜 좋은 셀에서 꺾는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<VisibilityScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

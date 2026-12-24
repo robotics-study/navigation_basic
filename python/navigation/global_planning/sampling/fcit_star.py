@@ -10,8 +10,11 @@ validating edges lazily exactly like the radius-limited variants. Dropping the
 radius trades more (cheap, un-collision-checked) candidate edges for a search that
 can take shortcuts a radius graph would miss.
 
-Mechanism implemented here (a faithful core, descending from the AIT*
-reverse-search-heuristic idea, Strub & Gammell 2020):
+The paper builds FCIT* on BIT*: the cost-to-go is an a priori admissible estimate
+and there is no reverse search. This module instead takes its heuristic from the
+AIT* reverse search (Strub & Gammell 2020).
+
+Mechanism implemented here:
   * Grow a persistent point array by drawing informed-ellipse samples per batch
     (Gammell, Srinivasa & Barfoot 2014); index 0 = start, 1 = goal.
   * Build the fully connected adjacency over ALL accumulated points, filtered by a
@@ -24,13 +27,11 @@ reverse-search-heuristic idea, Strub & Gammell 2020):
     validates each edge with ``is_motion_valid`` only when it would improve a
     vertex, recording newly-invalid motions back into ``invalid_edges``.
 
-Deliberate simplifications versus the full paper (documented so the scope is
-explicit): the reverse search is recomputed from scratch each batch rather than
-repaired incrementally, and ``g``/``parent``/open-heap are likewise rebuilt fresh
-per batch (only ``c_best`` and ``invalid_edges`` persist and monotonically
-improve/grow). The sample budget is kept modest because the complete graph has
-O(n^2) edges; the paper develops a more sophisticated scheme for keeping eager
-all-pairs evaluation cheap at scale, which this implementation does not reproduce.
+Other differences from the paper: ``h_hat``, ``g``, ``parent`` and the open heap are
+rebuilt every batch (only the samples, the incumbent and ``invalid_edges`` persist).
+The sample budget is kept modest because the complete graph has O(n^2) edges; the
+paper handles them with per-vertex edge queues and SIMD collision checking, which
+this implementation does not reproduce.
 
 Properties: probabilistically complete, anytime, asymptotically optimal.
 """

@@ -69,7 +69,7 @@ const FmtStarScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label={t("samples", "표본")} value={numSamples} min={50} max={800} step={25} onCommit={setNumSamples}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("resample", "다시 추첨")}
+                            {t("resample", "다시 뽑기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -110,8 +110,8 @@ const FmtStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live FMT* vs PRM* on the same samples: both reach the same cost, but FMT*'s lazy collision check builds an order of magnitude fewer edges — one locally cheapest edge per node instead of every feasible neighbor pair",
-            "같은 표본 위의 라이브 FMT* vs PRM*. 둘 다 같은 비용에 닿지만, FMT*의 lazy 충돌 검사는 노드마다 근방 최소비용 간선 하나만 세워 간선 수가 자릿수만큼 적다",
+            "FMT* vs PRM* on the same samples. Both reach the same cost, but FMT* builds about a tenth of the edges, because it adds one locally cheapest edge per node instead of every feasible neighbor pair",
+            "같은 표본 위의 FMT* vs PRM*. 비용은 같지만 FMT*의 간선 수는 약 10분의 1이다. 실행 가능한 이웃 쌍을 모두 잇지 않고, 노드마다 근방에서 가장 싼 간선 하나만 만들기 때문이다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<FmtStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

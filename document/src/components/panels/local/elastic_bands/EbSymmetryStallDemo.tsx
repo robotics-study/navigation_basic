@@ -99,14 +99,14 @@ const SymmetryStallScene = ({panel = 340}: {panel?: number}) => {
                 <div className="flex flex-col items-center gap-1.5 text-xs text-muted text-center">
                     <div className="max-w-[24rem]">
                         {t(
-                            "the block splits the band dead-center, so the summed cell repulsion cancels exactly on the centerline: the deformation force is zero, the band never escapes the block, and the robot stalls at the start",
-                            "블록이 밴드를 정확히 반으로 가르므로 셀 합산 반발이 중심선 위에서 정확히 상쇄된다. 변형 힘이 0이라 밴드가 블록에서 빠져나오지 못하고, 로봇은 출발점에서 정체된다",
+                            "The block is symmetric about the band, so the repulsion from the cells above and below cancels on the centerline. Nothing pushes the band sideways, it stays inside the block, and the robot stalls at the start",
+                            "블록이 밴드를 중심으로 대칭이라 위아래 셀의 반발력이 중심선 위에서 상쇄된다. 옆으로 미는 힘이 없어 밴드가 블록에서 빠져나오지 못하고, 로봇은 출발점에서 정체된다",
                         )}
                     </div>
                     <div className="max-w-[24rem]">
                         {t(
-                            "paint a single extra cell on either side of the block and replay: the symmetry breaks and the same parameters reach the goal",
-                            "블록 위나 아래에 셀 하나만 더 칠하고 다시 재생해 보라. 대칭이 깨지고, 같은 파라미터로 goal에 닿는다",
+                            "Paint one extra cell directly above or below the block and replay. The symmetry breaks and the robot reaches the goal with the same parameters",
+                            "블록 바로 위나 아래에 셀 하나를 더 칠하고 다시 재생해 보라. 대칭이 깨져 같은 파라미터로 goal에 도달한다",
                         )}
                     </div>
                 </div>
@@ -119,8 +119,8 @@ const EbSymmetryStallDemo = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Elastic Bands' honest weakness: a band pierced dead-center by an obstacle feels zero net repulsion on the centerline and stalls — one painted cell of asymmetry frees it",
-            "Elastic Bands의 정직한 약점. 장애물이 밴드를 정확히 반으로 가르면 중심선의 합산 반발이 0이 되어 정체한다. 셀 하나만큼의 비대칭이면 풀려난다",
+            "A weakness of Elastic Bands. When an obstacle is symmetric about the band, the repulsion cancels on the centerline and the robot stalls. One extra cell is enough to break the symmetry",
+            "Elastic Bands의 약점. 장애물이 밴드를 중심으로 대칭이면 중심선에서 반발력이 상쇄되어 로봇이 정체된다. 셀 하나만 더해 대칭을 깨도 빠져나온다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<SymmetryStallScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

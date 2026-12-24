@@ -14,9 +14,10 @@ namespace navigation::global_planning {
 // angles, optional reverse); the map only answers footprint collision at a pose
 // (SE2CollisionSpace). The closed set keys on a discretized (x, y, theta) bin, so the
 // continuous search stays finite. Heuristic is the straight-line Euclidean distance to
-// goal (admissible, w = 1); no Reeds-Shepp/Dubins heuristic and no analytic expansion
-// (resolution-complete / resolution-suboptimal — goal is reached within a position +
-// heading tolerance).
+// goal (admissible, w = 1); no Reeds-Shepp/Dubins heuristic and no analytic expansion.
+// Each bin keeps a single pose, so neither optimality nor completeness is guaranteed:
+// a coarse bin or primitive set can miss an existing path. The goal is reached within
+// a position + heading tolerance.
 //
 // Determinism note: x, y come from sin/cos (arc integration), which IEEE-754 does NOT
 // require to be correctly-rounded. CPython's math and C++ std wrap the SAME libm, so on

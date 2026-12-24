@@ -29,7 +29,7 @@ export interface AITStarOptions {
 
 // 알고리즘 한 번 실행의 산출물. 이벤트열은 재생·parity용이고, 나머지 셋은 sandbox가
 // heuristic 품질을 읽는 값이다: 마지막 배치의 역방향 heuristic이 시작점에서 보는
-// cost-to-go(장애물 인지) vs 직선거리(BIT* 방식) vs 실제 현직 해 비용.
+// cost-to-go(장애물 인지) vs 직선거리(BIT* 방식) vs 찾은 최선 경로의 비용.
 interface AITStarResult {
     events: TraceEvent[];
     reverseHStart: number;
@@ -161,15 +161,15 @@ function aitStar(opts: AITStarOptions): AITStarResult {
     const goalIdx = 1
     const points: Point[] = [start, goal]     // 0 = start (root), 1 = goal
     const invalidEdges = new Set<string>()    // 배치를 넘어 자라는 적응형 피드백
+    // 경로를 비용과 함께 보관한다. 줄어드는 RGG 반경이 최선 경로의 간선을 뺄 수 있어,
+    // 뒤 배치의 트리에는 더 나쁜 경로만 남을 수 있다.
     let cBest = INF
+    let bestPath: number[][] = []
     let expanded = 0
-    // 마지막 배치의 전방 탐색 결과. 최종 현직 해는 여기서 읽는다.
-    let g: number[] = [0, INF]
-    let parent: number[] = [-1, -1]
     // 마지막 배치의 역방향 heuristic이 시작점에서 본 cost-to-go (sandbox readout).
     let reverseHStart = space.distance(start, goal)
 
-    const reconstruct = (goalNode: number): number[][] => {
+    const reconstruct = (parent: number[], goalNode: number): number[][] => {
         const path: number[][] = []
         let node = goalNode
         while (node !== -1) {
@@ -201,9 +201,9 @@ function aitStar(opts: AITStarOptions): AITStarResult {
         if (hHat[0] < INF) reverseHStart = hHat[0]
 
         // --- 4. g + h_hat을 키로 하는 전방 A*, 각 간선을 lazy 검증 ------------
-        g = new Array<number>(n).fill(INF)
+        const g = new Array<number>(n).fill(INF)
         g[0] = 0
-        parent = new Array<number>(n).fill(-1)
+        const parent = new Array<number>(n).fill(-1)
         const closed = new Array<boolean>(n).fill(false)
         const openHeap = new MinHeap()
         openHeap.push(hHat[0], 0)
@@ -243,22 +243,20 @@ function aitStar(opts: AITStarOptions): AITStarResult {
                     openHeap.push(newG + hHat[x], x)
                     if (x === goalIdx && newG < cBest) {
                         cBest = newG
-                        emit({event: "path_found", path: reconstruct(goalIdx), cost: newG})
+                        bestPath = reconstruct(parent, goalIdx)
+                        emit({event: "path_found", path: bestPath, cost: newG})
                     }
                 }
             }
         }
     }
 
-    // --- 최종 현직 해 추출 ----------------------------------------------------
     const n = points.length
-    const success = g[goalIdx] < INF
+    const success = cBest < INF
     let cost = 0
-    if (success) {
-        const path = reconstruct(goalIdx)
-        for (let i = 1; i < path.length; i++) {
-            cost += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])
-        }
+    for (let i = 1; i < bestPath.length; i++) {
+        cost += Math.hypot(
+            bestPath[i][0] - bestPath[i - 1][0], bestPath[i][1] - bestPath[i - 1][1])
     }
     emit({
         event: "planning_finished",

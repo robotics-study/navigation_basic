@@ -104,7 +104,7 @@ const DStarLiteScene = ({panel = 340}: {panel?: number}) => {
                         </span>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
-                        {t("expanded — repair", "확장 노드 — 수리")}{" "}
+                        {t("expanded: D* Lite", "확장 노드: D* Lite")}{" "}
                         <span className="font-semibold" style={{color: "var(--accent)"}}>{repairExpanded}</span>
                         {" vs "}
                         {t("A* from scratch each replan", "매번 A* 재실행")}{" "}
@@ -123,8 +123,8 @@ const DStarLiteSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live D* Lite: the robot starts blind, senses walls as it drives (ghost walls are the unknown truth), and repairs only the part of the search the discovery invalidates",
-            "라이브 D* Lite. 로봇은 지도를 모른 채 출발해 주행 중에 벽을 감지하고(흐린 벽이 아직 모르는 실제 지도), 발견이 무효화한 부분만 수리한다",
+            "Live D* Lite. The robot starts without a map, senses walls as it drives, and repairs only the part of the search each wall invalidates. Faint walls have not been found yet",
+            "라이브 D* Lite. 로봇은 지도를 모른 채 출발해 주행 중에 벽을 감지하고, 그 벽이 무효화한 부분만 수리한다. 흐린 벽은 아직 발견하지 못한 벽이다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<DStarLiteScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

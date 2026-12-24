@@ -1,5 +1,6 @@
 """Regulated Pure Pursuit (Macenski, Singh, Martin & Gines 2023, "Regulated
-Pure Pursuit for Robot Path Tracking"; Nav2's default local controller).
+Pure Pursuit for Robot Path Tracking"; shipped as a controller plugin
+in Nav2).
 
 Builds on the plain lookahead-arc law (Coulter 1992) but adds three
 regulations the original never had: an adaptive lookahead distance
@@ -116,9 +117,9 @@ class RegulatedPurePursuit(ObstacleLocalPlanner):
                 else max_speed
             )
 
-        # Proximity heuristic (Macenski 2023 sec. 3.2): the paper scales by
-        # costmap cost, this implementation scales by EDT distance to the
-        # nearest obstacle instead -- a simplification (no costmap layer here).
+        # Proximity heuristic (Macenski 2023 sec. 3.2): like the paper, scales by
+        # the distance to the nearest obstacle. Here it is the EDT distance minus
+        # the footprint radius, since there is no costmap layer.
         proximity_distance = self.params.get_float("proximity_distance")
         clearance = space.distance_to_nearest((x, y)) - self.params.get_float("footprint_radius")
         v_prox = (

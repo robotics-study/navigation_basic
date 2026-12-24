@@ -25,89 +25,90 @@ const AbitStar = () => {
         <>
             <T
                 en={<p>
-                    BIT* is patient. It processes the batch's edges in strict order of an
-                    admissible cost estimate, so the very first solution it reports is already
-                    the best the current samples allow — but reaching it can mean grinding
-                    through a long queue of edges that barely bend toward the goal. ABIT*
-                    (Strub &amp; Gammell, 2020) keeps BIT*'s machinery and adds two dials.
-                    It <em>inflates</em> the heuristic so early batches rush greedily to a first
-                    solution, and it <em>truncates</em> each batch once no remaining edge can
-                    meaningfully improve the incumbent. Both dials relax to 1 across the batches,
-                    so the last batch is plain BIT* again and the optimum is never given up.
+                    BIT* processes the edges of a batch strictly in order of an admissible cost
+                    estimate. The first solution it reports is therefore close to the best the
+                    current samples allow, but reaching it can mean working through many edges
+                    that make little progress toward the goal. ABIT* (Strub &amp; Gammell, 2020)
+                    keeps BIT*'s search and adds two factors. <em>Inflation</em> of the heuristic
+                    drives early batches greedily to a first solution. <em>Truncation</em> ends a
+                    batch once the remaining edges can no longer improve the solution much. Both
+                    factors decrease to 1 over the batches, so the last batch is plain BIT* and
+                    asymptotic optimality is kept.
                 </p>}
                 ko={<p>
-                    BIT*는 참을성이 많다. 배치의 간선을 admissible 비용 추정 순으로 엄격히
-                    처리하므로 처음 내놓는 해가 이미 현재 표본이 허락하는 최선이다. 그러나
-                    거기 닿기까지 goal 쪽으로 거의 휘지 않는 간선의 긴 줄을 갈아 넣어야 할 수
-                    있다. ABIT*(Strub &amp; Gammell, 2020)는 BIT*의 장치를 그대로 두고 조절
-                    다이얼 둘을 더한다. heuristic을 <em>부풀려</em> 초반 배치가 탐욕적으로 첫
-                    해로 달려가게 하고, 남은 어떤 간선도 현직 해를 의미 있게 못 줄이면 그 배치를
-                    <em>조기 종료</em>한다. 두 다이얼은 배치를 거치며 1로 풀려, 마지막 배치는
-                    다시 순수 BIT*가 되고 최적은 끝내 포기되지 않는다.
+                    BIT*는 배치의 간선을 admissible 비용 추정 순서대로 처리한다. 그래서 처음
+                    내놓는 해가 현재 표본으로 얻을 수 있는 최선에 가깝다. 대신 거기까지 가는 동안
+                    goal에 별로 가까워지지 않는 간선도 많이 처리해야 할 수 있다. ABIT*(Strub
+                    &amp; Gammell, 2020)는 BIT*의 탐색에 계수 두 개를 더한다.{" "}
+                    <em>inflation</em>은 heuristic을 부풀려 초반 배치가 greedy하게 첫 해를 찾게
+                    한다. <em>truncation</em>은 남은 간선이 해를 크게 개선할 수 없을 때 배치를
+                    일찍 끝낸다. 두 계수는 배치가 진행되면서 1로 줄어든다. 마지막 배치는 BIT*와
+                    같아지고 점근 최적성도 유지된다.
                 </p>}
             />
 
-            <h2>{t("Rushing the Batch, Then Tightening", "배치를 서둘러 훑고, 조인다")}</h2>
+            <h2>{t("Rushing the Batch, Then Tightening", "빠른 첫 해, 그다음 개선")}</h2>
             <T
                 en={<>
                     <p>
-                        BIT* orders its edge queue by a lower bound on the solution that would
-                        run through each edge: the tree cost-to-come of the edge's start,
-                        <InlineMath math="g_T(v)"/>, plus the edge length, plus an admissible
-                        estimate <InlineMath math="\hat h(x)"/> of the cost from the far end to
-                        the goal. Admissible means <em>never an overestimate</em>, which is what
-                        forces BIT* to clear every cheap-looking edge before it trusts a
-                        solution.
+                        BIT* orders its edge queue by a lower bound on the solution through
+                        each edge. The bound adds up the tree cost-to-come{" "}
+                        <InlineMath math="g_T(v)"/> of the edge's start, the edge length, and an
+                        admissible estimate <InlineMath math="\hat h(x)"/> of the cost from the
+                        far end to the goal. Admissible means <em>never an overestimate</em>.
+                        Because of this, BIT* has to process every edge with a smaller bound
+                        before it settles on a solution.
                     </p>
                     <p>
-                        The <strong>inflation</strong> dial breaks that patience on purpose.
-                        ABIT* multiplies the cost-to-go term by a factor{" "}
-                        <InlineMath math="\varepsilon_{\text{infl}} \ge 1"/> in the queue key
-                        only, so edges that point straight at the goal jump to the front. This is
-                        the weighted-A*/ARA* trick (Likhachev, Gordon &amp; Thrun, 2003) lifted
-                        onto BIT*'s implicit graph: an early batch reaches a first solution after
-                        far fewer edge processings, at the price of a solution that may be up to
-                        a bounded factor above optimal.
+                        The <strong>inflation</strong> factor relaxes this. ABIT* multiplies
+                        the cost-to-go term by <InlineMath math="\varepsilon_{\text{infl}} \ge 1"/>{" "}
+                        in the queue key only, so edges that lead toward the goal move to the
+                        front. It is the weighted-A*/ARA* idea (Likhachev, Gordon &amp; Thrun,
+                        2003) applied to BIT*'s implicit graph. An early batch reaches a first
+                        solution after far fewer edges, but that solution may cost more than the
+                        optimum by up to a bounded factor.
                     </p>
                     <p>
-                        The <strong>truncation</strong> dial stops the wasted tail. Once a batch
-                        holds an incumbent of cost <InlineMath math="c_{\text{best}}"/>, any edge
-                        whose admissible estimate already exceeds{" "}
-                        <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/> can only
-                        shave the last sliver of cost, and shaving it still costs a full lazy
-                        collision check. ABIT* simply stops the batch there. Both dials decay
-                        across batches, <InlineMath math="\varepsilon_{\text{infl}}"/> toward its
-                        final value and <InlineMath math="\varepsilon_{\text{trunc}}"/> toward 1,
-                        so the search starts greedy and cheap and ends admissible and exact.
+                        The <strong>truncation</strong> factor cuts the end of a batch. Suppose
+                        the current solution costs <InlineMath math="c_{\text{best}}"/>. An edge
+                        whose admissible estimate is at least{" "}
+                        <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/> can
+                        improve it by at most a factor of{" "}
+                        <InlineMath math="\varepsilon_{\text{trunc}}"/>, yet testing it still
+                        takes a full collision check. ABIT* stops the batch when it dequeues such
+                        an edge. Over the batches,{" "}
+                        <InlineMath math="\varepsilon_{\text{infl}}"/> decreases to its final
+                        value and <InlineMath math="\varepsilon_{\text{trunc}}"/> to 1. The
+                        search starts greedy and cheap, and ends with BIT*'s admissible order.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        BIT*는 간선 큐를 각 간선을 경유하는 해의 하한으로 정렬한다. 간선 시작점의
-                        트리 cost-to-come <InlineMath math="g_T(v)"/>에 간선 길이를 더하고, 먼
-                        끝에서 goal까지의 비용을 admissible하게 추정한{" "}
-                        <InlineMath math="\hat h(x)"/>를 더한 값이다. admissible이란{" "}
-                        <em>과대평가하지 않는다</em>는 뜻이고, 그래서 BIT*는 싸 보이는 간선을
-                        모두 치운 뒤에야 해를 믿는다.
+                        BIT*는 각 간선을 지나는 해의 하한으로 간선 큐를 정렬한다. 하한은 간선
+                        시작점의 트리 cost-to-come <InlineMath math="g_T(v)"/>, 간선 길이, 간선
+                        끝점에서 goal까지의 admissible 추정 <InlineMath math="\hat h(x)"/>를
+                        더한 값이다. admissible은 <em>과대평가하지 않는다</em>는 뜻이다. 그래서
+                        BIT*는 하한이 더 작은 간선을 모두 처리한 뒤에야 해를 확정한다.
                     </p>
                     <p>
-                        <strong>inflation</strong>다이얼은 그 참을성을 일부러 깬다. ABIT*는 큐
-                        키에서만 cost-to-go 항에 계수{" "}
-                        <InlineMath math="\varepsilon_{\text{infl}} \ge 1"/>을 곱해, goal을 곧장
-                        가리키는 간선을 앞으로 끌어올린다. weighted-A*/ARA*의 수법(Likhachev,
-                        Gordon &amp; Thrun, 2003)을 BIT*의 암시적 그래프 위로 옮긴 것이다. 초반
-                        배치는 훨씬 적은 간선 처리로 첫 해에 닿고, 그 대가로 해가 최적보다 정해진
-                        배수까지 높을 수 있다.
+                        <strong>inflation</strong> 계수는 이 조건을 완화한다. ABIT*는 큐
+                        키에서만 cost-to-go 항에{" "}
+                        <InlineMath math="\varepsilon_{\text{infl}} \ge 1"/>을 곱해, goal로
+                        향하는 간선이 앞에 오게 한다. weighted-A*/ARA*의 방법(Likhachev, Gordon
+                        &amp; Thrun, 2003)을 BIT*의 암묵적 그래프에 적용한 것이다. 초반 배치는
+                        훨씬 적은 간선만 처리하고 첫 해를 찾는다. 대신 그 해의 비용은 최적보다
+                        정해진 배수까지 클 수 있다.
                     </p>
                     <p>
-                        <strong>truncation</strong>다이얼은 낭비되는 꼬리를 자른다. 한 배치가
-                        비용 <InlineMath math="c_{\text{best}}"/>의 현직 해를 쥐면, admissible
-                        추정이 이미 <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/>를
-                        넘는 간선은 마지막 비용 조각만 깎을 수 있는데, 그마저 온전한 lazy 충돌
-                        검사 한 번이 든다. ABIT*는 거기서 배치를 멈춘다. 두 다이얼은 배치를 거치며
-                        감소해 <InlineMath math="\varepsilon_{\text{infl}}"/>은 최종값으로,{" "}
-                        <InlineMath math="\varepsilon_{\text{trunc}}"/>은 1로 향한다. 탐색은 탐욕적
-                        이고 값싸게 시작해 admissible하고 정확하게 끝난다.
+                        <strong>truncation</strong> 계수는 배치의 뒷부분을 잘라 낸다. 현재 해의
+                        비용이 <InlineMath math="c_{\text{best}}"/>라 하자. admissible 추정이{" "}
+                        <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/> 이상인
+                        간선은 비용을 많아야 <InlineMath math="\varepsilon_{\text{trunc}}"/>배
+                        줄일 수 있는데, 충돌 검사는 똑같이 한 번 해야 한다. ABIT*는 이런 간선을
+                        꺼내면 배치를 끝낸다. 배치가 진행되면{" "}
+                        <InlineMath math="\varepsilon_{\text{infl}}"/>은 최종값으로,{" "}
+                        <InlineMath math="\varepsilon_{\text{trunc}}"/>는 1로 줄어든다. 탐색은
+                        greedy하고 싸게 시작해서 BIT*의 admissible 순서로 끝난다.
                     </p>
                 </>}
             />
@@ -115,52 +116,54 @@ const AbitStar = () => {
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
-                    <li><strong>Almost-sure asymptotic optimality</strong>: the acceptance gates
-                        stay un-inflated and the last batch runs at{" "}
-                        <InlineMath math="\varepsilon_{\text{infl}} = \varepsilon_{\text{trunc}} = 1"/>,
-                        so ABIT* reduces to BIT* and inherits its convergence to the optimum as{" "}
+                    <li><strong>Almost-sure asymptotic optimality</strong>: the acceptance
+                        tests are never inflated, and the last batch runs at{" "}
+                        <InlineMath math="\varepsilon_{\text{infl}} = \varepsilon_{\text{trunc}} = 1"/>.
+                        ABIT* then reduces to BIT* and inherits its convergence as{" "}
                         <InlineMath math="n \to \infty"/>.</li>
-                    <li><strong>Anytime with a bounded gap</strong>: an incumbent reported under
-                        inflation <InlineMath math="\varepsilon_{\text{infl}}"/> is within that
-                        factor of the current-batch optimum, and the gap closes as the schedule
-                        relaxes.</li>
+                    <li><strong>Anytime with a bounded gap</strong>: the solution at the end of
+                        a batch costs at most{" "}
+                        <InlineMath math="\varepsilon_{\text{infl}} \cdot \varepsilon_{\text{trunc}}"/>{" "}
+                        times the optimum on that batch's graph. The gap closes as the factors
+                        decrease.</li>
                     <li><strong>Faster first solution</strong>: the inflated key reaches a first
-                        feasible path after far fewer edge processings than BIT*'s admissible
-                        order — the anytime win.</li>
+                        feasible path after far fewer edges than BIT*'s admissible order.</li>
                     <li><strong>Fewer collision checks per batch</strong>: truncation skips the
-                        lazy checks on edges that cannot improve the incumbent past{" "}
-                        <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/>, the
-                        edge count the sandbox measures.</li>
-                    <li><strong>Informed sampling</strong>: like BIT* and Informed RRT*, once a
-                        solution exists new samples fall only in the start–goal ellipse of cost{" "}
-                        <InlineMath math="c_{\text{best}}"/>, and samples that can no longer
+                        checks on edges that cannot bring the cost below{" "}
+                        <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/>. The
+                        sandbox shows the resulting edge counts.</li>
+                    <li><strong>Informed sampling</strong>: as in BIT* and Informed RRT*, once a
+                        solution exists new samples come only from the start–goal ellipse of
+                        cost <InlineMath math="c_{\text{best}}"/>. Samples that can no longer
                         improve it are pruned before each batch.</li>
-                    <li><strong>Cost</strong>: the ordering and repair are BIT*'s heap-driven
-                        search over the <InlineMath math="\Theta(n \log n)"/> radius-graph edges;
-                        this repository's naive radius graph is <InlineMath math="O(n^2)"/>{" "}
-                        distance checks to build per batch.</li>
+                    <li><strong>Cost</strong>: the search is BIT*'s heap-driven search over the{" "}
+                        <InlineMath math="\Theta(n \log n)"/> radius-graph edges. This
+                        repository rebuilds the radius graph in every batch with{" "}
+                        <InlineMath math="O(n^2)"/> distance checks.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>거의 확실한 점근 최적성</strong>: 채택 게이트는 un-inflated로
-                        남고 마지막 배치가{" "}
-                        <InlineMath math="\varepsilon_{\text{infl}} = \varepsilon_{\text{trunc}} = 1"/>
-                        에서 돌아 ABIT*가 BIT*로 환원되므로,{" "}
-                        <InlineMath math="n \to \infty"/>에서 최적 수렴을 물려받는다.</li>
-                    <li><strong>격차가 한정된 anytime</strong>: inflation{" "}
-                        <InlineMath math="\varepsilon_{\text{infl}}"/> 아래 내놓은 현직 해는 현재
-                        배치 최적의 그 배수 안에 들고, 스케줄이 풀리며 격차가 좁혀진다.</li>
-                    <li><strong>더 빠른 첫 해</strong>: 부풀린 키는 BIT*의 admissible 순서보다
-                        훨씬 적은 간선 처리로 첫 실행 가능 경로에 닿는다. anytime 이점이다.</li>
-                    <li><strong>배치당 충돌 검사가 적다</strong>: truncation은 현직 해를{" "}
+                    <li><strong>거의 확실한 점근 최적성</strong>: 채택 검사에는 inflation을
+                        쓰지 않고, 마지막 배치는{" "}
+                        <InlineMath math="\varepsilon_{\text{infl}} = \varepsilon_{\text{trunc}} = 1"/>로
+                        돈다. 이때 ABIT*는 BIT*와 같아지므로{" "}
+                        <InlineMath math="n \to \infty"/>에서의 수렴 성질도 그대로 갖는다.</li>
+                    <li><strong>격차가 한정된 anytime</strong>: 한 배치가 끝났을 때 해의 비용은
+                        그 배치 그래프의 최적보다 많아야{" "}
+                        <InlineMath math="\varepsilon_{\text{infl}} \cdot \varepsilon_{\text{trunc}}"/>배
+                        크다. 계수가 줄면서 격차도 좁혀진다.</li>
+                    <li><strong>더 빠른 첫 해</strong>: 부풀린 키를 쓰면 BIT*의 admissible
+                        순서보다 훨씬 적은 간선만 처리하고 첫 실행 가능 경로를 찾는다.</li>
+                    <li><strong>배치당 충돌 검사가 적다</strong>: truncation은 비용을{" "}
                         <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/> 아래로
-                        못 줄이는 간선의 lazy 검사를 건너뛴다. sandbox가 재는 간선 수다.</li>
+                        낮출 수 없는 간선의 검사를 건너뛴다. 그 결과로 줄어든 간선 수를
+                        sandbox에서 볼 수 있다.</li>
                     <li><strong>Informed 표본</strong>: BIT*·Informed RRT*처럼, 해가 생기면 새
-                        표본이 비용 <InlineMath math="c_{\text{best}}"/>의 start–goal 타원 안에만
-                        떨어지고, 더는 개선할 수 없는 표본은 배치마다 미리 쳐낸다.</li>
-                    <li><strong>비용</strong>: 정렬과 수리는{" "}
-                        <InlineMath math="\Theta(n \log n)"/>개의 반경 그래프 간선 위 BIT*의 heap
-                        탐색이다. 이 저장소의 순진한 반경 그래프는 배치마다{" "}
-                        <InlineMath math="O(n^2)"/> 거리 계산으로 짓는다.</li>
+                        표본은 비용 <InlineMath math="c_{\text{best}}"/>의 start–goal 타원
+                        안에서만 뽑는다. 해를 더 개선할 수 없는 표본은 배치를 시작하기 전에
+                        버린다.</li>
+                    <li><strong>비용</strong>: 간선이 <InlineMath math="\Theta(n \log n)"/>개인
+                        반경 그래프 위에서 BIT*와 같은 heap 기반 탐색을 한다. 이 저장소는 배치마다{" "}
+                        <InlineMath math="O(n^2)"/> 거리 계산으로 반경 그래프를 다시 만든다.</li>
                 </ul>}
             />
 
@@ -168,21 +171,22 @@ const AbitStar = () => {
             <T
                 en={<p>
                     Each batch draws informed samples, rebuilds the radius graph, and runs
-                    BIT*'s vertex/edge queues — but every queue key inflates its cost-to-go term
-                    by <InlineMath math="\varepsilon_{\text{infl}}"/>, and the edge loop stops
-                    early once the best admissible edge can no longer beat{" "}
+                    BIT*'s vertex and edge queues. Every queue key multiplies its cost-to-go
+                    term by <InlineMath math="\varepsilon_{\text{infl}}"/>. The edge loop stops
+                    early when a dequeued edge can no longer beat{" "}
                     <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/>. The
-                    enqueue and accept tests below use the <em>un-inflated</em> estimate, so
-                    inflation reorders work without ever admitting a worse edge.
+                    enqueue and accept tests use the <em>un-inflated</em> estimate, so
+                    inflation changes the order of work but never lets in a worse edge.
                 </p>}
                 ko={<p>
-                    배치마다 informed 표본을 뽑고 반경 그래프를 다시 지어 BIT*의 vertex/edge
-                    큐를 돌린다. 다만 모든 큐 키는 cost-to-go 항을{" "}
-                    <InlineMath math="\varepsilon_{\text{infl}}"/>로 부풀리고, 간선 루프는 최선
-                    admissible 간선이 <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/>
-                    를 더는 못 이기면 조기 종료한다. 아래 enqueue·채택 검사는{" "}
-                    <em>un-inflated</em> 추정을 쓰므로, inflation은 더 나쁜 간선을 들이지 않고
-                    일의 순서만 바꾼다.
+                    배치마다 informed 표본을 뽑고 반경 그래프를 다시 만든 뒤 BIT*의 정점 큐와
+                    간선 큐를 돌린다. 큐 키에서는 cost-to-go 항에{" "}
+                    <InlineMath math="\varepsilon_{\text{infl}}"/>을 곱한다. 간선 루프는 꺼낸
+                    간선이{" "}
+                    <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/>보다 나을 수
+                    없으면 일찍 끝난다. 큐에 넣는 검사와 채택 검사는{" "}
+                    <em>부풀리지 않은</em> 추정을 쓴다. 그래서 inflation은 처리 순서만 바꾸고 더
+                    나쁜 간선을 받아들이지 않는다.
                 </p>}
             />
             <Pseudocode code={`for batch = 0 … B−1:
@@ -199,88 +203,88 @@ const AbitStar = () => {
             if x reaches goal and g_T(goal) < c_best: c_best ← g_T(goal)  # 8`}/>
             <T
                 en={<ol>
-                    <li>Both dials are set for this batch by a linear schedule:{" "}
-                        <InlineMath math="\varepsilon_{\text{infl}}"/> decays to its final value
-                        and <InlineMath math="\varepsilon_{\text{trunc}}"/> to 1, so the last
-                        batch is admissible and untruncated.</li>
-                    <li>Samples that even the un-inflated bound can no longer route below{" "}
-                        <InlineMath math="c_{\text{best}}"/> are discarded, then a fresh batch is
-                        drawn from the informed ellipse. The prune bound stays un-inflated so a
-                        later, less greedy batch can still use a sample this one skipped.</li>
-                    <li>The vertex queue is seeded with the tree, each keyed by its inflated
-                        estimate. Inflation lives only in the key, never in the acceptance test
-                        at step 7.</li>
-                    <li>BIT*'s interleave: expand vertices into candidate edges as long as the
-                        cheapest queued vertex could still beat the cheapest queued edge, then
-                        process that edge. Inflation makes both orders lean toward the goal.</li>
+                    <li>A linear schedule sets both factors for this batch.{" "}
+                        <InlineMath math="\varepsilon_{\text{infl}}"/> decreases to its final
+                        value and <InlineMath math="\varepsilon_{\text{trunc}}"/> to 1, so the
+                        last batch is admissible and untruncated.</li>
+                    <li>Unconnected samples whose un-inflated bound is already at least{" "}
+                        <InlineMath math="c_{\text{best}}"/> are discarded, then a new batch is
+                        drawn from the informed ellipse. The prune bound is not inflated, so a
+                        later batch can still use samples that this one passed over.</li>
+                    <li>The vertex queue starts with all tree vertices, keyed by the inflated
+                        estimate. Inflation appears only in the key, not in the acceptance test
+                        of step 7.</li>
+                    <li>Vertices are expanded into candidate edges as long as the best queued
+                        vertex could still beat the best queued edge, as in BIT*. With
+                        inflation, both orders favor the goal direction.</li>
                     <li>Edges leave the queue in inflated-key order, so goal-directed edges are
-                        tried first — the source of the fast first solution.</li>
-                    <li>The truncation test, on the <em>admissible</em> estimate. Once the best
-                        remaining edge cannot pull the incumbent below{" "}
+                        tried first. This gives the fast first solution.</li>
+                    <li>The truncation test uses the <em>admissible</em> estimate. If the
+                        dequeued edge cannot bring the cost below{" "}
                         <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/>, the
-                        batch ends and its remaining lazy collision checks are never paid.</li>
-                    <li>The acceptance gate is un-inflated and strict: connect or rewire only
-                        when the edge genuinely lowers <InlineMath math="x"/>'s cost-to-come and
-                        its single lazy collision check passes.</li>
-                    <li>Reaching the goal cheaper lowers the incumbent, which tightens both the
-                        prune bound and the truncation threshold for the rest of the run.</li>
+                        batch ends and the remaining collision checks are skipped.</li>
+                    <li>The acceptance test is not inflated. An edge connects or rewires{" "}
+                        <InlineMath math="x"/> only when it lowers the cost-to-come of{" "}
+                        <InlineMath math="x"/> and passes its collision check.</li>
+                    <li>Reaching the goal more cheaply lowers{" "}
+                        <InlineMath math="c_{\text{best}}"/>, which tightens both the prune
+                        bound and the truncation threshold.</li>
                 </ol>}
                 ko={<ol>
-                    <li>두 다이얼은 이 배치에서 선형 스케줄로 정해진다.{" "}
+                    <li>이 배치에서 쓸 두 계수를 선형 스케줄로 정한다.{" "}
                         <InlineMath math="\varepsilon_{\text{infl}}"/>은 최종값으로,{" "}
-                        <InlineMath math="\varepsilon_{\text{trunc}}"/>은 1로 감소해 마지막 배치는
-                        admissible하고 truncation이 없다.</li>
-                    <li>un-inflated 하한으로도 <InlineMath math="c_{\text{best}}"/> 아래로 못
-                        보내는 표본을 버린 뒤, informed 타원에서 새 배치를 뽑는다. prune 경계가
-                        un-inflated로 남아, 덜 탐욕적인 뒤 배치가 이번에 건너뛴 표본을 아직 쓸 수
+                        <InlineMath math="\varepsilon_{\text{trunc}}"/>는 1로 줄어든다. 마지막
+                        배치는 admissible하고 truncation이 없다.</li>
+                    <li>부풀리지 않은 하한이 이미 <InlineMath math="c_{\text{best}}"/> 이상인
+                        미연결 표본을 버리고, informed 타원에서 새 배치를 뽑는다. 가지치기
+                        기준은 부풀리지 않으므로, 이번에 지나친 표본도 다음 배치에서 쓸 수
                         있다.</li>
-                    <li>정점 큐는 트리로 채워지고 각자 부풀린 추정을 키로 갖는다. inflation은 키
-                        에만 있고 7번 채택 검사에는 없다.</li>
-                    <li>BIT*의 교차 처리다. 큐의 가장 싼 정점이 가장 싼 간선을 아직 이길 수 있는
-                        동안 정점을 후보 간선으로 확장하고, 그다음 그 간선을 처리한다. inflation이
-                        두 순서를 모두 goal 쪽으로 기울인다.</li>
-                    <li>간선은 부풀린 키 순으로 큐를 떠나므로 goal 지향 간선이 먼저 시도된다.
-                        빠른 첫 해의 원천이다.</li>
-                    <li><em>admissible</em> 추정 위의 truncation 검사다. 남은 최선 간선이 현직
-                        해를 <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/> 아래로
-                        못 끌면 배치가 끝나고, 남은 lazy 충돌 검사는 치르지 않는다.</li>
-                    <li>채택 게이트는 un-inflated하고 엄격하다.{" "}
-                        <InlineMath math="x"/>의 cost-to-come을 실제로 낮추고 그 단 한 번의 lazy
-                        충돌 검사를 통과할 때만 잇거나 rewire한다.</li>
-                    <li>goal에 더 싸게 닿으면 현직 해가 낮아지고, 남은 실행 동안 prune 경계와
-                        truncation 임계가 함께 조여진다.</li>
+                    <li>정점 큐에는 모든 트리 정점이 부풀린 추정을 키로 들어간다. inflation은
+                        키에만 적용되고 7번 채택 검사에는 들어가지 않는다.</li>
+                    <li>BIT*처럼 번갈아 처리한다. 큐의 최선 정점이 최선 간선보다 나을 수 있는
+                        동안 정점을 후보 간선으로 확장한다. inflation 때문에 두 큐 모두 goal
+                        방향을 우선한다.</li>
+                    <li>간선은 부풀린 키 순서로 나오므로 goal로 향하는 간선을 먼저 시도한다.
+                        첫 해를 빨리 찾는 이유다.</li>
+                    <li>truncation 검사는 <em>admissible</em> 추정으로 한다. 꺼낸 간선이 비용을{" "}
+                        <InlineMath math="c_{\text{best}} / \varepsilon_{\text{trunc}}"/> 아래로
+                        낮출 수 없으면 배치를 끝내고, 남은 충돌 검사는 하지 않는다.</li>
+                    <li>채택 검사는 부풀리지 않는다. <InlineMath math="x"/>의 cost-to-come을
+                        실제로 낮추고 충돌 검사를 통과한 간선만 연결이나 rewire에 쓴다.</li>
+                    <li>goal에 더 싸게 닿으면 <InlineMath math="c_{\text{best}}"/>가 낮아지고,
+                        가지치기 기준과 truncation 임계값도 함께 낮아진다.</li>
                 </ol>}
             />
             <T
                 en={<p>
-                    Written out, the two keys and the stop test are the whole difference from
-                    BIT*. The queue key inflates the cost-to-go term,
+                    The two differences from BIT* are the queue key and the stop test. The
+                    queue key inflates the cost-to-go term,
                 </p>}
                 ko={<p>
-                    풀어 쓰면 두 키와 정지 검사가 BIT*와의 차이 전부다. 큐 키는 cost-to-go 항을
+                    BIT*와 다른 점은 큐 키와 정지 검사 두 가지다. 큐 키는 cost-to-go 항을
                     부풀린다.
                 </p>}
             />
             <BlockMath math="\operatorname{key}(v, x) = g_T(v) + \|v - x\| + \varepsilon_{\text{infl}}\,\hat h(x),"/>
             <Terms items={[
                 ["g_T(v)", <T en={<>tree cost-to-come of the edge's start vertex <InlineMath math="v"/>: the length of its current tree path back to the start</>} ko={<>간선 시작 정점 <InlineMath math="v"/>의 트리 cost-to-come. 시작점까지 현재 트리 경로의 길이다</>}/>],
-                ["\\|v - x\\|", <T en={<>the Euclidean length of the candidate edge from <InlineMath math="v"/> to the far end <InlineMath math="x"/></>} ko={<><InlineMath math="v"/>에서 먼 끝 <InlineMath math="x"/>까지 후보 간선의 유클리드 길이</>}/>],
+                ["\\|v - x\\|", <T en={<>the Euclidean length of the candidate edge from <InlineMath math="v"/> to its far end <InlineMath math="x"/></>} ko={<><InlineMath math="v"/>에서 끝점 <InlineMath math="x"/>까지 후보 간선의 유클리드 길이</>}/>],
                 ["\\hat h(x)", <T en={<>admissible cost-to-go: the straight-line distance from <InlineMath math="x"/> to the goal, never an overestimate</>} ko={<>admissible cost-to-go. <InlineMath math="x"/>에서 goal까지 직선 거리이며 과대평가하지 않는다</>}/>],
-                ["\\varepsilon_{\\text{infl}}", <T en={<><strong>the new term</strong>: an inflation factor <InlineMath math="\ge 1"/> on the cost-to-go, applied in the key only, that decays to its final value across batches</>} ko={<><strong>새로 추가된 항</strong>. cost-to-go에 곱하는 <InlineMath math="\ge 1"/>의 팽창 계수로 키에만 적용되며 배치를 거쳐 최종값으로 감소한다</>}/>],
+                ["\\varepsilon_{\\text{infl}}", <T en={<><strong>the new term</strong>: an inflation factor <InlineMath math="\ge 1"/> on the cost-to-go. It is applied only in the key and decreases to its final value across batches</>} ko={<><strong>새로 추가된 항</strong>. cost-to-go에 곱하는 <InlineMath math="\ge 1"/>의 inflation 계수. 키에만 적용되며 배치를 거치며 최종값으로 줄어든다</>}/>],
             ]}/>
             <T
-                en={<p>and the batch stops as soon as the best admissible edge estimate clears
-                    the truncated incumbent,</p>}
-                ko={<p>그리고 배치는 최선 admissible 간선 추정이 truncation된 현직 해를 넘는
-                    즉시 멈춘다.</p>}
+                en={<p>and the batch stops as soon as a dequeued edge's admissible estimate
+                    reaches the truncation threshold,</p>}
+                ko={<p>그리고 꺼낸 간선의 admissible 추정이 truncation 임계값에 이르면 배치를
+                    멈춘다.</p>}
             />
             <BlockMath math="g_T(v) + \|v - x\| + \hat h(x) \;\ge\; \frac{c_{\text{best}}}{\varepsilon_{\text{trunc}}} \;\Longrightarrow\; \text{stop the batch.}"/>
             <Terms items={[
                 ["g_T(v)", <T en={<>tree cost-to-come of the edge's start vertex <InlineMath math="v"/></>} ko={<>간선 시작 정점 <InlineMath math="v"/>의 트리 cost-to-come</>}/>],
                 ["\\|v - x\\|", <T en={<>Euclidean length of the candidate edge to <InlineMath math="x"/></>} ko={<><InlineMath math="x"/>까지 후보 간선의 유클리드 길이</>}/>],
-                ["\\hat h(x)", <T en={<>admissible cost-to-go from <InlineMath math="x"/> to the goal (the key here is <em>un-inflated</em>, so the stop test never discards an edge that could still improve the optimum)</>} ko={<><InlineMath math="x"/>에서 goal까지 admissible cost-to-go. 여기 키는 <em>un-inflated</em>라 정지 검사가 아직 최적을 개선할 간선을 버리지 않는다</>}/>],
-                ["c_{\\text{best}}", <T en={<>cost of the current incumbent solution, or <InlineMath math="\infty"/> before the first path</>} ko={<>현직 해의 비용. 첫 경로 이전엔 <InlineMath math="\infty"/>다</>}/>],
-                ["\\varepsilon_{\\text{trunc}}", <T en={<><strong>the new term</strong>: a truncation factor <InlineMath math="\ge 1"/> that decays to 1 across batches; at 1 the bound is exactly <InlineMath math="c_{\text{best}}"/> and the batch runs to BIT*'s stopping point</>} ko={<><strong>새로 추가된 항</strong>. 배치를 거쳐 1로 감소하는 <InlineMath math="\ge 1"/>의 절단 계수다. 1이면 경계가 정확히 <InlineMath math="c_{\text{best}}"/>이고 배치는 BIT*의 정지점까지 돈다</>}/>],
+                ["\\hat h(x)", <T en={<>admissible cost-to-go from <InlineMath math="x"/> to the goal, <em>not inflated</em> here</>} ko={<><InlineMath math="x"/>에서 goal까지의 admissible cost-to-go. 여기서는 <em>부풀리지 않는다</em></>}/>],
+                ["c_{\\text{best}}", <T en={<>cost of the current best solution, or <InlineMath math="\infty"/> before the first path</>} ko={<>현재 최선 해의 비용. 첫 경로가 나오기 전에는 <InlineMath math="\infty"/>다</>}/>],
+                ["\\varepsilon_{\\text{trunc}}", <T en={<><strong>the new term</strong>: a truncation factor <InlineMath math="\ge 1"/> that decreases to 1 across batches. At 1 the threshold equals <InlineMath math="c_{\text{best}}"/> and the batch runs to BIT*'s stopping point</>} ko={<><strong>새로 추가된 항</strong>. 배치를 거치며 1로 줄어드는 <InlineMath math="\ge 1"/>의 truncation 계수. 1이면 임계값이 <InlineMath math="c_{\text{best}}"/>와 같아져 배치가 BIT*와 같은 지점까지 돈다</>}/>],
             ]}/>
             <Proof title={t("Why inflation never costs optimality", "inflation이 최적성을 해치지 않는 이유")}>
                 <T
@@ -295,7 +299,7 @@ const AbitStar = () => {
                         <Terms items={[
                             ["g_T(v)", <T en={<>tree cost-to-come of the accepted edge's start</>} ko={<>채택 간선 시작점의 트리 cost-to-come</>}/>],
                             ["\\|v - x\\|", <T en={<>Euclidean length of the accepted edge</>} ko={<>채택 간선의 유클리드 길이</>}/>],
-                            ["g_T(x)", <T en={<>the far end's current cost-to-come, before this edge (<InlineMath math="\infty"/> if unconnected)</>} ko={<>이 간선 이전 먼 끝의 현재 cost-to-come. 미연결이면 <InlineMath math="\infty"/></>}/>],
+                            ["g_T(x)", <T en={<>the far end's current cost-to-come, before this edge (<InlineMath math="\infty"/> if unconnected)</>} ko={<>이 간선을 채택하기 전 끝점의 cost-to-come. 미연결이면 <InlineMath math="\infty"/></>}/>],
                         ]}/>
                         <p>
                             and the inflation factor{" "}
@@ -308,65 +312,66 @@ const AbitStar = () => {
                         <BlockMath math="g_T'(x) \;=\; g_T(v) + \|v - x\| \;<\; g_T(x),"/>
                         <Terms items={[
                             ["g_T'(x)", <T en={<><strong>the new term</strong>: <InlineMath math="x"/>'s cost-to-come immediately after this edge is accepted</>} ko={<><strong>새로 추가된 항</strong>. 이 간선이 채택된 직후 <InlineMath math="x"/>의 cost-to-come</>}/>],
-                            ["g_T(x)", <T en={<>its cost-to-come just before, which the acceptance strictly beats</>} ko={<>바로 이전의 cost-to-come. 채택이 이를 엄격히 이긴다</>}/>],
+                            ["g_T(x)", <T en={<>its cost-to-come just before</>} ko={<>채택 직전의 cost-to-come</>}/>],
                             ["g_T(v) + \\|v - x\\|", <T en={<>the route through the accepted parent <InlineMath math="v"/></>} ko={<>채택된 부모 <InlineMath math="v"/>를 경유하는 경로</>}/>],
                         ]}/>
                         <p>
-                            so when <InlineMath math="x"/> is the goal the incumbent{" "}
-                            <InlineMath math="c_{\text{best}} = g_T(\text{goal})"/> is
-                            nonincreasing. Inflation changed only the <em>order</em> in which
-                            edges were tried, not which edges pass this gate.
+                            so when <InlineMath math="x"/> is the goal, the best cost{" "}
+                            <InlineMath math="c_{\text{best}} = g_T(\text{goal})"/> never
+                            increases. Inflation changed only the <em>order</em> in which edges
+                            were tried, not the test they must pass.
                         </p>
                         <p>
-                            <strong>Conclusion.</strong> No accepted edge can raise a cost or the
-                            incumbent, whatever <InlineMath math="\varepsilon_{\text{infl}}"/>{" "}
-                            was. On the final batch both dials are 1, so the key equals the
-                            admissible key and the truncation bound equals{" "}
-                            <InlineMath math="c_{\text{best}}"/> — the queue order and stopping
-                            point are exactly BIT*'s. ABIT* therefore returns a solution no worse
-                            than BIT* on the same samples and keeps BIT*'s almost-sure
-                            convergence to the optimum as <InlineMath math="n \to \infty"/>.{" "}
+                            <strong>Conclusion.</strong> No accepted edge can raise a cost,
+                            whatever <InlineMath math="\varepsilon_{\text{infl}}"/> was. In the
+                            final batch both factors are 1, so the key equals the admissible key
+                            and the truncation threshold equals{" "}
+                            <InlineMath math="c_{\text{best}}"/>. The queue order and stopping
+                            rule are then the same as BIT*'s. ABIT* therefore keeps BIT*'s
+                            almost-sure convergence to the optimum as{" "}
+                            <InlineMath math="n \to \infty"/>.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 간선 <InlineMath math="(v, x)"/>는 un-inflated
-                            cost-to-come이 엄격히 개선되고 lazy 충돌 검사를 통과할 때만 채택된다.
+                            <strong>가정.</strong> 간선 <InlineMath math="(v, x)"/>는 부풀리지
+                            않은 cost-to-come을 실제로 낮추고 lazy 충돌 검사를 통과할 때만
+                            채택된다.
                         </p>
                         <BlockMath math="g_T(v) + \|v - x\| \;<\; g_T(x),"/>
                         <Terms items={[
                             ["g_T(v)", <T en={<>tree cost-to-come of the accepted edge's start</>} ko={<>채택 간선 시작점의 트리 cost-to-come</>}/>],
                             ["\\|v - x\\|", <T en={<>Euclidean length of the accepted edge</>} ko={<>채택 간선의 유클리드 길이</>}/>],
-                            ["g_T(x)", <T en={<>the far end's current cost-to-come, before this edge (<InlineMath math="\infty"/> if unconnected)</>} ko={<>이 간선 이전 먼 끝의 현재 cost-to-come. 미연결이면 <InlineMath math="\infty"/></>}/>],
+                            ["g_T(x)", <T en={<>the far end's current cost-to-come, before this edge (<InlineMath math="\infty"/> if unconnected)</>} ko={<>이 간선을 채택하기 전 끝점의 cost-to-come. 미연결이면 <InlineMath math="\infty"/></>}/>],
                         ]}/>
                         <p>
-                            그리고 팽창 계수 <InlineMath math="\varepsilon_{\text{infl}}"/>은 큐
-                            키에만 나타나고 이 검사에는 없다. 채택 전후의 cost-to-come을{" "}
+                            inflation 계수 <InlineMath math="\varepsilon_{\text{infl}}"/>은 큐
+                            키에만 나타나고 이 검사에는 없다. 채택 전후의 cost-to-come을 각각{" "}
                             <InlineMath math="g_T(x)"/>, <InlineMath math="g_T'(x)"/>라 하자.
                         </p>
-                        <p>그러면 채택은 언제나 cost-to-come을 엄격히 낮춘다.</p>
+                        <p>그러면 간선을 채택할 때마다 cost-to-come이 낮아진다.</p>
                         <BlockMath math="g_T'(x) \;=\; g_T(v) + \|v - x\| \;<\; g_T(x),"/>
                         <Terms items={[
                             ["g_T'(x)", <T en={<><strong>the new term</strong>: <InlineMath math="x"/>'s cost-to-come immediately after this edge is accepted</>} ko={<><strong>새로 추가된 항</strong>. 이 간선이 채택된 직후 <InlineMath math="x"/>의 cost-to-come</>}/>],
-                            ["g_T(x)", <T en={<>its cost-to-come just before, which the acceptance strictly beats</>} ko={<>바로 이전의 cost-to-come. 채택이 이를 엄격히 이긴다</>}/>],
+                            ["g_T(x)", <T en={<>its cost-to-come just before</>} ko={<>채택 직전의 cost-to-come</>}/>],
                             ["g_T(v) + \\|v - x\\|", <T en={<>the route through the accepted parent <InlineMath math="v"/></>} ko={<>채택된 부모 <InlineMath math="v"/>를 경유하는 경로</>}/>],
                         ]}/>
                         <p>
-                            따라서 <InlineMath math="x"/>가 goal이면 현직 해{" "}
-                            <InlineMath math="c_{\text{best}} = g_T(\text{goal})"/>는 비증가한다.
-                            inflation은 간선을 시도하는 <em>순서</em>만 바꿨을 뿐, 이 게이트를
-                            통과하는 간선을 바꾸지 않았다.
+                            따라서 <InlineMath math="x"/>가 goal일 때 최선 비용{" "}
+                            <InlineMath math="c_{\text{best}} = g_T(\text{goal})"/>은 증가하지
+                            않는다. inflation은 간선을 시도하는 <em>순서</em>만 바꾸고, 통과해야
+                            하는 검사는 바꾸지 않는다.
                         </p>
                         <p>
                             <strong>결론.</strong>{" "}
-                            <InlineMath math="\varepsilon_{\text{infl}}"/>이 무엇이었든 채택된
-                            간선은 어떤 비용이나 현직 해도 올릴 수 없다. 마지막 배치에서 두
-                            다이얼이 모두 1이므로 키는 admissible 키와 같고 truncation 경계는{" "}
-                            <InlineMath math="c_{\text{best}}"/>와 같아, 큐 순서와 정지점이 정확히
-                            BIT*와 같다. 그러므로 ABIT*는 같은 표본에서 BIT*보다 나쁘지 않은 해를
-                            돌려주고, <InlineMath math="n \to \infty"/>에서 BIT*의 거의 확실한
-                            최적 수렴을 유지한다. <InlineMath math="\blacksquare"/>
+                            <InlineMath math="\varepsilon_{\text{infl}}"/> 값이 무엇이든 채택된
+                            간선이 비용을 올리는 일은 없다. 마지막 배치에서는 두 계수가 모두
+                            1이다. 이때 키는 admissible 키와 같고 truncation 임계값은{" "}
+                            <InlineMath math="c_{\text{best}}"/>와 같으므로, 큐 순서와 정지
+                            규칙이 BIT*와 같아진다. 따라서 ABIT*는{" "}
+                            <InlineMath math="n \to \infty"/>에서 거의 확실히 최적으로 수렴하는
+                            BIT*의 성질을 유지한다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                 />
@@ -375,38 +380,38 @@ const AbitStar = () => {
             <h2>Demo</h2>
             <T
                 en={<p>
-                    The sandbox runs ABIT* and an un-inflated BIT* baseline on the{" "}
-                    <em>same samples</em>. Both land within a hair of the same cost, but watch
-                    the edge counts: ABIT*'s inflated sweep and truncation build a fraction of
-                    the edges — each edge being one lazy collision check — and the gap widens as
-                    you add batches. The replay below is the repository demo on the benchmark
-                    maps, where inflation decays across fifteen batches to the admissible final
-                    one.
+                    The sandbox runs ABIT* and an un-inflated BIT* baseline with the same seed
+                    and batch size. The costs end up nearly the same, but ABIT* builds fewer
+                    edges. In our runs the difference was about 20% at 4 batches and 30% at 8.
+                    Every edge built is one that passed a collision check. The replay below is
+                    the repository demo on the benchmark maps, where inflation decreases over
+                    fifteen batches to 1.
                 </p>}
                 ko={<p>
-                    sandbox는 <em>같은 표본</em> 위에서 ABIT*와 un-inflated BIT* 기준선을 돌린다.
-                    둘 다 거의 같은 비용에 닿지만 간선 수를 보라. ABIT*의 부풀린 훑기와 truncation
-                    은 간선을 몇 분의 일만 세우고, 간선 하나가 lazy 충돌 검사 한 번이다. 배치를
-                    늘리면 격차가 벌어진다. 아래 replay는 벤치마크 맵 위의 저장소 demo로, inflation
-                    이 열다섯 배치에 걸쳐 admissible한 마지막 배치로 감소한다.
+                    sandbox는 같은 seed와 배치 크기로 ABIT*와 inflation이 없는 BIT*를 돌린다. 두
+                    비용은 거의 같지만 ABIT*가 만드는 간선이 더 적다. 실측에서는 4배치일 때 약
+                    20%, 8배치일 때 약 30% 적었다. 간선 하나는 충돌 검사를 통과한 연결 하나다.
+                    아래 replay는 벤치마크 맵에서 돌린 저장소 demo다. 여기서는 inflation이 열다섯
+                    배치에 걸쳐 1까지 줄어든다.
                 </p>}
             />
             <AbitStarSandbox/>
             <TraceReplay algo="abit_star" maps={["open01", "maze01"]} label={t(
-                "Real traces from the repository's ABIT* demo: informed batches drawn into the ellipse, an inflated goal-directed sweep to an early solution, then batches that tighten toward the admissible optimum",
-                "저장소 ABIT* demo의 실제 trace. informed 배치가 타원 안으로 뿌려지고, 부풀린 goal 지향 훑기가 이른 해에 닿은 뒤, 배치들이 admissible 최적으로 조여 간다",
+                "Traces from the repository's ABIT* demo. The inflated, goal-directed search finds an early solution, and later informed batches improve it toward the optimum",
+                "저장소 ABIT* demo의 trace. 부풀린 heuristic으로 goal 쪽을 먼저 탐색해 이른 해를 찾고, 이후 informed 배치가 해를 최적 쪽으로 개선한다",
             )}/>
 
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    The informed sampling, radius graph, and BIT* queues are shared with the
-                    batch planners; ABIT* adds the per-batch schedule, the inflated keys, and the
-                    truncation test. Embedded below in full.
+                    Informed sampling and the radius graph are shared with the other batch
+                    planners. ABIT* adds the per-batch schedule, the inflated keys, and the
+                    truncation test to BIT*'s two-queue loop. The full source follows.
                 </p>}
                 ko={<p>
-                    informed 표본, 반경 그래프, BIT* 큐는 batch planner들과 공유한다. ABIT*는
-                    배치별 스케줄과 부풀린 키, truncation 검사를 더한다. 전체를 아래에 embed 했다.
+                    informed 표본 추출과 반경 그래프는 다른 batch planner들과 공유한다. ABIT*는
+                    BIT*의 두 큐 루프에 배치별 스케줄, 부풀린 키, truncation 검사를 더한다. 전체
+                    코드는 아래에 있다.
                 </p>}
             />
             <CodeTabs

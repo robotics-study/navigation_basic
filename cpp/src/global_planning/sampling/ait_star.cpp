@@ -75,11 +75,11 @@ core::PlanResult<Point> AitStarPlanner::plan(SamplingSpace<Point>& space, const 
   const int goal_idx = 1;
   std::vector<Point> points{start, goal};  // 0 = start (root), 1 = goal
   std::set<Edge> invalid_edges;            // grows across batches: adaptive feedback
+  // The path is stored with its cost: the shrinking RGG radius can drop an edge
+  // the incumbent uses, so a later batch's tree may only reach a worse path.
   double c_best = kInf;
+  std::vector<Point> best_path;
   int expanded = 0;
-  // Last batch's forward-search result; the final incumbent is read from it.
-  std::vector<double> g{0.0, kInf};
-  std::vector<int> parent{-1, -1};
 
   for (int batch = 0; batch < max_batches; ++batch) {
     // --- 1. grow the RGG (informed once a solution exists) ---------------------
@@ -100,9 +100,9 @@ core::PlanResult<Point> AitStarPlanner::plan(SamplingSpace<Point>& space, const 
     std::vector<double> h_hat = reverse_search(space, points, nbr, invalid_edges, goal_idx);
 
     // --- 4. forward A* keyed on g + h_hat, lazily validating each edge ---------
-    g.assign(static_cast<size_t>(n), kInf);
+    std::vector<double> g(static_cast<size_t>(n), kInf);
     g[0] = 0.0;
-    parent.assign(static_cast<size_t>(n), -1);
+    std::vector<int> parent(static_cast<size_t>(n), -1);
     std::vector<char> closed(static_cast<size_t>(n), 0);
     using Entry = std::pair<double, int>;  // (key, vertex)
     std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open_heap;
@@ -145,24 +145,23 @@ core::PlanResult<Point> AitStarPlanner::plan(SamplingSpace<Point>& space, const 
           open_heap.emplace(new_g + h_hat[static_cast<size_t>(x)], x);
           if (x == goal_idx && new_g < c_best) {
             c_best = new_g;
-            if (recorder) recorder->path_found(reconstruct(points, parent, goal_idx));
+            best_path = reconstruct(points, parent, goal_idx);
+            if (recorder) recorder->path_found(best_path);
           }
         }
       }
     }
   }
 
-  // --- extract final incumbent -----------------------------------------------
   int n = static_cast<int>(points.size());
-  bool success = g[static_cast<size_t>(goal_idx)] < kInf;
-  std::vector<Point> path = success ? reconstruct(points, parent, goal_idx) : std::vector<Point>{};
-  double cost = success ? path_length(space, path) : 0.0;
+  bool success = c_best < kInf;
+  double cost = success ? path_length(space, best_path) : 0.0;
 
   double rt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   emit_finished_batch(recorder, success, cost, expanded, n, n, rt);
   core::PlanResult<Point> result;
   result.success = success;
-  result.path = std::move(path);
+  result.path = std::move(best_path);
   result.cost = cost;
   result.stats = {expanded, n, expanded, n};
   return result;

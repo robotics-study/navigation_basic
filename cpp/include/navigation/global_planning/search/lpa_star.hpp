@@ -31,7 +31,7 @@ class LpaStarPlanner final : public core::DynamicGridPlanner {
   }
   // Round 0 seeds the model from the map's full ground truth and runs one full
   // burst; later rounds re-run ComputeShortestPath after apply_revision calls.
-  // Fixed start/goal IS the algorithm (re-rooting is D* Lite): a moved endpoint
+  // LPA* assumes a fixed start/goal (a moving start is D* Lite): a moved endpoint
   // throws std::invalid_argument, and calling apply_revision before the first
   // plan() (no model to repair yet) throws std::runtime_error.
   core::PlanResult<core::Cell> plan(core::DynamicGridSpace<core::Cell>& space,

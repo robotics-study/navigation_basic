@@ -28,6 +28,8 @@ export interface DynamicObstacle {
     position: Point;
     velocity: Point;
     radius: number;
+    // 벽은 피해 주지 않으므로 false다. RVO/ORCA가 회피의 일부를 벽에 넘기면 안 된다.
+    reciprocates: boolean;
 }
 
 // Truncated velocity obstacle(Fiorini & Shiller 1998): apex를 tau초 유지하면
@@ -117,7 +119,8 @@ export function halfplaneToConstraint(plane: HalfPlane): number[] {
 
 // RVO apex(van den Berg et al. 2008): 원뿔의 apex를 상대 obstacle의 속도에서
 // 두 속도의 중점 쪽으로 옮겨, 대칭적인 마주침에서 양쪽이 회피 부담을 절반씩
-// 진다. reciprocity=0은 순수 VO(상대가 전부 책임), 1은 원뿔이 자기 속도에 붕괴.
+// 진다. reciprocity=0은 순수 VO(자신이 전부 피한다), 1은 apex가 자기
+// 속도에 놓인다(상대에게 전부 맡긴다).
 export function rvoApex(vSelf: Point, vOther: Point, reciprocity: number): Point {
     return [
         (1 - reciprocity) * vOther[0] + reciprocity * vSelf[0],
@@ -152,7 +155,7 @@ export function staticObstacles(
     map: GridMap, center: Point, sensorRadius: number, obstacleRadius: number,
 ): DynamicObstacle[] {
     return occupiedWithin(map, center, sensorRadius).map((p) => ({
-        position: p, velocity: [0, 0] as Point, radius: obstacleRadius,
+        position: p, velocity: [0, 0] as Point, radius: obstacleRadius, reciprocates: false,
     }))
 }
 
@@ -205,9 +208,11 @@ export function selectSampledVelocity(
 // obstacle 하나에 대한 ORCA line(van den Berg et al. 2011; RVO2 레퍼런스
 // 구현의 Agent::computeNewVelocity 미러). relPos = other - self, relVel =
 // self - other(둘 다 절대 속도). feasible 영역이 dot(v - point, normal) >= 0인
-// (point, normal)을 반환한다.
+// (point, normal)을 반환한다. responsibility는 속도 변화 중 이 agent가 맡는 몫이다.
+// 서로 피하는 agent면 0.5, 피해 주지 않는 장애물이면 1이다.
 export function orcaHalfPlane(
     relPos: Point, relVel: Point, vSelf: Point, combinedRadius: number, tau: number, dt: number,
+    responsibility: number,
 ): HalfPlane {
     const [px, py] = relPos
     const [vx, vy] = relVel
@@ -266,7 +271,7 @@ export function orcaHalfPlane(
         normal = [unitWx, unitWy]
         u = [(r * invDt - wLen) * unitWx, (r * invDt - wLen) * unitWy]
     }
-    const point: Point = [vSelf[0] + 0.5 * u[0], vSelf[1] + 0.5 * u[1]]
+    const point: Point = [vSelf[0] + responsibility * u[0], vSelf[1] + responsibility * u[1]]
     return [point, normal]
 }
 
@@ -355,7 +360,7 @@ export function linearProgram2d(
 }
 
 // RVO2 linearProgram3: 과제약(over-constrained) fallback. beginLine부터의 모든
-// line에 걸친 총 침투를 최소화한다. 항상 Point를 반환한다 -- 절대 raise하지
+// line에 대한 최대 침투를 최소화한다. 항상 Point를 반환한다 -- 절대 raise하지
 // 않는다(hot path). beginLine 이전에 이미 만족된 prefix 결과는(linear_program_2d가
 // 이미 계산한 것과 결정적으로 bit-identical하므로) 전달받지 않고 다시 계산한다.
 export function linearProgram3d(

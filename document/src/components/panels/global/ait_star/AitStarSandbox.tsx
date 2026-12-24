@@ -68,7 +68,7 @@ const AitStarScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label={t("batches", "배치")} value={maxBatches} min={1} max={8} step={1} onCommit={setMaxBatches}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("resample", "다시 추첨")}
+                            {t("resample", "다시 뽑기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -102,8 +102,8 @@ const AitStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live AIT* on a gated wall: the straight-line heuristic points through the wall and underestimates, while AIT*'s reverse-graph heuristic routes over the gate and tracks the true cost. Erase the wall and the two estimates meet",
-            "문 달린 벽 위의 라이브 AIT*. 직선거리 heuristic은 벽을 관통해 비용을 낮게 잡지만, AIT*의 역방향 그래프 heuristic은 문 위로 도는 우회를 반영해 참 비용에 붙는다. 벽을 지우면 두 추정이 같은 값으로 만난다",
+            "AIT* on a wall with a gate. The straight-line heuristic passes through the wall and underestimates the cost. AIT*'s reverse-graph heuristic goes through the gate and stays close to the path cost. Erase the wall and the two estimates become nearly equal",
+            "문이 난 벽 맵에서 돌리는 AIT*. 직선거리 heuristic은 벽을 관통해 비용을 낮게 잡고, AIT*의 역방향 그래프 heuristic은 문을 지나는 비용이라 실제 경로 비용에 가깝다. 벽을 지우면 두 추정이 거의 같아진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<AitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

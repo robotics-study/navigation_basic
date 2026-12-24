@@ -178,7 +178,7 @@ const PotentialFieldsScene = ({panel = 340}: {panel?: number}) => {
                                     )}>
                                 {p === "trap"
                                     ? t("U-trap", "U-trap 갇힘")
-                                    : t("bypass", "우회 탈출")}
+                                    : t("bypass", "우회")}
                             </button>
                         ))}
                     </div>
@@ -190,28 +190,28 @@ const PotentialFieldsScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "k_att — pull toward the goal; raise it to head straight for the goal and detour less",
-                            "k_att: goal로 당기는 인력. 올리면 goal로 곧장 향하고 덜 우회한다",
+                            "k_att — pull toward the goal. Raise it and the robot heads for the goal more directly, with smaller detours",
+                            "k_att: goal로 당기는 인력의 게인. 올리면 goal로 더 곧장 향하고 덜 우회한다",
                         )}</span>
                         <span>{t(
-                            "k_rep — push from walls; raise it to swing wider, too high and a narrow gap traps it as both sides cancel",
-                            "k_rep: 벽이 미는 반발력. 올리면 더 크게 돌고, 과하면 좁은 틈에서 양쪽 반발이 상쇄돼 갇힌다",
+                            "k_rep — push from walls. Raise it and the robot swings wider; too high, and it can no longer enter narrow gaps",
+                            "k_rep: 벽이 미는 반발력의 게인. 올리면 더 크게 돌고, 과하면 좁은 틈에 들어가지 못한다",
                         )}</span>
                         <span>{t(
-                            "ρ₀ — the dashed circle where repulsion acts; walls outside it exert no force, so raise it to react sooner",
-                            "ρ₀: 반발이 작동하는 점선 원. 이 원 밖 장애물은 힘에 안 잡히므로, 올리면 더 일찍 반응한다",
+                            "ρ₀ — radius of the dashed circle where repulsion acts. Walls outside it exert no force, so raising it makes the robot react sooner",
+                            "ρ₀: 반발이 작용하는 점선 원의 반경. 원 밖의 장애물은 힘을 내지 않으므로, 올리면 더 일찍 반응한다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
-                            "background heatmap = the potential U itself: blue = low (the basin around the goal) → red = high (near walls); the robot rolls downhill on this terrain, and in the U-trap you can read why it stalls — a low pocket walled in red, whose floor is not the goal",
-                            "배경 히트맵 = potential U 그 자체. 파랑 = 낮음(goal 주변의 분지), 빨강 = 높음(벽 근처). 로봇은 이 지형의 내리막을 굴러 내려간다. U-trap에서 로봇이 멈추는 이유도 지형으로 읽힌다. 빨간 벽에 둘러싸인 저지대의 바닥이 goal이 아니기 때문이다",
+                            "background heatmap = the potential U: blue = low (the basin around the goal), red = high (near walls). The robot moves downhill on this terrain. In the U-trap it stalls because the pocket enclosed by red walls has a lowest point that is not the goal",
+                            "배경 히트맵 = potential U. 파랑 = 낮음(goal 주변의 분지), 빨강 = 높음(벽 근처). 로봇은 이 지형의 내리막을 따라 움직인다. U-trap에서 멈추는 것은 빨간 벽에 둘러싸인 저지대의 가장 낮은 곳이 goal이 아니기 때문이다",
                         )}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
-                            "drag start/goal or paint walls (the heatmap re-shapes live), then compare the U-trap against the clutter field",
-                            "start/goal를 끌거나 벽을 그려 보라(히트맵이 실시간으로 다시 그려진다). U-trap과 산개 지형을 비교해 보라",
+                            "drag start/goal or paint walls and the heatmap updates live. Compare the U-trap with the bypass preset",
+                            "start/goal을 끌거나 벽을 그리면 히트맵이 실시간으로 다시 그려진다. U-trap과 우회 프리셋을 비교해 보라",
                         )}
                     </div>
                 </div>
@@ -224,8 +224,8 @@ const PotentialFieldsSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Potential Fields: raise k_rep and the U-trap traps it for good — the resultant force hits zero before the goal does, so the robot honestly stops",
-            "라이브 Potential Fields. k_rep를 올리면 U-trap에서 완전히 갇힌다. 목표에 닿기 전에 합력이 0이 되어, 로봇이 정직하게 멈춘다",
+            "Live Potential Fields. In the U-trap the resultant force drops to almost zero before the robot reaches the goal, so it stops there. Lower k_rep far enough and it runs into the wall instead",
+            "라이브 Potential Fields. U-trap에서는 목표에 닿기 전에 합력이 거의 0이 되어 로봇이 멈춘다. k_rep를 많이 낮추면 멈추지 못하고 벽에 부딪힌다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<PotentialFieldsScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

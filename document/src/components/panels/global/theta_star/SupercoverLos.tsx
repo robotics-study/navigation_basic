@@ -92,8 +92,8 @@ const Scene = () => {
             </Stage>
             <div className="text-xs text-muted text-center">
                 {visible
-                    ? t("line of sight: clear — highlighted cells are what the supercover checks",
-                        "line of sight: 통과. 칠해진 셀들이 supercover가 검사하는 셀이다")
+                    ? t("line of sight: clear. The supercover checks the highlighted cells",
+                        "line of sight: 통과. 칠해진 셀이 supercover가 검사하는 셀이다")
                     : t("line of sight: blocked", "line of sight: 차단됨")}
                 {" · "}
                 {t("drag the endpoints, click cells to toggle walls",
@@ -107,8 +107,8 @@ const SupercoverLos = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The line-of-sight primitive Theta* is built on: a supercover walk visits every cell the segment crosses, and an exact corner needs both orthogonal cells free",
-            "Theta*의 토대인 line-of-sight primitive. supercover 순회가 선분이 지나는 모든 셀을 방문하고, 정확한 corner 통과에는 양쪽 직교 셀이 모두 비어 있어야 한다",
+            "The line-of-sight test used by Theta*. A supercover walk visits every cell the segment crosses. If the segment passes through a cell corner, both orthogonal cells must be free",
+            "Theta*가 쓰는 line-of-sight 검사. supercover 순회로 선분이 지나는 모든 셀을 방문한다. 선분이 셀의 꼭짓점을 지날 때는 양쪽 직교 셀이 모두 비어 있어야 한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

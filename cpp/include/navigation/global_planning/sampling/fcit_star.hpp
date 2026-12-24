@@ -14,14 +14,15 @@ namespace navigation::global_planning {
 // every other — and runs an informed best-first search over it directly, with the
 // same lazy edge validation. Dropping the radius trades more (cheap,
 // un-collision-checked) candidate edges for a search that can take shortcuts a
-// radius graph would miss. A reverse Dijkstra from the goal supplies the adaptive
-// cost-to-go heuristic (the AIT* idea, Strub & Gammell 2020). Probabilistically
-// complete, anytime, asymptotically optimal.
+// radius graph would miss. The paper builds on BIT* and uses an a priori admissible
+// cost-to-go estimate with no reverse search; here a reverse Dijkstra from the goal
+// supplies an adaptive one instead (the AIT* idea, Strub & Gammell 2020).
+// Probabilistically complete, anytime, asymptotically optimal.
 //
-// Simplified core (documented so the scope is explicit): the reverse search and
-// the forward tree are recomputed fresh each batch rather than repaired
-// incrementally; only c_best and the invalid-motion set persist across batches.
-// The sample budget is kept modest since the complete graph has O(n^2) edges.
+// The reverse search and the forward tree are recomputed every batch; only the
+// samples, the incumbent and the invalid-motion set persist. The sample budget is
+// kept modest since the complete graph has O(n^2) edges; the paper's per-vertex edge
+// queues and SIMD collision checking are not reproduced.
 class FcitStarPlanner final : public core::SamplingPlanner {
  public:
   explicit FcitStarPlanner(core::ParamSet params) : core::SamplingPlanner(std::move(params)) {}

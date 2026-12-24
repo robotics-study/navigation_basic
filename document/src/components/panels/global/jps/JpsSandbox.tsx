@@ -85,7 +85,7 @@ const JpsScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="text-xs text-muted text-center">
                         {t("straight tree edges are jumps · drag walls and endpoints",
-                            "곧게 뻗은 트리 선이 jump다. 벽과 끝점을 끌어 보라")}
+                            "트리의 직선이 jump다. 벽과 끝점을 끌어 보라")}
                     </div>
                 </div>
             }
@@ -97,8 +97,8 @@ const JpsSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live JPS in an open hall: the gray shadow is everything A* would expand; JPS touches only the handful of jump points its long scans return",
-            "홀에서의 라이브 JPS. 회색 그림자가 A* 라면 확장했을 전부이고, JPS는 긴 스캔이 돌려주는 소수의 jump point만 짚는다",
+            "Live JPS in an open hall. The gray shadow shows the cells A* expands. JPS expands only the few jump points its scans return",
+            "넓은 홀에서 실행하는 라이브 JPS. 회색 그림자는 A*가 확장하는 셀이다. JPS는 스캔에서 찾은 몇 개의 jump point만 확장한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<JpsScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

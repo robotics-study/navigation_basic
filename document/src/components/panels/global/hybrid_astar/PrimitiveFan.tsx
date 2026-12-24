@@ -97,8 +97,8 @@ const PrimitiveFan = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The successor set of a single pose: constant-curvature arcs bounded by the minimum turn radius — dashes are reverse primitives",
-            "pose 하나의 successor 집합. 최소 회전 반경이 한계 짓는 일정 곡률 arc 들이고, 점선은 후진 primitive 다",
+            "The successor set of a single pose: constant-curvature arcs limited by the minimum turn radius. Dashed lines are reverse primitives",
+            "pose 하나의 successor 집합. 최소 회전 반경으로 곡률이 제한된 일정 곡률 arc이고, 점선은 후진 primitive다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

@@ -8,7 +8,7 @@ system with dynamics those are hard to design. LQR-RRT* instead linearises the
 dynamics and picks a quadratic cost J=∫(xᵀQx+uᵀRu)dt, then lets the LQR solution
 *derive* both:
 
-  * the nearest-neighbour / near-set metric is the LQR cost-to-go quadratic form
+  * the nearest-neighbour / near-set metric is the LQR quadratic form
     dist(a,b) = (a−b)ᵀ S (a−b), where S solves the Riccati equation, and
   * steering is the LQR feedback policy u = −K(x − ref), K = (R+BᵀPB)⁻¹BᵀPA,
     integrated forward — no bespoke steer() function.
@@ -31,13 +31,17 @@ Riccati recursion once (fixed-point of the finite-horizon DARE) at construction:
 Distinct from kinodynamic RRT*, which has no Riccati solve — it roots a quartic
 for an exact optimal-arrival time. Here the metric/steer come from S/K.
 
-Nodes are lifted to REST states (velocity 0): the LQR feedback regulates exactly
-to a rest equilibrium (the closed loop A−BK is Hurwitz, no steady-state offset),
-so every stored edge is a real, collision-free, dynamically-feasible trajectory
-that reaches its child — which keeps the RRT* rewiring machinery exact. Samples
-still carry a random velocity so the nearest-neighbour LQR metric ranks nodes by
-full-state cost-to-go (direction-aware, unlike Euclidean); the extension steers to
-a rest waypoint at most ``step_size`` away toward the sample.
+Nodes are lifted to REST states (velocity 0). A rest state is an equilibrium, so the
+feedback converges to it without steady-state offset, but only asymptotically: a
+roll stops once it is within ``_REACH_POS_TOL`` / ``_REACH_VEL_TOL`` of the target and
+its last point is snapped onto it. Stored edges therefore join their child up to
+that tolerance. Rest-to-rest rolls whose control and velocity limits stay inactive
+are straight in (x, y), because both axes share one gain.
+
+Samples still carry a random velocity, which is where the metric's velocity terms
+come from. The form (a−b)ᵀS(a−b) is the exact cost-to-go only for an equilibrium
+reference, so against a moving sample it is a ranking heuristic. The extension
+steers to a rest waypoint at most ``step_size`` away toward the sample.
 """
 
 from __future__ import annotations
@@ -58,7 +62,7 @@ from navigation.core.types import Footprint, PlanResult, PlanStats, Point
 State4 = tuple[float, float, float, float]
 
 _EPS = 1e-9
-# Euclidean position prefilter to the K closest before the exact LQR-metric compare
+# Euclidean position prefilter to the K closest before the LQR-metric compare
 # in nearest-neighbour (k-nearest RRT* variant, Karaman & Frazzoli 2011).
 _NEAREST_CANDIDATES = 16
 # Cap the choose-parent / rewire neighbourhood so per-iteration work stays bounded.
@@ -105,7 +109,7 @@ def solve_dlqr(
 
 def lqr_cost_to_go(a: State4, b: State4, s: np.ndarray) -> float:
     """LQR distance metric dist(a,b) = (a−b)ᵀ S (a−b) summed over the two decoupled
-    axes, S the per-axis cost-to-go (Perez et al. 2012). Zero iff a==b, else > 0."""
+    axes, S the per-axis cost-to-go matrix (Perez et al. 2012). Zero iff a==b, else > 0."""
     dpx, dpy = a[0] - b[0], a[1] - b[1]
     dvx, dvy = a[2] - b[2], a[3] - b[3]
     s00, s01, s11 = float(s[0, 0]), float(s[0, 1]), float(s[1, 1])
@@ -121,7 +125,7 @@ class _LqrTree:
     the RRT* tree but keyed on LQR cost. Each node stores its incoming edge cost +
     the dense (x, y) trajectory of the LQR roll so a rewire propagates cumulative
     cost through a subtree without re-steering, and path reconstruction emits the
-    true curved trajectory. (The State4-with-trajectory tree is not in the shared
+    rolled trajectory. (The State4-with-trajectory tree is not in the shared
     _sampling helpers, which are 2D-Point only; importing kinodynamic's copy would
     couple two algorithm modules, which the architecture forbids.)"""
 
@@ -224,8 +228,8 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
 
     def _rest_target(self, x_from: State4, sample: State4) -> State4:
         """Rest waypoint at most ``step_size`` from ``x_from`` toward the sample's
-        position (RRT* eta cap). Velocity 0 so the LQR feedback regulates to it
-        exactly (a rest equilibrium of the double integrator)."""
+        position (RRT* eta cap). Velocity 0 so the target is an
+        equilibrium of the LQR feedback."""
         dx, dy = sample[0] - x_from[0], sample[1] - x_from[1]
         dist = math.hypot(dx, dy)
         if dist <= self._step_size or dist < _EPS:
@@ -289,7 +293,7 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         return None
 
     def _nearest(self, tree: _LqrTree, positions: np.ndarray, target: State4) -> int:
-        # Euclidean prefilter to the K closest, then the exact LQR cost-to-go minimiser.
+        # Euclidean prefilter to the K closest, then the LQR-metric minimiser.
         dists = np.hypot(positions[:, 0] - target[0], positions[:, 1] - target[1])
         k = min(_NEAREST_CANDIDATES, len(tree))
         candidates = np.argpartition(dists, k - 1)[:k] if k < len(tree) else range(len(tree))
@@ -344,7 +348,7 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         edge_cost = best_total - tree.cost[best_parent]
         new_idx = tree.add(x_new, best_parent, edge_cost, best_edge)
         if recorder is not None:
-            # Emit the curved edge as a chain of chords so the trajectory renders.
+            # Emit the rolled edge as a chain of chords so the trajectory renders.
             prev = (tree.states[best_parent][0], tree.states[best_parent][1])
             for pt in best_edge:
                 recorder.edge_added(pt, prev)

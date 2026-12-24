@@ -19,36 +19,32 @@ const SiteHighlights = () => {
                 "plus reactive avoidance and path tracking for local planning. Each page builds " +
                 "on the one before it. Multi-robot coordination lives in the sibling MRMP study.",
                 `${search}개의 graph-search와 ${sampling}개의 sampling planner로 global planning을, ` +
-                "반응형 회피와 경로 추종으로 local planning을 다룬다. 앞 페이지 위에 다음 " +
-                "페이지가 쌓이는 순서로 읽는다. 여러 로봇의 조율은 자매 저장소 MRMP 스터디에서 다룬다.",
+                "장애물 회피와 경로 추종으로 local planning을 다룬다. 뒤 페이지는 앞 페이지의 내용을 " +
+                "바탕으로 한다. 여러 로봇의 조율은 자매 저장소 MRMP에서 다룬다.",
             ),
         },
         {
             kicker: t("proofs", "증명"),
-            title: t("Every property, proven", "모든 성질에 증명"),
+            title: t("Properties with proofs", "성질과 증명"),
             desc: t(
-                "Optimality, completeness, and complexity claims come with step-by-step " +
-                "proofs, not hand-waving.",
-                "최적성·완전성·복잡도 주장은 말로 얼버무리지 않고 단계별 증명으로 뒷받침한다.",
+                "Optimality, completeness, and complexity claims come with step-by-step proofs.",
+                "최적성, 완전성, 복잡도를 단계별로 증명한다.",
             ),
         },
         {
             kicker: t("live demos", "라이브 데모"),
             title: t("Experiment on every page", "모든 페이지에서 직접 실험"),
             desc: t(
-                "Draw walls, drag start and goal, and move the parameter sliders — " +
-                "the planner re-solves in front of you.",
-                "벽을 그리고, 시작·목표를 끌고, 파라미터 슬라이더를 움직이면 planner가 눈앞에서 " +
-                "다시 푼다.",
+                "Draw walls, drag start and goal, or move the parameter sliders, and the planner runs again.",
+                "벽을 그리거나, start/goal을 옮기거나, 파라미터를 조절하면 planner가 바로 다시 계산한다.",
             ),
         },
         {
             kicker: t("full source", "전체 소스"),
-            title: t("Read the real implementation", "실제 구현을 그대로 읽기"),
+            title: t("C++ and Python source", "C++·Python 구현"),
             desc: t(
-                "Each page ends with the complete C++ and Python source that the " +
-                "explanations describe.",
-                "각 페이지 끝에는 설명이 가리키는 C++·Python 구현 전체가 그대로 붙어 있다.",
+                "Each page ends with the full C++ and Python source.",
+                "각 페이지 끝에 C++과 Python 구현 전체를 싣는다.",
             ),
         },
     ]

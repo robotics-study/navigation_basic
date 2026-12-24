@@ -103,14 +103,14 @@ const HomotopyScene = ({panel = 340}: {panel?: number}) => {
                 <div className="flex flex-col items-center gap-1.5 text-xs text-muted text-center">
                     <div className="max-w-[24rem]">
                         {t(
-                            "a straight 2 m corridor is open below the block, but the band only ever deforms continuously — it polishes the detour the reference path chose and never jumps to the other side, so the robot travels about 19 m where 7.5 m would do",
-                            "블록 아래로 폭 2m 직선 통로가 열려 있지만, 밴드는 연속으로만 변형되어 reference path가 고른 우회로를 다듬을 뿐 반대편으로 건너뛰지 못한다. 7.5m면 될 길을 로봇이 약 19m 돌아간다",
+                            "A straight corridor 2 m wide is open below the block. The band deforms in small steps, so it improves the detour chosen by the reference path but never jumps to the other side. The robot travels about 19 m instead of about 7.5 m",
+                            "블록 아래로 폭 2m의 직선 통로가 열려 있다. 밴드는 조금씩만 변형되므로 reference path가 고른 우회로를 다듬을 뿐 반대편으로 건너뛰지 못한다. 약 7.5m면 갈 길을 로봇이 약 19m 돌아간다",
                         )}
                     </div>
                     <div className="max-w-[24rem]">
                         {t(
-                            "the gray dashed reference path is the sole culprit: hand the same optimizer a reference through the lower corridor and it takes the 7.5 m line — the weakness lives in the initialization, not the terrain",
-                            "유일한 원인은 회색 점선 reference path다. 같은 최적화에 아래 통로를 지나는 reference를 주면 7.5m 직선으로 간다. 약점은 지형이 아니라 초기화에 있다",
+                            "The cause is the gray dashed reference path. Given a reference through the lower corridor, the same optimizer takes the direct line of about 7.5 m",
+                            "원인은 회색 점선으로 그린 reference path다. 아래 통로를 지나는 reference를 주면 같은 최적화가 약 7.5m의 직선으로 간다",
                         )}
                     </div>
                 </div>
@@ -123,8 +123,8 @@ const TebHomotopyDemo = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "TEB's honest weakness: the band stays in the homotopy class of its reference path, detouring far around the block even though a much shorter corridor is open on the other side",
-            "TEB의 정직한 약점. 밴드는 reference path의 homotopy 부류에 갇혀, 반대편에 훨씬 짧은 통로가 열려 있어도 블록을 크게 돌아간다",
+            "A weakness of TEB. The band stays in the homotopy class of its reference path and takes a long detour around the block, even though a much shorter corridor is open on the other side",
+            "TEB의 약점. 밴드는 reference path의 homotopy 부류에서 벗어나지 못해, 반대편에 훨씬 짧은 통로가 있어도 블록을 크게 돌아간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<HomotopyScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

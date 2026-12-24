@@ -1,10 +1,9 @@
 import {emptyGrid, GridMap} from "../../../../libs/grid";
 import {Cell} from "../../../../libs/trace/timeline";
 
-// Visibility A* 전용: 엇갈린 두 슬래브. 최단 any-angle 경로가 두 슬래브의 안쪽
-// 모서리를 차례로 감아야 해서, 부모 사슬 하나에 갇히는 Theta*는 한쪽 taut 턴을
-// 놓친다 (Daniel et al. 2010 류 반례 형태). visibility graph 최적은 그 차이를
-// 실측으로 보여 준다: 이 배치에서 18.44 vs 18.69, 확장 9 vs 38.
+// Visibility A* 전용: 엇갈린 두 슬래브. 두 경로 모두 한 번만 꺾지만 꺾는 셀이 다르다.
+// Theta*는 부모나 조부모를 통해서만 경로를 잇기 때문에 더 좋은 꺾임 셀을 놓친다.
+// 이 배치에서 Visibility A*와 Theta*의 비용은 18.44 vs 18.69, 확장은 9 vs 38이다.
 export const SLAB_N = 16;
 export const SLAB_START: Cell = [14, 1];
 export const SLAB_GOAL: Cell = [1, 14];

@@ -69,8 +69,8 @@ const CornerTurn = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "One turning point, zoomed in: the true shortest path (red) grazes the block's corner — a lattice point — while a cell-centre path (dashed) must bend half a cell away and pays for it",
-            "turning point 하나를 확대한 그림. 참 최단 경로(빨강)는 블록 모서리, 곧 격자 꼭짓점을 정확히 스치고, 셀 중심 경로(점선)는 반 셀 비껴서 꺾어 그만큼 손해 본다",
+            "One turning point, zoomed in. The true shortest path (red) touches the block's corner, which is a grid vertex. A cell-centre path (dashed) has to turn at the nearest cell centre and is longer",
+            "turning point 하나를 확대한 그림. 실제 최단 경로(빨강)는 블록 모서리, 즉 격자 꼭짓점에 닿으며 꺾인다. 셀 중심 경로(점선)는 옆 셀의 중심에서 꺾어야 해서 더 길다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

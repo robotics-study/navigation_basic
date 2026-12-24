@@ -18,10 +18,10 @@ std::optional<double> segment_circle_forward_t(const core::Point& p, const core:
   double cc = fx * fx + fy * fy - radius * radius;
   double disc = bb * bb - 4.0 * aa * cc;
   if (disc < 0.0) return std::nullopt;
-  double sq = std::sqrt(disc);
-  for (double t : {(-bb + sq) / (2.0 * aa), (-bb - sq) / (2.0 * aa)}) {
-    if (t >= 0.0 && t <= 1.0) return t;
-  }
+  // The smaller root is where the path enters the circle, which can lie behind
+  // the robot; when the exit falls past b, a later segment contains it.
+  double t = (-bb + std::sqrt(disc)) / (2.0 * aa);
+  if (t >= 0.0 && t <= 1.0) return t;
   return std::nullopt;
 }
 

@@ -6,13 +6,15 @@ its module so the suite does not depend on the package re-export).
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import pytest
 import yaml
-from conftest import CONFIG_DIR, grid_from, open_grid
+from conftest import CONFIG_DIR, best_reported_cost, grid_from, open_grid
 
 from navigation.core.params import ParamError, ParamSet
+from navigation.core.trace import TraceRecorder
 from navigation.global_planning.sampling.eit_star import EITStar
 from navigation.maps.occupancy_grid import OccupancyGrid2D
 
@@ -64,6 +66,19 @@ def test_near_straight_line_on_open_grid(tmp_path: Path) -> None:
     result = EITStar(_eit_config(tmp_path, batch_size=200, max_batches=4)).plan(grid, start, goal)
     assert result.success
     assert result.cost <= lower_bound * 1.15
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_returns_best_reported_path(tmp_path: Path, seed: int) -> None:
+    # The RGG radius shrinks between batches, so a later batch's tree can miss an
+    # edge of the best path; the planner must still return that path (seed 4 hits it).
+    grid = grid_from([".........."] * 2 + ["....##...."] * 6 + [".........."] * 2, seed=seed)
+    params = _eit_config(tmp_path, batch_size=30, max_batches=6, seed=seed)
+    buf = io.StringIO()
+    result = EITStar(params).plan(grid, (0.5, 5.0), (9.5, 5.0), TraceRecorder(buf))
+    assert result.success
+    assert _motion_valid_path(grid, result.path)
+    assert result.cost <= best_reported_cost(buf.getvalue()) + 1e-9
 
 
 def test_bad_default_param_throws(tmp_path: Path) -> None:

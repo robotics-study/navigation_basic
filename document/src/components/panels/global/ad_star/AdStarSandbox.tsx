@@ -19,15 +19,10 @@ const PRESETS: Record<Preset, {map: () => GridMap; start: Cell; goal: Cell}> = {
     trap: {map: trapMap, start: TRAP_START, goal: TRAP_GOAL},
 };
 
-// 첫 path_found 이전의 node_expanded 수 — "첫 해까지의 지연"을 재는 단일 지표.
-const expansionsToFirstSolution = (events: ReturnType<typeof runADStar>): number => {
-    let n = 0
-    for (const ev of events) {
-        if (ev.event === "path_found") return n
-        if (ev.event === "node_expanded") n++
-    }
-    return n
-}
+// 주행 전체의 확장 수. D* Lite는 path_found를 도착 후 한 번만 내보내고, 첫 계획은
+// 벽을 모르는 상태라 두 알고리즘이 같으므로 전체끼리 비교한다.
+const totalExpansions = (events: ReturnType<typeof runADStar>): number =>
+    events.filter(ev => ev.event === "node_expanded").length
 
 const AdScene = ({panel = 340}: {panel?: number}) => {
     const t = useTr()
@@ -49,11 +44,11 @@ const AdScene = ({panel = 340}: {panel?: number}) => {
         [map, start, goal, epsStart],
     )
     const timeline = useMemo(() => buildGridTimeline(events), [events])
-    const adFirst = useMemo(() => expansionsToFirstSolution(events), [events])
-    const dliteFirst = useMemo(() => {
-        const run = runDStarLite({map, start, goal, sensorRadius: 3})
-        return expansionsToFirstSolution(run.events)
-    }, [map, start, goal])
+    const adTotal = useMemo(() => totalExpansions(events), [events])
+    const dliteTotal = useMemo(
+        () => totalExpansions(runDStarLite({map, start, goal, sensorRadius: 3}).events),
+        [map, start, goal],
+    )
 
     const publications = timeline.paths.length
     const replans = timeline.metrics?.replan_count ?? 0
@@ -95,11 +90,10 @@ const AdScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label="ε₀" value={epsStart} min={1} max={5} step={0.25} onCommit={setEpsStart}/>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
-                        {t("first solution after", "첫 해까지 확장")}{" "}
-                        <span className="font-semibold" style={{color: "var(--accent)"}}>{adFirst}</span>
-                        {" "}(AD*, ε₀) {" vs "}
-                        <span className="font-semibold">{dliteFirst}</span>
-                        {" "}(D* Lite)
+                        {t("expansions over the whole drive: AD*", "주행 전체 확장 수: AD*")}{" "}
+                        <span className="font-semibold" style={{color: "var(--accent)"}}>{adTotal}</span>
+                        {" vs "}D* Lite{" "}
+                        <span className="font-semibold">{dliteTotal}</span>
                         {" · "}{t("publications", "발표")}{" "}
                         <span className="font-semibold" style={{color: "var(--accent)"}}>{publications}</span>
                         {" · "}replan{" "}
@@ -115,8 +109,8 @@ const AdStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live AD*: same unknown-map drive as D* Lite, but the first usable plan arrives after far fewer expansions thanks to ε-inflation, and each discovery re-inflates then tightens again",
-            "라이브 AD*. D* Lite와 같은 미지 지도 주행이지만 ε 팽창 덕에 첫 계획이 훨씬 적은 확장으로 나오고, 발견이 있을 때마다 ε을 다시 올렸다 도로 조인다",
+            "Live AD* on the same unknown maps as D* Lite. Each time a wall is found, ε goes back up for a quick provisional plan and is then lowered again",
+            "라이브 AD*. D* Lite와 같은 모르는 지도를 주행한다. 벽을 발견할 때마다 ε을 다시 올려 임시 계획을 빨리 얻고, 이어서 ε을 줄여 간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<AdScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

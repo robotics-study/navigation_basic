@@ -27,55 +27,52 @@ const Mppi = () => {
         <>
             <T
                 en={<p>
-                    MPC solved its receding-horizon problem by descending a gradient, which means it can only
-                    ever walk downhill from where it stands. Model Predictive Path Integral control keeps the
-                    exact same problem — the same control sequence, the same motion model, the same cost — and
-                    changes only how it optimizes. Instead of a gradient, it scatters a cloud of{" "}
-                    <strong>K noisy copies</strong> of the control sequence, rolls each one out, and moves the
-                    nominal sequence toward the cheap ones by a softmax-weighted average. No derivative is ever
-                    taken, so the cost can be as jagged or discontinuous as it likes. It is the controller
-                    behind the widely used <code>mppi_controller</code> in ROS 2 Nav2, tracing back to Williams
-                    and colleagues' information-theoretic formulation.
+                    MPC optimizes the control sequence by gradient descent, so it only moves downhill from
+                    the current sequence. Model Predictive Path Integral control keeps the control sequence,
+                    the motion model, and the cost, and changes only the optimizer. It
+                    makes <strong>K noisy copies</strong> of the control sequence and rolls each one out. It
+                    then moves the nominal sequence toward the low-cost copies by a softmax-weighted average.
+                    No derivative is needed, so the cost may be non-smooth or discontinuous. ROS 2 Nav2
+                    includes an implementation, <code>nav2_mppi_controller</code>. The method comes from the
+                    path-integral and information-theoretic work of Williams and colleagues.
                 </p>}
                 ko={<p>
-                    MPC는 receding-horizon 문제를 gradient를 내려가며 풀었고, 그래서 선 자리에서
-                    내리막으로만 걸을 수 있었다. Model Predictive Path Integral control은 똑같은 문제,
-                    즉 같은 제어열, 같은 운동 모델, 같은 비용을 그대로 두고 최적화 방식만 바꾼다.
-                    gradient 대신 제어열의 <strong>노이즈 복사본 K개</strong>를 구름처럼 흩뿌려 각각
-                    굴린 뒤, 싼 것들 쪽으로 공칭 제어열을 softmax 가중 평균만큼 옮긴다. 미분을 전혀
-                    취하지 않으므로 비용이 아무리 들쭉날쭉하거나 불연속이어도 괜찮다. ROS 2 Nav2의
-                    널리 쓰이는 <code>mppi_controller</code>가 바로 이것이고, Williams와 동료들의
-                    정보이론 정식화로 거슬러 올라간다.
+                    MPC는 경사하강으로 제어열을 최적화하므로 현재 제어열에서 비용이 줄어드는 쪽으로만
+                    움직인다. Model Predictive Path Integral control은 제어열, 운동 모델, 비용을 그대로 두고
+                    최적화 방식만 바꾼다. 제어열에 노이즈를 더한 <strong>복사본 K개</strong>를 만들어 각각
+                    굴린 뒤, softmax 가중 평균으로 공칭 제어열을 비용이 낮은 쪽으로 옮긴다. 미분이 필요
+                    없으므로 비용이 매끄럽지 않거나 불연속이어도 된다. ROS 2 Nav2에도{" "}
+                    <code>nav2_mppi_controller</code>로 구현되어 있다. 이 방법은 Williams 등의 경로적분,
+                    정보이론 기반 연구에서 나왔다.
                 </p>}
             />
 
             <h2>{t("From Gradients to Samples", "gradient에서 표본으로")}</h2>
             <T
                 en={<p>
-                    The problem does not change at all. The decision variable is still the control sequence, the
-                    prediction is still the unicycle rollout, and the objective is still the same three-term
-                    cost <InlineMath math="J(U)"/> from the MPC page. What changes is that instead of asking for
-                    a gradient of <InlineMath math="J"/>, MPPI draws samples. Each sample perturbs the current
-                    nominal sequence with Gaussian noise on every control step:
+                    The decision variable is still the control sequence, the prediction is still the unicycle
+                    rollout, and the objective is still the three-term cost <InlineMath math="J(U)"/> from the
+                    MPC page. The difference is that MPPI draws samples instead of computing a gradient
+                    of <InlineMath math="J"/>. Each sample adds Gaussian noise to every control step of the
+                    current nominal sequence:
                 </p>}
                 ko={<p>
-                    문제는 전혀 바뀌지 않는다. 결정 변수는 여전히 제어열이고, 예측은 여전히 unicycle
-                    rollout이며, 목적함수는 여전히 MPC 페이지의 세 항짜리 비용{" "}
-                    <InlineMath math="J(U)"/> 그대로다. 바뀌는 것은 <InlineMath math="J"/>의 gradient를
-                    묻는 대신 MPPI가 표본을 뽑는다는 점이다. 각 표본은 현재 공칭 제어열의 매 제어
-                    스텝에 Gauss 노이즈를 얹어 섭동한다:
+                    결정 변수는 제어열, 예측은 unicycle rollout, 목적함수는 MPC 페이지의 세 항짜리 비용{" "}
+                    <InlineMath math="J(U)"/>로 모두 같다. 다른 점은 <InlineMath math="J"/>의 gradient를 구하는
+                    대신 표본을 뽑는다는 것이다. 각 표본은 현재 공칭 제어열의 모든 제어 스텝에 Gauss 노이즈를
+                    더해 만든다:
                 </p>}
             />
             <BlockMath math="V_k = \hat U + \varepsilon_k, \qquad \varepsilon_k[j] \sim \mathcal{N}(0, \Sigma),\quad \Sigma = \operatorname{diag}(\sigma_v^2, \sigma_\omega^2),\quad k = 1, \ldots, K"/>
             <T
                 en={<Terms items={[
                     ["\\hat U", "the current nominal control sequence [\\hat u_0, \\ldots, \\hat u_{H-1}], warm-started from last tick"],
-                    ["V_k", "the k-th sampled control sequence — the nominal plus noise, then clamped into the box"],
+                    ["V_k", "the k-th sampled control sequence: the nominal plus noise, then clamped into the box"],
                     ["\\varepsilon_k", "the noise added to sample k, one draw \\varepsilon_k[j] per control step j"],
                     ["\\Sigma", "the noise covariance, diagonal so v and \\omega are perturbed independently"],
                     ["\\sigma_v,\\ \\sigma_\\omega", "the standard deviations of the velocity and turn-rate noise"],
                     ["K", "the number of sampled control sequences drawn each tick"],
-                    ["H", "the horizon length — the number of control steps in each sequence"],
+                    ["H", "the horizon length: the number of control steps in each sequence"],
                 ]}/>}
                 ko={<Terms items={[
                     ["\\hat U", "현재 공칭 제어열 [\\hat u_0, \\ldots, \\hat u_{H-1}]. 지난 tick에서 warm-start"],
@@ -89,68 +86,66 @@ const Mppi = () => {
             />
             <T
                 en={<p>
-                    This is DWA's idea grown a horizon. DWA sampled a grid of single-step{" "}
-                    <InlineMath math="(v, \omega)"/> commands and picked the best; MPPI samples whole{" "}
-                    <InlineMath math="H"/>-step sequences from a Gaussian and blends them. The 1-step lattice
-                    becomes an <InlineMath math="H"/>-dimensional cloud, and the argmax becomes a weighted
-                    average.
+                    DWA also samples commands, but each of its candidates is a single{" "}
+                    <InlineMath math="(v, \omega)"/> pair taken from a grid, and it picks the best one. MPPI
+                    samples whole <InlineMath math="H"/>-step sequences from a Gaussian, which
+                    have <InlineMath math="2H"/> dimensions, and combines them by a weighted average.
                 </p>}
                 ko={<p>
-                    이것은 DWA의 발상을 horizon만큼 키운 것이다. DWA는 한 스텝{" "}
-                    <InlineMath math="(v, \omega)"/> 명령을 격자로 뽑아 최선을 골랐다. MPPI는{" "}
-                    <InlineMath math="H"/>-스텝 제어열 전체를 Gauss 분포에서 뽑아 섞는다. 한 스텝 격자가{" "}
-                    <InlineMath math="H"/>차원 구름이 되고, argmax가 가중 평균이 된다.
+                    DWA도 명령을 표본으로 뽑는다. 다만 후보 하나가 격자에서 뽑은{" "}
+                    <InlineMath math="(v, \omega)"/> 한 쌍이고, 그중 가장 좋은 것을 고른다. MPPI는{" "}
+                    <InlineMath math="H"/>-스텝 제어열 전체, 즉 <InlineMath math="2H"/>차원 벡터를 Gauss 분포에서
+                    뽑아 가중 평균으로 합친다.
                 </p>}
             />
 
             <h2>{t("The Path-Integral Weights", "경로적분 가중치")}</h2>
             <T
                 en={<p>
-                    Each sample is scored by the same cost the MPC page defined, rolling{" "}
-                    <InlineMath math="V_k"/> out through the unicycle model and summing the goal, obstacle, and
-                    control terms. Call that scalar <InlineMath math="S_k = J(V_k)"/>. The samples are then
-                    combined by an exponential, cost-weighted average:
+                    Each sample is scored by the cost defined on the MPC page:{" "}
+                    <InlineMath math="V_k"/> is rolled out through the unicycle model, and the goal, obstacle,
+                    and control terms are summed. Call that scalar <InlineMath math="S_k = J(V_k)"/>. The
+                    samples are then combined with weights that decrease exponentially with cost:
                 </p>}
                 ko={<p>
-                    각 표본은 MPC 페이지가 정의한 바로 그 비용으로 채점된다. <InlineMath math="V_k"/>를
-                    unicycle 모델로 굴려 goal, obstacle, control 항을 합산한다. 그 스칼라를{" "}
-                    <InlineMath math="S_k = J(V_k)"/>라 하자. 표본들은 지수 비용 가중 평균으로 합쳐진다:
+                    각 표본의 비용은 MPC 페이지에서 정의한 비용으로 계산한다. <InlineMath math="V_k"/>를 unicycle
+                    모델로 굴려 goal, obstacle, control 항을 합산하고, 그 값을{" "}
+                    <InlineMath math="S_k = J(V_k)"/>라 한다. 표본들은 비용이 클수록 지수적으로 작아지는 가중치로
+                    합친다:
                 </p>}
             />
             <BlockMath math="w_k = \frac{\exp\!\big(-\tfrac{1}{\lambda}(S_k - \beta)\big)}{\sum_{j=1}^{K} \exp\!\big(-\tfrac{1}{\lambda}(S_j - \beta)\big)}, \qquad \hat U \leftarrow \hat U + \sum_{k=1}^{K} w_k\, \varepsilon_k"/>
             <T
                 en={<Terms items={[
                     ["S_k", <>the cost of sample k, the same three-term <InlineMath math="J(U)"/> from the MPC page evaluated on <InlineMath math="V_k"/>: goal-distance plus obstacle hinge plus control effort, summed over the horizon</>],
-                    ["\\beta", "the minimum cost \\min_k S_k, subtracted only for numerical stability — it cancels in the ratio"],
-                    ["\\lambda", "the temperature; small \\lambda sharpens the weights onto the cheapest sample, large \\lambda flattens them toward uniform"],
+                    ["\\beta", "the minimum cost \\min_k S_k, subtracted for numerical stability. It cancels in the ratio"],
+                    ["\\lambda", "the temperature. Small \\lambda concentrates the weights on the cheapest sample, large \\lambda flattens them toward uniform"],
                     ["w_k", "the softmax importance weight of sample k, normalized so \\sum_k w_k = 1"],
-                    ["\\varepsilon_k", "the raw noise of sample k — the update moves \\hat U along the weighted average of the noise, not of the clamped samples"],
-                    ["\\hat U", "the nominal sequence being updated, then box-projected before the first control is executed"],
+                    ["\\varepsilon_k", "the raw noise of sample k. The update uses the weighted average of this noise, not of the clamped samples"],
+                    ["\\hat U", "the nominal sequence being updated. It is projected into the box before the first control is executed"],
                 ]}/>}
                 ko={<Terms items={[
-                    ["S_k", <>표본 k의 비용. MPC 페이지의 세 항짜리 <InlineMath math="J(U)"/>를 <InlineMath math="V_k"/>에 대해 평가한 것으로, goal 거리와 obstacle hinge와 control 노력을 horizon에 걸쳐 합산한다</>],
-                    ["\\beta", "최소 비용 \\min_k S_k. 수치 안정만을 위해 빼며 비율에서 상쇄된다"],
-                    ["\\lambda", "온도. 작으면 가중치가 최소비용 표본에 날카로워지고, 크면 균일 쪽으로 평평해진다"],
+                    ["S_k", <>표본 k의 비용. MPC 페이지의 <InlineMath math="J(U)"/>를 <InlineMath math="V_k"/>에 대해 계산한 값으로, goal 거리, obstacle hinge, control 노력을 horizon에 걸쳐 합산한다</>],
+                    ["\\beta", "최소 비용 \\min_k S_k. 수치 안정을 위해 빼며 비율에서 상쇄된다"],
+                    ["\\lambda", "온도. 작으면 가중치가 최소비용 표본에 몰리고, 크면 균일하게 퍼진다"],
                     ["w_k", "표본 k의 softmax importance weight. \\sum_k w_k = 1로 정규화된다"],
-                    ["\\varepsilon_k", "표본 k의 raw 노이즈. 갱신은 clamp된 표본이 아니라 노이즈의 가중 평균만큼 \\hat U를 옮긴다"],
+                    ["\\varepsilon_k", "표본 k의 원래 노이즈. 갱신에는 clamp된 표본이 아니라 이 노이즈의 가중 평균을 쓴다"],
                     ["\\hat U", "갱신되는 공칭 제어열. 첫 제어를 실행하기 전에 box로 투영한다"],
                 ]}/>}
             />
             <T
                 en={<p>
-                    The temperature <InlineMath math="\lambda"/> is the whole character of the controller. As{" "}
-                    <InlineMath math="\lambda \to 0"/> the exponential turns into a hard argmin and the update
-                    chases the single cheapest sample. As <InlineMath math="\lambda \to \infty"/> every weight
-                    approaches <InlineMath math="1/K"/> and the update becomes a plain average that has forgotten
-                    the cost entirely. Everything good about MPPI, and its sharpest failure, lives between those
-                    two limits.
+                    The temperature <InlineMath math="\lambda"/> determines how strongly the cost affects the
+                    update. As <InlineMath math="\lambda \to 0"/> the weights become a hard argmin and the
+                    update follows the single cheapest sample. As <InlineMath math="\lambda \to \infty"/> every
+                    weight approaches <InlineMath math="1/K"/> and the update becomes a plain average that
+                    ignores the cost.
                 </p>}
                 ko={<p>
-                    온도 <InlineMath math="\lambda"/>가 이 컨트롤러의 성격 전부다.{" "}
-                    <InlineMath math="\lambda \to 0"/>이면 지수가 딱딱한 argmin이 되어 갱신이 최소비용
-                    표본 하나를 쫓는다. <InlineMath math="\lambda \to \infty"/>이면 모든 가중치가{" "}
-                    <InlineMath math="1/K"/>로 다가가 갱신이 비용을 완전히 잊은 단순 평균이 된다. MPPI의
-                    좋은 점 전부와 가장 날카로운 실패가 이 두 극한 사이에 산다.
+                    온도 <InlineMath math="\lambda"/>는 비용이 갱신에 얼마나 강하게 반영되는지를 정한다.{" "}
+                    <InlineMath math="\lambda \to 0"/>이면 가중치가 argmin이 되어 최소비용 표본 하나만 따라간다.{" "}
+                    <InlineMath math="\lambda \to \infty"/>이면 모든 가중치가 <InlineMath math="1/K"/>에
+                    가까워져, 비용을 무시한 단순 평균이 된다.
                 </p>}
             />
 
@@ -160,44 +155,43 @@ const Mppi = () => {
                     <ul>
                         <li><strong>Cost: <InlineMath math="O(K \cdot H)"/> per tick.</strong> Each of the{" "}
                             <InlineMath math="K"/> samples rolls out and scores an <InlineMath math="O(H)"/>{" "}
-                            trajectory, and there is no inner iteration loop — one pass of sampling replaces
-                            MPC's <InlineMath math="\text{iterations}"/> gradient passes. The rollouts are fully
-                            independent, which is exactly why MPPI is a natural fit for GPUs.</li>
-                        <li><strong>Derivative-free.</strong> Nothing is ever differentiated, so the cost can
-                            include hard, discontinuous, or non-smooth terms that a gradient method could not
-                            handle. The obstacle penalty could be a step function and MPPI would not notice.</li>
-                        <li><strong>Escapes local optima MPC cannot.</strong> Because the samples explore a
-                            whole neighborhood at once rather than following one downhill direction, MPPI can
-                            step over the kind of nonconvex trap that froze MPC's gradient — as long as some
-                            sample lands on the far side of the barrier and scores well.</li>
+                            trajectory. There is no inner iteration loop, so one pass of sampling replaces
+                            MPC's <InlineMath math="\text{iterations}"/> gradient steps. The rollouts are
+                            independent of each other and can run in parallel on a GPU.</li>
+                        <li><strong>Derivative-free.</strong> Nothing is differentiated, so the cost can include
+                            discontinuous or non-smooth terms that a gradient method cannot handle. The
+                            obstacle penalty could even be a step function.</li>
+                        <li><strong>Can leave some local optima.</strong> The samples explore a neighborhood of
+                            the nominal sequence instead of following one downhill direction. If some sample
+                            gets past the barrier and scores well, MPPI can leave a local minimum that traps
+                            gradient descent. This is not guaranteed: when no sample reaches the other side, it
+                            gets stuck as well.</li>
                         <li><strong>Sensitive to <InlineMath math="K"/>, <InlineMath math="\sigma"/>, and{" "}
-                            <InlineMath math="\lambda"/> together.</strong> Too few samples or too little noise
-                            and the cloud never covers a good escape; too much noise and the average is jittery;
-                            wrong temperature and the weights either collapse onto one sample or ignore cost
-                            entirely. Warm-starting the nominal sequence from the previous tick keeps successive
-                            plans consistent instead of re-sampling from scratch each time.</li>
+                            <InlineMath math="\lambda"/> together.</strong> With too few samples or too little
+                            noise, no sample may cover a good way out. With too much noise the average becomes
+                            jittery. With the wrong temperature the weights either collapse onto one sample or
+                            ignore the cost. Warm-starting the nominal sequence from the previous tick keeps
+                            successive plans consistent.</li>
                     </ul>
                 </>}
                 ko={<>
                     <ul>
                         <li><strong>비용: tick당 <InlineMath math="O(K \cdot H)"/>.</strong>{" "}
-                            <InlineMath math="K"/>개 표본 각각이 <InlineMath math="O(H)"/> 궤적을 굴려
-                            채점하고, 내부 반복 루프가 없다. 표본 한 pass가 MPC의{" "}
-                            <InlineMath math="\text{iterations}"/> gradient pass를 대신한다. rollout이 완전히
-                            독립이라 MPPI가 GPU에 자연히 맞는 이유다.</li>
-                        <li><strong>미분이 필요 없다.</strong> 아무것도 미분하지 않으므로, gradient 방법이
-                            다룰 수 없는 딱딱하거나 불연속이거나 매끄럽지 않은 항을 비용에 넣을 수 있다.
-                            장애물 페널티가 계단 함수여도 MPPI는 알아채지 못한다.</li>
-                        <li><strong>MPC가 못 벗어나는 국소 최적을 벗어난다.</strong> 표본이 한 내리막
-                            방향을 따르는 대신 이웃 전체를 한 번에 탐색하므로, MPC의 gradient를 얼린 비볼록
-                            함정을 넘어설 수 있다. 어떤 표본이 장벽 반대편에 떨어져 좋은 점수를 받기만
-                            하면 된다.</li>
+                            <InlineMath math="K"/>개 표본마다 <InlineMath math="O(H)"/> 길이의 궤적을 굴려 비용을
+                            계산한다. 내부 반복 루프가 없어, 표본 추출 한 번이 MPC의{" "}
+                            <InlineMath math="\text{iterations}"/>회 gradient step을 대신한다. rollout끼리
+                            독립이라 GPU에서 병렬로 돌릴 수 있다.</li>
+                        <li><strong>미분이 필요 없다.</strong> gradient 방법이 다루지 못하는 불연속이거나
+                            매끄럽지 않은 항도 비용에 넣을 수 있다. 장애물 페널티가 계단 함수여도 된다.</li>
+                        <li><strong>일부 국소 최적을 벗어날 수 있다.</strong> 표본은 한 방향의 내리막을 따르지
+                            않고 공칭 제어열 주변을 탐색한다. 장벽을 넘어 비용이 낮은 표본이 나오면, 경사하강이
+                            갇히는 국소 최소를 벗어날 수 있다. 보장되는 것은 아니다. 반대편에 닿는 표본이 없으면
+                            MPPI도 갇힌다.</li>
                         <li><strong><InlineMath math="K"/>, <InlineMath math="\sigma"/>,{" "}
-                            <InlineMath math="\lambda"/>에 함께 민감하다.</strong> 표본이 너무 적거나
-                            노이즈가 너무 작으면 구름이 좋은 탈출로를 덮지 못하고, 노이즈가 너무 크면
-                            평균이 떨리며, 온도가 틀리면 가중치가 표본 하나로 붕괴하거나 비용을 아예
-                            무시한다. 공칭 제어열을 지난 tick에서 warm-start하면 매번 처음부터 다시 뽑는
-                            대신 연속한 계획이 일관되게 유지된다.</li>
+                            <InlineMath math="\lambda"/>에 함께 민감하다.</strong> 표본이 너무 적거나 노이즈가
+                            너무 작으면 빠져나갈 길을 덮는 표본이 나오지 않을 수 있다. 노이즈가 너무 크면 평균이
+                            떨린다. 온도가 맞지 않으면 가중치가 표본 하나에 몰리거나 비용을 무시하게 된다. 공칭
+                            제어열을 지난 tick에서 warm-start하면 연속한 계획이 일관되게 유지된다.</li>
                     </ul>
                 </>}
             />
@@ -206,13 +200,13 @@ const Mppi = () => {
             <T
                 en={<p>
                     Every tick warm-starts the nominal sequence, draws <InlineMath math="K"/> Gaussian-perturbed
-                    samples, scores each with the shared cost, forms softmax weights, and updates the nominal
-                    sequence by the weighted average of the noise before executing only its first control.
+                    samples, and computes the cost and softmax weight of each. It then updates the nominal
+                    sequence by the weighted average of the noise and executes only its first control.
                 </p>}
                 ko={<p>
-                    매 tick은 공칭 제어열을 warm-start하고, <InlineMath math="K"/>개 Gauss 섭동 표본을
-                    뽑아 각각 공유 비용으로 채점하고, softmax 가중치를 만든 뒤, 노이즈의 가중 평균으로
-                    공칭 제어열을 갱신하고, 첫 제어만 실행한다.
+                    매 tick 공칭 제어열을 warm-start하고, Gauss 노이즈를 더한 표본{" "}
+                    <InlineMath math="K"/>개를 뽑아 각각의 비용과 softmax 가중치를 구한다. 노이즈의 가중
+                    평균으로 공칭 제어열을 갱신한 뒤 첫 제어만 실행한다.
                 </p>}
             />
             <Pseudocode code={`Û ← [û_1, ..., û_{H-1}, û_{H-1}]        # 1  warm start: left-shift, duplicate last
@@ -229,62 +223,52 @@ v0 ← clamp(Û_0.v, state.v ± a_max·h)     # 8  accel-limit the executed comm
 return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only û_0`}/>
             <T
                 en={<ol>
-                    <li>Warm-start the nominal sequence the same way MPC does: drop the executed control, shift
-                        left, duplicate the last — or seed <InlineMath math="H"/> zero controls on a cold start.</li>
-                    <li>Draw <InlineMath math="K"/> samples. Every draw happens unconditionally, outside any
-                        trace guard, because the samples <em>are</em> the trajectory — turning tracing on or off
-                        must never change what the robot does.</li>
-                    <li>Generate the Gaussian noise with Box–Muller over a reproducible uniform stream, not a
-                        library's default normal generator. This is the reproducibility pitfall: numpy's ziggurat
-                        normal is fast but not bit-reproducible across the Python and browser mirrors, so both
-                        sides draw two uniforms and transform them the same way, giving identical noise from the
-                        same seed.</li>
-                    <li>Roll each sample out and score it with the exact same cost <InlineMath math="J"/> the
-                        MPC page used — this shared objective is the whole point of putting the two on facing
-                        pages.</li>
-                    <li><strong>The overflow pitfall:</strong> subtract{" "}
-                        <InlineMath math="\beta = \min_k S_k"/> before exponentiating. Costs can be hundreds or
-                        thousands; <InlineMath math="\exp(-S_k/\lambda)"/> on a raw cost of a few thousand
-                        underflows every weight to zero and the normalizer becomes <InlineMath math="0/0"/>.
-                        Shifting so the cheapest sample sits at <InlineMath math="\exp(0) = 1"/> keeps the
-                        normalizer at least one, and the shift cancels exactly in the ratio.</li>
+                    <li>Warm-start the nominal sequence as MPC does: drop the executed control, shift left, and
+                        duplicate the last one. A cold start begins with <InlineMath math="H"/> zero
+                        controls.</li>
+                    <li>Draw <InlineMath math="K"/> samples, each perturbing the whole{" "}
+                        <InlineMath math="H"/>-step sequence.</li>
+                    <li>Generate the Gaussian noise with the Box–Muller transform, which turns two uniform
+                        random numbers into two independent standard normals. With a fixed seed the same noise
+                        is reproduced.</li>
+                    <li>Roll each sample out and score it with the same cost <InlineMath math="J"/> as on the
+                        MPC page.</li>
+                    <li><strong>Avoiding underflow:</strong> find{" "}
+                        <InlineMath math="\beta = \min_k S_k"/>, to be subtracted before exponentiating. Costs
+                        can be in the hundreds or thousands. Applying <InlineMath math="\exp(-S_k/\lambda)"/> to
+                        a raw cost of a few thousand underflows every weight to zero, and the normalization
+                        becomes <InlineMath math="0/0"/>. With the shift, the cheapest sample sits
+                        at <InlineMath math="\exp(0) = 1"/>, so the normalizer is at least one. The shift
+                        cancels in the ratio.</li>
                     <li>Form the normalized softmax weights.</li>
                     <li>Update the nominal sequence by the weighted average of the <em>raw noise</em>, then
-                        box-project. Accumulation runs step-outer, sample-inner in a fixed order, because
-                        floating-point summation is not associative and the cross-language mirror must fold in
-                        the same sequence.</li>
-                    <li>Acceleration-limit the executed speed against the velocity the simulator reports, then
-                        box-clamp — the same feasibility guard MPC applies to its own first control.</li>
-                    <li>Execute only <InlineMath math="\hat u_0"/>. As in MPC, the rest of the sequence exists
-                        solely to shape that first control and is warm-started away on the next tick.</li>
+                        project it into the box.</li>
+                    <li>Limit the executed speed to what the acceleration limit allows from the current speed,
+                        then clamp it to the box, as MPC does for its first control.</li>
+                    <li>Execute only <InlineMath math="\hat u_0"/>. As in MPC, the rest of the sequence becomes
+                        the initial guess for the next tick.</li>
                 </ol>}
                 ko={<ol>
-                    <li>공칭 제어열을 MPC와 같은 방식으로 warm-start한다. 실행된 제어를 버리고 왼쪽으로
-                        시프트한 뒤 마지막을 복제한다. cold start면 zero 제어 <InlineMath math="H"/>개를
-                        시드한다.</li>
-                    <li><InlineMath math="K"/>개 표본을 뽑는다. 모든 draw는 어떤 trace 가드 밖에서 무조건
-                        일어난다. 표본이 곧 궤적이기 때문이다. trace를 켜고 끄는 것이 로봇의 동작을 바꿔선
-                        안 된다.</li>
-                    <li>Gauss 노이즈를 라이브러리 기본 정규 생성기가 아니라 재현 가능한 균등 스트림 위
-                        Box–Muller로 만든다. 이것이 재현성 함정이다. numpy의 ziggurat 정규는 빠르지만
-                        Python과 브라우저 미러 사이에서 bit-재현되지 않는다. 그래서 양쪽이 균등 난수 둘을
-                        뽑아 같은 방식으로 변환해, 같은 seed에서 같은 노이즈를 낸다.</li>
-                    <li>각 표본을 굴려 MPC 페이지가 쓴 바로 그 비용 <InlineMath math="J"/>로 채점한다. 이
-                        공유 목적함수가 두 방식을 마주 보는 페이지에 둔 이유 전부다.</li>
-                    <li><strong>overflow 함정.</strong> 지수를 취하기 전에{" "}
-                        <InlineMath math="\beta = \min_k S_k"/>를 뺀다. 비용은 수백에서 수천일 수 있고,
-                        raw 비용 수천에 <InlineMath math="\exp(-S_k/\lambda)"/>를 취하면 모든 가중치가 0으로
-                        underflow해 정규화항이 <InlineMath math="0/0"/>이 된다. 최소비용 표본이{" "}
-                        <InlineMath math="\exp(0) = 1"/>에 오도록 옮기면 정규화항이 최소 1이 되고, 그 shift는
-                        비율에서 정확히 상쇄된다.</li>
+                    <li>MPC와 같은 방식으로 공칭 제어열을 warm-start한다. 실행한 제어를 버리고 왼쪽으로 시프트한
+                        뒤 마지막 제어를 복제한다. cold start에서는 0 제어 <InlineMath math="H"/>개로
+                        시작한다.</li>
+                    <li>표본 <InlineMath math="K"/>개를 뽑는다. 표본마다 <InlineMath math="H"/>-스텝 제어열
+                        전체를 섭동한다.</li>
+                    <li>Gauss 노이즈는 Box–Muller 변환으로 만든다. 균등 난수 두 개를 서로 독립인 표준정규 난수
+                        두 개로 바꾸는 방법이다. seed를 고정하면 같은 노이즈가 재현된다.</li>
+                    <li>각 표본을 굴려 MPC 페이지와 같은 비용 <InlineMath math="J"/>를 계산한다.</li>
+                    <li><strong>underflow 방지.</strong> 지수를 취하기 전에 뺄{" "}
+                        <InlineMath math="\beta = \min_k S_k"/>를 구한다. 비용은 수백에서 수천까지 커질 수 있다.
+                        수천인 비용에 그대로 <InlineMath math="\exp(-S_k/\lambda)"/>를 취하면 모든 가중치가
+                        0으로 underflow해 정규화가 <InlineMath math="0/0"/>이 된다. <InlineMath math="\beta"/>를
+                        빼면 최소비용 표본이 <InlineMath math="\exp(0) = 1"/>이 되어 정규화항이 1 이상이고, 뺀
+                        값은 비율에서 상쇄된다.</li>
                     <li>정규화된 softmax 가중치를 만든다.</li>
-                    <li>공칭 제어열을 <em>raw 노이즈</em>의 가중 평균만큼 갱신한 뒤 box로 투영한다. 누적은
-                        스텝 외측, 표본 내측으로 고정 순서로 돈다. 부동소수 합이 결합법칙을 따르지 않아 언어
-                        간 미러가 같은 순서로 접어야 하기 때문이다.</li>
-                    <li>실행 속도를 시뮬레이터가 넘긴 속도에 대해 가속 clamp한 뒤 box-clamp한다. MPC가
-                        자신의 첫 제어에 적용하는 것과 같은 실현 가능성 가드다.</li>
-                    <li>오직 <InlineMath math="\hat u_0"/>만 실행한다. MPC처럼 제어열의 나머지는 그 첫
-                        제어를 빚는 데만 있고 다음 tick에 warm-start되어 밀려난다.</li>
+                    <li>공칭 제어열을 <em>원래 노이즈</em>의 가중 평균만큼 옮긴 뒤 box로 투영한다.</li>
+                    <li>MPC의 첫 제어와 같이, 실행 속도를 현재 속도에서 가속 한계로 낼 수 있는 범위로 제한한 뒤
+                        box로 clamp한다.</li>
+                    <li><InlineMath math="\hat u_0"/>만 실행한다. MPC처럼 나머지 제어열은 다음 tick의 초기값이
+                        된다.</li>
                 </ol>}
             />
 
@@ -300,14 +284,14 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
                                 <InlineMath math="p(V)"/> over control sequences (Gaussian, centered at{" "}
                                 <InlineMath math="\hat U"/>).</li>
                             <li>We seek the distribution <InlineMath math="q(V)"/> that minimizes the expected
-                                cost regularized by how far it strays from <InlineMath math="p"/>:</li>
+                                cost plus a penalty for moving away from <InlineMath math="p"/>:</li>
                         </ul>
                         <BlockMath math="q^\star = \arg\min_q\ \mathbb{E}_q[S(V)] + \lambda\, D_{\mathrm{KL}}(q \,\Vert\, p)"/>
                         <Terms items={[
                             ["q(V)", "the distribution over control sequences we are solving for"],
                             ["S(V)", "the rollout cost of sequence V (the same J evaluated on V)"],
                             ["D_{\\mathrm{KL}}(q \\Vert p)", "the KL divergence penalizing q for straying from the sampling base p"],
-                            ["\\lambda", "the temperature weighting that free-energy trade-off"],
+                            ["\\lambda", "the temperature, which weights the KL penalty against the cost"],
                         ]}/>
                         <p>This free-energy objective has a known closed-form minimizer (the Gibbs
                             distribution):</p>
@@ -316,84 +300,87 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
                             ["q^\\star(V)", "the optimal reweighting of the base distribution p"],
                             ["Z", "the normalizing constant (partition function)"],
                         ]}/>
-                        <p>The optimal control is the mean of <InlineMath math="q^\star"/>. Estimating that mean
-                            by <InlineMath math="K"/> Monte-Carlo samples <InlineMath math="V_k \sim p"/> makes
-                            the <InlineMath math="p(V)"/> factor implicit in the draw, so the importance weight of
-                            each sample is just its exponential cost, normalized:</p>
+                        <p>The optimal control is the mean of <InlineMath math="q^\star"/>. Estimate that mean
+                            from <InlineMath math="K"/> Monte-Carlo samples <InlineMath math="V_k \sim p"/>,
+                            ignoring the box clamp. The <InlineMath math="p(V)"/> factor is already accounted
+                            for by the sampling, so the importance weight of each sample is its normalized
+                            exponential cost:</p>
                         <BlockMath math="w_k = \frac{\exp(-S_k/\lambda)}{\sum_j \exp(-S_j/\lambda)}, \qquad \mathbb{E}_{q^\star}[V] \approx \sum_k w_k\, V_k"/>
                         <Terms items={[
-                            ["w_k", "the Monte-Carlo importance weight of sample k — exactly the softmax weight above"],
+                            ["w_k", "the Monte-Carlo importance weight of sample k, equal to the softmax weight above"],
                             ["V_k", "sample k, drawn from the base distribution p"],
                         ]}/>
-                        <p>Subtracting <InlineMath math="\beta = \min_k S_k"/> from every exponent multiplies
+                        <p>Subtracting <InlineMath math="\beta = \min_k S_k"/> from every cost multiplies the
                             numerator and denominator by <InlineMath math="\exp(\beta/\lambda)"/> and leaves{" "}
-                            <InlineMath math="w_k"/> unchanged, which is why the baseline is free to take for
-                            numerical stability. The softmax weighted average is therefore a Monte-Carlo estimate
-                            of the optimal control under the free-energy objective.</p>
+                            <InlineMath math="w_k"/> unchanged, so the baseline can be used freely for numerical
+                            stability. The softmax weighted average is therefore a Monte-Carlo estimate of the
+                            optimal control under the free-energy objective.</p>
                     </>}
                     ko={<>
                         <p><strong>가정.</strong></p>
                         <ul>
-                            <li>공칭 제어열에서 표본을 뽑는 것은 제어열 위의 base 분포{" "}
-                                <InlineMath math="p(V)"/>를 만든다(<InlineMath math="\hat U"/>를 중심으로 한
-                                Gauss).</li>
-                            <li>기대 비용을, <InlineMath math="p"/>에서 멀어진 정도로 정규화해 최소화하는
-                                분포 <InlineMath math="q(V)"/>를 찾는다:</li>
+                            <li>공칭 제어열 주변에서 표본을 뽑으면 제어열의 base 분포{" "}
+                                <InlineMath math="p(V)"/>가 정해진다. <InlineMath math="\hat U"/>를 중심으로 한
+                                Gauss 분포다.</li>
+                            <li>기대 비용에 <InlineMath math="p"/>에서 멀어지는 정도에 대한 페널티를 더한 값을
+                                최소화하는 분포 <InlineMath math="q(V)"/>를 찾는다:</li>
                         </ul>
                         <BlockMath math="q^\star = \arg\min_q\ \mathbb{E}_q[S(V)] + \lambda\, D_{\mathrm{KL}}(q \,\Vert\, p)"/>
                         <Terms items={[
-                            ["q(V)", "우리가 구하는 제어열 위의 분포"],
-                            ["S(V)", "제어열 V의 rollout 비용(같은 J를 V에 평가한 것)"],
-                            ["D_{\\mathrm{KL}}(q \\Vert p)", "q가 표본 base p에서 벗어난 것을 벌하는 KL divergence"],
-                            ["\\lambda", "그 자유에너지 절충을 조절하는 온도"],
+                            ["q(V)", "구하려는 제어열의 분포"],
+                            ["S(V)", "제어열 V의 rollout 비용(J를 V에 대해 계산한 값)"],
+                            ["D_{\\mathrm{KL}}(q \\Vert p)", "q가 base 분포 p에서 벗어난 정도에 페널티를 주는 KL divergence"],
+                            ["\\lambda", "온도. 비용에 대한 KL 페널티의 비중을 정한다"],
                         ]}/>
                         <p>이 자유에너지 목적함수는 알려진 닫힌형 최소해(Gibbs 분포)를 갖는다:</p>
                         <BlockMath math="q^\star(V) = \frac{1}{Z}\, p(V)\, \exp\!\Big(-\tfrac{1}{\lambda} S(V)\Big), \qquad Z = \int p(V)\, \exp\!\Big(-\tfrac{1}{\lambda} S(V)\Big)\, dV"/>
                         <Terms items={[
-                            ["q^\\star(V)", "base 분포 p의 최적 재가중"],
+                            ["q^\\star(V)", "base 분포 p를 비용에 따라 다시 가중한 최적 분포"],
                             ["Z", "정규화 상수(분배 함수)"],
                         ]}/>
-                        <p>최적 제어는 <InlineMath math="q^\star"/>의 평균이다. 그 평균을{" "}
-                            <InlineMath math="K"/>개 몬테카를로 표본 <InlineMath math="V_k \sim p"/>로
-                            추정하면 <InlineMath math="p(V)"/> 인자가 뽑기 안에 암묵적으로 들어가므로, 각
-                            표본의 importance weight는 정규화된 지수 비용 그대로다:</p>
+                        <p>최적 제어는 <InlineMath math="q^\star"/>의 평균이다. box clamp는 무시하고, 이 평균을{" "}
+                            <InlineMath math="K"/>개의 몬테카를로 표본 <InlineMath math="V_k \sim p"/>로 추정한다.{" "}
+                            <InlineMath math="p(V)"/> 인자는 표본을 뽑는 과정에 이미 반영되므로, 각 표본의
+                            importance weight는 지수 비용을 정규화한 값이다:</p>
                         <BlockMath math="w_k = \frac{\exp(-S_k/\lambda)}{\sum_j \exp(-S_j/\lambda)}, \qquad \mathbb{E}_{q^\star}[V] \approx \sum_k w_k\, V_k"/>
                         <Terms items={[
-                            ["w_k", "표본 k의 몬테카를로 importance weight. 위 softmax 가중치와 정확히 같다"],
+                            ["w_k", "표본 k의 몬테카를로 importance weight. 위의 softmax 가중치와 같다"],
                             ["V_k", "base 분포 p에서 뽑은 표본 k"],
                         ]}/>
-                        <p>모든 지수에서 <InlineMath math="\beta = \min_k S_k"/>를 빼면 분자와 분모에{" "}
-                            <InlineMath math="\exp(\beta/\lambda)"/>가 곱해져 <InlineMath math="w_k"/>는
-                            그대로다. 그래서 baseline을 수치 안정을 위해 마음껏 빼도 된다. 따라서 softmax
-                            가중 평균은 자유에너지 목적함수 아래 최적 제어의 몬테카를로 추정이다.</p>
+                        <p>모든 비용에서 <InlineMath math="\beta = \min_k S_k"/>를 빼면 분자와 분모에{" "}
+                            <InlineMath math="\exp(\beta/\lambda)"/>가 똑같이 곱해져 <InlineMath math="w_k"/>는
+                            변하지 않는다. 그래서 수치 안정을 위해 baseline을 빼도 된다. 따라서 softmax 가중
+                            평균은 자유에너지 목적함수에서 최적 제어의 몬테카를로 추정이다.</p>
                     </>}
                 />
             </Proof>
 
-            <h2>{t("The Temperature Knife-Edge", "온도의 외줄타기")}</h2>
+            <h2>{t("The Temperature Knife-Edge", "온도 λ의 영향")}</h2>
             <T
                 en={<p>
-                    MPPI's characteristic failure is the temperature itself. A useful diagnostic is the{" "}
+                    MPPI fails when the temperature is badly chosen. A useful diagnostic is the{" "}
                     <strong>effective sample size</strong>{" "}
-                    <InlineMath math="N_{\text{eff}} = (\sum_k w_k)^2 / \sum_k w_k^2"/>, which counts how many
-                    samples actually carry weight. Push <InlineMath math="\lambda"/> too low and{" "}
-                    <InlineMath math="N_{\text{eff}}"/> collapses toward 1: the update is a single high-variance
-                    sample, and the plan jitters with the noise. Push <InlineMath math="\lambda"/> too high and{" "}
-                    <InlineMath math="N_{\text{eff}}"/> climbs toward <InlineMath math="K"/>, but the weights
-                    stop distinguishing good sequences from bad and the robot drifts off, cost-blind. A workable{" "}
-                    <InlineMath math="\lambda"/> lives on a narrow ridge between collapse and drift, and the demo
-                    below lets you walk right up to both edges.
+                    <InlineMath math="N_{\text{eff}} = (\sum_k w_k)^2 / \sum_k w_k^2"/>, which measures how many
+                    samples carry meaningful weight. If <InlineMath math="\lambda"/> is too low,{" "}
+                    <InlineMath math="N_{\text{eff}}"/> drops toward 1 and the update depends on a single
+                    sample, so its variance is high. If <InlineMath math="\lambda"/> is too high,{" "}
+                    <InlineMath math="N_{\text{eff}}"/> rises toward <InlineMath math="K"/>, but the weights no
+                    longer separate good sequences from bad ones. In the demo below the robot still reaches the
+                    goal at <InlineMath math="\lambda = 0.1"/>, although{" "}
+                    <InlineMath math="N_{\text{eff}}"/> is close to 1. At <InlineMath math="\lambda = 5"/> it
+                    slows down and stalls just short of the goal.
                 </p>}
                 ko={<p>
-                    MPPI의 특징적 실패는 온도 자체다. 유용한 진단은 <strong>유효 표본수</strong>{" "}
-                    <InlineMath math="N_{\text{eff}} = (\sum_k w_k)^2 / \sum_k w_k^2"/>로, 실제로 가중치를
-                    지는 표본이 몇 개인지 센다. <InlineMath math="\lambda"/>를 너무 낮추면{" "}
-                    <InlineMath math="N_{\text{eff}}"/>가 1로 붕괴한다. 갱신이 고분산 표본 하나가 되어
-                    계획이 노이즈와 함께 떨린다. <InlineMath math="\lambda"/>를 너무 높이면{" "}
-                    <InlineMath math="N_{\text{eff}}"/>가 <InlineMath math="K"/>로 오르지만, 가중치가 좋은
-                    제어열과 나쁜 제어열을 구분하지 못해 로봇이 비용을 못 보고 표류한다. 쓸 만한{" "}
-                    <InlineMath math="\lambda"/>는 붕괴와 표류 사이 좁은 능선에 살고, 아래 데모로 양쪽
-                    가장자리까지 걸어가 볼 수 있다.
+                    온도를 잘못 고르면 MPPI가 제대로 동작하지 않는다. 이를 진단하는 지표가{" "}
+                    <strong>유효 표본수</strong>{" "}
+                    <InlineMath math="N_{\text{eff}} = (\sum_k w_k)^2 / \sum_k w_k^2"/>다. 의미 있는 가중치를 가진
+                    표본이 몇 개인지를 나타낸다. <InlineMath math="\lambda"/>가 너무 작으면{" "}
+                    <InlineMath math="N_{\text{eff}}"/>가 1에 가까워지고, 갱신이 표본 하나에 좌우되어 분산이
+                    커진다. <InlineMath math="\lambda"/>가 너무 크면 <InlineMath math="N_{\text{eff}}"/>가{" "}
+                    <InlineMath math="K"/>에 가까워지지만, 가중치가 좋은 제어열과 나쁜 제어열을 구분하지 못한다.
+                    아래 데모에서 <InlineMath math="\lambda = 0.1"/>이면{" "}
+                    <InlineMath math="N_{\text{eff}}"/>가 1에 가까운데도 로봇이 goal에 도달한다.{" "}
+                    <InlineMath math="\lambda = 5"/>에서는 느려지다가 goal 바로 앞에서 정체한다.
                 </p>}
             />
             <MppiTemperatureDemo/>
@@ -402,17 +389,16 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
             <T
                 en={<p>
                     The sandbox below runs MPPI live in your browser. The faint fan is the{" "}
-                    <InlineMath math="K"/> rollouts sampled this tick, and the blue chain is their softmax
-                    weighted average — the sequence actually executed, one control at a time. Raise{" "}
-                    <InlineMath math="\lambda"/> and watch the plan lose its grip on the cost, or widen{" "}
-                    <InlineMath math="\sigma_v"/> and watch the fan spread.
+                    <InlineMath math="K"/> rollouts sampled this tick. The blue chain is the nominal sequence
+                    after the softmax-weighted update, and only its first control is executed. Try
+                    raising <InlineMath math="\lambda"/>, so that the cost has less influence on the plan, or
+                    raising <InlineMath math="\sigma_v"/>, so that the fan spreads out.
                 </p>}
                 ko={<p>
-                    아래 sandbox는 브라우저에서 MPPI를 라이브로 실행한다. 옅은 부채꼴은 이번 tick 뽑은{" "}
-                    <InlineMath math="K"/>개 rollout이고, 파란 사슬은 그것의 softmax 가중 평균, 즉 한
-                    번에 한 제어씩 실제로 실행되는 제어열이다. <InlineMath math="\lambda"/>를 올려 계획이
-                    비용을 놓치는 모습을 보거나, <InlineMath math="\sigma_v"/>를 넓혀 부채꼴이 퍼지는
-                    모습을 보라.
+                    아래 sandbox는 브라우저에서 MPPI를 라이브로 실행한다. 옅은 부채꼴은 이번 tick에 뽑은{" "}
+                    <InlineMath math="K"/>개의 rollout이다. 파란 사슬은 softmax 가중 평균으로 갱신한 공칭
+                    제어열이고, 그중 첫 제어만 실행된다. <InlineMath math="\lambda"/>를 올리면 계획에 비용이 덜
+                    반영되고, <InlineMath math="\sigma_v"/>를 올리면 부채꼴이 넓게 퍼진다.
                 </p>}
             />
             <MppiSandbox/>
@@ -421,17 +407,15 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    The implementation below follows the algorithm above line for line: the warm-start shift,
-                    the Box–Muller sampling over a reproducible uniform stream, the baseline-shifted softmax, the
-                    weighted-average update, and the acceleration-limited first control. It shares the rollout
-                    and cost with MPC through the family's <code>_rollout</code> module. The code is the actual
-                    repository source, not an excerpt.
+                    The implementation below follows the algorithm above: the warm-start shift, the Box–Muller
+                    sampling, the baseline-shifted softmax, the weighted-average update, and the
+                    acceleration-limited first control. The rollout and cost shared with MPC are in
+                    the <code>_rollout</code> module.
                 </p>}
                 ko={<p>
-                    아래 구현은 위 알고리즘을 그대로 옮긴 것이다. warm-start 시프트, 재현 가능한 균등
-                    스트림 위 Box–Muller 표본, baseline을 뺀 softmax, 가중 평균 갱신, 가속 제한된 첫
-                    제어까지 그대로다. rollout과 비용은 패밀리의 <code>_rollout</code> 모듈을 통해 MPC와
-                    공유한다. 아래 코드는 발췌가 아니라 저장소의 실제 소스다.
+                    아래 구현은 위 알고리즘의 단계를 따른다. warm-start 시프트, Box–Muller 표본 추출,
+                    baseline을 뺀 softmax, 가중 평균 갱신, 가속 제한을 적용한 첫 제어 순서다. MPC와 함께 쓰는
+                    rollout과 비용은 <code>_rollout</code> 모듈에 있다.
                 </p>}
             />
             <CodeTabs
@@ -465,8 +449,8 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
                     },
                 ]}
                 caption={t(
-                    "Box–Muller sampling over a reproducible uniform stream, baseline-shifted softmax weights, and the weighted-average update, embedded from the repository sources",
-                    "재현 가능한 균등 스트림 위 Box–Muller 표본, baseline을 뺀 softmax 가중치, 가중 평균 갱신. 저장소 소스를 그대로 embed 한 것이다",
+                    "Box–Muller sampling, baseline-shifted softmax weights, and the weighted-average update, embedded from the repository sources",
+                    "Box–Muller 표본 추출, baseline을 뺀 softmax 가중치, 가중 평균 갱신. 저장소 소스를 그대로 불러왔다",
                 )}
             />
 

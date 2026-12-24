@@ -52,9 +52,9 @@ class DwaPlanner final : public core::ObstacleLocalPlanner {
              const std::vector<core::Pose>& rollout, double v, double omega, double goal_x,
              double goal_y) const;
 
-  // No admissible candidate survived this tick: brake at the kinematic
-  // limits. Persistent triggering is a local minimum, honestly reported as
-  // STALLED by the simulator's stall detector.
+  // No admissible candidate this tick: every velocity in the window hits
+  // something or cannot stop in time. Brake at the kinematic limits; if this
+  // keeps happening the simulator ends the run as STALLED.
   std::pair<double, double> decelerate(double v_a, double omega_a, double dt) const;
 
   double max_speed_;

@@ -86,7 +86,9 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
         if (c > c1) c1 = c
     })
 
-    // 격자 꼭짓점이 free/blocked를 섞어 접하면 turning point 후보(모서리)다.
+    // 격자 꼭짓점이 free/blocked를 섞어 접하면 turning point 후보다. 모든 모서리를
+    // 포함하지만 평평한 벽면 위의 점도 들어간다. 이런 점은 root만 늘리고 최적성에는
+    // 영향을 주지 않는다.
     const isCorner = (x: number, y: number): boolean => {
         const blocked = [
             !cellFree(x - 1, y - 1), !cellFree(x, y - 1),

@@ -129,8 +129,8 @@ const BandForcesFigure = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Contraction (blue), repulsion after tangent removal (red), and their sum f̃ (black) computed with the force equations above on a fixed toy band — bubbles far from the obstacle cluster (left) feel almost pure contraction, the one grazing it (right of center) gets pushed clear by repulsion",
-            "위 힘 수식 그대로 고정 toy 밴드 위에서 계산한 수축력(파랑), 접선 제거 후 반발력(빨강), 그 합 f̃(검정). 장애물 뭉치에서 먼 bubble(왼쪽)은 거의 순수한 수축력만 느끼고, 뭉치를 스치는 bubble(가운데 오른쪽)은 반발력에 밀려난다",
+            "Contraction (blue), repulsion after tangent removal (red), and their sum f̃ (black), computed with the force equations above on a fixed toy band. Bubbles far from the obstacle cluster feel only contraction, while those next to it are pushed away by repulsion",
+            "위의 힘 수식을 고정된 toy 밴드에 적용해 계산한 수축력(파랑), 접선 제거 후 반발력(빨강), 그 합 f̃(검정). 장애물 뭉치에서 먼 bubble에는 수축력만 작용하고, 뭉치 옆의 bubble은 반발력에 밀려난다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(W, H)}/>}

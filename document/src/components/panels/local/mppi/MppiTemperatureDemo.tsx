@@ -116,8 +116,8 @@ const TemperatureScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
-                            "N_eff = (Σw)² / Σw² counts how many samples actually carry weight. Drop λ toward zero and it collapses to about 1 — the update becomes a single high-variance sample. Raise λ and it climbs toward K, but the weights stop caring about cost and the robot drifts off and never reaches",
-                            "N_eff = (Σw)² / Σw²는 실제로 가중치를 지는 표본이 몇 개인지 센다. λ를 0으로 낮추면 약 1로 붕괴한다. 갱신이 고분산 표본 하나가 된다. λ를 올리면 K로 오르지만 가중치가 비용을 무시하게 되어 로봇이 표류해 끝내 도달하지 못한다",
+                            "N_eff = (Σw)² / Σw² measures how many samples carry meaningful weight. Lower λ toward zero and it approaches 1, so the update depends on a single sample. Raise λ and it grows toward K, but the weights stop reflecting the cost. At λ = 5 the robot slows down and stalls before the goal",
+                            "N_eff = (Σw)² / Σw²는 의미 있는 가중치를 가진 표본이 몇 개인지 나타낸다. λ를 0에 가깝게 낮추면 1에 가까워져 갱신이 표본 하나에 좌우된다. λ를 올리면 K 쪽으로 커지지만 가중치에 비용이 반영되지 않는다. λ = 5에서는 로봇이 느려지다가 goal 앞에서 정체한다",
                         )}
                     </div>
                 </div>
@@ -130,8 +130,8 @@ const MppiTemperatureDemo = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "MPPI's temperature knife-edge: N_eff collapses to ~1 as λ→0 (the update follows one noisy sample) and climbs to K as λ grows (the weights ignore cost and the robot drifts). A good λ lives on the narrow ridge between",
-            "MPPI 온도의 외줄타기. λ→0이면 N_eff가 ~1로 붕괴하고(갱신이 잡음 표본 하나를 따른다), λ가 커지면 K로 올라 가중치가 비용을 무시해 로봇이 표류한다. 좋은 λ는 그 사이 좁은 능선에 있다",
+            "Effect of MPPI's temperature. As λ→0, N_eff approaches 1 and the update follows one noisy sample. As λ grows, N_eff rises toward K, the weights ignore the cost, and the robot may not reach the goal",
+            "MPPI 온도의 영향. λ→0이면 N_eff가 1에 가까워져 갱신이 표본 하나를 따른다. λ가 커지면 N_eff가 K 쪽으로 커지고, 가중치가 비용을 무시해 goal에 도달하지 못할 수 있다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<TemperatureScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

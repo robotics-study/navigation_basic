@@ -130,8 +130,8 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
         for (let i = 1; i < n - 1; i++) {
             const [cx, cy] = centers[i]
 
-            // 내부 수축력: 양 이웃 방향 단위벡터 합. 접선 성분은 간격 균등화에
-            // 필요하므로 제거하지 않는다.
+            // 내부 수축력: 양 이웃 방향 단위벡터의 합. 두 힘의 크기가 같아서 밴드가 꺾인
+            // 곳에서만 작용하고, bubble 간격이 고르지 않은 것에는 반응하지 않는다.
             let fcx = 0.0, fcy = 0.0
             for (const j of [i - 1, i + 1]) {
                 const [nx, ny] = centers[j]
@@ -160,8 +160,8 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
             frx *= kRepulsion
             fry *= kRepulsion
 
-            // 접선 성분 제거는 외부력에만 적용 (Quinlan & Khatib 1993): 반발력의 접선
-            // 성분은 bubble을 밴드 방향으로 미끄러뜨려 뭉치게 하므로 제거한다.
+            // 반발력의 접선 성분은 bubble을 밴드 방향으로 미끄러뜨려 뭉치게 하므로 제거한다.
+            // Quinlan & Khatib 1993은 전체 힘에서 제거하지만, 여기서는 수축력을 그대로 둔다.
             let tx = centers[i + 1][0] - centers[i - 1][0]
             let ty = centers[i + 1][1] - centers[i - 1][1]
             const tSq = tx * tx + ty * ty

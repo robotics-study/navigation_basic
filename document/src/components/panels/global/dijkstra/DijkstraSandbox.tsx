@@ -85,8 +85,8 @@ const DijkstraSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live comparison on one problem: swap the FIFO queue for a priority queue and the fewest-edge path gives way to the cheapest path",
-            "같은 문제의 라이브 비교. FIFO 큐를 priority queue로 바꾸는 순간, edge 수 최소 경로가 비용 최소 경로로 바뀐다",
+            "Live comparison on the same problem. Replacing the FIFO queue with a priority queue changes the result from a fewest-edge path to the cheapest path",
+            "같은 문제를 푸는 라이브 비교. FIFO 큐를 priority queue로 바꾸면 최소 edge 경로 대신 최소 비용 경로가 나온다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<DijkstraScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

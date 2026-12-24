@@ -25,7 +25,7 @@ namespace {
 using State4 = std::array<double, 4>;
 
 constexpr double kEps = 1e-9;
-// Euclidean position prefilter to the K closest before the exact LQR-metric compare
+// Euclidean position prefilter to the K closest before the LQR-metric compare
 // in nearest-neighbour (k-nearest RRT* variant, Karaman & Frazzoli 2011).
 constexpr int kNearestCandidates = 16;
 // Cap the choose-parent / rewire neighbourhood so per-iteration work stays bounded.
@@ -107,8 +107,8 @@ double lqr_cost_to_go(const State4& a, const State4& b, const Mat2& s) {
 // Search tree over double-integrator rest states (parallel arrays), mirroring the
 // RRT* tree but keyed on LQR cost. Each node stores its incoming edge cost + the
 // dense (x, y) trajectory of the LQR roll so a rewire propagates cumulative cost
-// through a subtree without re-steering, and path reconstruction emits the true
-// curved trajectory. (Duplicated here rather than shared with kinodynamic RRT*: the
+// through a subtree without re-steering, and path reconstruction emits the
+// rolled trajectory. (Duplicated here rather than shared with kinodynamic RRT*: the
 // architecture forbids one algorithm module importing another.)
 struct LqrTree {
   std::vector<State4> states;
@@ -179,7 +179,7 @@ struct LqrTree {
 };
 
 // Rest waypoint at most step_size from x_from toward the sample position (RRT* eta
-// cap). Velocity 0 so the LQR feedback regulates to it exactly (a rest equilibrium).
+// cap). Velocity 0 so the target is an equilibrium of the LQR feedback.
 State4 rest_target(const State4& x_from, const State4& sample, double step_size) {
   const double dx = sample[0] - x_from[0], dy = sample[1] - x_from[1];
   const double dist = std::hypot(dx, dy);
@@ -249,7 +249,7 @@ std::vector<std::pair<double, int>> sorted_by_distance(const LqrTree& tree, cons
   return d;
 }
 
-// Euclidean prefilter to the K closest, then pick the exact LQR cost-to-go minimiser.
+// Euclidean prefilter to the K closest, then pick the LQR-metric minimiser.
 int nearest(const LqrTree& tree, const State4& target, const Mat2& s) {
   auto d = sorted_by_distance(tree, target);
   int k = std::min(kNearestCandidates, static_cast<int>(d.size()));
@@ -364,7 +364,7 @@ core::PlanResult<Point> LqrRrtStarPlanner::plan(SamplingSpace<Point>& space, con
     double edge_cost = best_total - tree.cost[best_parent];
     int new_idx = tree.add(x_new, best_parent, edge_cost, best_edge);
     if (recorder) {
-      // Emit the curved edge as a chain of chords so the trajectory renders.
+      // Emit the rolled edge as a chain of chords so the trajectory renders.
       Point prev{tree.states[best_parent][0], tree.states[best_parent][1]};
       for (const Point& pt : best_edge) {
         recorder->edge_added(pt, prev);
