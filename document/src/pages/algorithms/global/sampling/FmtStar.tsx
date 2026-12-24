@@ -100,7 +100,7 @@ const FmtStar = () => {
                         <InlineMath math="\gamma"/> above the threshold, the returned cost
                         converges to the optimum <em>in probability</em> as{" "}
                         <InlineMath math="n \to \infty"/>. This is a weaker notion than the
-                        almost-sure convergence shown for PRM* and RRT*.</li>
+                        almost-sure convergence shown for PRM*.</li>
                     <li><strong>Probabilistically complete</strong>: the probability of finding
                         an existing solution goes to 1 as <InlineMath math="n"/> grows. A given
                         batch can still miss it.</li>
@@ -126,7 +126,7 @@ const FmtStar = () => {
                         <InlineMath math="r_n = \gamma(\log n / n)^{1/d}"/>이다.{" "}
                         <InlineMath math="\gamma"/>가 임계값을 넘으면{" "}
                         <InlineMath math="n \to \infty"/>에서 반환 비용이 최적으로{" "}
-                        <em>확률 수렴</em>한다. PRM*와 RRT*에서 증명된 거의 확실한 수렴보다는
+                        <em>확률 수렴</em>한다. PRM*에서 증명된 거의 확실한 수렴보다는
                         약한 개념이다.</li>
                     <li><strong>확률적 완전</strong>: 해가 존재하면 찾을 확률이{" "}
                         <InlineMath math="n"/>이 커질수록 1로 간다. 특정 배치에서는 놓칠 수

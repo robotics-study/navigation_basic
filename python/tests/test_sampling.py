@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ from conftest import CONFIG_DIR, config, grid_from, open_grid
 
 from navigation.core.params import ParamSet
 from navigation.global_planning import PRM, RRT, BITStar, FastRRT, FMTStar, PRMStar, RRTStar
+from navigation.global_planning.sampling._sampling import near_radius, rgg_radius
 from navigation.maps.occupancy_grid import OccupancyGrid2D
 
 _PLANNERS = [("rrt", RRT), ("rrt_star", RRTStar), ("fast_rrt", FastRRT)]
@@ -123,3 +125,31 @@ def test_fast_rrt_shortcut_not_longer_than_rrt(tmp_path: Path) -> None:
     assert rrt.success and fast.success
     # Straight-line lower bound; pruned path should be close to it and <= RRT's.
     assert fast.cost <= rrt.cost + 1e-6
+
+
+def test_near_radius_modes() -> None:
+    assert near_radius("fixed", 1.5, 2.0, 1000) == 1.5
+    assert near_radius("shrinking", 1.5, 2.0, 1) == math.inf
+    # Exponent 1/(d+1) with d = 2.
+    n = 1000
+    expected = 2.0 * (math.log(n) / n) ** (1.0 / 3.0)
+    assert near_radius("shrinking", 1.5, 2.0, n) == pytest.approx(expected, rel=1e-12)
+    # It must stay above the batch planners' 1/d rate, which the RRT* proof cannot use.
+    assert near_radius("shrinking", 1.5, 2.0, n) > rgg_radius(2.0, n)
+
+
+@pytest.mark.parametrize("algo,cls", [("rrt_star", RRTStar), ("fast_rrt", FastRRT)])
+def test_shrinking_radius_reaches_goal(algo: str, cls: type, tmp_path: Path) -> None:
+    doc = yaml.safe_load((CONFIG_DIR / f"{algo}.yaml").read_text())
+    for entry in doc["params"]:
+        if entry["name"] == "radius_mode":
+            entry["default"] = "shrinking"
+        if entry["name"] == "max_iterations":
+            entry["default"] = 1500
+    path = tmp_path / f"{algo}.yaml"
+    path.write_text(yaml.safe_dump(doc))
+    grid = open_grid(12, 12, seed=5)
+    result = cls(ParamSet.from_yaml(path)).plan(grid, (0.5, 0.5), (11.0, 11.0))
+    assert result.success
+    hops = zip(result.path, result.path[1:], strict=False)
+    assert all(grid.is_motion_valid(a, b) for a, b in hops)

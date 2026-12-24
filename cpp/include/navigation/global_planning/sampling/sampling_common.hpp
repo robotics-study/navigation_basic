@@ -73,11 +73,16 @@ std::vector<std::vector<int>> radius_neighbors(const SamplingSpace<Point>& space
 // inf for n <= 1.
 double rgg_radius(double gamma, int n);
 
+// RRT* connection radius r_n = gamma*(log n / n)^(1/(d+1)), d = 2; inf for n <= 1.
+// The exponent is 1/(d+1) and not the batch planners' 1/d because RRT* adds its samples
+// one at a time, and the optimality proof has to account for their order. Solovey et al.
+// (2020) found a gap in the 1/d proof of Karaman & Frazzoli (2011) and proved this larger
+// radius instead. Whether 1/d also suffices is open.
+double rrt_star_radius(double gamma, int n);
+
 // Near-radius selector for the RRT* family (RRT* / Informed RRT* / Fast-RRT).
-// mode == "shrinking" returns the shrinking rgg_radius(gamma, n) so the near-set
-// contracts with tree size as in canonical RRT* (Karaman & Frazzoli 2011); any
-// other mode ("fixed") keeps the constant fixed_radius so default runs are
-// unchanged. Centralised so all three planners share one fixed/shrinking switch.
+// mode == "shrinking" returns rrt_star_radius(gamma, n), so the near-set contracts with
+// tree size. Any other mode ("fixed") keeps the constant fixed_radius.
 double near_radius(const std::string& mode, double fixed_radius, double gamma, int n);
 
 // Batch-planner finish metrics (PRM / PRM* / FMT* / BIT*): same as the RRT-family

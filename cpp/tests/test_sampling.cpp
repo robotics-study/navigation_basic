@@ -1,3 +1,4 @@
+#include <cmath>
 #include <set>
 #include <sstream>
 #include <string>
@@ -14,6 +15,7 @@
 #include "navigation/global_planning/sampling/prm_star.hpp"
 #include "navigation/global_planning/sampling/rrt.hpp"
 #include "navigation/global_planning/sampling/rrt_star.hpp"
+#include "navigation/global_planning/sampling/sampling_common.hpp"
 #include "test_util.hpp"
 
 using namespace navigation;
@@ -249,4 +251,15 @@ TEST(Sampling, BadGoalBiasThrows) {
       "algorithm: rrt\ncategory: global_planning\nparams:\n"
       "  - {name: goal_bias, type: float, default: 2.0, min: 0.0, max: 1.0, description: over max}\n");
   EXPECT_THROW(core::ParamSet::from_yaml(bad), std::runtime_error);
+}
+
+TEST(Sampling, NearRadiusModes) {
+  using global_planning::near_radius;
+  EXPECT_DOUBLE_EQ(near_radius("fixed", 1.5, 2.0, 1000), 1.5);
+  EXPECT_TRUE(std::isinf(near_radius("shrinking", 1.5, 2.0, 1)));
+  // Exponent 1/(d+1) with d = 2.
+  EXPECT_NEAR(near_radius("shrinking", 1.5, 2.0, 1000),
+              2.0 * std::cbrt(std::log(1000.0) / 1000.0), 1e-12);
+  // It must stay above the batch planners' 1/d rate, which the RRT* proof cannot use.
+  EXPECT_GT(near_radius("shrinking", 1.5, 2.0, 1000), global_planning::rgg_radius(2.0, 1000));
 }

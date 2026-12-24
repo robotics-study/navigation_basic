@@ -17,9 +17,10 @@ from navigation.core.planner import GlobalPlanner
 from navigation.core.trace import TraceRecorder
 from navigation.core.types import Point
 
-# 파생 planner 가 요구하는 공간 능력을 부모 계약으로 노출한다. 점 로봇 RRT 계열은
-# SamplingSpace 로, SE(2) footprint 를 쓰는 kinodynamic 계열(SST)은 SamplingSE2Space 로
-# 각자 바인딩해 plan 오버라이드가 부모 시그니처를 좁히지 않게 한다 (LSP).
+# Subclasses bind the space capability they need: SamplingSpace for the point-robot RRT
+# family, SamplingSE2Space for kinodynamic planners with an SE(2) footprint (SST).
+# Binding it here keeps their plan() overrides from narrowing the parent signature
+# (LSP).
 _SpaceT = TypeVar("_SpaceT", bound="SamplingSpace[Point]")
 
 
@@ -139,15 +140,27 @@ def rgg_radius(gamma: float, n: int) -> float:
     return gamma * float(np.sqrt(np.log(n) / n))
 
 
+def rrt_star_radius(gamma: float, n: int) -> float:
+    """RRT* connection radius r_n = γ·(log n / n)^(1/(d+1)), d = 2.
+
+    The exponent is 1/(d+1) and not the batch planners' 1/d because RRT* adds its
+    samples one at a time, and the optimality proof has to account for their order.
+    Solovey et al. (2020) found a gap in the 1/d proof of Karaman & Frazzoli (2011)
+    and proved this larger radius instead. Whether 1/d also suffices is open.
+    """
+    if n <= 1:
+        return float("inf")
+    return float(gamma * (math.log(n) / n) ** (1.0 / 3.0))
+
+
 def near_radius(mode: str, fixed_radius: float, gamma: float, n: int) -> float:
     """Near-radius selector for the RRT* family (RRT* / Informed RRT* / Fast-RRT).
 
-    ``"shrinking"`` contracts the near-set with tree size via ``rgg_radius`` as in
-    canonical RRT* (Karaman & Frazzoli 2011); any other declared mode (``"fixed"``)
-    keeps the constant ``fixed_radius`` so default runs are unchanged.
+    ``"shrinking"`` contracts the near-set with tree size via ``rrt_star_radius``. Any
+    other declared mode (``"fixed"``) keeps the constant ``fixed_radius``.
     """
     if mode == "shrinking":
-        return rgg_radius(gamma, n)
+        return rrt_star_radius(gamma, n)
     return fixed_radius
 
 
@@ -179,8 +192,8 @@ def informed_sample(
     ux, uy = rad * math.cos(ang) * r1, rad * math.sin(ang) * r2
     x = cx + math.cos(theta) * ux - math.sin(theta) * uy
     y = cy + math.sin(theta) * ux + math.cos(theta) * uy
-    # 타원이 맵 경계를 벗어나도 클립하지 않는다 — 범위 밖 표본은 downstream 검사가
-    # 버리므로 정확성에는 무관하고 표본 몇 개의 효율만 잃는다.
+    # The ellipse is not clipped to the map. Samples outside it are rejected by the
+    # checks downstream, which costs a few samples but does not affect correctness.
     return (x, y)
 
 
