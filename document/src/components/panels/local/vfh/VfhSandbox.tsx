@@ -148,21 +148,21 @@ const VfhScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "threshold — density that counts a direction as blocked; raise it and valleys close one by one",
-                            "threshold: 한 방향을 막힘으로 보는 밀도 기준. 올리면 valley가 하나씩 닫힌다",
+                            "threshold — density at which a direction counts as blocked. Lower it and the valleys narrow and close",
+                            "threshold: 어떤 방향을 막힘으로 보는 밀도 기준. 내리면 valley가 좁아지다 닫힌다",
                         )}</span>
                         <span>{t(
-                            "window — obstacle radius folded into the histogram; wider looks further ahead but can read a real gap as blocked",
-                            "window: 히스토그램에 담는 장애물 반경. 넓히면 더 멀리 보지만 실제 틈을 막힘으로 볼 수 있다",
+                            "window — radius within which obstacles enter the histogram. A wider window looks further ahead but can read a real gap as blocked",
+                            "window: 히스토그램에 넣을 장애물의 탐색 반경. 넓히면 더 멀리 보지만 실제 틈을 막힘으로 볼 수 있다",
                         )}</span>
                         <span>{t(
-                            "sectors — how finely direction is discretized; more is smoother, fewer coarsens steering and worsens the wobble",
-                            "sector 수: 방향 이산화 해상도. 많을수록 조향이 매끄럽고, 적으면 거칠어져 흔들림이 커진다",
+                            "sectors — how finely direction is discretized. More sectors steer more smoothly; fewer make steering coarse and shaky",
+                            "sector 수: 방향을 얼마나 잘게 나누는지. 많으면 조향이 매끄럽고, 적으면 거칠어져 흔들린다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center">
-                        {t("draw walls, drag the endpoints, or raise threshold until a valley closes",
-                            "벽을 그리거나 시작/목표를 끌어 보라. threshold를 올리면 valley가 하나씩 닫힌다")}
+                        {t("draw walls, drag the endpoints, or lower the threshold until a valley closes",
+                            "벽을 그리거나 시작/목표를 끌어 보라. threshold를 내려 valley가 닫히는 것도 확인해 보라")}
                     </div>
                 </div>
             }
@@ -174,8 +174,8 @@ const VfhSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live VFH: the rose around the robot is the smoothed polar histogram, thickest where obstacles crowd a direction — the robot steers for the nearest open valley toward the goal and slows as that valley's density rises. In the narrow corridor the walls pin the valley so it tracks straight",
-            "라이브 VFH. 로봇 주변의 장미 모양이 스무딩된 폴라 히스토그램이고, 장애물이 몰린 방향일수록 두껍다. goal에 가장 가까운 열린 valley로 조향하고, 그 valley의 밀도가 오를수록 느려진다. 좁은 통로에서는 양쪽 벽이 valley를 가둬 곧게 따라간다",
+            "Live VFH. The rose around the robot is the smoothed polar histogram, larger in directions crowded with obstacles. The robot steers into the open valley nearest the goal and slows down when the chosen direction gets denser. In the narrow corridor the walls hold the valley in place, so it drives straight",
+            "라이브 VFH. 로봇 주변의 장미 모양이 스무딩된 폴라 히스토그램이고, 장애물이 몰린 방향일수록 크다. goal에 가장 가까운 열린 valley로 조향하고, 고른 방향의 밀도가 높으면 느려진다. 좁은 통로에서는 양쪽 벽이 valley를 고정해 곧게 따라간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<VfhScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

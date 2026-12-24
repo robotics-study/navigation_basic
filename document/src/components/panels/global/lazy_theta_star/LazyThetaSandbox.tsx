@@ -89,8 +89,8 @@ const LazyThetaSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live comparison in rubble: nearly identical any-angle paths, but Lazy Theta* runs one line-of-sight check per expansion instead of one per edge",
-            "잔해 지형의 라이브 비교. 경로는 사실상 같지만 Lazy Theta*는 LOS 검사를 edge 마다가 아니라 확장마다 한 번만 한다",
+            "Live comparison in rubble. The path costs are close, but Lazy Theta* runs one line-of-sight check per expansion instead of one per edge",
+            "잔해 지형에서 하는 라이브 비교. 경로 비용은 비슷하지만, Theta*가 LOS를 edge마다 검사하는 데 비해 Lazy Theta*는 확장마다 한 번만 검사한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<LazyScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

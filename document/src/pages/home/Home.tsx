@@ -69,10 +69,10 @@ const Home = () => {
                 <h1>navigation<span className="wm-dim"> study</span></h1>
                 <p className="sub">
                     {t(
-                        "A study of path-planning algorithms — each one derived, proven, " +
-                        "and shown as the real C++ and Python source that implements it.",
-                        "path-planning 알고리즘을 하나하나 유도하고 증명하고, " +
-                        "그것을 구현한 실제 C++·Python 소스까지 함께 읽는 학습 노트.",
+                        "Study notes on path-planning algorithms. Each one comes with its derivation, proofs, " +
+                        "and C++ and Python source.",
+                        "Path planning 알고리즘 학습 노트. 알고리즘마다 유도와 증명, " +
+                        "C++·Python 소스를 함께 싣는다.",
                     )}
                 </p>
                 <div className="lander-chips">

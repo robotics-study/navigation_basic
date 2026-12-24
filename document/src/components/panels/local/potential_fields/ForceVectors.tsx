@@ -179,8 +179,8 @@ const Scene = ({scale = 1}: {scale?: number}) => {
             </Stage>
             <div className="text-xs text-muted text-center" style={{maxWidth: BASE_W * scale}}>
                 {t(
-                    "drag the dark obstacle and the whole field bends around wherever you put it; drag the teal robot and the arrows decompose the force at that exact spot — push the robot near the obstacle to watch repulsion (red) overwhelm the pull (blue)",
-                    "검은 장애물을 끌면 장 전체가 그 위치를 따라 휜다. 청록 로봇을 끌면 바로 그 자리의 힘이 화살표로 분해된다. 로봇을 장애물 가까이 밀어 넣으면 반발(빨강)이 인력(파랑)을 압도하는 것이 보인다",
+                    "drag the dark obstacle to bend the whole field around it; drag the teal robot to see the force at that spot split into its parts. Near the obstacle, repulsion (red) becomes larger than the pull (blue)",
+                    "검은 장애물을 끌면 장 전체가 그 위치에 맞춰 휜다. 청록 로봇을 끌면 그 자리의 힘이 화살표로 나뉘어 보인다. 장애물에 가까워지면 반발(빨강)이 인력(파랑)보다 커진다",
                 )}
             </div>
         </div>
@@ -191,8 +191,8 @@ const ForceVectorsFigure = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The full artificial force field: at every grid point the attractive pull toward the goal plus FIRAS repulsion from the obstacle sum to the resultant the robot would follow. Both the obstacle and the robot are draggable — the field and the F_att (blue) / F_rep (red) / F (black) decomposition update live.",
-            "인공 힘의 장 전체. 격자마다 목표로의 인력과 장애물의 FIRAS 반발을 더한 합력이 로봇이 따라갈 방향이다. 장애물과 로봇 모두 끌 수 있고, 장과 F_att(파랑)/F_rep(빨강)/F(검정) 분해가 실시간으로 갱신된다.",
+            "The full artificial force field. At every grid point, the pull toward the goal and the FIRAS repulsion from the obstacle add up to the resultant the robot would follow. Drag the obstacle or the robot, and the field and the F_att (blue) / F_rep (red) / F (black) decomposition update live.",
+            "인공 힘의 장 전체. 격자점마다 목표로 당기는 인력과 장애물의 FIRAS 반발을 더한 합력이 로봇이 따라갈 방향이다. 장애물과 로봇을 끌면 장과 F_att(파랑)/F_rep(빨강)/F(검정) 분해가 실시간으로 갱신된다.",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(BASE_W, BASE_H)}/>}

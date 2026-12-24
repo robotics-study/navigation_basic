@@ -16,20 +16,18 @@ const AdStar = () => {
         <>
             <T
                 en={<p>
-                    The last two pages solved two different hard problems: ARA* buys a usable
-                    answer <em>now</em> and improves it, D* Lite survives a map that turns out to
-                    be wrong. A real robot usually needs both at once — it is driving through an
-                    unknown building <em>and</em> its control loop wants a plan this cycle. AD*
-                    (Likhachev, Ferguson, Gordon, Stentz &amp; Thrun, 2005) is the synthesis, and
-                    the closing piece of this incremental/anytime arc.
+                    The last two pages solved two different problems. D* Lite repairs its plan when
+                    the map turns out to be wrong, and ARA* returns a usable path early and then
+                    improves it. A robot driving through an unknown building often needs both,
+                    because its control loop has to have a plan every cycle. AD* (Likhachev,
+                    Ferguson, Gordon, Stentz &amp; Thrun, 2005) combines the two.
                 </p>}
                 ko={<p>
-                    앞의 두 페이지는 서로 다른 두 난제를 풀었다. ARA*는 쓸 만한 답을{" "}
-                    <em>지금</em> 사고 나서 개선하고, D* Lite는 지도가 틀렸다는 사실을 버텨 낸다.
-                    실제 로봇에게는 대개 둘이 동시에 필요하다. 모르는 건물을 주행하는{" "}
-                    <em>동시에</em> 제어 루프는 이번 주기의 계획을 요구한다. AD*(Likhachev,
-                    Ferguson, Gordon, Stentz &amp; Thrun, 2005)가 그 종합이고, 이
-                    incremental/anytime 계열의 마무리다.
+                    앞의 두 페이지는 서로 다른 문제를 풀었다. D* Lite는 지도가 틀렸을 때 계획을
+                    수리하고, ARA*는 쓸 만한 경로를 먼저 내놓고 개선한다. 모르는 건물을 주행하는
+                    로봇에게는 둘 다 필요할 때가 많다. 제어 루프가 매 주기마다 따라갈 계획을
+                    요구하기 때문이다. AD*(Likhachev, Ferguson, Gordon, Stentz &amp; Thrun,
+                    2005)는 이 둘을 결합한 알고리즘이다.
                 </p>}
             />
 
@@ -38,46 +36,48 @@ const AdStar = () => {
             <T
                 en={<>
                     <p>
-                        AD* is D* Lite's backward, repairable search with ARA*'s two devices
-                        grafted on:
+                        AD* takes D* Lite's backward, repairable search and adds two devices from
+                        ARA*:
                     </p>
                     <ul>
-                        <li><strong>ε-inflated keys, but only for over-consistent vertices.</strong>{" "}
-                            A vertex whose cost estimate just <em>improved</em>{" "}
-                            (<InlineMath math="g > rhs"/>) may ride an inflated heuristic — that is
-                            what makes the first plan fast. A vertex whose cost{" "}
-                            <em>went up</em> (an under-consistent one, typically next to a newly
-                            discovered wall) keeps an un-inflated key, because cost increases must
-                            propagate on an admissible priority or the repair would be wrong.</li>
-                        <li><strong>INCONS between passes.</strong> Exactly as in ARA*: improvements
-                            landing on already-expanded vertices wait for the next reopen, where
-                            OPEN ∪ INCONS is re-keyed under the current ε.</li>
+                        <li><strong>ε-inflated keys, only for over-consistent vertices.</strong>{" "}
+                            A vertex whose cost estimate <em>improved</em>{" "}
+                            (<InlineMath math="g > rhs"/>) uses the inflated heuristic, which
+                            produces a plan sooner. A vertex whose cost{" "}
+                            <em>went up</em> (under-consistent, typically next to a newly
+                            discovered wall) keeps an uninflated key. Cost increases have to
+                            propagate in time for the <InlineMath math="\varepsilon"/>-bound to
+                            hold.</li>
+                        <li><strong>INCONS between passes.</strong> As in ARA*, a vertex that becomes
+                            inconsistent after it was expanded waits for the next reopen, where the
+                            keys of OPEN ∪ INCONS are recomputed under the current ε.</li>
                     </ul>
                     <p>
-                        The schedule ties it together: tighten ε toward 1 while stationary, step
-                        only when the plan is belief-optimal, and when the sensor reveals a wall,
-                        re-inflate ε to grab a quick provisional plan before tightening again.
+                        The implementation here lowers ε to 1 while the robot stands still, and the
+                        robot steps only when the plan is optimal for the current belief. When the
+                        sensor finds a wall, ε is raised again to get a provisional plan quickly, and
+                        then lowered as before.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        AD*는 D* Lite의 backward 수리 탐색에 ARA*의 장치 두 개를 이식한 것이다:
+                        AD*는 D* Lite의 backward 수리 탐색에 ARA*의 장치 두 개를 더한 것이다:
                     </p>
                     <ul>
-                        <li><strong>ε-팽창 키, 단 over-consistent 정점에만.</strong> 비용 추정이
-                            방금 <em>좋아진</em> 정점(<InlineMath math="g > rhs"/>)은 부풀린
-                            heuristic을 타도 된다. 첫 계획이 빨리 나오는 이유다. 비용이{" "}
-                            <em>오른</em> 정점(under-consistent, 보통 새로 발견된 벽 옆)은 팽창
-                            없는 키를 유지한다. 인상은 admissible한 우선순위로 전파돼야 수리가
-                            틀리지 않기 때문이다.</li>
-                        <li><strong>패스 사이의 INCONS.</strong> ARA*와 정확히 같다. 이미 확장된
-                            정점에 떨어진 개선은 다음 reopen을 기다리고, 그때 OPEN ∪ INCONS가
-                            현재 ε 기준으로 재키잉된다.</li>
+                        <li><strong>ε으로 팽창한 key를 over-consistent vertex에만 쓴다.</strong> 비용
+                            추정이 <em>좋아진</em> vertex(<InlineMath math="g > rhs"/>)는 부풀린
+                            heuristic을 써서 계획을 빨리 얻는다. 비용이 <em>오른</em>{" "}
+                            vertex(under-consistent, 보통 새로 발견된 벽 옆)는 팽창하지 않은 key를
+                            쓴다. 비용 증가가 제때 전파되어야 <InlineMath math="\varepsilon"/>-한계가
+                            유지되기 때문이다.</li>
+                        <li><strong>패스 사이에 INCONS를 둔다.</strong> ARA*처럼, 확장된 뒤에 다시
+                            inconsistent해진 vertex는 다음 reopen까지 기다린다. reopen할 때 OPEN ∪
+                            INCONS의 key를 현재 ε으로 다시 계산한다.</li>
                     </ul>
                     <p>
-                        스케줄이 전체를 묶는다. 서 있는 동안 ε을 1로 조이고, 계획이 belief-최적일
-                        때만 한 걸음 움직이고, 센서가 벽을 드러내면 ε을 다시 올려 임시 계획부터
-                        빨리 쥔 뒤 도로 조인다.
+                        여기 구현에서는 로봇이 멈춰 있는 동안 ε을 1까지 줄이고, 계획이 현재 belief에
+                        대해 최적일 때만 한 걸음 움직인다. 센서가 벽을 발견하면 ε을 다시 올려 임시
+                        계획을 빨리 얻은 뒤 같은 방식으로 줄여 간다.
                     </p>
                 </>}
             />
@@ -88,38 +88,39 @@ const AdStar = () => {
                     <li><strong>Anytime</strong>: every published plan is{" "}
                         <InlineMath math="\varepsilon"/>-suboptimal for the current belief, with
                         the current ε as the bound.</li>
-                    <li><strong>Incremental</strong>: discoveries trigger local repair on the
-                        g/rhs field, not a restart — D* Lite's economics carry over.</li>
-                    <li><strong>Belief-optimal motion</strong>: the robot steps only at{" "}
-                        <InlineMath math="\varepsilon = 1"/>, so the executed trajectory matches
-                        D* Lite's; what AD* buys is having usable plans <em>earlier</em> along the
-                        way.</li>
-                    <li><strong>Cost</strong>: worst case remains a full search; the ε schedule
-                        adds bounded rework (each reopen re-keys OPEN ∪ INCONS).</li>
+                    <li><strong>Incremental</strong>: a discovery triggers a local repair of the
+                        g/rhs values instead of a restart, as in D* Lite.</li>
+                    <li><strong>Belief-optimal motion</strong>: in this implementation the robot
+                        steps only at <InlineMath math="\varepsilon = 1"/>, so each step is optimal
+                        for the current belief, as in D* Lite. The difference is that a usable plan
+                        exists <em>earlier</em>, before ε reaches 1.</li>
+                    <li><strong>Cost</strong>: the worst case is still a full search. The ε schedule
+                        adds the work of recomputing the keys of OPEN ∪ INCONS at each reopen.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>Anytime</strong>: 발표되는 모든 계획이 현재 belief에 대해{" "}
-                        <InlineMath math="\varepsilon"/>-준최적이고, 그때의 ε이 한계값이다.</li>
-                    <li><strong>Incremental</strong>: 발견은 재시작이 아니라 g/rhs 장의 국소
-                        수리를 부른다. D* Lite의 경제성이 그대로 이어진다.</li>
-                    <li><strong>Belief-최적 이동</strong>: 로봇은{" "}
-                        <InlineMath math="\varepsilon = 1"/>에서만 걸음을 옮기므로 실행 궤적은
-                        D* Lite와 같다. AD*가 사는 것은 그 과정에서 쓸 만한 계획을{" "}
-                        <em>더 일찍</em> 쥐고 있다는 점이다.</li>
-                    <li><strong>비용</strong>: 최악은 여전히 전체 탐색이고, ε 스케줄은 유계의
-                        재작업(reopen마다 OPEN ∪ INCONS 재키잉)을 더한다.</li>
+                    <li><strong>Anytime</strong>: 발표되는 모든 계획의 비용은 현재 belief에서의
+                        최적 비용의 <InlineMath math="\varepsilon"/>배 이내다.</li>
+                    <li><strong>Incremental</strong>: 벽을 발견하면 탐색을 다시 시작하지 않고 g/rhs
+                        값을 국소적으로 수리한다. D* Lite와 같다.</li>
+                    <li><strong>Belief-최적 이동</strong>: 여기 구현에서 로봇은{" "}
+                        <InlineMath math="\varepsilon = 1"/>일 때만 움직이므로, D* Lite처럼 매
+                        걸음이 현재 belief에 대해 최적이다. 차이는 ε이 1에 이르기 전에도 쓸 만한
+                        계획을 <em>더 일찍</em> 갖는다는 점이다.</li>
+                    <li><strong>비용</strong>: 최악의 경우는 여전히 전체 탐색이다. ε 스케줄 때문에
+                        reopen마다 OPEN ∪ INCONS의 key를 다시 계산하는 일이 추가된다.</li>
                 </ul>}
             />
 
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    Everything from D* Lite is here — backward g/rhs, <InlineMath math="k_m"/>,
-                    move–sense–repair — with the key function and the outer loop changed:
+                    AD* keeps the backward g/rhs values, <InlineMath math="k_m"/>, and the
+                    move–sense–repair loop of D* Lite. The key function, the vertex update, and the
+                    outer loop change:
                 </p>}
                 ko={<p>
-                    D* Lite의 모든 것(backward g/rhs, <InlineMath math="k_m"/>,
-                    move–sense–repair)이 그대로 있고, key 함수와 바깥 루프가 달라진다:
+                    D* Lite의 backward g/rhs, <InlineMath math="k_m"/>, move–sense–repair 루프는
+                    그대로 쓴다. key 함수와 vertex 갱신, 바깥 루프가 달라진다:
                 </p>}
             />
             <Pseudocode code={`key(s):                                                     # 1
@@ -140,73 +141,74 @@ main:
         else:                                               # 4
             robot ← argmin over successors of (c + g);  sense()
             if new walls found:                             # 5
-                k_m += h(previous robot, robot)
+                k_m += h(robot at the last k_m update, robot)
                 update_state(each vertex next to a new wall)
                 ε ← ε₀;  reopen();  compute_or_improve();  publish`}/>
             <T
                 en={<ol>
-                    <li>The asymmetric key is AD*'s signature: inflation applies only to
-                        good-news (over-consistent) vertices; bad news travels at admissible
-                        priority.</li>
-                    <li>D* Lite's vertex update plus the ARA* refinement — inconsistent states
-                        that were already expanded park in INCONS instead of re-entering OPEN.</li>
-                    <li>While there is thinking time, behave like ARA*: tighten, reopen, repair,
-                        publish a better-bounded plan.</li>
-                    <li>Once the plan is belief-optimal, behave like D* Lite: one greedy step
-                        down the cost field.</li>
-                    <li>On a discovery, both machines at once: shift <InlineMath math="k_m"/>,
-                        mark damage, and jump ε back up so a provisional plan arrives fast before
-                        the schedule tightens it again.</li>
+                    <li>The key is asymmetric. Only over-consistent vertices, whose cost improved, use
+                        the inflated heuristic. Vertices whose cost went up use the plain one.</li>
+                    <li>This is D* Lite's vertex update with one addition from ARA*: an inconsistent
+                        state that was already expanded goes to INCONS instead of OPEN.</li>
+                    <li>While ε is above 1, work like ARA*: lower ε, reopen, repair, and publish a
+                        plan with a tighter bound.</li>
+                    <li>Once the plan is optimal for the belief, work like D* Lite and take one greedy
+                        step down the cost field.</li>
+                    <li>When a wall is found, increase <InlineMath math="k_m"/>, update the vertices
+                        next to it, and raise ε back to <InlineMath math="\varepsilon_0"/> to get a
+                        provisional plan quickly. The schedule then lowers ε again.</li>
                 </ol>}
                 ko={<ol>
-                    <li>비대칭 key가 AD*의 서명이다. 팽창은 좋은 소식(over-consistent)에만
-                        적용되고, 나쁜 소식은 admissible한 우선순위로 이동한다.</li>
-                    <li>D* Lite의 vertex 갱신에 ARA*식 보강을 더한 것. 이미 확장된 inconsistent
-                        상태는 OPEN 대신 INCONS에 대기한다.</li>
-                    <li>생각할 시간이 있는 동안은 ARA*처럼 군다. 조이고, reopen하고, 수리하고, 더
-                        좋은 한계의 계획을 발표한다.</li>
-                    <li>계획이 belief-최적이 되면 D* Lite처럼 군다. 비용장을 따라 greedy로 한
-                        걸음.</li>
-                    <li>발견이 있으면 두 장치가 동시에 돈다. <InlineMath math="k_m"/>을 밀고,
-                        손상을 표시하고, ε을 도로 올려 임시 계획을 빨리 얻은 뒤 스케줄이 다시
-                        조인다.</li>
+                    <li>key가 비대칭이다. 비용이 좋아진 over-consistent vertex에만 부풀린
+                        heuristic을 쓰고, 비용이 오른 vertex에는 원래 heuristic을 쓴다.</li>
+                    <li>D* Lite의 vertex 갱신에 ARA*의 방식을 하나 더했다. 이미 확장된 상태가 다시
+                        inconsistent해지면 OPEN 대신 INCONS에 넣는다.</li>
+                    <li>ε이 1보다 큰 동안은 ARA*처럼 동작한다. ε을 줄이고, reopen하고, 수리하고,
+                        한계가 더 좁아진 계획을 발표한다.</li>
+                    <li>계획이 belief에 대해 최적이면 D* Lite처럼 비용장을 따라 greedy로 한 걸음
+                        움직인다.</li>
+                    <li>벽을 발견하면 <InlineMath math="k_m"/>을 늘리고, 벽에 인접한 vertex를
+                        갱신하고, ε을 <InlineMath math="\varepsilon_0"/>로 되돌려 임시 계획을 빨리
+                        얻는다. 그다음 스케줄에 따라 ε을 다시 줄인다.</li>
                 </ol>}
             />
 
             <h2>Demo</h2>
             <T
                 en={<p>
-                    The sandbox runs the same unknown-map problems as the D* Lite page. The number
-                    to watch is "first solution after N expansions": with{" "}
-                    <InlineMath math="\varepsilon_0 = 2.5"/> the first usable plan lands far
-                    sooner than D* Lite's belief-optimal one, and the publication counter shows a
-                    plan being re-issued around every discovery. The replay below is the
-                    repository demo on the trap map — repair bursts and re-publications visible
-                    between robot steps.
+                    The sandbox uses the same unknown maps as the D* Lite page. The robot starts with
+                    an empty belief, so the very first plan costs the same for any{" "}
+                    <InlineMath math="\varepsilon_0"/>, 15 expansions on the trap map. The difference
+                    appears after a wall is found. When the robot meets the C-shaped wall on that
+                    map, <InlineMath math="\varepsilon_0 = 2.5"/> gives a provisional plan after 52
+                    expansions, while <InlineMath math="\varepsilon_0 = 1"/> needs 82 for its first
+                    plan. The publication counter goes up each time a plan is issued, and every
+                    discovery issues new ones.
                 </p>}
                 ko={<p>
-                    sandbox는 D* Lite 페이지와 같은 미지 지도 문제를 돈다. 볼 수치는 "첫 해까지
-                    확장 N"이다. <InlineMath math="\varepsilon_0 = 2.5"/>면 첫 계획이 D* Lite의
-                    belief-최적 계획보다 훨씬 먼저 나오고, 발표 카운터는 발견 때마다 계획이 다시
-                    발행되는 것을 보여 준다. 아래 replay는 trap 맵에서의 저장소 demo다. 로봇 걸음
-                    사이의 수리 파동과 재발표가 보인다.
+                    sandbox는 D* Lite 페이지와 같은 모르는 지도를 쓴다. 출발할 때는 belief에 벽이
+                    없으므로 맨 처음 계획은 <InlineMath math="\varepsilon_0"/>와 상관없이 같은
+                    비용이 든다. trap 맵에서는 15개를 확장한다. 차이는 벽을 발견한 뒤에 나타난다.
+                    이 맵에서 로봇이 C자 벽에 막혔을 때, <InlineMath math="\varepsilon_0 = 2.5"/>면
+                    52개를 확장한 뒤 임시 계획이 나오고 <InlineMath math="\varepsilon_0 = 1"/>이면
+                    82개를 확장해야 첫 계획이 나온다. 발표 카운터는 계획이 나올 때마다 올라가며,
+                    벽을 발견할 때마다 새 계획이 발표된다.
                 </p>}
             />
             <AdStarSandbox/>
             <TraceReplay algo="ad_star" maps={["dstar_trap01", "maze01"]} label={t(
-                "Real traces from the repository's AD* demo — anytime re-publications layered on the D* Lite drive",
-                "저장소 AD* demo의 실제 trace. D* Lite식 주행 위에 anytime 재발표가 겹쳐 보인다",
+                "Traces recorded from the repository's AD* demo on the benchmark maps. Repairs and new plans appear between robot steps",
+                "저장소의 AD* demo를 벤치마크 맵에서 실행해 기록한 trace. 로봇이 한 걸음씩 가는 사이에 수리와 새 계획이 나타난다",
             )}/>
 
             <h2>Implementation</h2>
             <T
                 en={<p>
                     The implementation is the D* Lite loop with the asymmetric key, CLOSED/INCONS
-                    bookkeeping, and the ε schedule woven in — embedded below in full.
+                    bookkeeping, and the ε schedule added.
                 </p>}
                 ko={<p>
-                    구현은 D* Lite 루프에 비대칭 key, CLOSED/INCONS 관리, ε 스케줄을 짜 넣은
-                    것이다. 전체를 아래에 embed했다.
+                    구현은 D* Lite 루프에 비대칭 key, CLOSED/INCONS 관리, ε 스케줄을 더한 것이다.
                 </p>}
             />
             <CodeTabs
@@ -231,8 +233,8 @@ main:
                     },
                 ]}
                 caption={t(
-                    "The complete AD* implementation, embedded from the repository sources",
-                    "AD* 전체 구현. 저장소 소스를 그대로 embed한 것이다",
+                    "The complete AD* implementation",
+                    "AD* 전체 구현",
                 )}
             />
 

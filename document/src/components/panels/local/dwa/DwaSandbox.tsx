@@ -178,22 +178,22 @@ const DwaScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "sim time — how far each candidate arc is rolled out; longer looks further ahead but reacts slower",
-                            "sim time: 각 후보 원호를 굴려보는 예측 구간. 길수록 멀리 내다보지만 반응이 굼뜬다",
+                            "sim time: how many seconds each candidate arc is rolled out. A longer value looks further ahead",
+                            "sim time: 각 후보 원호를 몇 초 앞까지 롤아웃할지 정한다. 길수록 멀리 내다본다",
                         )}</span>
                         <span>{t(
-                            "β — weight on staying clear of obstacles; raise it and the fan hugs walls less, zero lets arcs graze them",
-                            "β: 장애물에서 멀어지려는 가중치. 올리면 부채꼴이 벽에서 더 멀어지고, 0이면 원호가 벽을 스친다",
+                            "β: weight on keeping distance from obstacles. Raise it to favor arcs farther from walls. At 0, distance no longer affects the score",
+                            "β: 장애물과 거리를 두는 데 주는 가중치. 올리면 벽에서 먼 원호를 선호하고, 0이면 거리가 점수에 반영되지 않는다",
                         )}</span>
                         <span>{t(
-                            "max speed — top of the dynamic window; higher is faster but the stopping-distance limit prunes more arcs",
-                            "max speed: dynamic window 상한 속도. 올리면 빨라지되 정지거리 제약이 커져 후보가 더 많이 걸러진다",
+                            "max speed: the robot's speed limit. Raising it allows faster motion, but the stopping-distance condition rejects more arcs",
+                            "max speed: 로봇의 최고 속도. 올리면 빨라지지만 정지거리 조건에 걸려 탈락하는 후보가 늘어난다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
-                            "walk through the wall gap, weave the clutter, or watch the dead end stall the robot honestly",
-                            "벽 gap을 통과하거나 산개 장애물 사이를 누비거나, 막다른 길에서 로봇이 정직하게 멈추는 모습을 보라",
+                            "The robot passes through the gap in the wall, weaves through the clutter, and stalls in the dead end",
+                            "로봇은 벽의 gap을 통과하고 산개 장애물 사이를 지나가지만, 막다른 길에서는 정체된다",
                         )}
                     </div>
                 </div>
@@ -206,8 +206,8 @@ const DwaSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live DWA: every candidate arc rolled out this tick is drawn as a thin fan, the chosen one thick and bright — raise the clearance weight and watch the fan hug the wall less, or push clearance to zero in the dead end and watch every arc lose admissibility at once",
-            "라이브 DWA. 이번 tick이 굴려본 모든 후보 원호가 가는 부채꼴로, 선택된 것은 굵고 밝게 그려진다. clearance 가중치를 올리면 부채꼴이 벽에서 더 멀어지고, 막다른 길에서는 모든 원호가 한꺼번에 admissible을 잃는 모습을 볼 수 있다",
+            "DWA running live. Every candidate arc rolled out this tick is drawn as a thin line, and the chosen one is thick and bright. Raising the clearance weight β favors arcs farther from walls. In the dead end, the robot slows down in front of the wall and stops",
+            "DWA 실시간 실행. 이번 tick에 롤아웃한 모든 후보 원호는 가는 선으로, 선택된 원호는 굵고 밝게 그려진다. clearance 가중치 β를 올리면 벽에서 먼 원호를 선호한다. 막다른 길에서는 로봇이 벽 앞에서 느려지다가 멈춘다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<DwaScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

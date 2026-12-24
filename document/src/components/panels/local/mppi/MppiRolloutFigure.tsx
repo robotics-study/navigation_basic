@@ -68,11 +68,11 @@ const Scene = ({scale = 1}: {scale?: number}) => {
             </Stage>
             <div className="text-xs text-muted text-center max-w-[22rem]">
                 <T
-                    en={<>each tick perturbs the control sequence into K rollouts, scores each with the same
-                        cost J(U), and moves the nominal sequence by their softmax weighted average — the
-                        cheaper a rollout, the more it pulls</>}
-                    ko={<>매 tick 제어열을 K개 rollout으로 섭동해 각각 같은 비용 J(U)로 채점하고, 공칭
-                        제어열을 그 softmax 가중 평균만큼 옮긴다. rollout이 쌀수록 더 세게 당긴다</>}
+                    en={<>Each tick perturbs the control sequence into K rollouts and scores each with the same
+                        cost J(U). The nominal sequence then moves by their softmax-weighted average, in which
+                        cheaper rollouts count more</>}
+                    ko={<>매 tick 제어열을 섭동해 K개의 rollout을 만들고, 각각 같은 비용 J(U)를 계산한다. 공칭
+                        제어열은 softmax 가중 평균만큼 움직이며, 비용이 낮은 rollout일수록 크게 반영된다</>}
                 />
             </div>
         </div>
@@ -83,8 +83,8 @@ const MppiRolloutFigure = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "One MPPI tick: K sampled rollouts, each scored by the shared cost, combined into one executed sequence by a softmax weighted average that leans toward the cheaper rollouts",
-            "MPPI 한 tick. K개 표본 rollout을 각각 공유 비용으로 채점하고, 더 싼 rollout 쪽으로 기우는 softmax 가중 평균으로 하나의 실행 제어열로 합친다",
+            "One MPPI tick. K sampled rollouts are scored by the shared cost and combined into one executed sequence by a softmax-weighted average that favors the cheaper rollouts",
+            "MPPI 한 tick. K개 표본 rollout의 비용을 계산하고, 비용이 낮은 쪽에 무게를 둔 softmax 가중 평균으로 하나의 실행 제어열로 합친다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(W, H)}/>}

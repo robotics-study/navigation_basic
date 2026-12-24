@@ -26,27 +26,29 @@ const Prm = () => {
         <>
             <T
                 en={<p>
-                    Every planner so far walked a structure we built by hand: a lattice of
-                    cells, corners of obstacles. PRM (Kavraki, Švestka, Latombe &amp;
-                    Overmars, 1996) starts the other family: <em>throw random points</em> into
-                    free space, wire the ones that can see each other, and let graph search do
-                    the rest. The roadmap doesn't care about grids, dimensions, or where the
-                    query is — build it once, answer many start–goal queries against it.
+                    The planners so far searched a structure built from the map: a lattice of
+                    cells, or the corners of obstacles. PRM (Kavraki, Švestka, Latombe &amp;
+                    Overmars, 1996) belongs to the sampling-based family. It{" "}
+                    <em>draws random points</em> in free space, connects the pairs that can see
+                    each other, and leaves the rest to graph search. It needs no grid, so it
+                    also applies to high-dimensional spaces. Once built, the roadmap can answer
+                    many start–goal queries.
                 </p>}
                 ko={<p>
-                    지금까지의 planner는 손으로 만든 구조물 위를 걸었다. 셀 격자, 장애물
-                    모서리. PRM(Kavraki, Švestka, Latombe &amp; Overmars, 1996)은 다른 가족의
-                    시조다. free 공간에 <em>무작위 점을 뿌리고</em>, 서로 보이는 점끼리 잇고,
-                    나머지는 그래프 탐색에 맡긴다. roadmap은 격자도, 차원도, 질의가 어디서
-                    오는지도 신경 쓰지 않는다. 한 번 지어 두고 여러 시작–목표 질의에 재사용한다.
+                    지금까지의 planner는 맵에서 만든 구조물, 곧 셀 격자나 장애물 모서리 위를
+                    탐색했다. PRM(Kavraki, Švestka, Latombe &amp; Overmars, 1996)은 sampling
+                    기반 계열에 속한다. free 공간에서 <em>무작위 점을 뽑고</em>, 서로 보이는
+                    점끼리 잇고, 나머지는 그래프 탐색에 맡긴다. 격자가 필요 없어서 고차원
+                    공간에도 쓸 수 있다. 한 번 만든 roadmap은 여러 시작–목표 질의에 재사용할 수
+                    있다.
                 </p>}
             />
 
-            <h2>{t("Sample, Connect, Query", "뿌리고, 잇고, 묻는다")}</h2>
+            <h2>{t("Sample, Connect, Query", "표본 추출, 연결, 질의")}</h2>
             <T
                 en={<>
                     <p>
-                        Three phases, cleanly separated. <strong>Sample</strong>: draw uniform
+                        PRM has three phases. <strong>Sample</strong>: draw uniform
                         random states, keep the collision-free ones as roadmap nodes.{" "}
                         <strong>Connect</strong>: for each node, try a straight collision-free
                         motion to every earlier node within a fixed{" "}
@@ -55,49 +57,49 @@ const Prm = () => {
                         nodes, then run Dijkstra over the roadmap.
                     </p>
                     <p>
-                        The catch hides in the word <em>random</em>. Whether the roadmap
-                        connects two rooms depends on whether samples happened to land on both
-                        sides of the doorway:
+                        Because the samples are random, whether the roadmap connects two rooms
+                        depends on whether samples happened to land on both sides of the
+                        doorway:
                     </p>
                     <BlockMath math="\Pr[\text{no node in region } V] \;=\; \left(1 - \frac{\mu(V)}{\mu(C_{\text{free}})}\right)^{\!n}"/>
                     <Terms items={[
-                        ["V", "the region that must be hit for connectivity — e.g. the neighborhood of a narrow doorway"],
+                        ["V", "the region that must be hit for connectivity, e.g. the neighborhood of a narrow doorway"],
                         ["\\mu(\\cdot)", "area (volume) of a region"],
                         ["C_{\\text{free}}", "the collision-free part of the state space, where samples are drawn uniformly"],
                         ["n", "number of samples in the roadmap"],
                     ]}/>
                     <p>
                         The failure probability decays exponentially in{" "}
-                        <InlineMath math="n"/> — that is probabilistic completeness — but the
-                        decay rate is proportional to the passage's volume. Narrow passages are
-                        exactly where PRM struggles, and the sandbox below is built around one.
+                        <InlineMath math="n"/>, which gives probabilistic completeness. The
+                        decay rate, however, is proportional to the passage's volume, so PRM
+                        struggles with narrow passages. The sandbox below is built around one.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        세 단계가 깔끔하게 분리된다. <strong>Sample</strong>: 균일 무작위
+                        PRM은 세 단계로 이루어진다. <strong>Sample</strong>: 균일 무작위
                         상태를 뽑아 충돌 없는 것만 roadmap 노드로 남긴다.{" "}
                         <strong>Connect</strong>: 각 노드를 고정 반경 <InlineMath math="r"/>{" "}
-                        안의 앞선 노드들과 직선 충돌 검사로 이어 본다. 통과한 쌍이 유클리드
-                        길이 가중치의 무향 간선이 된다. <strong>Query</strong>: 시작과 목표를
-                        노드로 넣고 roadmap 위에서 Dijkstra를 돌린다.
+                        안에 있는 앞선 노드들과 직선으로 이어 보고 충돌을 검사한다. 통과한
+                        쌍은 유클리드 길이를 가중치로 갖는 무향 간선이 된다.{" "}
+                        <strong>Query</strong>: 시작과 목표를 노드로 넣고 roadmap 위에서
+                        Dijkstra를 돌린다.
                     </p>
                     <p>
-                        함정은 <em>무작위</em>라는 단어에 숨어 있다. roadmap이 두 방을
-                        이어 주는지는 표본이 문 양쪽에 우연히 떨어졌는지에 달려 있다:
+                        표본이 무작위이므로, roadmap이 두 방을 이어 주는지는 표본이 문 양쪽에
+                        떨어졌는지에 달려 있다:
                     </p>
                     <BlockMath math="\Pr[\text{영역 } V \text{에 노드 없음}] \;=\; \left(1 - \frac{\mu(V)}{\mu(C_{\text{free}})}\right)^{\!n}"/>
                     <Terms items={[
-                        ["V", "연결에 꼭 맞아야 하는 영역. 예를 들어 좁은 문 주변"],
+                        ["V", "연결되려면 표본이 꼭 떨어져야 하는 영역. 예를 들어 좁은 문 주변"],
                         ["\\mu(\\cdot)", "영역의 넓이(부피)"],
                         ["C_{\\text{free}}", "상태 공간의 충돌 없는 부분. 표본은 여기서 균일하게 뽑힌다"],
                         ["n", "roadmap의 표본 수"],
                     ]}/>
                     <p>
-                        실패 확률은 <InlineMath math="n"/>에 지수적으로 줄어든다. 그것이
-                        확률적 완전성이다. 하지만 감쇠율이 통로의 부피에 비례하므로, 좁은
-                        통로가 정확히 PRM의 약점이다. 아래 sandbox가 그 약점 하나를 중심으로
-                        지어져 있다.
+                        실패 확률은 <InlineMath math="n"/>에 대해 지수적으로 줄어든다. 그래서
+                        PRM은 확률적 완전하다. 다만 감쇠율이 통로의 부피에 비례하므로 좁은
+                        통로에는 약하다. 아래 sandbox는 좁은 통로가 하나 있는 맵이다.
                     </p>
                 </>}
             />
@@ -106,34 +108,45 @@ const Prm = () => {
             <T
                 en={<ul>
                     <li><strong>Probabilistically complete</strong>: if a path exists, the
-                        probability of finding one goes to 1 as <InlineMath math="n"/> grows —
-                        but any finite roadmap can miss it (reroll the sandbox seed).</li>
-                    <li><strong>Not optimal</strong>: the answer is the shortest path{" "}
-                        <em>in the roadmap</em>, a polyline through random points. Its length
-                        depends on <InlineMath math="n"/> and <InlineMath math="r"/>; PRM*
-                        (next page) fixes the radius schedule to make it converge to the true
-                        optimum.</li>
-                    <li><strong>Multi-query</strong>: sampling and connection never look at
-                        start or goal, so one roadmap amortizes over many queries — the trait
-                        that separates PRM from the RRT family.</li>
-                    <li><strong>Cost</strong>: naive connection tests all pairs,{" "}
-                        <InlineMath math="O(n^2)"/> distance checks plus a collision test per
-                        near pair; the query itself is a plain Dijkstra.</li>
+                        probability of finding one goes to 1 as <InlineMath math="n"/> grows.
+                        A finite roadmap can still miss it (try resampling in the
+                        sandbox).</li>
+                    <li><strong>Not optimal for finite <InlineMath math="n"/></strong>: the
+                        answer is the shortest path <em>in the roadmap</em>, a polyline
+                        through random points. The version here connects every pair within a
+                        fixed <InlineMath math="r"/>, and its cost does converge to the optimum
+                        as <InlineMath math="n"/> grows (Karaman &amp; Frazzoli, 2011, who call
+                        it sPRM). The original 1996 algorithm skips edges inside an
+                        already-connected component and lacks this property.</li>
+                    <li><strong>Multi-query</strong>: sampling and connection do not depend
+                        on start or goal, so one roadmap can serve many queries. The RRT
+                        family is single-query.</li>
+                    <li><strong>Cost</strong>: naive connection takes{" "}
+                        <InlineMath math="O(n^2)"/> distance computations plus a collision
+                        test per near pair. With a fixed <InlineMath math="r"/> the number of
+                        edges also grows as <InlineMath math="\Theta(n^2)"/>, which PRM* (next
+                        page) reduces by shrinking the radius. The query is a plain
+                        Dijkstra.</li>
                 </ul>}
                 ko={<ul>
                     <li><strong>확률적 완전</strong>: 경로가 존재하면 찾을 확률이{" "}
-                        <InlineMath math="n"/>과 함께 1로 간다. 하지만 유한한 roadmap 은
-                        언제든 놓칠 수 있다 (sandbox의 seed를 다시 추첨해 보라).</li>
-                    <li><strong>최적이 아니다</strong>: 답은 <em>roadmap 안에서의</em> 최단
-                        경로, 곧 무작위 점을 지나는 폴리라인이다. 길이는{" "}
-                        <InlineMath math="n"/>과 <InlineMath math="r"/>에 달려 있다. PRM*
-                        (다음 페이지)이 반경 스케줄을 고쳐 참 최적으로 수렴하게 만든다.</li>
-                    <li><strong>Multi-query</strong>: 표본과 연결은 시작·목표를 전혀 보지
-                        않으므로 roadmap 하나가 여러 질의에 상각된다. RRT 가족과 갈리는
-                        지점이다.</li>
-                    <li><strong>비용</strong>: 순진한 연결은 전 쌍 검사라{" "}
-                        <InlineMath math="O(n^2)"/> 거리 계산에, 가까운 쌍마다 충돌 검사가
-                        붙는다. 질의 자체는 평범한 Dijkstra다.</li>
+                        <InlineMath math="n"/>이 커질수록 1로 간다. 유한한 roadmap은 여전히
+                        놓칠 수 있다 (sandbox에서 표본을 다시 뽑아 보라).</li>
+                    <li><strong>유한한 <InlineMath math="n"/>에서는 최적이 아니다</strong>:
+                        답은 <em>roadmap 안에서의</em> 최단 경로, 곧 무작위 점을 지나는
+                        폴리라인이다. 여기 구현은 고정 반경 <InlineMath math="r"/> 안의 모든
+                        쌍을 잇기 때문에, <InlineMath math="n"/>이 커지면 비용이 최적으로
+                        수렴한다 (Karaman &amp; Frazzoli, 2011. 이 논문은 이 변형을 sPRM이라
+                        부른다). 1996년의 원래 알고리즘은 이미 연결된 성분 안의 간선을
+                        생략하므로 이 성질이 없다.</li>
+                    <li><strong>Multi-query</strong>: 표본 추출과 연결은 시작·목표와
+                        무관하므로 roadmap 하나를 여러 질의에 쓸 수 있다. RRT 계열은
+                        single-query다.</li>
+                    <li><strong>비용</strong>: 단순한 연결 방식은 거리 계산이{" "}
+                        <InlineMath math="O(n^2)"/>이고, 가까운 쌍마다 충돌 검사가 붙는다.{" "}
+                        <InlineMath math="r"/>이 고정이면 간선 수도{" "}
+                        <InlineMath math="\Theta(n^2)"/>으로 는다. 다음 페이지의 PRM*는 반경을
+                        줄여 간선을 줄인다. 질의 자체는 평범한 Dijkstra다.</li>
                 </ul>}
             />
 
@@ -144,8 +157,8 @@ const Prm = () => {
                     roadmap before connection, so one pass answers one query):
                 </p>}
                 ko={<p>
-                    이 저장소가 쓰는 single-query 형태다 (시작·목표가 연결 전에 roadmap 에
-                    들어가므로 한 번의 패스가 한 질의에 답한다):
+                    이 저장소는 single-query 형태를 쓴다. 시작·목표를 연결 전에 roadmap에
+                    넣으므로 한 번 실행하면 질의 하나에 답한다:
                 </p>}
             />
             <Pseudocode code={`nodes ← [start, goal]
@@ -159,29 +172,30 @@ for each node v (in insertion order):                        # 2
 return dijkstra(nodes, edges, start, goal)                   # 4`}/>
             <T
                 en={<ol>
-                    <li>Rejection sampling: draw, test, keep. An attempt cap keeps a nearly
-                        full map from looping forever.</li>
+                    <li>Rejection sampling: draw, test, keep. A cap on attempts prevents an
+                        endless loop on a nearly full map.</li>
                     <li>Connecting each node only to <em>earlier</em> ones adds every
-                        undirected edge exactly once.</li>
-                    <li>Fixed radius <InlineMath math="r"/> for every node — this constant is
-                        exactly what PRM* later replaces with a shrinking schedule.</li>
-                    <li>The query is ordinary graph search; any shortest-path algorithm
-                        works, and everything learned in the Graph Search section applies
-                        unchanged.</li>
+                        undirected edge once.</li>
+                    <li>Every node uses the same fixed radius <InlineMath math="r"/>. PRM*
+                        replaces this constant with a radius that shrinks with{" "}
+                        <InlineMath math="n"/>.</li>
+                    <li>The query is ordinary graph search, so any shortest-path algorithm
+                        from the Graph Search section works.</li>
                 </ol>}
                 ko={<ol>
-                    <li>기각 표집이다. 뽑고, 검사하고, 남긴다. 시도 상한이 거의 가득 찬
-                        맵에서의 무한 루프를 막는다.</li>
-                    <li>각 노드를 <em>앞선</em> 노드와만 이으면 무향 간선이 정확히 한 번씩
+                    <li>rejection sampling이다. 상태를 뽑아 검사하고, 충돌이 없으면 남긴다.
+                        시도 횟수에 상한을 두어, 거의 가득 찬 맵에서 무한 루프에 빠지지 않게
+                        한다.</li>
+                    <li>각 노드를 <em>앞선</em> 노드와만 이으면 무향 간선이 한 번씩만
                         들어간다.</li>
-                    <li>모든 노드에 같은 고정 반경 <InlineMath math="r"/>을 쓴다. PRM* 이
-                        나중에 줄어드는 스케줄로 바꾸는 상수가 바로 이것이다.</li>
-                    <li>질의는 평범한 그래프 탐색이다. 어떤 최단 경로 알고리즘이든 되고,
-                        Graph Search 섹션에서 배운 것이 그대로 적용된다.</li>
+                    <li>모든 노드에 같은 고정 반경 <InlineMath math="r"/>을 쓴다. PRM*는 이
+                        상수를 <InlineMath math="n"/>에 따라 줄어드는 반경으로 바꾼다.</li>
+                    <li>질의는 평범한 그래프 탐색이다. Graph Search 섹션의 어떤 최단 경로
+                        알고리즘을 써도 된다.</li>
                 </ol>}
             />
-            <Proof title={t("Why more samples always help (probabilistic completeness sketch)",
-                "표본이 늘면 반드시 나아지는 이유 (확률적 완전성 스케치)")}>
+            <Proof title={t("Why more samples help (probabilistic completeness sketch)",
+                "표본이 늘면 성공 확률이 1로 가는 이유 (확률적 완전성 스케치)")}>
                 <T
                     en={<>
                         <p>
@@ -197,12 +211,12 @@ return dijkstra(nodes, edges, start, goal)                   # 4`}/>
                         <Terms items={[
                             ["\\sigma,\\ \\delta", "a feasible path and its clearance: the distance it keeps from obstacles"],
                             ["B_i,\\ k", <>the covering balls of radius <InlineMath math="\delta/2"/> along <InlineMath math="\sigma"/> and how many are needed</>],
-                            ["\\mu(B)", "area of one ball — fixed and positive, which drives the exponential decay"],
+                            ["\\mu(B)", "area of one ball, fixed and positive, which gives the exponential decay"],
                             ["n", "number of samples"],
                         ]}/>
                         <p>
                             One sample per ball suffices for a connected roadmap path, so
-                            failure requires some ball to stay empty — and that probability
+                            failure requires some ball to stay empty. That probability
                             vanishes exponentially. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -235,36 +249,36 @@ return dijkstra(nodes, edges, start, goal)                   # 4`}/>
             <T
                 en={<p>
                     The sandbox puts a narrow doorway between start and goal. At 60 samples
-                    the rooms almost never connect; at 300 they almost always do — and the
-                    resample button shows that everything in between is a coin flip. The
-                    replay below is the repository demo on the benchmark maps: watch the three
-                    phases (dots, edges, then a Dijkstra wave over the roadmap).
+                    the rooms almost never connect, and at 300 they almost always do. In
+                    between, the resample button shows that the outcome depends on the draw.
+                    The replay below is the repository demo on the benchmark maps. It shows the
+                    three phases in order: dots, edges, then Dijkstra over the roadmap.
                 </p>}
                 ko={<p>
-                    sandbox는 시작과 목표 사이에 좁은 문을 세워 둔다. 표본 60개면 두 방이
-                    거의 이어지지 않고, 300개면 거의 항상 이어진다. 다시 추첨 버튼은 그
-                    사이가 동전 던지기임을 보여 준다. 아래 replay는 벤치마크 맵 위의 저장소
-                    demo다. 세 단계(점, 간선, 그리고 roadmap 위 Dijkstra 물결)를 눈으로
-                    따라가 보라.
+                    sandbox는 시작과 목표 사이에 좁은 문이 있는 맵이다. 표본이 60개면 두 방이
+                    거의 이어지지 않고, 300개면 거의 항상 이어진다. 그 사이에서는 뽑힌 표본에
+                    따라 결과가 갈린다. 다시 뽑기 버튼으로 확인할 수 있다. 아래 replay는 벤치마크
+                    맵에서 돌린 저장소 demo다. 점, 간선, roadmap 위의 Dijkstra 순서로 세 단계가
+                    나타난다.
                 </p>}
             />
             <PrmSandbox/>
             <TraceReplay algo="prm" maps={["open01", "maze01"]} label={t(
-                "Real traces from the repository's PRM demo — samples land, the roadmap wires up, then Dijkstra answers the query over it",
-                "저장소 PRM demo의 실제 trace. 표본이 떨어지고, roadmap이 이어지고, 그 위에서 Dijkstra가 질의에 답한다",
+                "Traces from the repository's PRM demo. Samples are drawn, the roadmap is connected, then Dijkstra answers the query over it",
+                "저장소 PRM demo의 trace. 표본을 뽑고, roadmap을 연결하고, 그 위에서 Dijkstra가 질의에 답한다",
             )}/>
 
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    The roadmap container, connection step, and Dijkstra query are shared
-                    plumbing (PRM* reuses them unchanged); PRM itself is the sampling loop
-                    plus a fixed-radius connection pass. Embedded below in full.
+                    The roadmap container, connection step, and Dijkstra query are shared with
+                    PRM*. PRM itself is the sampling loop plus a connection pass with a fixed
+                    radius. The full source follows.
                 </p>}
                 ko={<p>
-                    roadmap 컨테이너, 연결 단계, Dijkstra 질의는 공유 배관이다 (PRM* 이
-                    그대로 재사용한다). PRM 자체는 표본 루프에 고정 반경 연결 패스를 더한
-                    것이다. 전체를 아래에 embed 했다.
+                    roadmap 컨테이너, 연결 단계, Dijkstra 질의는 PRM*와 공유하는 모듈에 있다.
+                    PRM 자체는 표본 추출 루프와 고정 반경 연결로 이루어진다. 전체 코드는 아래에
+                    있다.
                 </p>}
             />
             <CodeTabs

@@ -85,8 +85,8 @@ const ThetaStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Theta* among pillars: the red any-angle path hugs obstacle corners with long straight segments, while the dashed A* path stays locked to 45° grid moves",
-            "기둥 사이의 라이브 Theta*. 빨간 any-angle 경로는 긴 직선으로 기둥 모서리를 스치고, 점선 A* 경로는 45° grid 이동에 갇혀 있다",
+            "Live Theta* among pillars. The red any-angle path runs in long straight segments past the pillar corners. The dashed A* path is limited to 45° grid moves",
+            "기둥 사이에서 실행하는 라이브 Theta*. 빨간 any-angle 경로는 긴 직선으로 기둥 모서리 옆을 지난다. 점선 A* 경로는 45° grid 이동만 한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<ThetaScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

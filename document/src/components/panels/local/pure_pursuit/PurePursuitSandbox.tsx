@@ -99,20 +99,20 @@ const PurePursuitScene = ({panel = 340}: {panel?: number}) => {
                         ))}
                     </div>
                     <div className="text-xs text-muted text-center max-w-[26rem]">
-                        {t("L_d = how far ahead the robot aims. Raise it for a smoother, faster line that cuts corners wide; lower it to hug the path but slow sharply into each corner.",
-                            "L_d는 로봇이 앞을 얼마나 멀리 겨냥하는지다. 올리면 부드럽고 빠르지만 코너를 크게 벌리고, 내리면 경로에 바짝 붙되 코너마다 크게 감속한다.")}
+                        {t("L_d = how far ahead the robot aims. Raise it for a smoother, faster run that leaves the path more at corners; lower it to stay close to the path but slow sharply at each corner.",
+                            "L_d는 로봇이 얼마나 앞을 겨냥하는지다. 올리면 부드럽고 빠르지만 코너에서 경로를 더 벗어나고, 내리면 경로에 바짝 붙는 대신 코너마다 크게 감속한다.")}
                     </div>
                     <div className="text-xs text-muted text-center max-w-[26rem]">
-                        {t("amber arrow = current heading · blue dashed line = aim at the lookahead point; the gap between them is the angle α that sets the commanded curvature",
-                            "주황 화살표 = 현재 heading · 파란 점선 = lookahead 점 겨냥. 둘 사이 벌어진 각이 명령 곡률을 정하는 α다.")}
+                        {t("amber arrow = current heading · blue dashed line = direction to the lookahead point. The angle between them is α, which sets the commanded curvature",
+                            "주황 화살표 = 현재 heading · 파란 점선 = lookahead 점 방향. 둘 사이의 각이 명령 곡률을 정하는 α다")}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
-                        {t("short L_d hugs every corner and slows into it · long L_d stays fast but cuts corners wide",
-                            "짧은 L_d는 코너마다 바짝 붙어 감속하고, 긴 L_d는 빠르지만 코너를 크게 벌린다")}
+                        {t("short L_d stays close at every corner but slows down · long L_d stays fast but turns wide",
+                            "짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 빠르지만 코너를 크게 돈다")}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t("drag the robot off the path and watch it converge back",
-                            "로봇을 경로 밖으로 끌어 다시 붙는 모습을 보라")}
+                            "로봇을 경로 밖으로 끌면 다시 경로로 돌아온다")}
                         {" · "}{t("draw walls to force a collision", "벽을 그려 충돌을 유도해 보라")}
                     </div>
                 </div>
@@ -125,8 +125,8 @@ const PurePursuitSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Pure Pursuit: the two presets share one path and differ only in L_d — short L_d hugs every corner (slowing into it), long L_d stays smooth and fast but cuts corners wide",
-            "라이브 Pure Pursuit. 두 프리셋은 한 경로를 공유하고 L_d만 다르다. 짧은 L_d는 코너마다 바짝 붙어 감속하고, 긴 L_d는 부드럽고 빠르지만 코너를 크게 벌린다",
+            "Live Pure Pursuit. The two presets share one path and differ only in L_d. A short L_d stays close at every corner but slows down; a long L_d is smooth and fast but turns wide",
+            "라이브 Pure Pursuit. 두 프리셋은 같은 경로를 쓰고 L_d만 다르다. 짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 부드럽고 빠르지만 코너를 크게 돈다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<PurePursuitScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

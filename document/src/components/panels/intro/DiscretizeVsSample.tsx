@@ -125,8 +125,8 @@ const DiscretizeVsSample = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The same world seen by the two families: a grid overlays everything, a sampler only touches what it draws",
-            "같은 세계를 보는 두 계열의 방식. grid는 전부를 덮고, sampler는 뽑은 것만 만진다",
+            "The same obstacles as seen by the two families. A grid covers the whole space with cells, and a sampler checks only the points it draws",
+            "두 계열이 같은 장애물 환경을 다루는 방식. grid는 공간 전체를 셀로 덮고, sampler는 뽑은 점만 검사한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

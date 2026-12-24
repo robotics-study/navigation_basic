@@ -83,7 +83,7 @@ const AbitStarScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label={t("batches", "배치")} value={maxBatches} min={1} max={10} step={1} onCommit={setMaxBatches}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("resample", "다시 추첨")}
+                            {t("resample", "다시 뽑기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -131,8 +131,8 @@ const AbitStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live ABIT* vs an un-inflated BIT* baseline on the same samples: the inflated heuristic sweeps toward the goal and truncation skips the last barely-improving edges, so ABIT* reaches essentially the same cost while building far fewer edges — and the gap widens with more batches",
-            "같은 표본 위의 라이브 ABIT* vs un-inflated BIT* 기준선. 팽창된 heuristic이 goal 쪽을 먼저 훑고 truncation이 거의 개선 없는 마지막 간선을 건너뛰어, ABIT*는 사실상 같은 비용을 훨씬 적은 간선으로 얻는다. 배치가 늘수록 격차가 벌어진다",
+            "ABIT* vs an un-inflated BIT* baseline with the same seed. The inflated heuristic searches toward the goal first, and truncation skips edges that would barely improve the path. ABIT* reaches nearly the same cost with fewer edges, and the gap widens with more batches",
+            "같은 seed로 돌린 ABIT* vs inflation이 없는 BIT*. 부풀린 heuristic은 goal 쪽을 먼저 탐색하고, truncation은 거의 개선되지 않는 간선을 건너뛴다. 그래서 ABIT*는 거의 같은 비용을 더 적은 간선으로 얻는다. 배치가 늘수록 격차가 벌어진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<AbitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

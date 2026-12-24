@@ -68,7 +68,7 @@ const RrtScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label="η" value={stepSize} min={0.2} max={1.5} step={0.05} onCommit={setStepSize}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("regrow", "다시 성장")}
+                            {t("regrow", "다시 키우기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -97,8 +97,8 @@ const RrtSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live RRT escaping a bug trap: the tree must find the left opening before it can swing around to the goal — compare iteration counts at bias 0 (pure exploration) and 0.05",
-            "bug trap을 빠져나오는 라이브 RRT. 트리가 왼쪽 입구를 찾아야 goal로 돌아갈 수 있다. bias 0(순수 탐색)과 0.05의 반복 수를 비교해 보라",
+            "RRT escaping a bug trap. The tree must find the left opening before it can go around to the goal. Compare the iteration counts at bias 0 (pure exploration) and 0.05",
+            "bug trap을 빠져나오는 RRT. 트리가 왼쪽 출구를 찾아야 goal로 돌아갈 수 있다. bias 0(순수 탐사)과 0.05의 반복 수를 비교해 보라",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<RrtScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

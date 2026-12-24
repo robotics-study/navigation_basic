@@ -57,8 +57,8 @@ const Scene = ({panel = 236}: {panel?: number}) => {
             right={{label: "RRT*  ·  sampling", map, timeline: rrtStar,
                     start: [R_START[0], R_START[1]], goal: [R_GOAL[0], R_GOAL[1]], showTree: true}}
             caption={t(
-                "Same map, same start and goal. A* floods a cost contour outward from the start; RRT* throws a tree at the space. The 8-connected grid even ties A*'s path (29.80) slightly above RRT*'s any-angle route (28.84).",
-                "같은 맵, 같은 시작·목표. A*는 시작점에서 비용 등고선을 바깥으로 넓히고, RRT*는 공간에 트리를 던진다. 8-connected 격자가 A*를 45° 이동에 묶어, 그 경로(29.80)가 RRT*의 any-angle 경로(28.84)보다 오히려 조금 길다.",
+                "Same map, same start and goal. A* expands cells outward from the start in order of cost, and RRT* grows a tree through random samples. On the 8-connected grid A* can move only in 45° steps, so its path (29.80) is slightly longer than the any-angle path of RRT* (28.84).",
+                "맵과 시작·목표가 같다. A*는 시작점에서부터 비용 순으로 셀을 확장하고, RRT*는 무작위 표본으로 트리를 키운다. 8-connected 격자에서 A*는 45° 단위로만 움직이므로, 경로(29.80)가 RRT*의 any-angle 경로(28.84)보다 조금 길다.",
             )}
         />
     )
@@ -68,8 +68,8 @@ const SearchVsSampleLive = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "One problem, two paradigms: A*'s expanding cost contour versus RRT*'s reaching tree, replayed side by side",
-            "한 문제, 두 패러다임. A*의 넓어지는 비용 등고선과 RRT*의 뻗어 가는 트리를 나란히 재생한다",
+            "The same problem solved by A* and RRT*, replayed side by side",
+            "같은 문제를 푸는 A*와 RRT*를 나란히 재생한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene panel={Math.min(modalCanvasSize(2).width / 2 - 12, 420)}/>}

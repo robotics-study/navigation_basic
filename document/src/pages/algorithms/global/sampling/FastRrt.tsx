@@ -25,36 +25,33 @@ const FastRrt = () => {
         <>
             <T
                 en={<p>
-                    RRT* converges to the optimum, but it spends its budget everywhere:
-                    it keeps sampling regions the tree already blankets, and a blocked
-                    straight extension simply throws the iteration away. Fast-RRT (Wu et
-                    al., 2021) keeps the RRT* tree and its two rewiring passes, then bolts
-                    on three accelerators that attack exactly that waste. It samples only
-                    where the tree has not reached, it rescues a blocked extension with a
-                    random probe instead of discarding it, and once any feasible path
-                    exists it shortcuts the path taut with the triangle inequality. Same
-                    optimality target, far less motion spent to approach it.
+                    RRT* converges to the optimum but wastes part of its budget. It keeps
+                    sampling regions the tree already covers, and it discards the iteration
+                    whenever the straight extension is blocked. Fast-RRT (Wu et al., 2021)
+                    targets these losses. The version here keeps the RRT* tree with
+                    choose-parent and rewire, and adds three changes. It samples mainly where
+                    the tree has not reached. It tries random directions when an extension is
+                    blocked. Once a feasible path exists, it shortens the path with the
+                    triangle inequality.
                 </p>}
                 ko={<p>
-                    RRT*은 최적으로 수렴하지만 예산을 사방에 흩뿌린다. 트리가 이미 덮은
-                    영역을 계속 표본으로 뽑고, 직선 확장이 막히면 그 반복을 그냥 버린다.
-                    Fast-RRT(Wu et al., 2021)는 RRT* 트리와 두 rewire 패스를 그대로 두고,
-                    바로 그 낭비를 겨냥한 가속기 셋을 덧댄다. 트리가 아직 닿지 않은 곳만
-                    표본으로 뽑고, 막힌 확장은 버리는 대신 무작위 탐침으로 살려 내며,
-                    실행 가능한 경로가 하나라도 생기면 삼각 부등식으로 그 경로를 팽팽하게
-                    당긴다. 최적이라는 목표는 같되, 거기 다가가는 데 드는 움직임이 훨씬
-                    적다.
+                    RRT*는 최적으로 수렴하지만 예산의 일부를 낭비한다. 트리가 이미 덮은 영역에서
+                    계속 표본을 뽑고, 직선 확장이 막히면 그 반복을 버린다. Fast-RRT(Wu et al.,
+                    2021)는 이 낭비를 줄인다. 여기 구현은 RRT* 트리와 choose-parent, rewire를
+                    그대로 두고 세 가지를 더한다. 트리가 아직 닿지 않은 곳 위주로 표본을 뽑는다.
+                    확장이 막히면 무작위 방향을 시도한다. 실행 가능한 경로가 생기면 삼각
+                    부등식으로 그 경로를 줄인다.
                 </p>}
             />
 
-            <h2>{t("Three Accelerations on the RRT* Tree", "RRT* 트리에 얹는 가속 셋")}</h2>
+            <h2>{t("Three Accelerations on the RRT* Tree", "RRT*에 더한 세 가지 가속")}</h2>
             <T
                 en={<>
                     <p>
-                        The backbone is unchanged RRT*: sample, steer toward the sample from
-                        the nearest node, choose the cheapest feasible parent in the
-                        neighborhood, and rewire neighbors that get cheaper through the new
-                        node. Fast-RRT inserts three changes.
+                        The base is RRT*: sample, steer toward the sample from the nearest
+                        node, choose the cheapest feasible parent in the neighborhood, and
+                        rewire neighbors that get cheaper through the new node. Fast-RRT adds
+                        three changes.
                     </p>
                     <p>
                         <strong>Fast-Sampling.</strong> A free draw is rejected while it
@@ -71,8 +68,8 @@ const FastRrt = () => {
                     ]}/>
                     <p>
                         <strong>Random Steering.</strong> When the straight step toward the
-                        sample is blocked, rather than discard the iteration, probe random
-                        directions and take the first collision-free one:
+                        sample is blocked, the iteration is not discarded. Random directions
+                        are tried, and the first collision-free one is taken:
                     </p>
                     <BlockMath math="q_{\text{new}} = q_{\text{near}} + \eta\,(\cos\theta,\ \sin\theta), \qquad \theta \sim \mathrm{Uniform}(0, 2\pi)"/>
                     <Terms items={[
@@ -85,47 +82,46 @@ const FastRrt = () => {
                         <strong>Fast-Optimal.</strong> Once a node reaches the goal region,
                         the extracted path is shortcut by the triangle inequality: from each
                         kept waypoint, jump to the farthest later waypoint still reachable by
-                        a collision-free straight segment. The cheapest shortcut path found
-                        so far is the incumbent, improved anytime just as in RRT*.
+                        a collision-free straight segment. The cheapest shortened path so far
+                        is kept, and it can improve at any time as in RRT*.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        골격은 바뀌지 않은 RRT*이다. 표본을 뽑고, nearest 노드에서 표본
-                        쪽으로 steer 하고, 근방에서 가장 싼 실행 가능한 부모를 고르고, 새
-                        노드를 거쳐 싸지는 이웃을 rewire 한다. Fast-RRT는 여기에 변경 셋을
-                        끼워 넣는다.
+                        기본은 RRT*다. 표본을 뽑고, nearest 노드에서 표본 쪽으로 steer하고,
+                        근방에서 가장 싼 실행 가능한 부모를 고르고, 새 노드를 거쳐 싸지는
+                        이웃을 rewire한다. Fast-RRT는 여기에 세 가지를 더한다.
                     </p>
                     <p>
-                        <strong>Fast-Sampling.</strong> 자유 표본은 기존 노드의 reached
-                        반경 안에 떨어지는 동안 거부되어, 표본이 트리가 아직 닿지 않은
-                        공간에 몰린다.
+                        <strong>Fast-Sampling.</strong> goal bias로 뽑힌 것이 아닌 표본은
+                        기존 노드의 reached 반경 안에 떨어지면 거부하고 다시 뽑는다. 그래서
+                        표본이 트리가 아직 닿지 않은 공간에 몰린다.
                     </p>
                     <BlockMath math="\text{accept } q \iff q = \text{goal (biased draw)} \;\;\text{or}\;\; \min_{v \in \text{tree}} \lVert q - v \rVert > r_{\text{reached}}"/>
                     <Terms items={[
                         ["q", "받아들일지 검사 중인 후보 무작위 표본"],
                         ["v", "이미 탐색 트리에 있는 노드"],
                         ["\\lVert q - v \\rVert", "표본에서 그 노드까지의 유클리드 거리"],
-                        ["r_{\\text{reached}}", <><strong>새로 추가된 항</strong>: reached 반경. 어느 노드로부터든 이 거리 안에 든 자유 표본은 이미 탐사된 것으로 보고 다시 뽑는다 (재시도 횟수는 상한이 있다)</>],
-                        ["\\text{goal (biased draw)}", <>확률 <InlineMath math="p"/>로 표본이 goal 자체가 되며, 이 draw는 트리가 goal에 닿을 수 있도록 항상 받아들인다</>],
+                        ["r_{\\text{reached}}", <><strong>새로 추가된 항</strong>: reached 반경. 어느 노드로부터든 이 거리 안에 든 표본은 이미 탐사한 곳으로 보고 다시 뽑는다 (재시도 횟수에는 상한이 있다)</>],
+                        ["\\text{goal (biased draw)}", <>확률 <InlineMath math="p"/>로 goal 자체를 표본으로 쓴다. 트리가 goal에 닿을 수 있도록 이 표본은 항상 받아들인다</>],
                     ]}/>
                     <p>
-                        <strong>Random Steering.</strong> 표본 쪽 직선 스텝이 막히면 반복을
-                        버리는 대신 무작위 방향을 탐침해 첫 충돌 없는 방향을 취한다.
+                        <strong>Random Steering.</strong> 표본 쪽 직선 스텝이 막혀도 반복을
+                        버리지 않는다. 무작위 방향을 차례로 시도해 충돌이 없는 첫 방향을
+                        취한다.
                     </p>
                     <BlockMath math="q_{\text{new}} = q_{\text{near}} + \eta\,(\cos\theta,\ \sin\theta), \qquad \theta \sim \mathrm{Uniform}(0, 2\pi)"/>
                     <Terms items={[
-                        ["q_{\\text{new}}", "무작위 탐침이 만든 후보 새 노드"],
+                        ["q_{\\text{new}}", "무작위 방향으로 만든 새 노드 후보"],
                         ["q_{\\text{near}}", <>표본에 가장 가까운 트리 노드. 확장을 시도하는 출발점이다</>],
                         ["\\eta", "step size. steer 한 번의 고정 확장 거리"],
-                        ["\\theta", <><strong>새로 추가된 항</strong>: <InlineMath math="[0, 2\pi)"/>에서 균일하게 뽑는 무작위 방향. 스텝이 충돌 없을 때까지 상한 횟수만큼 재시도한다</>],
+                        ["\\theta", <><strong>새로 추가된 항</strong>: <InlineMath math="[0, 2\pi)"/>에서 균일하게 뽑는 무작위 방향. 충돌 없는 스텝이 나올 때까지 정해진 횟수만큼 다시 뽑는다</>],
                     ]}/>
                     <p>
-                        <strong>Fast-Optimal.</strong> 노드가 goal 영역에 닿으면 추출된
-                        경로를 삼각 부등식으로 지름길화한다. 유지된 각 waypoint에서, 충돌
-                        없는 직선 구간으로 아직 닿는 가장 먼 이후 waypoint로 뛴다. 지금까지
-                        찾은 가장 싼 지름길 경로가 현직 해이고, RRT*처럼 anytime 으로
-                        개선된다.
+                        <strong>Fast-Optimal.</strong> 노드가 goal 영역에 닿으면 추출한 경로를
+                        삼각 부등식으로 줄인다. 남기기로 한 waypoint마다, 충돌 없는 직선으로
+                        갈 수 있는 가장 먼 뒤쪽 waypoint로 건너뛴다. 이렇게 줄인 경로 중 가장
+                        싼 것을 유지하고, RRT*처럼 anytime으로 개선한다.
                     </p>
                 </>}
             />
@@ -133,55 +129,56 @@ const FastRrt = () => {
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
-                    <li><strong>Feasibility, not a new optimality proof</strong>: the three
-                        accelerators change <em>where</em> and <em>how fast</em> the tree
-                        explores, not the RRT* rewiring that carries the asymptotic
-                        guarantee. Fast-Sampling and Random Steering are heuristics that cut
-                        search-time variance, especially through narrow passages.</li>
-                    <li><strong>Divergence from the paper</strong>: Wu et al. re-initialise a
-                        plain RRT per outer iteration and their Fast-Optimal <em>fuses
-                        multiple paths</em> at crossing points; this repository keeps one
-                        persistent RRT* tree and replaces the fusion with a single-path
-                        triangle-inequality shortcut — same intent, simpler mechanism.</li>
-                    <li><strong>Anytime</strong>: the incumbent is the cheapest shortcut path
-                        seen so far and only improves; the loop always runs its full
+                    <li><strong>No new optimality proof</strong>: the three additions change{" "}
+                        <em>where</em> and <em>how fast</em> the tree explores. The asymptotic
+                        guarantee still comes from the RRT* rewiring. Fast-Sampling and Random
+                        Steering are heuristics that reduce search-time variance, especially
+                        through narrow passages.</li>
+                    <li><strong>Difference from the paper</strong>: Wu et al. restart a plain
+                        RRT in each outer iteration, and their Fast-Optimal <em>fuses
+                        multiple paths</em> at crossing points. This repository keeps one
+                        persistent RRT* tree and shortens a single path with the triangle
+                        inequality instead, which is simpler.</li>
+                    <li><strong>Anytime</strong>: the cheapest shortened path seen so far is
+                        kept, so the result only improves. The loop always runs its full
                         budget.</li>
-                    <li><strong>Probabilistically complete</strong>, as RRT — biased goal
-                        draws are always accepted, so the goal stays reachable.</li>
-                    <li><strong>Shortcut is a projection down</strong>: replacing a subpath
-                        by a straight chord never lengthens it, so Fast-Optimal never makes a
-                        path worse (proof below).</li>
-                    <li><strong>Cost</strong>: per iteration, RRT*'s nearest query, near-set
-                        scan, and up to <InlineMath math="|N|"/> collision checks, plus the
-                        Fast-Sampling rejection loop and, when blocked, the Random Steering
-                        probes — both bounded by the retry cap.</li>
+                    <li><strong>Probabilistically complete</strong>, like RRT. Rejection is
+                        capped at a fixed number of retries, so every region keeps a positive
+                        probability of being sampled.</li>
+                    <li><strong>Shortcuts never lengthen the path</strong>: replacing a
+                        subpath by a straight segment cannot make it longer (proof below).</li>
+                    <li><strong>Cost</strong>: each iteration has RRT*'s nearest query,
+                        near-set scan, and up to <InlineMath math="|N|"/> collision checks for
+                        each of choose-parent and rewire. Added to that are the Fast-Sampling
+                        rejection loop and, when blocked, the Random Steering attempts. Both
+                        are bounded by the retry cap.</li>
                     <li><strong>Goal handling</strong>: the goal never enters the tree, so it
-                        is never a nearest, near, or rewire candidate; only the incumbent
-                        path and its cost are tracked.</li>
+                        is never a nearest, near, or rewire candidate. Only the best path and
+                        its cost are tracked.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>가속이지 새 최적성 증명이 아니다</strong>: 가속기 셋은
-                        트리가 <em>어디를</em>, <em>얼마나 빨리</em> 탐색하는지를 바꿀 뿐,
-                        점근 보장을 지는 RRT* rewire는 건드리지 않는다. Fast-Sampling 과
-                        Random Steering은 search-time variance를 줄이는 휴리스틱이고,
-                        특히 좁은 통로에서 효과가 크다.</li>
-                    <li><strong>논문과의 편차</strong>: Wu et al.은 외곽 루프마다 plain RRT를
-                        재초기화하고 Fast-Optimal이 <em>여러 경로를 교차점에서 융합</em>하지만,
-                        이 저장소는 지속되는 RRT* 트리 하나에 단일 경로 삼각부등식 shortcut을
-                        얹는다. 의도는 같고 기전은 더 단순하다.</li>
-                    <li><strong>Anytime</strong>: 현직 해는 지금까지 본 가장 싼 지름길
-                        경로이고 개선만 된다. 루프는 언제나 예산을 다 쓴다.</li>
-                    <li>RRT처럼 <strong>확률적 완전</strong>. goal biased draw는 항상
-                        받아들여지므로 goal이 도달 가능하게 유지된다.</li>
-                    <li><strong>지름길은 아래로의 사영</strong>: 부분 경로를 직선 현으로
-                        바꾸면 길이가 늘지 않으므로, Fast-Optimal은 경로를 더 나쁘게 만들지
-                        않는다 (아래 증명).</li>
-                    <li><strong>비용</strong>: 반복마다 RRT*의 nearest 질의, near 집합 스캔,
-                        최대 <InlineMath math="|N|"/>회 충돌 검사에, Fast-Sampling 거부 루프,
-                        그리고 막혔을 때 Random Steering 탐침이 더해진다. 둘 다 재시도
-                        상한으로 묶인다.</li>
-                    <li><strong>goal 처리</strong>: goal은 트리에 들어가지 않으므로
-                        nearest·near·rewire 후보가 되지 않는다. 현직 경로와 그 비용만
+                    <li><strong>새로운 최적성 증명은 없다</strong>: 세 가지 변경은 트리가{" "}
+                        <em>어디를</em>, <em>얼마나 빨리</em> 탐색하는지만 바꾼다. 점근 최적
+                        보장은 여전히 RRT*의 rewire에서 나온다. Fast-Sampling과 Random
+                        Steering은 탐색 시간의 분산을 줄이는 heuristic이고, 특히 좁은
+                        통로에서 효과가 크다.</li>
+                    <li><strong>논문과 다른 점</strong>: Wu et al.은 바깥 루프마다 plain RRT를
+                        새로 시작하고, Fast-Optimal에서 <em>여러 경로를 교차점에서
+                        합친다</em>. 이 저장소는 RRT* 트리 하나를 계속 유지하고, 대신 단일
+                        경로를 삼각 부등식으로 줄인다. 더 단순한 방식이다.</li>
+                    <li><strong>Anytime</strong>: 지금까지 본 가장 싼 경로를 유지하므로 결과는
+                        좋아지기만 한다. 루프는 항상 예산을 다 쓴다.</li>
+                    <li>RRT처럼 <strong>확률적 완전</strong>이다. 재시도 횟수에 상한이 있어서
+                        어떤 영역이든 표본이 뽑힐 확률이 양수로 유지된다.</li>
+                    <li><strong>지름길은 경로를 늘리지 않는다</strong>: 부분 경로를 직선으로
+                        바꾸면 길이가 늘지 않는다 (아래 증명).</li>
+                    <li><strong>비용</strong>: 반복마다 RRT*의 nearest 질의와 near 집합 스캔이
+                        든다. choose-parent와 rewire의 충돌 검사는 각각 최대{" "}
+                        <InlineMath math="|N|"/>회다. 여기에 Fast-Sampling의 거부 루프가
+                        더해지고, 확장이 막히면 Random Steering 시도도 더해진다. 둘 다 재시도
+                        상한을 넘지 않는다.</li>
+                    <li><strong>goal 처리</strong>: goal은 트리에 넣지 않으므로
+                        nearest·near·rewire 후보가 되지 않는다. 최선 경로와 그 비용만
                         추적한다.</li>
                 </ul>}
             />
@@ -189,12 +186,12 @@ const FastRrt = () => {
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    The RRT* loop with sampling and extension replaced by their Fast-RRT
-                    variants, and the goal test followed by a shortcut prune:
+                    The RRT* loop with sampling and extension replaced by the Fast-RRT
+                    versions, and with a shortcut step after the goal test:
                 </p>}
                 ko={<p>
-                    RRT* 루프에서 sampling과 extension을 Fast-RRT 변형으로 갈아 끼우고,
-                    goal 검사 뒤에 지름길 pruning을 붙인다:
+                    RRT* 루프에서 표본 추출과 확장을 Fast-RRT 방식으로 바꾸고, goal 검사 뒤에
+                    지름길 단계를 붙인다:
                 </p>}
             />
             <Pseudocode code={`tree ← {start};  best ← ∞
@@ -211,49 +208,47 @@ repeat max_iterations times:
         if cost(path) < best: best ← cost(path);  publish path`}/>
             <T
                 en={<ol>
-                    <li>Fast-Sampling: keep the goal-biased coin, but a free sample is
-                        redrawn while it sits within <InlineMath math="r_{\text{reached}}"/>
-                        of any node, up to a bounded retry count. The tree stops re-covering
-                        ground it already owns.</li>
+                    <li>Fast-Sampling: the goal bias stays, but any other sample is redrawn
+                        while it lies within <InlineMath math="r_{\text{reached}}"/> of a
+                        node, up to a fixed number of retries. The tree spends less effort on
+                        regions it already covers.</li>
                     <li>The ordinary steer toward the sample from the nearest node.</li>
-                    <li>Random Steering: only if the straight step is blocked. Fixed-length
-                        steps in random directions are tried until one is collision-free —
-                        this is what threads narrow gaps that a single straight extension
-                        keeps hitting.</li>
-                    <li>Choose-parent, unchanged from RRT*: the nearest node found the
-                        sample, but a farther neighbor may offer a cheaper route through
-                        itself.</li>
-                    <li>Rewire, unchanged from RRT*: a neighbor that gets cheaper through the
-                        new node is re-parented, and the saving must propagate to its whole
-                        subtree or the optimality invariant breaks.</li>
-                    <li>No early return: reaching the goal only updates the incumbent, so the
-                        loop keeps improving to its full budget.</li>
-                    <li>Fast-Optimal: shortcut the extracted path, then keep it only if it
-                        beats the best cost so far. Because the shortcut is a greedy jump to
-                        the farthest reachable waypoint, one pass suffices.</li>
+                    <li>Random Steering runs only if the straight step is blocked. It tries
+                        fixed-length steps in random directions until one is collision-free.
+                        This helps the tree get through narrow gaps where straight extensions
+                        keep colliding.</li>
+                    <li>Choose-parent is the same as in RRT*. A farther neighbor may offer a
+                        cheaper route than the nearest node.</li>
+                    <li>Rewire is the same as in RRT*. A neighbor that gets cheaper through
+                        the new node is re-parented, and the saving must propagate to its
+                        whole subtree to keep the costs correct.</li>
+                    <li>There is no early return. Reaching the goal only updates the best
+                        path, and the loop keeps improving until the budget runs out.</li>
+                    <li>Fast-Optimal: shorten the extracted path and keep it only if it beats
+                        the best cost so far. The shortcut greedily jumps to the farthest
+                        reachable waypoint in a single pass.</li>
                 </ol>}
                 ko={<ol>
-                    <li>Fast-Sampling: goal biased 동전은 그대로 두되, 자유 표본은 어느
-                        노드로부터든 <InlineMath math="r_{\text{reached}}"/> 안에 있는 동안
-                        상한 횟수까지 다시 뽑는다. 트리가 이미 가진 땅을 다시 덮는 일을
-                        멈춘다.</li>
-                    <li>nearest 노드에서 표본 쪽으로 하는 평범한 steer다.</li>
-                    <li>Random Steering: 직선 스텝이 막힌 경우에만. 무작위 방향으로 고정
-                        길이 스텝을 충돌 없는 것이 나올 때까지 시도한다. 직선 확장 하나로는
-                        계속 부딪히는 좁은 gap을 꿰는 것이 바로 이 단계다.</li>
-                    <li>choose-parent, RRT*에서 그대로다. 표본을 찾은 것은 nearest 지만, 더
-                        먼 이웃이 자기를 거치는 더 싼 길을 제안할 수 있다.</li>
-                    <li>rewire, RRT*에서 그대로다. 새 노드를 거쳐 싸지는 이웃은 부모를
-                        갈아타고, 절약분은 그 부분 트리 전체에 전파되어야 최적성 불변식이
-                        깨지지 않는다.</li>
-                    <li>조기 반환이 없다. goal 도달은 현직 해를 갱신할 뿐이라, 루프는 예산을
-                        다 쓸 때까지 계속 개선한다.</li>
-                    <li>Fast-Optimal: 추출된 경로를 지름길화한 뒤, 지금까지의 best 비용을
-                        이겼을 때만 채택한다. 지름길이 닿는 가장 먼 waypoint로 뛰는 greedy
-                        방식이라 한 번의 pass로 충분하다.</li>
+                    <li>Fast-Sampling: goal bias는 그대로 둔다. 나머지 표본은 어느 노드로부터든{" "}
+                        <InlineMath math="r_{\text{reached}}"/> 안에 있으면 정해진 횟수까지
+                        다시 뽑는다. 이미 덮은 영역을 다시 탐색하는 일이 줄어든다.</li>
+                    <li>nearest 노드에서 표본 쪽으로 뻗는 평범한 steer다.</li>
+                    <li>Random Steering은 직선 스텝이 막혔을 때만 한다. 충돌 없는 스텝이 나올
+                        때까지 무작위 방향으로 고정 길이 스텝을 시도한다. 직선 확장이 계속
+                        부딪히는 좁은 gap을 지나는 데 도움이 된다.</li>
+                    <li>choose-parent는 RRT*와 같다. nearest 노드보다 더 먼 이웃을 거치는
+                        길이 더 쌀 수 있다.</li>
+                    <li>rewire도 RRT*와 같다. 새 노드를 거쳐 싸지는 이웃은 부모를 바꾼다.
+                        줄어든 비용은 부분 트리 전체에 전파해야 비용이 정확하게
+                        유지된다.</li>
+                    <li>조기 반환이 없다. goal에 닿으면 최선 경로만 갱신하고, 예산이 끝날
+                        때까지 계속 개선한다.</li>
+                    <li>Fast-Optimal: 추출한 경로를 줄인 뒤, 지금까지의 최선 비용보다 쌀 때만
+                        채택한다. 갈 수 있는 가장 먼 waypoint로 greedy하게 건너뛰며 한 번만
+                        훑는다.</li>
                 </ol>}
             />
-            <Proof title={t("Why the shortcut never makes a path worse", "지름길이 경로를 나빠지게 하지 않는 이유")}>
+            <Proof title={t("Why the shortcut never makes a path worse", "지름길이 경로를 더 나쁘게 만들지 않는 이유")}>
                 <T
                     en={<>
                         <p>
@@ -272,35 +267,33 @@ repeat max_iterations times:
                             ["\\sum_{k=i}^{j-1} \\lVert p_k - p_{k+1}\\rVert", "total length of the original subpath being replaced"],
                         ]}/>
                         <p>
-                            Each greedy pass replaces disjoint runs, and summing the
-                            inequality over them gives total length after{" "}
-                            <InlineMath math="\le"/> total length before. So every accepted
-                            shortcut leaves the path no longer than it was, and the incumbent
-                            filter keeps only a strictly cheaper result — the pruning can
-                            never regress. <InlineMath math="\blacksquare"/>
+                            Each greedy pass replaces disjoint runs. Summing the inequality over
+                            them shows that the total length after is{" "}
+                            <InlineMath math="\le"/> the total length before. So a shortcut never
+                            makes the path longer, and the best path is replaced only by a
+                            strictly cheaper one. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 지름길은 waypoint들의 한 구간{" "}
-                            <InlineMath math="p_i, p_{i+1}, \dots, p_j"/>를 하나의 직선 현{" "}
-                            <InlineMath math="p_i \to p_j"/>로 바꾸며, 그 현이 충돌 없을
-                            때에만 그렇게 한다. 그 길이는 제거되는 폴리라인과 삼각 부등식을
-                            구간을 따라 적용해 비교된다.
+                            <strong>가정.</strong> 지름길은 연속한 waypoint{" "}
+                            <InlineMath math="p_i, p_{i+1}, \dots, p_j"/>를 하나의 직선{" "}
+                            <InlineMath math="p_i \to p_j"/>로 바꾼다. 이 직선에 충돌이 없을 때만
+                            바꾼다. 구간을 따라 삼각 부등식을 적용하면 없어지는 폴리라인과
+                            길이를 비교할 수 있다.
                         </p>
                         <BlockMath math="\lVert p_i - p_j \rVert \;\le\; \sum_{k=i}^{j-1} \lVert p_k - p_{k+1} \rVert"/>
                         <Terms items={[
-                            ["p_i,\\ p_j", "지름길의 유지된 양 끝점. 뛰어 나가는 waypoint와, 직선 충돌 없는 구간으로 아직 닿는 가장 먼 이후 waypoint"],
+                            ["p_i,\\ p_j", "지름길의 양 끝점. 건너뛰기를 시작하는 waypoint와, 충돌 없는 직선으로 갈 수 있는 가장 먼 뒤쪽 waypoint"],
                             ["p_k, p_{k+1}", <><InlineMath math="p_i"/>와 <InlineMath math="p_j"/> 사이 원래 폴리라인의 연속한 waypoint</>],
-                            ["\\lVert p_i - p_j \\rVert", "대체하는 현의 길이"],
+                            ["\\lVert p_i - p_j \\rVert", "새로 놓는 직선의 길이"],
                             ["\\sum_{k=i}^{j-1} \\lVert p_k - p_{k+1}\\rVert", "대체되는 원래 부분 경로의 총 길이"],
                         ]}/>
                         <p>
-                            greedy pass는 겹치지 않는 구간들을 대체하고, 그 구간들에 대해
-                            부등식을 합하면 대체 후 총 길이가 대체 전 총 길이{" "}
-                            <InlineMath math="\le"/>가 된다. 따라서 채택된 지름길은 경로를
-                            이전보다 길게 만들지 않고, 현직 필터는 엄격히 더 싼 결과만
-                            남긴다. pruning은 결코 뒷걸음질하지 않는다.{" "}
+                            greedy pass는 서로 겹치지 않는 구간들을 바꾼다. 구간마다 성립하는
+                            부등식을 더하면, 바꾼 뒤의 총 길이는 바꾸기 전의 총 길이를 넘지
+                            않는다. 따라서 지름길은 경로를 더
+                            길게 만들지 않는다. 최선 경로는 더 싼 경로가 나왔을 때만 바뀐다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -310,47 +303,40 @@ repeat max_iterations times:
             <h2>Demo</h2>
             <T
                 en={<p>
-                    The sandbox seals a vertical wall except for a single-cell gap, with a
-                    diagonal start and goal so the tree has to find the opening and bend
-                    through it. Fast-Sampling spreads the tree evenly instead of clumping,
-                    and Random Steering threads the gap the straight extension keeps
-                    hitting, so the red Fast-RRT path stays smooth and reaches the goal
-                    reliably; the dashed same-seed RRT answer is jagged and often misses the
-                    passage entirely. Press regrow to reseed and watch how much more
-                    consistently Fast-RRT gets through. The replay below is the repository
-                    demo on the benchmark maps.
+                    The sandbox has a vertical wall with a single-cell gap. Start and goal sit
+                    at the same height near the bottom, and the gap is near the top, so the path
+                    has to go up, through the gap, and back down. Fast-Sampling spreads the tree
+                    evenly and Random Steering helps it through the gap. The red Fast-RRT path is
+                    smoother and gets through more often than the dashed RRT path with the same
+                    seed. Press regrow to compare other seeds. The replay below is the
+                    repository demo on the benchmark maps.
                 </p>}
                 ko={<p>
-                    sandbox는 세로 벽을 한 칸 gap만 남기고 막고, start와 goal을 대각으로
-                    두어 트리가 통로를 찾아 꺾어 들어가게 한다. Fast-Sampling이 트리를
-                    뭉치지 않고 고루 펴고, Random Steering이 직선 확장으로는 계속 부딪히는
-                    gap을 꿰므로, 빨간 Fast-RRT 경로는 매끈하고 goal에 안정적으로 닿는다.
-                    같은 seed의 점선 RRT 답은 삐죽하고 통로를 통째로 놓칠 때가 많다. 다시
-                    성장 버튼으로 seed를 바꿔, Fast-RRT가 얼마나 더 꾸준히 통과하는지 보라.
-                    아래 replay는 벤치마크 맵에서 돌린 저장소 demo다.
+                    sandbox는 한 칸짜리 gap만 남긴 세로 벽이 있는 맵이다. start와 goal은 아래쪽
+                    같은 높이에 있고 gap은 위쪽에 있다. 그래서 경로가 위로 올라가 gap을 지나 다시
+                    내려와야 한다. Fast-Sampling은 트리를 고르게 펴고, Random Steering은 gap을
+                    지나는 것을 돕는다. 빨간 Fast-RRT 경로는 같은 seed의 점선 RRT 경로보다
+                    매끈하고, 통로를 지나는 데 더 자주 성공한다. 다시 키우기 버튼으로 seed를 바꿔
+                    비교해 보라. 아래 replay는 벤치마크 맵에서 돌린 저장소 demo다.
                 </p>}
             />
             <FastRrtSandbox/>
             <TraceReplay algo="fast_rrt" maps={["maze01", "open01"]} label={t(
-                "Real traces from the repository's Fast-RRT demo — fast-sampling keeps the tree spreading into unreached space, and each published path is already shortcut taut",
-                "저장소 Fast-RRT demo의 실제 trace. fast-sampling이 트리를 미탐사 공간으로 계속 펴 나가고, 발표되는 경로는 이미 지름길로 팽팽하게 당겨져 있다",
+                "Traces from the repository's Fast-RRT demo. Fast-Sampling keeps the tree spreading into unreached space, and every path shown has already been shortened",
+                "저장소 Fast-RRT demo의 trace. Fast-Sampling이 트리를 미탐사 공간으로 계속 펴 나간다. 표시되는 경로는 이미 지름길로 줄인 것이다",
             )}/>
 
             <h2>Implementation</h2>
             <T
                 en={<p>
                     The RRT* tree, choose-parent, and rewire come from the shared sampling
-                    module; the Fast-RRT file adds only Fast-Sampling, Random Steering, and
-                    the greedy shortcut prune. Both language ports run the same operations in
-                    the same order, so the browser engine above matches the recorded traces
-                    exactly. Embedded below in full.
+                    module. The Fast-RRT file adds Fast-Sampling, Random Steering, and the
+                    greedy shortcut. The full source follows.
                 </p>}
                 ko={<p>
-                    RRT* 트리와 choose-parent, rewire는 공유 sampling 모듈에서 온다.
-                    Fast-RRT 파일이 더하는 것은 Fast-Sampling, Random Steering, 그리고 greedy
-                    지름길 pruning 뿐이다. 두 언어 포트가 같은 연산을 같은 순서로 돌리므로,
-                    위 브라우저 엔진이 기록된 trace와 정확히 일치한다. 전체를 아래에 embed
-                    했다.
+                    RRT* 트리와 choose-parent, rewire는 공유 sampling 모듈에 있다. Fast-RRT
+                    파일은 여기에 Fast-Sampling, Random Steering, greedy 지름길을 더한다. 전체
+                    코드는 아래에 있다.
                 </p>}
             />
             <CodeTabs

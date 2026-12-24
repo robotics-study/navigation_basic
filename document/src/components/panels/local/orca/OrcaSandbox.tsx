@@ -77,14 +77,14 @@ const OrcaScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "τ — the ORCA time horizon for other agents; the ego inset now shows a single half-plane line per neighbor instead of a sampled cone",
-                            "τ: 다른 agent에 대한 ORCA 시간 지평. ego inset에는 이제 표본화된 원뿔 대신 이웃마다 half-plane 선 하나가 뜬다",
+                            "τ: the ORCA time horizon for other agents. The ego inset shows one half-plane line per neighbor instead of a cone",
+                            "τ: 다른 agent에 대한 ORCA의 시간 지평. ego inset에는 원뿔 대신 이웃마다 half-plane 경계선이 하나씩 표시된다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
-                            "both presets resolve every time — the linear program always returns a velocity, feasible or the closest penetration-minimizing one",
-                            "두 프리셋 모두 매번 풀린다. 선형계획은 feasible하든 침투 최소화든 항상 속도 하나를 반환한다",
+                            "Both presets reach their goals with the default settings. If τ is very short, the avoidance starts too late and head-on ends in a collision",
+                            "기본 설정에서는 두 프리셋 모두 goal에 도달한다. τ를 아주 짧게 하면 회피가 늦어 head-on에서 충돌한다",
                         )}
                     </div>
                 </div>
@@ -97,8 +97,8 @@ const OrcaSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live ORCA: the ego inset now draws one exact half-plane line per neighbor instead of VO/RVO's sampled wedge, and the chosen velocity always lands exactly on its boundary or corner when constraints bind",
-            "라이브 ORCA. ego inset에는 VO/RVO의 표본 쐐기 대신 이웃마다 정확한 half-plane 선 하나가 그려지고, 제약이 걸리면 선택 속도가 항상 그 경계나 모서리 위에 정확히 놓인다",
+            "ORCA running live. The ego inset draws one half-plane line per neighbor instead of the cone of VO and RVO. When a constraint is active, the chosen velocity lies on a boundary line or at an intersection of boundaries",
+            "ORCA 실시간 실행. ego inset에는 VO와 RVO의 원뿔 대신 이웃마다 half-plane 경계선이 하나씩 그려진다. 제약이 걸리면 선택 속도는 경계선 위나 경계의 교점에 놓인다",
         )}
         tight bodyClassName="w-fit max-w-full" className="w-full"
         modal={<OrcaScene panel={Math.min(modalCanvasSize(1).width, 520)}/>}

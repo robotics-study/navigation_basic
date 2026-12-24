@@ -123,8 +123,8 @@ const Scene = ({scale = 1}: {scale?: number}) => {
             </div>
             <div className="text-xs text-muted text-center max-w-[21rem]">
                 {t(
-                    "gray thin chain = band before optimization · teal chain = band after the chosen iterations · segment thickness = its ΔT (thicker = that stretch is crossed more slowly)",
-                    "회색 가는 사슬 = 최적화 전 밴드 · 청록 사슬 = 선택한 반복 횟수만큼 최적화된 밴드 · 세그먼트 굵기 = 그 구간의 ΔT (굵을수록 느리게 지나간다)",
+                    "thin gray chain = band before optimization · teal chain = band after the chosen number of iterations · segment thickness = its ΔT (thicker = takes longer to cross)",
+                    "가는 회색 사슬 = 최적화 전 밴드 · 청록 사슬 = 선택한 반복 횟수만큼 최적화한 밴드 · 구간 굵기 = 그 구간의 ΔT (굵을수록 지나는 데 오래 걸린다)",
                 )}
             </div>
         </div>
@@ -135,8 +135,8 @@ const TebOptimizationFigure = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Drag the iteration slider and watch the real teb.ts solver optimize a 90° toy corner: the pose chain pulls into the corner and the plan time Σ ΔT drops",
-            "iteration 슬라이더를 끌면 실제 teb.ts 솔버가 90도 toy 코너를 최적화하는 과정이 보인다. pose 사슬이 코너 안쪽으로 당겨지고 계획 시간 Σ ΔT가 줄어든다",
+            "TEB optimizing a 90° corner. Drag the iterations slider: the pose chain is pulled toward the inside of the corner and the plan time Σ ΔT drops",
+            "TEB가 90도 코너를 최적화하는 과정. iterations 슬라이더를 끌면 pose 사슬이 코너 안쪽으로 당겨지고 계획 시간 Σ ΔT가 줄어든다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(W, H)}/>}

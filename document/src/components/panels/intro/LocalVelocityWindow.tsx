@@ -276,8 +276,8 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                 </label>
             </div>
             <div className="text-xs text-muted text-center">
-                {t("v, ω move the window over the map; d moves the obstacle and reshapes the red region",
-                    "v, ω는 창을 옮기고, d는 장애물을 옮겨 빨간 영역 자체를 바꾼다")}
+                {t("v and ω move the window. d moves the obstacle and changes the shape of the red region",
+                    "v, ω는 window를 옮긴다. d는 장애물을 옮겨 빨간 영역의 모양을 바꾼다")}
             </div>
             {/* 현재 명령의 실제 판정 — 슬라이더에 실시간 반응하는 유일한 상태줄 */}
             {(() => {
@@ -287,7 +287,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                     {okNow
                         ? t(`current (v, ω) = (${vc.toFixed(2)}, ${oc.toFixed(2)}): can stop before the obstacle`,
                             `현재 (v, ω) = (${vc.toFixed(2)}, ${oc.toFixed(2)}): 장애물 앞에서 멈출 수 있다`)
-                        : t(`current (v, ω) = (${vc.toFixed(2)}, ${oc.toFixed(2)}): cannot stop in time — collision`,
+                        : t(`current (v, ω) = (${vc.toFixed(2)}, ${oc.toFixed(2)}): cannot stop in time (collision)`,
                             `현재 (v, ω) = (${vc.toFixed(2)}, ${oc.toFixed(2)}): 제때 못 멈춘다 (충돌)`)}
                 </div>
             })()}
@@ -309,8 +309,8 @@ const Scene = ({scale = 1}: {scale?: number}) => {
             </div>
             {/* 그림용 상수 caveat: 제동 감속을 window 가속과 별개로 낮게 잡은 이유를 밝힌다 */}
             <div className="text-xs text-muted text-center max-w-prose">
-                {t("The braking deceleration behind the red bound is a figure constant chosen for legibility, kept below the window's per-tick acceleration so the boundary stays inside the plotted speed range across the whole obstacle-distance slider.",
-                    "빨간 경계를 만드는 제동 감속은 가독성을 위해 고른 그림용 상수다. window의 tick당 가속보다 낮게 잡아, 장애물 거리 슬라이더 전 구간에서 경계가 그려진 속도 범위 안에 들어오게 했다.")}
+                {t("The braking deceleration behind the red boundary is a constant chosen for this figure. It is lower than the window's acceleration so that the boundary stays inside the plotted speed range for every obstacle distance.",
+                    "빨간 경계의 제동 감속은 그림용으로 정한 상수다. window의 가속보다 낮게 잡아, 장애물 거리를 어떻게 바꿔도 경계가 표시된 속도 범위 안에 들어온다.")}
             </div>
         </div>
     )
@@ -320,8 +320,8 @@ const LocalVelocityWindow = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Left: the robot, an obstacle on the way, and the circular arcs its commands trace. Right: the same scene in velocity space — a command (v, ω) is inadmissible (red) when v exceeds √(2·dist·brake), the speed that can still stop along its arc before the obstacle. DWA scores only the dynamic window (the box of velocities reachable within one cycle's acceleration limits) intersected with the admissible region, and picks the command that best balances heading to the goal, clearance, and speed.",
-            "왼쪽은 로봇과 길목의 장애물, 그리고 각 명령이 그리는 원호다. 오른쪽은 같은 장면의 속도 공간이다. 명령 (v, ω)는 자신의 원호를 따라 장애물 앞에서 멈출 수 있는 한계 √(2·dist·brake)를 넘으면 위험(빨강)으로 배제된다. DWA는 한 주기의 가감속으로 도달 가능한 상자(dynamic window)와 이 admissible 영역의 교집합만 채점해, goal 방향·여유 거리·속도를 저울질한 최선의 명령을 고른다.",
+            "Left: the robot, an obstacle on the way, and the circular arcs its commands trace. Right: the same scene in velocity space. A command (v, ω) is inadmissible (red) when v exceeds √(2·dist·brake), the highest speed from which the robot can still stop along its arc before the obstacle. DWA scores only the admissible part of the dynamic window, the box of velocities reachable within one cycle. It picks the command that best balances heading to the goal, clearance, and speed.",
+            "왼쪽은 로봇과 앞을 막은 장애물, 각 명령이 그리는 원호다. 오른쪽은 같은 장면의 속도 공간이다. 원호를 따라가다 장애물 앞에서 멈출 수 있는 최대 속도는 √(2·dist·brake)다. v가 이보다 큰 명령 (v, ω)는 빨간 영역에 속하며 제외된다. DWA는 한 주기에 도달할 수 있는 속도 상자(dynamic window) 중 제외되지 않은 부분만 채점한다. 그중 goal 방향, 여유 거리, 속도의 균형이 가장 좋은 명령을 고른다.",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(SW + VW + 8, VH)}/>}

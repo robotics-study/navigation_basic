@@ -105,8 +105,8 @@ const Scene = () => {
             </div>
             <div className="text-xs text-muted text-center">
                 {t(
-                    "short lookahead cuts corners tightly and can oscillate; long lookahead smooths the turn but drifts wide",
-                    "짧은 lookahead는 모서리를 급히 잘라 진동할 수 있고, 긴 lookahead는 부드럽지만 크게 벌어진다",
+                    "a short lookahead stays close to the path but can oscillate; a long one turns smoothly but strays further from the path",
+                    "lookahead가 짧으면 경로에 바짝 붙지만 진동할 수 있고, 길면 부드럽지만 경로에서 더 벗어난다",
                 )}
             </div>
         </div>
@@ -117,8 +117,8 @@ const LocalPursuitGeometry = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Pure Pursuit picks the point where the lookahead circle (radius Lₐ) meets the path, then follows the unique arc through it — steering curvature is κ = 2·sin(α)/Lₐ. Slide Lₐ to trade sharpness for smoothness.",
-            "Pure Pursuit은 lookahead 원(반경 Lₐ)이 경로와 만나는 점을 고르고, 그 점을 지나는 유일한 원호를 따라간다. 조향 곡률은 κ = 2·sin(α)/Lₐ 하나다. Lₐ를 움직여 민첩함과 부드러움을 맞바꿔 보라.",
+            "Pure Pursuit picks the point where the lookahead circle (radius Lₐ) meets the path and follows the one arc through it. The steering curvature is κ = 2·sin(α)/Lₐ. Move Lₐ to compare sharp and gentle turns.",
+            "Pure Pursuit은 lookahead 원(반경 Lₐ)이 경로와 만나는 점을 고르고, 그 점을 지나는 원호를 따라간다. 조향 곡률은 κ = 2·sin(α)/Lₐ다. Lₐ를 움직여 급한 회전과 완만한 회전을 비교해 보라.",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

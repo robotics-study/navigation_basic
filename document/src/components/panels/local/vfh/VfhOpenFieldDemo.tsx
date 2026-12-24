@@ -82,14 +82,14 @@ const OpenFieldScene = ({panel = 340}: {panel?: number}) => {
                 <div className="flex flex-col items-center gap-1.5 text-xs text-muted text-center">
                     <div className="max-w-[24rem]">
                         {t(
-                            "nothing in the window pins the valley, so the steering target flickers across the sector grid every tick — the trail zigzags and the run takes about 2.4x the ticks it needs beside a wall",
-                            "window 안에 valley를 고정해 줄 것이 없어 조향 목표가 매 tick sector 격자 위에서 흔들린다. trail이 지그재그가 되고, 벽 옆에서 달릴 때의 2.4배쯤 tick을 쓴다",
+                            "every sector is open, so the valley covers the full turn and its artificial border sits right on the goal bearing. The steering target keeps jumping from one side to the other, the trail zigzags, and the run takes about 2.5 times the ticks it needs beside a wall",
+                            "모든 sector가 열려 valley가 한 바퀴를 다 차지하고, 그 인위적인 경계가 goal 방향에 놓인다. 조향 목표가 좌우로 계속 뒤집혀 궤적이 지그재그가 되고, 벽 옆에서 달릴 때보다 tick을 2.5배쯤 쓴다",
                         )}
                     </div>
                     <div className="max-w-[24rem]">
                         {t(
-                            "draw a wall one meter beside the route and watch the same run settle down and finish in far fewer ticks",
-                            "경로 옆 1m쯤에 벽을 한 줄 그려 보라. 같은 주행이 차분해지며 훨씬 적은 tick으로 끝난다",
+                            "draw a wall about one meter beside the route: the same run becomes steadier and finishes in far fewer ticks",
+                            "경로 옆 1 m쯤에 벽을 한 줄 그려 보라. 흔들림이 줄고 훨씬 적은 tick으로 끝난다",
                         )}
                     </div>
                 </div>
@@ -102,8 +102,8 @@ const VfhOpenFieldDemo = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "VFH's honest failure case: crossing an empty room straight toward the goal, the sector-quantized steering target flips every tick and the robot zigzags and crawls — the oscillation VFH+ later damped with hysteresis",
-            "VFH의 정직한 실패 사례. 빈 방을 goal 쪽으로 곧장 가로지르면 sector로 양자화된 조향 목표가 매 tick 뒤집혀 로봇이 지그재그로 기어간다. VFH+가 나중에 hysteresis로 억제한 바로 그 진동이다",
+            "A case VFH handles badly. The robot crosses an empty room straight toward the goal, but the steering target keeps flipping from side to side, so it zigzags and moves slowly",
+            "VFH가 잘 다루지 못하는 사례. 빈 방을 goal 쪽으로 곧장 가로지르는데도 조향 목표가 좌우로 계속 뒤집혀 로봇이 지그재그로 느리게 움직인다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<OpenFieldScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

@@ -170,24 +170,24 @@ const TebScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "w_time — weight on finishing fast; raise it and the pose chain pulls tighter, cutting corners closer",
-                            "w_time: 빨리 끝내려는 가중치. 올리면 pose 열이 더 바짝 당겨져 코너를 가깝게 자른다",
+                            "w_time: weight on finishing early. Raise it and the pose chain cuts corners more tightly",
+                            "w_time: 빨리 도착하는 데 주는 가중치. 올리면 pose 사슬이 코너를 더 바짝 돈다",
                         )}</span>
                         <span>{t(
-                            "v_max — top speed; raise it to move faster, but the turn-rate and accel limits bind more often",
-                            "v_max: 상한 속도. 올리면 빨라지되 회전율·가속 한계에 더 자주 걸린다",
+                            "v_max: top speed. Raise it to move faster, though the turn-rate and acceleration limits then apply more often",
+                            "v_max: 최고 속도. 올리면 빨라지지만 회전율·가속 한계에 더 자주 걸린다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
-                            "blue chain = the plan (band) re-optimized this tick, running ahead of the robot · segment thickness = its ΔT (thicker = slower stretch) · gray dashed = reference path · trail fading = the robot actually slowing down",
-                            "파란 사슬 = 이번 tick 다시 최적화된 계획(밴드)으로, 로봇보다 앞서 달린다 · 세그먼트 굵기 = 그 구간의 ΔT (굵을수록 느린 구간) · 회색 점선 = reference path · trail이 옅어지면 로봇이 실제로 감속 중",
+                            "blue chain = the band re-optimized this tick, extending ahead of the robot · segment thickness = its ΔT (thicker = takes longer to cross) · gray dashed = reference path · faded trail = the robot was moving slowly there",
+                            "파란 사슬 = 이번 tick에 다시 최적화한 밴드. 로봇 앞쪽으로 뻗는다 · 구간 굵기 = 그 구간의 ΔT (굵을수록 지나는 데 오래 걸린다) · 회색 점선 = reference path · 옅은 trail = 로봇이 느리게 지나간 곳",
                         )}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
-                            "raise w_time to see the pose chain pull tighter into each corner, or watch the sharp corner preset slow down honestly where the turn rate limit binds",
-                            "w_time을 올리면 pose 열이 각 코너로 더 바짝 당겨지는 모습을, sharp corner 프리셋에서는 회전율 한계가 걸리는 지점에서 정직하게 느려지는 모습을 볼 수 있다",
+                            "Raise w_time and the pose chain cuts each corner more tightly. In the sharp corner preset, the robot slows down where the turn-rate limit applies",
+                            "w_time을 올리면 pose 사슬이 코너를 더 바짝 돈다. sharp corner 프리셋에서는 회전율 한계에 걸리는 지점에서 로봇이 느려진다",
                         )}
                     </div>
                 </div>
@@ -200,8 +200,8 @@ const TebSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live TEB: the pose chain drawn with segment thickness proportional to its ΔT is the band optimizing this tick — raise w_time to pull it tighter through corners, or switch to sharp corner to see the turn-rate limit force a real slowdown",
-            "라이브 TEB. ΔT에 비례한 굵기로 그려지는 pose 열이 이번 tick 최적화된 밴드다. w_time을 올리면 코너를 더 바짝 당겨 지나가고, sharp corner로 전환하면 회전율 한계가 실제로 감속을 강제하는 모습을 볼 수 있다",
+            "TEB running live. The pose chain, drawn with thickness proportional to ΔT, is the band optimized this tick. Raise w_time to cut corners more tightly, or switch to sharp corner to see the turn-rate limit slow the robot down",
+            "TEB 실시간 실행. ΔT에 비례한 굵기로 그린 pose 사슬이 이번 tick에 최적화된 밴드다. w_time을 올리면 코너를 더 바짝 돌고, sharp corner로 바꾸면 회전율 한계 때문에 로봇이 감속한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<TebScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

@@ -72,7 +72,7 @@ const RrtConnectScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label="η" value={stepSize} min={0.2} max={1.5} step={0.05} onCommit={setStepSize}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("regrow", "다시 성장")}
+                            {t("regrow", "다시 키우기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -104,8 +104,8 @@ const RrtConnectSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live RRT-Connect in an S-corridor: two trees race from both ends and splice in the middle — the readout compares its iteration count against single-tree RRT on the same seed",
-            "S자 복도의 라이브 RRT-Connect. 두 트리가 양끝에서 달려와 가운데에서 접합된다. readout이 같은 seed의 단일 트리 RRT와 반복 수를 비교한다",
+            "RRT-Connect in an S-corridor. Two trees grow from both ends and splice in the middle. The readout compares the iteration count with single-tree RRT on the same seed",
+            "S자 복도의 RRT-Connect. 두 트리가 양끝에서 자라 가운데에서 접합된다. readout은 같은 seed로 돌린 단일 트리 RRT와 반복 수를 비교한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<RrtConnectScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

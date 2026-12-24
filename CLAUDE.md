@@ -1,17 +1,17 @@
 # navigation
 
-로봇 navigation 알고리즘 구현체 + demo 모음. C++ / Python 독립 이중 구현.
+로봇 navigation 알고리즘 구현체와 demo 모음. C++과 Python으로 각각 구현한다.
 
 ## 프로젝트 개요
 
 **단일 로봇** planning 알고리즘만 다룬다. 두 카테고리의 알고리즘을 공통 추상화 위에 구현한다:
 
-| 카테고리 | 알고리즘 (계획) | 베이스 클래스 |
+| 카테고리 | 알고리즘 | 베이스 클래스 |
 |---|---|---|
-| global_planning | Dijkstra, A*, RRT, RRT-Connect, RRT*, Informed RRT* | `GlobalPlanner` |
-| local_planning | DWA, Pure Pursuit, VFH, MPC | `LocalPlanner` |
+| global_planning | graph search 13종(BFS, Dijkstra, A*, Theta*, D* Lite 등), sampling 16종(PRM, RRT, RRT*, BIT*, SST 등). 전체 목록은 README parity 표 | `GlobalPlanner` |
+| local_planning | 장애물 회피(Potential Fields, VFH, DWA, VO/RVO/ORCA), 경로 추종(Pure Pursuit, Stanley, Regulated Pure Pursuit), 궤적 최적화(Elastic Bands, TEB, MPC, MPPI) | `LocalPlanner` |
 
-여러 로봇의 조율(MAPF: Prioritized A*, Joint-space A*, CBS)은 이 저장소의 범위가 아니다 — 자매 저장소 [MRMP](https://github.com/robotics-study/mrmp_introduction) 에서 다룬다. velocity-obstacle 계열(VO/RVO/ORCA)은 local_planning 으로 남고, 시나리오의 여러 몸체는 조율 대상이 아니라 회피해야 할 움직이는 장애물 시뮬레이션이다.
+여러 로봇의 조율(MAPF: Prioritized A*, Joint-space A*, CBS)은 자매 저장소 [MRMP](https://github.com/robotics-study/mrmp_introduction)에서 다룬다. velocity-obstacle 계열(VO/RVO/ORCA)은 local_planning에 둔다. 시나리오에 나오는 여러 로봇은 회피해야 할 움직이는 장애물로 취급한다.
 
 모든 알고리즘은 추상 클래스 기반으로 다음 세 가지가 자동으로 성립해야 한다:
 1. **Performance estimate** — 공통 metric(runtime, path length/cost, expanded nodes, success rate)을 benchmark runner가 수집.

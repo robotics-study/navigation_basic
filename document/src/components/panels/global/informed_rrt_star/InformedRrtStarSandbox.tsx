@@ -88,7 +88,7 @@ const InformedRrtStarScene = ({panel = 340}: {panel?: number}) => {
                         </button>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("regrow", "다시 성장")}
+                            {t("regrow", "다시 키우기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -120,8 +120,8 @@ const InformedRrtStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Informed RRT*: once the first solution appears the samples collapse into the start–goal ellipse, so the red path converges below the dashed RRT* answer at the same seed and budget",
-            "라이브 Informed RRT*. 첫 해가 나오면 표본이 start–goal 타원 안으로 접히고, 같은 seed·예산의 점선 RRT* 답보다 빨간 경로가 더 낮게 수렴한다",
+            "Informed RRT*. After the first solution, samples come only from the start–goal ellipse, so the red path ends at a lower cost than the dashed RRT* path at the same seed and budget",
+            "Informed RRT*. 첫 해가 나온 뒤에는 start–goal 타원 안에서만 표본을 뽑는다. 그래서 같은 seed·예산의 점선 RRT* 경로보다 빨간 경로의 비용이 낮다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<InformedRrtStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

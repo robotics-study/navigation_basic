@@ -66,7 +66,7 @@ const LqrScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label="r" value={rCtrl} min={0.2} max={5} step={0.1} onCommit={setRCtrl}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("regrow", "다시 성장")}
+                            {t("regrow", "다시 키우기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -96,8 +96,8 @@ const LqrRrtStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live LQR-RRT* weaving a chevron gauntlet: every edge is an LQR feedback trajectory that regulates to a rest waypoint, and raising the control cost r makes the same tree pay a higher LQR cost — cheap control steers aggressively, expensive control steers gently",
-            "chevron 관문을 지그재그로 감는 라이브 LQR-RRT*. 모든 간선은 rest waypoint로 조절되는 LQR 피드백 궤적이고, 제어 비용 r을 키우면 같은 트리가 더 높은 LQR 비용을 치른다. 제어가 싸면 공격적으로, 비싸면 부드럽게 steer 한다",
+            "LQR-RRT* through three offset blocks. Every edge is an LQR feedback trajectory to a waypoint at rest. A small control cost r lets the car accelerate hard, and a large r makes it move slowly and raises the LQR cost",
+            "엇갈린 블록 세 개 사이를 지나는 LQR-RRT*. 모든 간선은 정지한 waypoint로 가는 LQR 피드백 궤적이다. 제어 비용 r이 작으면 크게 가속하고, r이 크면 천천히 움직이며 LQR 비용이 커진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<LqrScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

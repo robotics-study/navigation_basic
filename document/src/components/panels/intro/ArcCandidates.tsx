@@ -104,8 +104,8 @@ const ArcCandidates = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The local planner's move: forward-simulate a fan of (v, ω) candidates, discard colliding ones, pick the best-scoring arc",
-            "local planner의 기본 동작. (v, ω) 후보 arc들을 전방 시뮬레이션하고, 충돌하는 arc를 버리고, 점수가 가장 높은 arc를 고른다",
+            "How a sampling-based local planner chooses a motion: simulate (v, ω) candidates forward, discard the arcs that collide, and pick the one with the best score",
+            "후보를 뽑아 고르는 local planner의 동작. (v, ω) 후보 arc들을 전방 시뮬레이션하고, 충돌하는 arc를 버리고, 점수가 가장 높은 arc를 고른다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

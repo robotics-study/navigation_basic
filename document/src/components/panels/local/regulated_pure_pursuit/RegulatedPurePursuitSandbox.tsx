@@ -130,8 +130,8 @@ const RegulatedPurePursuitScene = ({panel = 340}: {panel?: number}) => {
     }
 
     const presetLabel = (id: PresetId): string => ({
-        hairpin: t("hairpin", "hairpin"),
-        narrow_gap: t("narrow gap", "narrow gap"),
+        hairpin: t("sharp corners", "급코너"),
+        narrow_gap: t("narrow gap", "좁은 통로"),
         plain_pursuit: t("plain pursuit", "plain pursuit"),
     })[id]
 
@@ -154,12 +154,12 @@ const RegulatedPurePursuitScene = ({panel = 340}: {panel?: number}) => {
                                      onCommit={setProximityDistance}/>
                     </div>
                     <ul className="text-xs text-muted text-left max-w-[28rem] list-none space-y-0.5">
-                        <li>{t("t_l — lookahead time: the aim point sits t_l seconds of travel ahead, so higher t_l looks farther when moving fast.",
-                            "t_l은 lookahead 시간이다. 겨냥점을 t_l초 앞에 두어, t_l이 클수록 빠를 때 더 멀리 본다.")}</li>
-                        <li>{t("r_min — the turn radius below which the robot brakes for curvature: raise it to slow into gentler corners too (the dashed lookahead circle marks the aim point).",
-                            "r_min은 이 회전 반경보다 급하면 곡률 때문에 감속하는 문턱이다. 올리면 더 완만한 코너에서도 감속한다(파선 lookahead 원이 겨냥점을 표시한다).")}</li>
-                        <li>{t("d_prox — obstacle clearance below which the robot brakes for proximity: raise it to start braking farther from walls (the dotted circle around the robot marks this radius).",
-                            "d_prox는 이 장애물 clearance보다 가까우면 근접 감속하는 문턱이다. 올리면 벽에서 더 멀리서부터 감속한다(로봇 둘레의 점선 원이 이 반경이다).")}</li>
+                        <li>{t("t_l — lookahead time. The aim point lies t_l seconds of travel ahead, so a larger t_l looks farther at high speed.",
+                            "t_l: lookahead 시간. t_l초 동안 갈 거리만큼 앞을 겨냥하므로, 값이 클수록 빠르게 달릴 때 더 멀리 본다.")}</li>
+                        <li>{t("r_min — turn radius below which the robot slows for curvature. Raise it and the robot slows in gentler corners too.",
+                            "r_min: 회전 반경이 이보다 작으면 감속한다. 올리면 더 완만한 코너에서도 감속한다.")}</li>
+                        <li>{t("d_prox — obstacle clearance below which the robot slows. Raise it and the robot starts slowing farther from walls (the dotted circle around the robot has this radius).",
+                            "d_prox: 장애물까지 여유가 이보다 작으면 감속한다. 올리면 벽에서 더 멀리서부터 감속한다(로봇 둘레의 점선 원이 이 반경이다).")}</li>
                     </ul>
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
                         {(["hairpin", "narrow_gap", "plain_pursuit"] as const).map((id) => (
@@ -175,8 +175,8 @@ const RegulatedPurePursuitScene = ({panel = 340}: {panel?: number}) => {
                         ))}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
-                        {t("the trail fades where the robot slows: hairpin brakes into corners, narrow gap brakes at the gap, plain pursuit turns both off for comparison",
-                            "속도가 줄면 궤적 색이 옅어진다. hairpin은 코너에서, narrow gap은 통로에서 감속하고, plain pursuit는 비교를 위해 두 규제를 껐다")}
+                        {t("the trail fades where the robot slows: at the corners in \"sharp corners\", at the gap in \"narrow gap\". \"plain pursuit\" turns both speed regulations off for comparison",
+                            "감속하는 구간은 궤적 색이 옅다. 급코너 프리셋은 코너에서, 좁은 통로 프리셋은 통로에서 감속한다. plain pursuit은 비교를 위해 두 속도 규제를 껐다")}
                     </div>
                 </div>
             }
@@ -188,8 +188,8 @@ const RegulatedPurePursuitSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Regulated Pure Pursuit: raise r_min or d_prox to see the robot brake earlier into corners and near obstacles — the trail fades where it slows, and the plain pursuit preset turns both regulations off for comparison",
-            "라이브 Regulated Pure Pursuit. r_min이나 d_prox를 올리면 코너와 장애물 근처에서 더 일찍 감속하는 것을 볼 수 있다. 궤적은 감속 구간에서 색이 옅어지고, plain pursuit 프리셋은 비교를 위해 두 규제를 모두 껐다",
+            "Live Regulated Pure Pursuit. Raise r_min or d_prox and the robot slows more in corners and near obstacles. The trail fades where it slows, and the plain pursuit preset turns both speed regulations off for comparison",
+            "라이브 Regulated Pure Pursuit. r_min이나 d_prox를 올리면 코너와 장애물 근처에서 더 크게 감속한다. 감속하는 구간은 궤적 색이 옅고, plain pursuit 프리셋은 비교를 위해 두 속도 규제를 껐다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<RegulatedPurePursuitScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

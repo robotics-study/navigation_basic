@@ -74,7 +74,7 @@ const TwinDemo = ({panel = 280}: {panel?: number}) => {
         <div className="flex flex-col items-center gap-4">
             <div className="flex flex-wrap justify-center gap-x-10 gap-y-6">
                 <Panel name="A*" tag={t("discrete search", "이산 탐색")}
-                       note={t("exact shortest path on the grid", "격자 위 정확한 최단 경로")}>
+                       note={t("shortest path on the grid", "격자 위 최단 경로")}>
                     <TracePlayer
                         map={map} timeline={astar} start={startCell} goal={goalCell} panel={panel}
                         onPaintCell={paintCell}
@@ -88,7 +88,7 @@ const TwinDemo = ({panel = 280}: {panel?: number}) => {
                     />
                 </Panel>
                 <Panel name="RRT*" tag={t("sampling", "sampling")}
-                       note={t("same map, grown from random samples", "같은 맵을 무작위 표본으로 키운다")}>
+                       note={t("same map, grown from random samples", "같은 맵에서 무작위 표본으로 트리를 확장")}>
                     <TracePlayer
                         map={map} timeline={rrt} panel={panel} showTree
                         start={[rrtStart[0], rrtStart[1]]} goal={[rrtGoal[0], rrtGoal[1]]}
@@ -97,7 +97,7 @@ const TwinDemo = ({panel = 280}: {panel?: number}) => {
             </div>
             <div className="text-xs text-muted text-center max-w-md">
                 {t(
-                    "Draw walls on the left grid or drag the endpoints — both planners re-solve the same problem.",
+                    "Draw walls on the left grid or drag the endpoints. Both planners solve the same problem again.",
                     "왼쪽 격자에 벽을 그리거나 원을 끌면 두 planner가 같은 문제를 다시 푼다.",
                 )}
                 <span className="ml-1" style={{color: PATH_COLOR}}>●</span>

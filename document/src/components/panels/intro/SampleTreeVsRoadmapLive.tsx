@@ -53,8 +53,8 @@ const Scene = ({panel = 236}: {panel?: number}) => {
             right={{label: "PRM  ·  roadmap", map, timeline: prm,
                     start: [START[0], START[1]], goal: [GOAL[0], GOAL[1]], showTree: true}}
             caption={t(
-                "The tree reaches the goal with one jagged branch (cost 37.41) and stops; the roadmap wires 180 samples into a mesh and returns a much straighter path (28.78). Single query versus many.",
-                "트리는 삐죽한 가지 하나로 목표에 닿아(비용 37.41) 멈추고, roadmap은 표본 180개를 그물로 엮어 훨씬 곧은 경로(28.78)를 돌려준다. 단일 질의 대 다중 질의.",
+                "RRT stops as soon as one branch reaches the goal, and its path is jagged (cost 37.41). PRM first connects 180 samples into a roadmap and finds a straighter path on it (28.78). RRT answers one query, while a roadmap can be reused for many.",
+                "RRT는 가지 하나가 목표에 닿으면 멈추고, 경로는 들쭉날쭉하다(비용 37.41). PRM은 표본 180개를 먼저 roadmap으로 잇고 그 위에서 더 곧은 경로(28.78)를 찾는다. RRT는 질의 하나에 답하고, roadmap은 여러 질의에 다시 쓸 수 있다.",
             )}
         />
     )
@@ -64,8 +64,8 @@ const SampleTreeVsRoadmapLive = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Two ways to wire random samples, live on the same map: a tree grows outward from the start until it touches the goal, a roadmap connects every sample to its neighbors first",
-            "무작위 표본을 잇는 두 방식을 같은 맵에서 라이브로. 트리는 시작점에서 자라 목표에 닿을 때까지 뻗고, roadmap은 모든 표본을 먼저 이웃과 잇는다",
+            "Two ways to connect random samples on the same map. A tree grows from the start until it reaches the goal, and a roadmap first connects every sample to its neighbors",
+            "같은 맵에서 무작위 표본을 잇는 두 방식. 트리는 시작점에서 목표에 닿을 때까지 자라고, roadmap은 모든 표본을 먼저 이웃과 잇는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene panel={Math.min(modalCanvasSize(2).width / 2 - 12, 420)}/>}

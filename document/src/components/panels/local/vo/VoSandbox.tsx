@@ -78,14 +78,14 @@ const VoScene = ({panel = 340}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "τ — how many seconds ahead the cone is truncated; larger reacts earlier but shrinks the reachable set more",
-                            "τ: 원뿔을 잘라내는 시간 지평. 크면 더 일찍 반응하지만 그만큼 도달 가능 집합을 더 좁힌다",
+                            "τ: the time horizon at which the cone is truncated. A larger value reacts earlier but forbids more velocities",
+                            "τ: 원뿔을 자르는 시간 지평. 크면 더 일찍 반응하지만 금지되는 속도가 늘어난다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
-                            "crossing shows the honest single-robot case; head-on shows both agents mirroring each other's evasive swerve every tick",
-                            "crossing은 정직한 단일 로봇 케이스를 보여주고, head-on은 두 agent가 매 tick 서로의 회피 동작을 거울처럼 따라 하는 모습을 보여준다",
+                            "crossing: one robot and a mover that never yields. head-on: both agents repeatedly swerve to the same relative side and return",
+                            "교차: 로봇 하나와 양보하지 않는 mover 하나. 정면 마주침: 두 agent가 자기 기준으로 같은 쪽으로 피했다가 돌아오기를 반복한다",
                         )}
                     </div>
                 </div>
@@ -98,8 +98,8 @@ const VoSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live VO: the crossing preset shows the honest single-robot-vs-mover case, and head-on shows two agents facing off nearly symmetrically — watch the ego inset's chosen velocity (solid) swerve away from the preferred one (dashed) as the cone reappears tick after tick",
-            "라이브 VO. crossing 프리셋은 정직한 단일 로봇 대 이동장애물 케이스를, head-on은 거의 대칭으로 마주 보는 두 agent를 보여준다. 매 tick 원뿔이 다시 나타날 때마다 ego inset의 선택 속도(실선)가 선호 속도(파선)에서 벗어나는 모습을 보라",
+            "VO running live. The crossing preset has one robot and one moving obstacle, and head-on has two agents facing each other almost symmetrically. In head-on, the chosen velocity (solid) in the ego inset leaves the preferred one (dashed) whenever the cone blocks it",
+            "VO 실시간 실행. crossing 프리셋에는 로봇 하나와 움직이는 장애물 하나가, head-on 프리셋에는 거의 대칭으로 마주 보는 두 agent가 있다. head-on에서 원뿔이 선호 속도(파선)를 막을 때마다 ego inset의 선택 속도(실선)가 그 속도에서 벗어난다",
         )}
         tight bodyClassName="w-fit max-w-full" className="w-full"
         modal={<VoScene panel={Math.min(modalCanvasSize(1).width, 520)}/>}

@@ -77,7 +77,7 @@ const SstScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label="δs" value={deltaS} min={0.3} max={0.5} step={0.05} onCommit={setDeltaS}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("regrow", "다시 성장")}
+                            {t("regrow", "다시 키우기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -111,8 +111,8 @@ const SstSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live SST looping an island: the car drives the long way around while the witness radius δ_s thins the active tree (fewer kept nodes) — the same-budget RRT* keeps every sampled node; sparsity is the whole point",
-            "섬을 반 바퀴 도는 라이브 SST. witness 반경 δ_s를 키우면 active 트리가 얇아지는데(남는 노드가 줄어든다), 같은 예산의 RRT*는 표본 노드를 전부 들고 있다. 희소함이 핵심이다",
+            "SST around an island. A larger witness radius δ_s keeps fewer nodes in the active tree. An RRT* with the same iteration budget keeps every node it adds",
+            "섬을 돌아가는 SST. witness 반경 δ_s를 키우면 active 트리에 남는 노드가 줄어든다. 반복 횟수가 같은 RRT*는 추가한 노드를 모두 유지한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<SstScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

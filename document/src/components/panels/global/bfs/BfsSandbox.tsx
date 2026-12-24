@@ -77,8 +77,8 @@ const BfsSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live BFS: the frontier expands as concentric hop-rings, blind to direction — the path it returns has the fewest edges, not the lowest cost",
-            "라이브 BFS. frontier가 방향을 모른 채 hop 동심원으로 번지고, 반환 경로는 비용이 아니라 edge 수가 최소다",
+            "Live BFS. The frontier expands in concentric hop rings, with no preferred direction. The returned path has the fewest edges, which is not always the lowest cost",
+            "라이브 BFS. frontier가 방향 구분 없이 hop 동심원으로 퍼진다. 반환한 경로는 edge 수가 최소지만 비용까지 최소라는 보장은 없다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<BfsScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

@@ -82,7 +82,7 @@ const PrmStarScene = ({panel = 340}: {panel?: number}) => {
                         </button>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("resample", "다시 추첨")}
+                            {t("resample", "다시 뽑기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -123,8 +123,8 @@ const PrmStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live PRM* vs fixed-radius PRM on the same samples: at 100 samples the wide early radius keeps PRM* connected while PRM breaks, and as n grows the shrinking radius still drives the cost toward the straight-line bound",
-            "같은 표본 위의 라이브 PRM* vs 고정 반경 PRM. 표본 100개에서는 넉넉한 초기 반경 덕에 PRM*만 이어지고 PRM은 끊긴다. n이 커지면 반경이 줄면서도 비용은 직선 하한으로 수렴한다",
+            "PRM* vs fixed-radius PRM on the same samples. At 100 samples PRM* stays connected thanks to its larger radius, while PRM breaks apart. As n grows the PRM* radius shrinks and its cost still moves toward the straight-line bound",
+            "같은 표본 위의 PRM* vs 고정 반경 PRM. 표본 100개에서는 반경이 더 큰 PRM*만 이어지고 PRM은 끊긴다. n이 커지면 PRM*의 반경은 줄지만 비용은 직선 하한에 가까워진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<PrmStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

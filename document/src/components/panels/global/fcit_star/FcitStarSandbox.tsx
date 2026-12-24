@@ -77,7 +77,7 @@ const FcitStarScene = ({panel = 340}: {panel?: number}) => {
                         <ParamSlider label={t("batches", "배치")} value={numBatches} min={1} max={6} step={1} onCommit={setNumBatches}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
-                            {t("resample", "다시 추첨")}
+                            {t("resample", "다시 뽑기")}
                         </button>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
@@ -116,8 +116,8 @@ const FcitStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live FCIT* between staggered blocks: the fully connected graph threads the long free stretches with single direct edges and lands near the optimum on the first batch, while AIT* on the same sample budget must chain radius-bounded edges and only catches up as batches accumulate",
-            "엇갈린 블록 사이의 라이브 FCIT*. 완전 연결 그래프가 긴 자유 구간을 직행 간선 하나로 꿰어 첫 배치부터 최적 근처에 닿는데, 같은 표본 예산의 AIT*는 반경에 묶인 간선을 사슬로 이어야 해 배치가 쌓여야 따라온다",
+            "FCIT* between staggered blocks. The fully connected graph covers the long free stretches with single edges and is close to the optimum in the first batch. AIT* with the same number of samples has to chain radius-limited edges and catches up as batches accumulate",
+            "엇갈린 블록 사이를 지나는 FCIT*. 완전 연결 그래프는 긴 빈 구간을 간선 하나로 지나가 첫 배치부터 최적에 가깝다. 표본 수가 같은 AIT*는 간선 길이가 반경으로 제한되어 중간 표본을 거치고, 배치가 쌓이면서 비용이 비슷해진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<FcitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}

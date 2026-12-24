@@ -59,7 +59,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                           fontSize={12} fill={colors.text}/>
                     <Text x={CHAIN_T[1][0] - 30} y={CHAIN_T[1][1] - 22} text={t("execute u₀", "u₀ 실행")}
                           fontSize={11} fill={colors.accent2}/>
-                    <Text x={150} y={70} text={t("predicted, then discarded", "예측 후 폐기")}
+                    <Text x={150} y={70} text={t("predicted, not executed", "예측만 하는 구간")}
                           fontSize={11} fill={colors.accent}/>
                     <Text x={GOAL_PT[0] - 26} y={GOAL_PT[1] - 18} text={t("goal", "goal")}
                           fontSize={11} fill="#dc2626"/>
@@ -67,8 +67,8 @@ const Scene = ({scale = 1}: {scale?: number}) => {
             </Stage>
             <div className="text-xs text-muted text-center max-w-[22rem]">
                 {t(
-                    "each tick optimizes the whole H-step control sequence (the chain), executes only its first control u₀, then slides the horizon one step forward and re-optimizes — the receding horizon",
-                    "매 tick H-스텝 제어열 전체(사슬)를 최적화하지만 첫 제어 u₀만 실행하고, horizon을 한 칸 앞으로 밀어 다시 최적화한다. 이것이 receding horizon이다",
+                    "Each tick optimizes the whole H-step control sequence (the chain) but executes only its first control u₀. The horizon then moves one step forward and is optimized again",
+                    "매 tick H-스텝 제어열 전체(사슬)를 최적화하지만 첫 제어 u₀만 실행한다. 그다음 horizon을 한 칸 앞으로 밀어 다시 최적화한다",
                 )}
             </div>
         </div>
@@ -79,8 +79,8 @@ const MpcHorizonFigure = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Receding horizon: the controller plans an H-step chain every tick but commits only the first control, then re-plans a chain shifted one step forward",
-            "Receding horizon. 컨트롤러는 매 tick H-스텝 사슬을 계획하지만 첫 제어만 실행하고, 한 칸 앞으로 밀린 사슬을 다시 계획한다",
+            "Receding horizon: the controller plans an H-step chain every tick, executes only the first control, then plans again with the chain shifted one step forward",
+            "Receding horizon. 컨트롤러는 매 tick H-스텝 사슬을 계획해 첫 제어만 실행하고, 사슬을 한 칸 앞으로 밀어 다시 계획한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(W, H)}/>}

@@ -4,22 +4,21 @@
 
 ### 🌐 [robotics-study.github.io/navigation_basic](https://robotics-study.github.io/navigation_basic/)
 
-문서 사이트가 라이브입니다 — 아래 알고리즘 링크는 모두 호스팅된 페이지로 연결됩니다. (한국어/English 토글 내장)
+문서 사이트에서 알고리즘별 유도와 증명, 라이브 데모를 볼 수 있다. (한국어/English)
 
-**단일 로봇 navigation planning 알고리즘 — C++ / Python 독립 이중 구현 스터디**
+**단일 로봇 navigation planning 알고리즘을 C++과 Python으로 각각 구현한 스터디**
 
-같은 추상화 설계를 두 언어로 미러링하고, 언어 공용 trace 포맷으로 탐색 과정을 재생하며,<br>
-(map × algorithm × language) 매트릭스로 벤치마크한다. 여러 로봇의 조율(MAPF)은 이 저장소가 아니라<br>
-자매 저장소 [MRMP](https://github.com/robotics-study/mrmp_introduction) 에서 다룬다.
+두 언어가 같은 설계를 따르고 같은 trace 포맷으로 탐색 과정을 기록한다.<br>
+(map × algorithm × language) 매트릭스로 벤치마크한다. 여러 로봇의 조율(MAPF)은<br>
+자매 저장소 [MRMP](https://github.com/robotics-study/mrmp_introduction)에서 다룬다.
 
-*Single-robot navigation planning algorithms, mirrored in C++20 and Python — with step-by-step
-visualization, interactive in-browser demos, and a benchmark matrix. Multi-agent (MAPF) lives in
-the sibling MRMP repo.*
+*Single-robot navigation planning algorithms in C++20 and Python, with step-by-step visualization,
+in-browser demos, and a benchmark matrix. Multi-agent planning (MAPF) lives in the sibling MRMP repo.*
 
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)
 ![CMake](https://img.shields.io/badge/CMake-%E2%89%A53.20-064F8C.svg)
-![Tests](https://img.shields.io/badge/tests-783%20py%20%2B%20209%20cpp-brightgreen.svg)
+![Tests](https://img.shields.io/badge/tests-784%20py%20%2B%20210%20cpp-brightgreen.svg)
 
 | A* (1968) | RRT* (2011) | Fast-RRT (2021) |
 |:---:|:---:|:---:|
@@ -29,7 +28,7 @@ the sibling MRMP repo.*
 |:---:|:---:|:---:|:---:|
 | ![PRM](.github/assets/prm-maze01.gif) | ![PRM*](.github/assets/prm_star-maze01.gif) | ![FMT*](.github/assets/fmt_star-maze01.gif) | ![BIT*](.github/assets/bit_star-maze01.gif) |
 
-*같은 미로, 여러 탐색. 색 = 시간 순서 (expanded: 노랑→갈색 · tree: 하늘색 · path: 보라→빨강).*
+*같은 미로에서 비교한 탐색 과정. 색은 시간 순서를 나타낸다 (expanded: 노랑→갈색 · tree: 하늘색 · path: 보라→빨강).*
 
 </div>
 
@@ -37,18 +36,18 @@ the sibling MRMP repo.*
 
 ## ✨ 특징
 
-- **📐 공통 추상화** — 모든 planner 는 `GlobalPlanner`/`LocalPlanner` 를 상속하고, 구체 맵이 아닌 **capability 인터페이스**(`DiscreteSpace` · `SamplingSpace` · `ObstacleQuery`)만 요구한다. 새 맵 타입을 추가해도 알고리즘 코드는 바뀌지 않는다.
-- **🪞 언어 미러링** — C++ 과 Python 이 같은 설계·같은 파라미터·같은 trace 이벤트를 각자 idiomatic 하게 구현한다. 공유 계약(`spec/`)·파라미터(`configs/`)·맵(`maps/`)은 언어 밖에 두고 양쪽에서 로드한다.
-- **🎬 Trace 기반 시각화** — 알고리즘은 탐색 진행을 JSON Lines 이벤트로 방출하고, 재생기는 언어당 하나가 아니라 **하나**(`tools/viz/replay.py`)다. GIF 애니메이션 + 중간 과정 PNG 스냅샷을 만든다.
-- **📊 벤치마크 매트릭스** — `tools/bench/run_matrix.py` 가 (scenario × algorithm) 전 조합을 실행해 성공 여부·runtime·path cost·expanded/samples 를 수집하고 리포트를 쓴다. C++ vs Python 비교 포함.
-- **🌐 인터랙티브 문서 사이트** — 알고리즘마다 유도·성질·증명·라이브 데모(벽 그리기, start/goal 드래그, 파라미터 슬라이더)·실제 구현 소스를 한 페이지에 담는다. 브라우저 데모 엔진은 저장소 구현과 같은 trace 이벤트를 방출하고, 같은 seed 에서 표본·트리까지 일치함을 parity 스크립트로 검증한다.
+- **📐 공통 추상화**: 모든 planner는 `GlobalPlanner`나 `LocalPlanner`를 상속하고, 구체적인 맵 대신 capability 인터페이스(`DiscreteSpace`, `SamplingSpace`, `ObstacleQuery`)에 의존한다. 새 맵 타입을 추가해도 알고리즘 코드는 바뀌지 않는다.
+- **🪞 언어 미러링**: C++과 Python이 설계, 파라미터, trace 이벤트를 공유하고 코드는 각 언어의 관용을 따른다. 스키마(`spec/`), 파라미터(`configs/`), 맵(`maps/`)은 양쪽이 같은 파일을 읽는다.
+- **🎬 Trace 기반 시각화**: 알고리즘은 탐색 과정을 JSON Lines 이벤트로 남기고, `tools/viz/replay.py`가 두 언어의 trace를 모두 재생한다. GIF와 PNG 스냅샷으로 저장할 수 있다.
+- **📊 벤치마크 매트릭스**: `tools/bench/run_matrix.py`가 (scenario × algorithm) 전 조합을 실행해 성공 여부, runtime, path cost, expanded/samples를 리포트로 정리한다. C++과 Python의 비교도 포함한다.
+- **🌐 브라우저 데모**: 벽을 그리고, start/goal을 옮기고, 파라미터를 조절하면 TypeScript로 옮긴 엔진이 바로 다시 계획한다. 같은 seed에서 Python과 표본·트리가 일치하는지 parity 스크립트로 검증한다.
 
 ## 📚 문서 사이트
 
-**[📖 robotics-study.github.io/navigation_basic](https://robotics-study.github.io/navigation_basic/)** — 우상단 토글로 한국어/English 전환.
+**[📖 robotics-study.github.io/navigation_basic](https://robotics-study.github.io/navigation_basic/)** (우상단 토글로 한국어/English 전환)
 
-알고리즘별 페이지: 개념 유도 + 성질(완전성·최적성·복잡도) 증명 + pseudocode 해설 +
-인터랙티브 데모 + 실제 C++/Python 소스 + **원 논문 레퍼런스(DOI)**.
+페이지마다 개념 유도, 성질(완전성·최적성·복잡도) 증명, pseudocode 해설, 데모,
+C++/Python 소스, 원 논문 링크가 있다. 아래는 global planning 페이지다.
 
 | | | |
 |---|---|---|
@@ -119,22 +118,22 @@ the sibling MRMP repo.*
 | local_planning | MPC | ✅ | ✅ | Klančar & Škrjanc (2007) |
 | local_planning | MPPI | ✅ | ✅ | Williams et al. (2016/2018) |
 
-✅ done — 논문 전체 서지는 각 알고리즘 페이지의 References 절 참고. multi-agent(MAPF) 는 자매 저장소 MRMP 의 범위.
+전체 서지는 각 알고리즘 페이지의 References 절에 있다.
 
 ## 🚀 빠른 시작
 
 ```bash
-# Python (>= 3.10) — navigation 패키지 + viz/dev extras
+# Python (>= 3.10): navigation 패키지 + viz/dev extras
 cd python && pip install -e ".[dev,viz]" && cd ..
-pytest python/tests            # 783 passed, 110 skipped
+pytest python/tests            # 784 passed, 110 skipped
 
 # C++ (C++20, CMake >= 3.20, GoogleTest 는 FetchContent 자동)
 cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release
 cmake --build cpp/build -j
-ctest --test-dir cpp/build     # 209 tests
+ctest --test-dir cpp/build     # 210 tests
 ```
 
-### 데모 실행 — 두 언어가 동일한 CLI 인자
+### 데모 실행 (두 언어의 CLI 인자가 같다)
 
 ```bash
 # Python
@@ -151,7 +150,7 @@ python python/demos/demo_astar.py \
 stdout 에 한 줄 JSON metric, `--trace` 경로에 step-by-step JSONL trace 가 남는다.
 옵션: `[--seed N] [--connectivity 4|8]`
 
-### 시각화 — C++/Python trace 를 같은 도구로 재생
+### 시각화 (C++/Python trace 공용)
 
 ```bash
 python tools/viz/replay.py out/astar.jsonl                    # interactive 재생
