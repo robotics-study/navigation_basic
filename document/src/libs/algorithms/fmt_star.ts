@@ -2,6 +2,7 @@ import {GridMap} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Point, SamplingGrid} from "./sampling_space";
 import {rggRadius} from "./prm";
+import {LexHeap} from "./lex_heap";
 
 // 브라우저 라이브 데모용 FMT* — Fast Marching Tree (Janson, Schmerling, Clark &
 // Pavone 2015). 저장소 python 구현을 연산 순서까지 그대로 미러한다: 한 배치의
@@ -16,60 +17,6 @@ export interface FMTStarOptions {
     numSamples: number;
     gamma: number;
     seed: number;
-}
-
-// (cost, idx) 사전순 최소를 뽑는 이진 힙. idx가 유일하므로 python heapq의 pop
-// 순서(같은 cost는 idx 오름차순)와 정확히 일치한다.
-class MinHeap {
-    private readonly cost: number[] = []
-    private readonly idx: number[] = []
-
-    get size(): number {
-        return this.idx.length
-    }
-
-    private less(a: number, b: number): boolean {
-        return this.cost[a] < this.cost[b]
-            || (this.cost[a] === this.cost[b] && this.idx[a] < this.idx[b])
-    }
-
-    private swap(a: number, b: number): void {
-        [this.cost[a], this.cost[b]] = [this.cost[b], this.cost[a]];
-        [this.idx[a], this.idx[b]] = [this.idx[b], this.idx[a]]
-    }
-
-    push(cost: number, idx: number): void {
-        this.cost.push(cost)
-        this.idx.push(idx)
-        let c = this.size - 1
-        while (c > 0) {
-            const p = (c - 1) >> 1
-            if (!this.less(c, p)) break
-            this.swap(c, p)
-            c = p
-        }
-    }
-
-    pop(): number {
-        const top = this.idx[0]
-        const last = this.size - 1
-        this.swap(0, last)
-        this.cost.pop()
-        this.idx.pop()
-        let p = 0
-        const n = this.size
-        for (;;) {
-            const l = 2 * p + 1
-            const r = l + 1
-            let m = p
-            if (l < n && this.less(l, m)) m = l
-            if (r < n && this.less(r, m)) m = r
-            if (m === p) break
-            this.swap(p, m)
-            p = m
-        }
-        return top
-    }
 }
 
 export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
@@ -116,7 +63,7 @@ export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
     // visited[i]는 python의 unvisited set 미러 — start만 방문 처리, goal 포함 나머지는
     // unvisited로 남아 행진 중 연결 대상이 된다.
     visited[0] = true
-    const heap = new MinHeap()
+    const heap = new LexHeap<[number, number]>()
     let z = 0
     const goalIdx = 1
     let expanded = 0
@@ -143,7 +90,7 @@ export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
                 cost[x] = bestC
                 inOpen[x] = true
                 visited[x] = true
-                heap.push(bestC, x)
+                heap.push([bestC, x])
                 emit({event: "edge_added", state: [points[x][0], points[x][1]],
                       parent: [points[bestY][0], points[bestY][1]],
                       cost: space.distance(points[bestY], points[x])})
@@ -152,7 +99,7 @@ export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
         inOpen[z] = false
         z = -1
         while (heap.size > 0) {
-            const i = heap.pop()
+            const [, i] = heap.pop()
             if (inOpen[i]) {
                 z = i
                 break

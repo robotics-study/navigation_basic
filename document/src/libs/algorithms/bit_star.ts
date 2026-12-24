@@ -5,6 +5,7 @@ import {Point, SamplingGrid} from "./sampling_space";
 import {informedSample} from "./informed_rrt_star";
 import {pathLength} from "./rrt";
 import {rggRadius} from "./prm";
+import {LexHeap} from "./lex_heap";
 
 // 브라우저 라이브 데모용 BIT* — Batch Informed Trees (Gammell, Srinivasa &
 // Barfoot 2015). 저장소 python 구현을 연산 순서·힙 tie-break·RNG draw 순서·이벤트
@@ -23,75 +24,6 @@ export interface BITStarOptions {
     maxBatches: number;
     gamma: number;
     seed: number;
-}
-
-// (key, a, b) 사전순 최소 힙 — python heapq의 튜플 pop 순서를 그대로 낸다. q_v 는
-// (g+h, v) 2튜플이라 b=0 으로 밀어 넣어 (key, v) 비교로 환원되고, q_e는 (key, v, x)
-// 3튜플이라 같은 key 일 때 v→x로 tie-break 한다. 항목이 유일하므로 (동일 v, 동일
-// 간선 (v,x) 중복은 값이 같아 구별 불가) pop 하는 값의 순서가 결정적이다.
-class Heap {
-    private readonly key: number[] = []
-    private readonly a: number[] = []
-    private readonly b: number[] = []
-
-    get size(): number {
-        return this.key.length
-    }
-
-    peekKey(): number {
-        return this.key[0]
-    }
-
-    peekA(): number {
-        return this.a[0]
-    }
-
-    private less(i: number, j: number): boolean {
-        if (this.key[i] !== this.key[j]) return this.key[i] < this.key[j]
-        if (this.a[i] !== this.a[j]) return this.a[i] < this.a[j]
-        return this.b[i] < this.b[j]
-    }
-
-    private swap(i: number, j: number): void {
-        [this.key[i], this.key[j]] = [this.key[j], this.key[i]];
-        [this.a[i], this.a[j]] = [this.a[j], this.a[i]];
-        [this.b[i], this.b[j]] = [this.b[j], this.b[i]]
-    }
-
-    push(key: number, a: number, b: number): void {
-        this.key.push(key)
-        this.a.push(a)
-        this.b.push(b)
-        let c = this.size - 1
-        while (c > 0) {
-            const p = (c - 1) >> 1
-            if (!this.less(c, p)) break
-            this.swap(c, p)
-            c = p
-        }
-    }
-
-    pop(): [number, number, number] {
-        const top: [number, number, number] = [this.key[0], this.a[0], this.b[0]]
-        const last = this.size - 1
-        this.swap(0, last)
-        this.key.pop()
-        this.a.pop()
-        this.b.pop()
-        let p = 0
-        const n = this.size
-        for (;;) {
-            const l = 2 * p + 1
-            const r = l + 1
-            let m = p
-            if (l < n && this.less(l, m)) m = l
-            if (r < n && this.less(r, m)) m = r
-            if (m === p) break
-            this.swap(p, m)
-            p = m
-        }
-        return top
-    }
 }
 
 const INF = Infinity
@@ -183,10 +115,11 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
         }
 
         // --- 큐: 확장할 정점 + 후보 간선 --------------------------------------
-        const qv = new Heap()
-        const qe = new Heap()
+        // q_v는 (key, v), q_e는 (key, v, x). key가 같으면 index 순으로 꺼낸다.
+        const qv = new LexHeap<[number, number]>()
+        const qe = new LexHeap<[number, number, number]>()
         for (let v = 0; v < n; v++) {
-            if (inTree[v]) qv.push(gt[v] + hHat(v), v, 0)
+            if (inTree[v]) qv.push([gt[v] + hHat(v), v])
         }
         const expandedV = new Set<number>()
 
@@ -196,13 +129,13 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
                     // 아직 연결되지 않은 표본으로의 후보 간선.
                     if (gHat(v) + space.distance(points[v], points[x]) + hHat(x) < cBest) {
                         const key = gt[v] + space.distance(points[v], points[x]) + hHat(x)
-                        qe.push(key, v, x)
+                        qe.push([key, v, x])
                     }
                 } else if (inTree[x] && x !== parent[v]) {
                     // v를 거치는 기존 정점의 후보 rewiring.
                     const cvw = space.distance(points[v], points[x])
                     if (gHat(v) + cvw + hHat(x) < cBest && gt[v] + cvw < gt[x]) {
-                        qe.push(gt[v] + cvw + hHat(x), v, x)
+                        qe.push([gt[v] + cvw + hHat(x), v, x])
                     }
                 }
             }
@@ -212,8 +145,8 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
         // 꺼내 버린다 (lazy deletion). 비면 inf.
         const bestV = (): number => {
             while (qv.size > 0) {
-                const key = qv.peekKey()
-                const v = qv.peekA()
+                const key = qv.peek()[0]
+                const v = qv.peek()[1]
                 if (expandedV.has(v) || key > gt[v] + hHat(v) + 1e-9) {
                     qv.pop()
                     continue
@@ -222,7 +155,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
             }
             return INF
         }
-        const bestE = (): number => (qe.size > 0 ? qe.peekKey() : INF)
+        const bestE = (): number => (qe.size > 0 ? qe.peek()[0] : INF)
 
         for (;;) {
             // 최상단 간선을 이길 수 있는 정점을 모두 확장한다.
@@ -255,7 +188,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
             propagate(xm)
             expanded += 1
             expandedV.delete(xm)  // 개선됨: 이번 배치에서 재확장 허용
-            qv.push(gt[xm] + hHat(xm), xm, 0)
+            qv.push([gt[xm] + hHat(xm), xm])
             emit({event: "edge_added", state: [points[xm][0], points[xm][1]],
                   parent: [points[vm][0], points[vm][1]], cost: edgeCost})
             if (inTree[1] && gt[1] < cBest) {

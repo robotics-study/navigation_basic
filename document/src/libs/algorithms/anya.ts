@@ -1,6 +1,7 @@
-import {GridMap, inBounds} from "../grid";
+import {GridMap} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
+import {euclid, mapNeighbors8} from "./grid_moves";
 
 // 브라우저 라이브 데모용 Anya (Harabor, Grastien, Öz & Aksakalli 2016). 저장소
 // 구현을 그대로 미러한다: 턴 지점을 셀 중심이 아니라 grid corner(격자 꼭짓점)에
@@ -18,16 +19,6 @@ export interface AnyaOptions {
 // 기하 좌표계 (x = col + 0.5, y = row + 0.5). 셀 (r, c)는 x∈[c, c+1], y∈[r, r+1]의
 // 단위 정사각형이고, grid corner는 정수 (x, y) 격자점이다.
 type Point = [number, number];
-
-const euclid = (ax: number, ay: number, bx: number, by: number): number => {
-    const dx = ax - bx
-    const dy = ay - by
-    return Math.sqrt(dx * dx + dy * dy)
-}
-
-const DELTAS: Array<[number, number]> = [
-    [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1],
-]
 
 export interface AnyaResult {
     events: TraceEvent[];
@@ -47,8 +38,6 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
 
     // 도달 가능한 free 성분 (occupancy는 이 집합으로만 관찰한다).
     const W = map.width
-    const freeCell0 = (r: number, c: number) =>
-        inBounds(map, r, c) && !map.occupied[r * W + c]
     const free = new Set<number>()
     const key = (r: number, c: number) => r * (W + 4) + c + 2
     {
@@ -56,12 +45,7 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
         free.add(key(start[0], start[1]))
         while (stack.length > 0) {
             const s = stack.pop()!
-            for (const [dr, dc] of DELTAS) {
-                const nr = s[0] + dr
-                const nc = s[1] + dc
-                if (!freeCell0(nr, nc)) continue
-                if (dr !== 0 && dc !== 0
-                    && !(freeCell0(s[0] + dr, s[1]) && freeCell0(s[0], s[1] + dc))) continue
+            for (const [[nr, nc]] of mapNeighbors8(map, s)) {
                 if (!free.has(key(nr, nc))) {
                     free.add(key(nr, nc))
                     stack.push([nr, nc])
@@ -289,7 +273,7 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
     // --- A* over corner roots ---
     const sPt: Point = [start[1] + 0.5, start[0] + 0.5]
     const gPt: Point = [goal[1] + 0.5, goal[0] + 0.5]
-    const h = (p: Point) => euclid(p[0], p[1], gPt[0], gPt[1])
+    const h = (p: Point) => euclid(p, gPt)
     const pKey = (p: Point) => `${p[0]},${p[1]}`
 
     const g = new Map<string, number>([[pKey(sPt), 0]])
@@ -327,14 +311,14 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
         emit({event: "node_expanded", state: cellOfPoint(root), cost: g.get(rk)!})
         // 마지막 leg: goal이 직접 보이는 corner는 경로를 닫는다.
         if (segClear(root, gPt)) {
-            const cand = g.get(rk)! + euclid(root[0], root[1], gPt[0], gPt[1])
+            const cand = g.get(rk)! + euclid(root, gPt)
             if (cand < goalCost) {
                 goalCost = cand
                 goalRoot = root
             }
         }
         for (const {pt: corner, interval} of successors(root)) {
-            const nd = g.get(rk)! + euclid(root[0], root[1], corner[0], corner[1])
+            const nd = g.get(rk)! + euclid(root, corner)
             const ck = pKey(corner)
             const old = g.get(ck)
             if (old === undefined || nd < old - eps) {
@@ -344,7 +328,7 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
                 emit({event: "candidate_evaluated", state: cCell, cost: nd})
                 emit({
                     event: "edge_added", state: cCell, parent: cellOfPoint(root),
-                    cost: euclid(root[0], root[1], corner[0], corner[1]),
+                    cost: euclid(root, corner),
                     data: {row: interval[0] - 0.5, col_lo: interval[1] - 0.5, col_hi: interval[2] - 0.5},
                 })
                 push(corner, nd + h(corner))

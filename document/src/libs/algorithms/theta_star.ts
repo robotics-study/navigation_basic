@@ -1,6 +1,7 @@
-import {GridMap, inBounds} from "../grid";
+import {GridMap, isOccupied} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
+import {euclid, mapNeighbors8} from "./grid_moves";
 
 // 브라우저 라이브 데모용 Theta* / Lazy Theta*. 저장소 구현과 같은 연산(유클리드 sqrt,
 // supercover LOS, FIFO tie-break, 이웃 순서)을 그대로 미러해 trace 이벤트·확장 수가
@@ -10,35 +11,6 @@ export interface ThetaStarOptions {
     start: Cell;
     goal: Cell;
     heuristicWeight: number;
-}
-
-const SQRT2 = Math.SQRT2;
-
-const euclid = (a: Cell, b: Cell): number => {
-    const dr = a[0] - b[0]
-    const dc = a[1] - b[1]
-    return Math.sqrt(dr * dr + dc * dc)
-}
-
-const DELTAS: Array<[number, number, number]> = [
-    [-1, 0, 1], [1, 0, 1], [0, -1, 1], [0, 1, 1],
-    [-1, -1, SQRT2], [-1, 1, SQRT2], [1, -1, SQRT2], [1, 1, SQRT2],
-]
-
-const freeCell = (map: GridMap, r: number, c: number) =>
-    inBounds(map, r, c) && !map.occupied[r * map.width + c]
-
-const neighbors = (map: GridMap, s: Cell): Array<[Cell, number]> => {
-    const out: Array<[Cell, number]> = []
-    for (const [dr, dc, cost] of DELTAS) {
-        const nr = s[0] + dr
-        const nc = s[1] + dc
-        if (!freeCell(map, nr, nc)) continue
-        if (dr !== 0 && dc !== 0
-            && !(freeCell(map, s[0] + dr, s[1]) && freeCell(map, s[0], s[1] + dc))) continue
-        out.push([[nr, nc], cost])
-    }
-    return out
 }
 
 // 셀 중심 사이 직선의 supercover 통과 검사 (Amanatides & Woo 1987). 저장소의
@@ -54,7 +26,7 @@ export function lineOfSight(map: GridMap, a: Cell, b: Cell): boolean {
     let iy = Math.floor(y0)
     const jx = Math.floor(x1)
     const jy = Math.floor(y1)
-    if (!freeCell(map, iy, ix)) return false
+    if (isOccupied(map, iy, ix)) return false
     const dx = x1 - x0
     const dy = y1 - y0
     const stepX = dx > 0 ? 1 : -1
@@ -76,13 +48,13 @@ export function lineOfSight(map: GridMap, a: Cell, b: Cell): boolean {
             tMaxY += tDeltaY
         } else {
             // 정확한 corner 교차: 양쪽 직교 셀이 모두 free 여야 통과.
-            if (!(freeCell(map, iy, ix + stepX) && freeCell(map, iy + stepY, ix))) return false
+            if (isOccupied(map, iy, ix + stepX) || isOccupied(map, iy + stepY, ix)) return false
             ix += stepX
             iy += stepY
             tMaxX += tDeltaX
             tMaxY += tDeltaY
         }
-        if (!freeCell(map, iy, ix)) return false
+        if (isOccupied(map, iy, ix)) return false
     }
     return true
 }
@@ -156,7 +128,7 @@ const run = (opts: ThetaStarOptions, lazy: boolean): TraceEvent[] => {
             let bestG = Infinity
             let bestPar = ctx.parent.get(si)!
             let bestCost = 0
-            for (const [s3, cost] of neighbors(map, s)) {
+            for (const [s3, cost] of mapNeighbors8(map, s)) {
                 const i3 = idx(s3)
                 if (ctx.closed.has(i3)) {
                     const cand = ctx.g.get(i3)! + cost
@@ -181,7 +153,7 @@ const run = (opts: ThetaStarOptions, lazy: boolean): TraceEvent[] => {
             found = true
             break
         }
-        for (const [s2, edgeCost] of neighbors(map, s)) {
+        for (const [s2, edgeCost] of mapNeighbors8(map, s)) {
             const i2 = idx(s2)
             if (ctx.closed.has(i2)) continue
             let cand: number

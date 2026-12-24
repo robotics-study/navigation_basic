@@ -1,6 +1,7 @@
 import {GridMap, inBounds} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
+import {Key, keyLess, neighbors8, octile} from "./grid_moves";
 
 // 브라우저 라이브 데모용 LPA* (lifelong replanner). 저장소 구현과 move-for-move
 // bit-identical — 같은 DELTAS 순서, 같은 strict-< 최솟값 선택, 같은 heap tie-break
@@ -25,20 +26,6 @@ export interface LpaStarRun {
 }
 
 const INF = Infinity;
-const SQRT2 = Math.SQRT2;
-type Key = [number, number];
-
-// OccupancyGrid2D.heuristic과 같은 연산 순서 — sqrt가 아니라 hi-lo + √2*lo.
-const octile = (a: Cell, b: Cell): number => {
-    const dr = Math.abs(a[0] - b[0])
-    const dc = Math.abs(a[1] - b[1])
-    const lo = Math.min(dr, dc)
-    const hi = Math.max(dr, dc)
-    return (hi - lo) + SQRT2 * lo
-}
-
-const keyLess = (a: Key, b: Key): boolean =>
-    a[0] < b[0] || (a[0] === b[0] && a[1] < b[1])
 
 export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaStarRun {
     const events: TraceEvent[] = []
@@ -70,27 +57,10 @@ export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaSt
         return [m + octile(s, goal), m]
     }
 
-    const DELTAS: Array<[number, number, number]> = [
-        [-1, 0, 1], [1, 0, 1], [0, -1, 1], [0, 1, 1],
-        [-1, -1, SQRT2], [-1, 1, SQRT2], [1, -1, SQRT2], [1, 1, SQRT2],
-    ]
     // 모델 기준 통과 가능 이웃 (실제 지도가 아니라 플랜이 아는 세계). 대각은 양 옆이
     // 뚫려 있어야 한다 — 저장소 _MOVES_8/corner rule과 동일한 순서·판정.
-    const passable = (u: Cell): Array<[Cell, number]> => {
-        const out: Array<[Cell, number]> = []
-        for (const [dr, dc, cost] of DELTAS) {
-            const c: Cell = [u[0] + dr, u[1] + dc]
-            if (!inBounds(map, c[0], c[1]) || blocked.has(idx(c))) continue
-            if (dr !== 0 && dc !== 0) {
-                const a: Cell = [u[0] + dr, u[1]]
-                const b: Cell = [u[0], u[1] + dc]
-                if ((inBounds(map, a[0], a[1]) && blocked.has(idx(a)))
-                    || (inBounds(map, b[0], b[1]) && blocked.has(idx(b)))) continue
-            }
-            out.push([c, cost])
-        }
-        return out
-    }
+    const isBlocked = (r: number, c: number) => !inBounds(map, r, c) || blocked.has(idx([r, c]))
+    const passable = (u: Cell) => neighbors8(isBlocked, u)
 
     const queueInsert = (u: Cell, key: Key) => {
         keyOf.set(idx(u), key)

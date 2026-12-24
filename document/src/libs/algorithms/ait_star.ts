@@ -4,6 +4,8 @@ import {NumpyRandom} from "./numpy_rng";
 import {Point, SamplingGrid} from "./sampling_space";
 import {informedSample} from "./informed_rrt_star";
 import {rggRadius} from "./prm";
+import {LexHeap} from "./lex_heap";
+import {edgeKey, radiusNeighbors} from "./radius_graph";
 
 // 브라우저 라이브 데모용 AIT* — Adaptively Informed Trees (Strub & Gammell 2020).
 // 저장소 python 구현을 연산 순서·RNG·tie-break·이벤트 순서까지 그대로 미러한다.
@@ -40,82 +42,6 @@ interface AITStarResult {
 
 const INF = Infinity
 
-// 무향 간선 키: 충돌이 어느 방향으로 검출됐든 같은 간선은 같은 키를 갖는다.
-const edgeKey = (i: number, j: number): string => (i < j ? `${i}-${j}` : `${j}-${i}`)
-
-// (key, idx) 사전순 최소를 뽑는 이진 힙. idx가 유일하므로 python heapq의 pop 순서
-// (같은 key는 idx 오름차순)와 정확히 일치한다. 전방 탐색은 pop한 key까지 필요하므로
-// (lazy 삭제 판정) pop은 [key, idx]를 함께 돌려준다.
-class MinHeap {
-    private readonly key: number[] = []
-    private readonly idx: number[] = []
-
-    get size(): number {
-        return this.idx.length
-    }
-
-    private less(a: number, b: number): boolean {
-        return this.key[a] < this.key[b]
-            || (this.key[a] === this.key[b] && this.idx[a] < this.idx[b])
-    }
-
-    private swap(a: number, b: number): void {
-        [this.key[a], this.key[b]] = [this.key[b], this.key[a]];
-        [this.idx[a], this.idx[b]] = [this.idx[b], this.idx[a]]
-    }
-
-    push(key: number, idx: number): void {
-        this.key.push(key)
-        this.idx.push(idx)
-        let c = this.size - 1
-        while (c > 0) {
-            const p = (c - 1) >> 1
-            if (!this.less(c, p)) break
-            this.swap(c, p)
-            c = p
-        }
-    }
-
-    pop(): [number, number] {
-        const topKey = this.key[0]
-        const topIdx = this.idx[0]
-        const last = this.size - 1
-        this.swap(0, last)
-        this.key.pop()
-        this.idx.pop()
-        let p = 0
-        const n = this.size
-        for (;;) {
-            const l = 2 * p + 1
-            const r = l + 1
-            let m = p
-            if (l < n && this.less(l, m)) m = l
-            if (r < n && this.less(r, m)) m = r
-            if (m === p) break
-            this.swap(p, m)
-            p = m
-        }
-        return [topKey, topIdx]
-    }
-}
-
-// 배치마다 한 번, 각 점의 반경 내 이웃 index를 미리 계산한다 (역방향·전방 탐색이
-// near-set을 여러 번 훑으므로). 오름차순 index로 채워져 tie-break가 python과 같다.
-function radiusNeighbors(space: SamplingGrid, points: Point[], radius: number): number[][] {
-    const n = points.length
-    const nbr: number[][] = Array.from({length: n}, () => [])
-    for (let i = 0; i < n; i++) {
-        const pi = points[i]
-        for (let j = i + 1; j < n; j++) {
-            if (space.distance(pi, points[j]) <= radius) {
-                nbr[i].push(j)
-                nbr[j].push(i)
-            }
-        }
-    }
-    return nbr
-}
-
 // 적응형 cost-to-go heuristic: goal에서 RGG(무효 간선 제외) 위로 도는 Dijkstra.
 // 낙관적이다 — 남은 간선이 충돌 없다고 가정하며 충돌 검사는 하지 않는다. 검증은
 // 전방 탐색의 몫이고, 그 발견이 다음 배치의 이 그래프를 좁힌다 (Strub & Gammell 2020).
@@ -127,8 +53,8 @@ function reverseSearch(
     const h = new Array<number>(n).fill(INF)
     const settled = new Array<boolean>(n).fill(false)
     h[goalIdx] = 0
-    const heap = new MinHeap()
-    heap.push(0, goalIdx)
+    const heap = new LexHeap<[number, number]>()
+    heap.push([0, goalIdx])
     while (heap.size > 0) {
         const [, u] = heap.pop()
         if (settled[u]) continue
@@ -138,7 +64,7 @@ function reverseSearch(
             const nd = h[u] + space.distance(points[u], points[w])
             if (nd < h[w]) {
                 h[w] = nd
-                heap.push(nd, w)
+                heap.push([nd, w])
             }
         }
     }
@@ -205,8 +131,8 @@ function aitStar(opts: AITStarOptions): AITStarResult {
         g[0] = 0
         const parent = new Array<number>(n).fill(-1)
         const closed = new Array<boolean>(n).fill(false)
-        const openHeap = new MinHeap()
-        openHeap.push(hHat[0], 0)
+        const openHeap = new LexHeap<[number, number]>()
+        openHeap.push([hHat[0], 0])
         while (openHeap.size > 0) {
             const [key, v] = openHeap.pop()
             // Lazy 삭제: 더 싼 g[v]로 대체된 낡은 항목을 건너뛴다 (BIT*가 vertex
@@ -240,7 +166,7 @@ function aitStar(opts: AITStarOptions): AITStarResult {
                         emit({event: "rewire", state: [points[x][0], points[x][1]],
                               parent: [points[v][0], points[v][1]]})
                     }
-                    openHeap.push(newG + hHat[x], x)
+                    openHeap.push([newG + hHat[x], x])
                     if (x === goalIdx && newG < cBest) {
                         cBest = newG
                         bestPath = reconstruct(parent, goalIdx)

@@ -89,7 +89,7 @@ export function integrateUnicycle(pose: Pose, cmd: VelocityCommand, dt: number):
     return [nx, ny, wrapToPi(newTheta)]
 }
 
-const xyDist = (a: [number, number] | Pose, b: [number, number] | Pose): number =>
+export const xyDist = (a: [number, number] | Pose, b: [number, number] | Pose): number =>
     Math.hypot(a[0] - b[0], a[1] - b[1])
 
 // 시작 pose부터 planner를 폐루프로 돌려 REACHED/COLLISION/STALLED/TIMEOUT까지 진행한다.

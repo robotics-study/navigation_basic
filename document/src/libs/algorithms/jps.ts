@@ -1,6 +1,7 @@
 import {GridMap, inBounds} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
+import {octile} from "./grid_moves";
 
 // 브라우저 라이브 데모용 JPS. 저장소 구현(no-corner-cutting 변형, Harabor & Grastien
 // 2011)을 연산·tie-break·방향 순서까지 미러해 python demo와 확장 수가 일치한다.
@@ -10,18 +11,9 @@ export interface JPSOptions {
     goal: Cell;
 }
 
-const SQRT2 = Math.SQRT2;
 const DIRS_8: Array<[number, number]> = [
     [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1],
 ]
-
-const octile = (a: Cell, b: Cell): number => {
-    const dr = Math.abs(a[0] - b[0])
-    const dc = Math.abs(a[1] - b[1])
-    const lo = Math.min(dr, dc)
-    const hi = Math.max(dr, dc)
-    return (hi - lo) + SQRT2 * lo
-}
 
 const sign = (x: number): number => (x > 0 ? 1 : 0) - (x < 0 ? 1 : 0)
 

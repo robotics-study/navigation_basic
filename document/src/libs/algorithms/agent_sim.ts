@@ -1,6 +1,6 @@
 import {GridMap} from "../grid";
 import {discCollides} from "./sampling_space";
-import {EmitFn, integrateUnicycle, Pose, RobotState3, VelocityCommand} from "./local_sim";
+import {EmitFn, integrateUnicycle, Pose, RobotState3, VelocityCommand, xyDist} from "./local_sim";
 import {DynamicObstacle, Point} from "./velocity_obstacle";
 
 // VO/RVO/ORCA 계열의 다중 로봇 폐루프 하니스 — 저장소 velocity/agent_sim.py의
@@ -47,9 +47,6 @@ export interface AgentSimConfig {
     stallWindow: number;
     stallDistance: number;
 }
-
-const xyDist = (a: [number, number] | Pose, b: [number, number] | Pose): number =>
-    Math.hypot(a[0] - b[0], a[1] - b[1])
 
 function pairwiseMinClearance(states: RobotState3[], specs: AgentSpec[]): number {
     let best = Infinity

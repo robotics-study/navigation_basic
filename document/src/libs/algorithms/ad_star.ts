@@ -1,6 +1,7 @@
 import {GridMap, inBounds} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
+import {Key, keyLess, neighbors8, octile} from "./grid_moves";
 
 // 브라우저 라이브 데모용 AD*. 저장소 구현과 같은 improve → move → sense → repair 루프를
 // 돌고 같은 trace 이벤트를 방출한다 (Likhachev, Ferguson, Gordon, Stentz & Thrun 2005).
@@ -16,19 +17,6 @@ export interface ADStarOptions {
 }
 
 const INF = Infinity;
-const SQRT2 = Math.SQRT2;
-type Key = [number, number];
-
-const octile = (a: Cell, b: Cell): number => {
-    const dr = Math.abs(a[0] - b[0])
-    const dc = Math.abs(a[1] - b[1])
-    const lo = Math.min(dr, dc)
-    const hi = Math.max(dr, dc)
-    return (hi - lo) + SQRT2 * lo
-}
-
-const keyLess = (a: Key, b: Key): boolean =>
-    a[0] < b[0] || (a[0] === b[0] && a[1] < b[1])
 
 export function runADStar({map, start, goal, epsStart, epsFinal, epsStep, sensorRadius}: ADStarOptions): TraceEvent[] {
     const events: TraceEvent[] = []
@@ -71,25 +59,8 @@ export function runADStar({map, start, goal, epsStart, epsFinal, epsStep, sensor
         return [gv + octile(sStart, s) + kM, gv]
     }
 
-    const DELTAS: Array<[number, number, number]> = [
-        [-1, 0, 1], [1, 0, 1], [0, -1, 1], [0, 1, 1],
-        [-1, -1, SQRT2], [-1, 1, SQRT2], [1, -1, SQRT2], [1, 1, SQRT2],
-    ]
-    const passable = (u: Cell): Array<[Cell, number]> => {
-        const out: Array<[Cell, number]> = []
-        for (const [dr, dc, cost] of DELTAS) {
-            const c: Cell = [u[0] + dr, u[1] + dc]
-            if (!inBounds(map, c[0], c[1]) || blocked.has(idx(c))) continue
-            if (dr !== 0 && dc !== 0) {
-                const a: Cell = [u[0] + dr, u[1]]
-                const b: Cell = [u[0], u[1] + dc]
-                if ((inBounds(map, a[0], a[1]) && blocked.has(idx(a)))
-                    || (inBounds(map, b[0], b[1]) && blocked.has(idx(b)))) continue
-            }
-            out.push([c, cost])
-        }
-        return out
-    }
+    const isBlocked = (r: number, c: number) => !inBounds(map, r, c) || blocked.has(idx([r, c]))
+    const passable = (u: Cell) => neighbors8(isBlocked, u)
 
     const queueInsert = (u: Cell, key: Key) => {
         keyOf.set(idx(u), key)

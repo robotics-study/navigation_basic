@@ -3,6 +3,8 @@ import {TraceEvent} from "../trace/types";
 import {NumpyRandom} from "./numpy_rng";
 import {Point, SamplingGrid} from "./sampling_space";
 import {informedSample} from "./informed_rrt_star";
+import {LexHeap} from "./lex_heap";
+import {edgeKey} from "./radius_graph";
 
 // 브라우저 라이브 데모용 FCIT* — Fully Connected Informed Trees (Wilson, Thomason,
 // Kingston, Kavraki & Gammell 2025, ICRA). 저장소 python 구현을 연산 순서·RNG·tie-break·이벤트 순서까지
@@ -31,66 +33,6 @@ const INF = Infinity
 const START = 0  // 전방 탐색의 뿌리(시작점)의 영구 index
 const GOAL = 1   // 역방향 탐색의 원천(goal 표본)의 영구 index
 
-// 무향 간선 키: 충돌이 어느 방향으로 검출됐든 같은 간선은 같은 키를 갖는다.
-const edgeKey = (i: number, j: number): string => (i < j ? `${i}-${j}` : `${j}-${i}`)
-
-// (key, idx) 사전순 최소를 뽑는 이진 힙. idx가 유일하므로 python heapq의 pop 순서
-// (같은 key는 idx 오름차순)와 정확히 일치한다. 역방향은 (dist, idx), 전방은 (f, idx)
-// 2튜플 pop이라 두 탐색 모두 이 힙 하나로 환원된다. 전방 탐색은 pop한 key까지 필요하므로
-// (lazy 삭제 판정) pop은 [key, idx]를 함께 돌려준다.
-class MinHeap {
-    private readonly key: number[] = []
-    private readonly idx: number[] = []
-
-    get size(): number {
-        return this.idx.length
-    }
-
-    private less(a: number, b: number): boolean {
-        return this.key[a] < this.key[b]
-            || (this.key[a] === this.key[b] && this.idx[a] < this.idx[b])
-    }
-
-    private swap(a: number, b: number): void {
-        [this.key[a], this.key[b]] = [this.key[b], this.key[a]];
-        [this.idx[a], this.idx[b]] = [this.idx[b], this.idx[a]]
-    }
-
-    push(key: number, idx: number): void {
-        this.key.push(key)
-        this.idx.push(idx)
-        let c = this.size - 1
-        while (c > 0) {
-            const p = (c - 1) >> 1
-            if (!this.less(c, p)) break
-            this.swap(c, p)
-            c = p
-        }
-    }
-
-    pop(): [number, number] {
-        const topKey = this.key[0]
-        const topIdx = this.idx[0]
-        const last = this.size - 1
-        this.swap(0, last)
-        this.key.pop()
-        this.idx.pop()
-        let p = 0
-        const n = this.size
-        for (;;) {
-            const l = 2 * p + 1
-            const r = l + 1
-            let m = p
-            if (l < n && this.less(l, m)) m = l
-            if (r < n && this.less(r, m)) m = r
-            if (m === p) break
-            this.swap(p, m)
-            p = m
-        }
-        return [topKey, topIdx]
-    }
-}
-
 // 역방향 heuristic: goal에서 완전 연결 그래프(무효 간선 제외) 위로 도는 Dijkstra.
 // 낙관적이다 — 남은 간선이 충돌 없다고 가정하며 충돌 검사는 하지 않는다. 검증은
 // 전방 탐색의 몫이고, 그 발견이 다음 배치의 이 그래프를 좁힌다 (Strub & Gammell 2020).
@@ -100,8 +42,8 @@ function reverseSearch(space: SamplingGrid, points: Point[], nbr: number[][]): n
     const dist = new Array<number>(n).fill(INF)
     const settled = new Array<boolean>(n).fill(false)
     dist[GOAL] = 0
-    const pq = new MinHeap()
-    pq.push(0, GOAL)
+    const pq = new LexHeap<[number, number]>()
+    pq.push([0, GOAL])
     while (pq.size > 0) {
         const [d, u] = pq.pop()
         if (settled[u]) continue
@@ -112,7 +54,7 @@ function reverseSearch(space: SamplingGrid, points: Point[], nbr: number[][]): n
             const nd = d + space.distance(pu, points[v])
             if (nd < dist[v]) {
                 dist[v] = nd
-                pq.push(nd, v)
+                pq.push([nd, v])
             }
         }
     }
@@ -172,8 +114,8 @@ export function runFCITStar(opts: FCITStarOptions): TraceEvent[] {
         const parent = new Array<number>(n).fill(-1)
         const closed = new Array<boolean>(n).fill(false)
         g[START] = 0
-        const openHeap = new MinHeap()
-        openHeap.push(hHat[START], START)
+        const openHeap = new LexHeap<[number, number]>()
+        openHeap.push([hHat[START], START])
 
         while (openHeap.size > 0) {
             const [f, v] = openHeap.pop()
@@ -200,7 +142,7 @@ export function runFCITStar(opts: FCITStarOptions): TraceEvent[] {
                 const wasConnected = g[x] < INF
                 g[x] = tentative
                 parent[x] = v
-                openHeap.push(tentative + hHat[x], x)
+                openHeap.push([tentative + hHat[x], x])
                 if (wasConnected) {
                     emit({event: "rewire", state: [points[x][0], points[x][1]],
                           parent: [pv[0], pv[1]]})
