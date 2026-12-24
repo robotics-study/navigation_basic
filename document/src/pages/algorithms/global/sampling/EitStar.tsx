@@ -170,8 +170,8 @@ const EitStar = () => {
                     <li><strong>Anytime</strong> and <strong>probabilistically complete</strong>: the
                         best cost found so far never increases, and the informed ellipse restricts
                         later samples to the region that can still improve it. As in the AIT*
-                        implementation, the path is read from the last batch's tree and can be
-                        slightly longer than the best one.</li>
+                        implementation, the best path is stored and returned, because the last
+                        batch's tree can hold a longer one.</li>
                     <li><strong>Cost</strong>: per batch, <em>two</em> reverse Dijkstra passes and one
                         forward search, each <InlineMath math="O(m \log n)"/> over the{" "}
                         <InlineMath math="m = \Theta(n \log n)"/> radius-graph edges. Building the
@@ -196,8 +196,8 @@ const EitStar = () => {
                         추정이 함께 정확해진다.</li>
                     <li><strong>anytime</strong>, <strong>확률적 완전</strong>: 지금까지 찾은 최선 비용은
                         늘지 않고, informed 타원이 이후 표본을 해를 개선할 수 있는 영역으로 제한한다. AIT*
-                        구현과 마찬가지로 경로는 마지막 배치의 트리에서 꺼내므로 최선 비용보다 조금 길 수
-                        있다.</li>
+                        구현과 마찬가지로 마지막 배치의 트리에는 더 긴 경로가 남을 수 있어서 최선 경로를
+                        따로 보관했다가 반환한다.</li>
                     <li><strong>비용</strong>: 배치마다 역방향 Dijkstra <em>두 번</em>과 전방 탐색 한 번이
                         각각 <InlineMath math="m = \Theta(n \log n)"/>개의 반경 그래프 간선 위에서{" "}
                         <InlineMath math="O(m \log n)"/>이다. 반경 그래프는 모든 쌍을 비교해 만들므로{" "}
@@ -211,14 +211,14 @@ const EitStar = () => {
                 en={<p>
                     The same three things persist across batches as in AIT*: the growing sample
                     array, the best cost <InlineMath math="c_{\text{best}}"/> that sets the informed
-                    ellipse, and the set of edges already found invalid. Each batch draws samples,
+                    ellipse (with its path), and the set of edges already found invalid. Each batch draws samples,
                     builds the radius graph, and runs <em>two</em> reverse Dijkstra passes over it,
                     one on distance and one on effort. The forward search then orders its queue by
                     the lexicographic (cost, effort) key and validates each edge as it relaxes it.
                 </p>}
                 ko={<p>
                     배치 사이에 유지되는 상태는 AIT*와 같다. 계속 늘어나는 표본 배열, informed 타원을
-                    정하는 최선 비용 <InlineMath math="c_{\text{best}}"/>, 무효로 드러난 간선 집합이다.
+                    정하는 최선 비용 <InlineMath math="c_{\text{best}}"/>와 그 경로, 무효로 드러난 간선 집합이다.
                     배치마다 표본을 뽑아 반경 그래프를 만들고, 그 위에서 역방향 Dijkstra를 거리와 effort로
                     한 번씩 <em>두 번</em> 돌린다. 그다음 전방 탐색이 (비용, effort)의 사전순 key로 큐를
                     정렬하고, relax하는 간선마다 충돌을 검사한다.
@@ -237,7 +237,7 @@ for each batch:
                 add (v, x) to E_inv;  continue
             if (g[v]+d, ε[v]+e) < (g[x], ε[x]):  relax x    # 7
             if x = goal and improved: c_best ← g[goal]      # 8
-return path to goal from the last forward tree`}/>
+return best path to goal across all batches`}/>
             <T
                 en={<ol>
                     <li>Grow the graph. Before a solution exists the samples are uniform. After that

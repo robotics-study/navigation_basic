@@ -3,14 +3,13 @@
 EIT* extends the AIT* idea — a reverse search over the random geometric graph
 (RGG) produces an adaptive cost-to-go heuristic that a forward best-first search
 consumes, with edges found in collision fed back so the heuristic adapts — by
-*also* estimating the **validation effort** of the remaining path. Among
-candidates of near-equal cost the forward search then prefers the ones that are
-cheaper to collision-check (fewer / shorter sub-segments), surfacing feasible
-solutions sooner. Strub & Gammell (2022) motivate this by the observation that
-in high-dimensional or expensive-to-validate spaces the collision checker, not
-the graph search, dominates runtime.
+*also* estimating the **validation effort** of the remaining path. The paper's
+forward search looks for a first solution in order of least remaining effort and
+then uses the cost heuristics to improve it. Strub & Gammell (2022) motivate this
+by the observation that in high-dimensional or expensive-to-validate spaces the
+collision checker, not the graph search, dominates runtime.
 
-What this module implements (the faithful core):
+What this module implements (a simplified core):
 - Per batch, grow the RGG exactly as AIT*/BIT*: draw ``batch_size`` informed
   samples (Gammell et al. 2014 ellipse), build the within-radius neighbour graph,
   and filter it against a set of edges already found in collision that persists
@@ -20,8 +19,8 @@ What this module implements (the faithful core):
   over the filtered graph — ``h_hat`` (cost-to-go, edge weight ``distance``) and
   ``e_hat`` (effort-to-go, edge weight ``effort``).
 - Forward search: lazy-deletion best-first keyed by the lexicographic pair
-  ``(g + h_hat, effort_g + e_hat)`` — cost primary, effort the tie-break, exactly
-  the "solutions of equal cost differentiated by effort" ordering of the paper.
+  ``(g + h_hat, effort_g + e_hat)`` — cost primary, effort the tie-break. This is
+  not the paper's forward ordering (see the simplifications below).
   Motions are collision-checked lazily on dequeue; an invalid motion is recorded
   in the persistent invalid-edge set and skipped.
 
@@ -33,15 +32,18 @@ cost that reads only the ``SamplingSpace`` distance, never map internals.
 Explicit simplifications vs. the full paper (Strub & Gammell 2022, IJRR):
 - The reverse search is recomputed from scratch each batch over the accumulated
   sample array rather than repaired incrementally (LPA*-style) as in the paper;
-  only ``c_best`` and the invalid-edge set carry across batches.
+  only the samples, the incumbent and the invalid-edge set carry across batches.
+- The paper's forward search picks the edge with the least remaining effort among
+  those that can meet a suboptimality bound, which starts out infinite and
+  tightens after the first solution. Here the order is always by cost, and effort
+  only breaks ties.
 - Cost and effort heuristics come from two clean independent single-criterion
   Dijkstra passes rather than the paper's more integrated joint treatment.
 - Effort is the simple ``distance / step_size`` discretization proxy, not a
   learned or measured validator-cost model.
 
 Properties: probabilistically complete, almost-surely asymptotically optimal,
-anytime; additionally biases toward cheaper-to-validate solutions among
-near-equal-cost candidates.
+anytime; among candidates of equal cost it prefers the cheaper-to-validate one.
 """
 
 from __future__ import annotations
@@ -122,29 +124,20 @@ class EITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         points: list[Point] = [start, goal]
         start_idx, goal_idx = 0, 1
         invalid_edges: set[_Edge] = set()
-        c_best = _INF
+        # Incumbent (cost, effort) and its path. The path is stored because the
+        # shrinking RGG radius can drop an edge it uses, so a later batch's tree may
+        # only reach a worse one.
+        best: tuple[float, float] = (_INF, _INF)
+        path: list[Point] = []
         expanded = 0
-        # Forward-search cost/effort/parent from the final batch — the incumbent is
-        # read off these once batches are exhausted (batch-recomputed, per the
-        # documented simplification of the AIT*/EIT* reverse search).
-        g: list[float] = [_INF, _INF]
-        parent: list[int] = [-1, -1]
 
         for _ in range(max_batches):
-            g, parent, c_best, expanded = self._run_batch(
+            best, path, expanded = self._run_batch(
                 space, start, goal, start_idx, goal_idx, batch_size, gamma,
-                step_size, rng, points, invalid_edges, c_best, expanded, recorder,
+                step_size, rng, points, invalid_edges, best, path, expanded, recorder,
             )
 
-        # --- extract incumbent from the final batch's forward tree ----------------
-        success = g[goal_idx] < _INF
-        path: list[Point] = []
-        if success:
-            node = goal_idx
-            while node != -1:
-                path.append(points[node])
-                node = parent[node]
-            path.reverse()
+        success = best[0] < _INF
         cost = path_length(space, path) if success else 0.0
         if success and recorder is not None:
             recorder.path_found(path)
@@ -178,10 +171,12 @@ class EITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         rng: np.random.Generator,
         points: list[Point],
         invalid_edges: set[_Edge],
-        c_best: float,
+        best: tuple[float, float],
+        best_path: list[Point],
         expanded: int,
         recorder: TraceRecorder | None,
-    ) -> tuple[list[float], list[int], float, int]:
+    ) -> tuple[tuple[float, float], list[Point], int]:
+        c_best = best[0]
         # --- draw a new batch (informed once a solution exists) -------------------
         drawn = 0
         for _ in range(batch_size * 40):
@@ -229,8 +224,8 @@ class EITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         g[start_idx] = 0.0
         effort_g[start_idx] = 0.0
         # Heap key: (g + h_hat, effort_g + e_hat, idx). Python tuples compare
-        # lexicographically, so cost is primary and effort the tie-break exactly as
-        # the paper intends; idx makes the order deterministic.
+        # lexicographically, so cost is primary and effort the tie-break; idx makes
+        # the order deterministic.
         heap: list[tuple[float, float, int]] = [(h_hat[start_idx], e_hat[start_idx], start_idx)]
 
         while heap:
@@ -271,7 +266,11 @@ class EITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
                         if recorder is not None:
                             recorder.path_found(_reconstruct(points, parent, goal_idx))
 
-        return g, parent, c_best, expanded
+        # Compared once the batch is done, so equal-cost improvements in effort count.
+        found = (g[goal_idx], effort_g[goal_idx])
+        if found < best:
+            return found, _reconstruct(points, parent, goal_idx), expanded
+        return best, best_path, expanded
 
 
 def _reconstruct(points: list[Point], parent: list[int], goal_idx: int) -> list[Point]:

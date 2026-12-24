@@ -1,8 +1,13 @@
 #pragma once
 
+#include <algorithm>
 #include <atomic>
+#include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <limits>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -32,6 +37,34 @@ inline std::string write_temp(const std::string& name, const std::string& conten
   std::filesystem::path p = dir / (std::to_string(counter++) + "_" + name);
   std::ofstream(p) << content;
   return p.string();
+}
+
+// Length of the shortest path announced by any path_found event of a JSONL trace;
+// infinity when there is none.
+inline double best_reported_cost(const std::string& trace) {
+  double best = std::numeric_limits<double>::infinity();
+  std::istringstream in(trace);
+  for (std::string line; std::getline(in, line);) {
+    if (line.find("\"event\":\"path_found\"") == std::string::npos) continue;
+    std::vector<double> xy;
+    const char* p = line.c_str() + line.find("\"path\":[");
+    while (*p != '\0') {
+      char* end = nullptr;
+      double v = std::strtod(p, &end);
+      if (end == p) {
+        ++p;
+        continue;
+      }
+      xy.push_back(v);
+      p = end;
+    }
+    double cost = 0.0;
+    for (size_t i = 3; i < xy.size(); i += 2) {
+      cost += std::hypot(xy[i - 1] - xy[i - 3], xy[i] - xy[i - 2]);
+    }
+    best = std::min(best, cost);
+  }
+  return best;
 }
 
 inline std::string repo_path(const std::string& rel) {

@@ -27,8 +27,8 @@ all accumulated samples. This drops the LPA* incrementality (an optimisation of
 forward search guided by an obstacle-aware reverse heuristic that adapts to
 discovered invalid edges — which is what makes it informed and adaptive. Same
 guarantee class as BIT*: probabilistically complete, almost-surely asymptotically
-optimal, anytime. ``c_best`` (the informed ellipse) and ``invalid_edges`` both
-persist across batches and only improve/grow.
+optimal, anytime. The incumbent (``c_best``, which sets the informed ellipse, and
+its path) and ``invalid_edges`` persist across batches and only improve/grow.
 """
 
 from __future__ import annotations
@@ -121,11 +121,11 @@ class AITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         goal_idx = 1
         points: list[Point] = [start, goal]  # 0 = start (root), 1 = goal
         invalid_edges: set[Edge] = set()  # grows across batches: the adaptive feedback
+        # The path is stored with its cost: the shrinking RGG radius can drop an edge
+        # the incumbent uses, so a later batch's tree may only reach a worse path.
         c_best = _INF
+        best_path: list[Point] = []
         expanded = 0
-        # Last batch's forward-search result; the final incumbent is read from it.
-        g: list[float] = [0.0, _INF]
-        parent: list[int] = [-1, -1]
 
         for _ in range(max_batches):
             # --- 1. grow the RGG (informed once a solution exists) ----------------
@@ -189,13 +189,13 @@ class AITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
                         heapq.heappush(open_heap, (new_g + h_hat[x], x))
                         if x == goal_idx and new_g < c_best:
                             c_best = new_g
+                            best_path = _reconstruct(points, parent, goal_idx)
                             if recorder is not None:
-                                recorder.path_found(_reconstruct(points, parent, goal_idx))
+                                recorder.path_found(best_path)
 
-        # --- extract final incumbent ---------------------------------------------
         n = len(points)
-        success = g[goal_idx] < _INF
-        path = _reconstruct(points, parent, goal_idx) if success else []
+        success = c_best < _INF
+        path = best_path
         cost = path_length(space, path) if success else 0.0
         runtime = time.monotonic() - t0
         if recorder is not None:

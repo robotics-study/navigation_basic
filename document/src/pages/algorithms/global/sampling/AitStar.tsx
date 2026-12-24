@@ -117,10 +117,10 @@ const AitStar = () => {
                         <InlineMath math="n \to \infty"/>. This is the same guarantee as BIT*.</li>
                     <li><strong>Probabilistically complete</strong> and <strong>anytime</strong>:
                         the best cost found so far never increases, and the informed ellipse
-                        restricts later samples to the region that can still improve it. This
-                        implementation returns the path from the last batch's tree, which can be
-                        slightly longer than the best one because the radius shrinks between
-                        batches.</li>
+                        restricts later samples to the region that can still improve it. The
+                        radius shrinks between batches, so the last batch's tree can hold a
+                        longer path than an earlier one. The best path is therefore stored and
+                        returned.</li>
                     <li><strong>Obstacle-aware heuristic</strong>: the reverse-graph estimate
                         follows detours around walls, so where an obstacle blocks the direct line
                         it is tighter than the straight-line distance. The demo shows both values.</li>
@@ -143,9 +143,9 @@ const AitStar = () => {
                         <InlineMath math="n \to \infty"/>에서 반환 비용이 최적으로 수렴한다. BIT*와 같은
                         보장이다.</li>
                     <li><strong>확률적 완전</strong>, <strong>anytime</strong>: 지금까지 찾은 최선 비용은
-                        늘지 않고, informed 타원이 이후 표본을 해를 개선할 수 있는 영역으로 제한한다. 이
-                        구현은 마지막 배치의 트리에서 경로를 꺼내는데, 배치마다 반경이 줄어들기 때문에
-                        최선 비용보다 조금 길 수 있다.</li>
+                        늘지 않고, informed 타원이 이후 표본을 해를 개선할 수 있는 영역으로 제한한다. 배치마다
+                        반경이 줄어들기 때문에 마지막 배치의 트리에는 이전보다 긴 경로가 남을 수 있다.
+                        그래서 최선 경로를 따로 보관했다가 반환한다.</li>
                     <li><strong>장애물을 반영하는 heuristic</strong>: 역방향 그래프 추정은 벽을 돌아가는
                         비용을 담으므로, 장애물이 직선을 막는 곳에서는 직선거리보다 tight하다. demo에서
                         두 값을 함께 보여 준다.</li>
@@ -165,15 +165,15 @@ const AitStar = () => {
             <T
                 en={<p>
                     Three things persist across batches: the growing sample array, the best cost{" "}
-                    <InlineMath math="c_{\text{best}}"/> (which sets the informed ellipse), and the
-                    set of edges already found invalid. Each batch draws samples, builds the radius
+                    <InlineMath math="c_{\text{best}}"/> (which sets the informed ellipse) with its
+                    path, and the set of edges already found invalid. Each batch draws samples, builds the radius
                     graph, runs the reverse search to get the heuristic, then runs a forward A* that
                     extends the tree and validates edges. The invalid edges found by the forward
                     search are used in the next batch's reverse search.
                 </p>}
                 ko={<p>
                     배치 사이에 유지되는 상태는 세 가지다. 계속 늘어나는 표본 배열, informed 타원을 정하는
-                    최선 비용 <InlineMath math="c_{\text{best}}"/>, 무효로 드러난 간선 집합이다. 배치마다
+                    최선 비용 <InlineMath math="c_{\text{best}}"/>와 그 경로, 무효로 드러난 간선 집합이다. 배치마다
                     표본을 뽑아 반경 그래프를 만들고, 역방향 탐색으로 heuristic을 얻은 뒤, 전방 A*로
                     트리를 넓히면서 간선을 검증한다. 전방 탐색이 찾은 무효 간선은 다음 배치의 역방향
                     탐색에 쓰인다.
@@ -192,7 +192,7 @@ for each batch:
                 add (v, x) to E_inv;  continue
             relax g[x] through v
             if x = goal and improved: c_best ← g[goal]      # 7
-return path to goal from the last forward tree`}/>
+return best path to goal across all batches`}/>
             <T
                 en={<ol>
                     <li>Grow the graph. Before a solution exists the samples are uniform. After
@@ -329,7 +329,8 @@ return path to goal from the last forward tree`}/>
                     It prints two cost-to-go estimates for the start. The straight-line heuristic
                     passes through the wall and underestimates the cost. AIT*'s reverse-graph
                     heuristic goes through the gate and stays close to the cost of the path found.
-                    Both the estimate and the path change as batches are added. Erase the wall and
+                    The estimate changes as batches are added, and the path changes when a
+                    shorter one is found. Erase the wall and
                     the two estimates become nearly equal, because nothing blocks the direct
                     line. The replay below shows the repository demo on the benchmark maps.
                 </p>}
@@ -337,7 +338,7 @@ return path to goal from the last forward tree`}/>
                     sandbox는 위쪽에만 문이 난 두꺼운 벽이 있는 맵에서 AIT*를 돌리고, 시작점의
                     cost-to-go 추정 두 개를 표시한다. 직선거리 heuristic은 벽을 관통하므로 비용을 낮게
                     잡는다. AIT*의 역방향 그래프 heuristic은 문을 지나는 비용이라 실제로 찾은 경로 비용에
-                    가깝다. 배치를 늘리면 추정과 경로가 함께 바뀐다. 벽을 지우면 직선을 막는 것이 없어 두
+                    가깝다. 배치를 늘리면 추정이 바뀌고, 더 짧은 경로를 찾으면 경로도 바뀐다. 벽을 지우면 직선을 막는 것이 없어 두
                     추정이 거의 같아진다. 아래 replay는 벤치마크 맵에서 저장소 demo를 실행한 기록이다.
                 </p>}
             />

@@ -4,13 +4,15 @@ plain RRT's on the same scenario."""
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import pytest
 import yaml
-from conftest import CONFIG_DIR, config, grid_from, open_grid
+from conftest import CONFIG_DIR, best_reported_cost, config, grid_from, open_grid
 
 from navigation.core.params import ParamError, ParamSet
+from navigation.core.trace import TraceRecorder
 from navigation.global_planning import RRT
 from navigation.global_planning.sampling.ait_star import AITStar
 from navigation.maps.occupancy_grid import OccupancyGrid2D
@@ -19,11 +21,12 @@ from navigation.maps.occupancy_grid import OccupancyGrid2D
 _BATCH = {"batch_size": 150, "max_batches": 4}
 
 
-def _batch_config(tmp_path: Path) -> ParamSet:
+def _batch_config(tmp_path: Path, **overrides: int) -> ParamSet:
+    values = _BATCH | overrides
     doc = yaml.safe_load((CONFIG_DIR / "ait_star.yaml").read_text())
     for entry in doc["params"]:
-        if entry["name"] in _BATCH:
-            entry["default"] = _BATCH[entry["name"]]
+        if entry["name"] in values:
+            entry["default"] = values[entry["name"]]
     out = tmp_path / "ait_star.yaml"
     out.write_text(yaml.safe_dump(doc), encoding="utf-8")
     return ParamSet.from_yaml(out)
@@ -73,6 +76,19 @@ def test_no_worse_than_plain_rrt(tmp_path: Path) -> None:
     ait = AITStar(_batch_config(tmp_path)).plan(grid, start, goal)
     assert rrt.success and ait.success
     assert ait.cost <= rrt.cost + 1e-6
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_returns_best_reported_path(tmp_path: Path, seed: int) -> None:
+    # The RGG radius shrinks between batches, so a later batch's tree can miss an
+    # edge of the best path; the planner must still return that path (seed 4 hits it).
+    grid = grid_from([".........."] * 2 + ["....##...."] * 6 + [".........."] * 2, seed=seed)
+    params = _batch_config(tmp_path, batch_size=30, max_batches=6, seed=seed)
+    buf = io.StringIO()
+    result = AITStar(params).plan(grid, (0.5, 5.0), (9.5, 5.0), TraceRecorder(buf))
+    assert result.success
+    assert _motion_valid_path(grid, result.path)
+    assert result.cost <= best_reported_cost(buf.getvalue()) + 1e-9
 
 
 def test_bad_default_param_throws(tmp_path: Path) -> None:

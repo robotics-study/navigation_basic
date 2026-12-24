@@ -10,15 +10,17 @@ import {rggRadius} from "./prm";
 // 저장소 python 구현을 연산 순서·RNG draw 순서·tie-break·이벤트 순서까지 그대로
 // 미러한다. EIT*는 AIT*를 확장한다: AIT*처럼 표본 그래프(RGG) 위 goal로부터의 역방향
 // 탐색으로 cost-to-go heuristic ĥ을 만들되, 여기에 두 번째 역방향 탐색을 더해 남은
-// 경로의 **검증 노력**(effort, 충돌 검사 sub-segment 수) ê까지 추정한다. 전방
-// best-first는 사전순 (g+ĥ, effort_g+ê)로 정렬해 비용이 같은 후보들 사이에서 더 싸게
-// 충돌 검사되는 쪽을 먼저 본다. 고차원·검사 비용이 큰 공간에서는 그래프 탐색이 아니라
+// 경로의 **검증 노력**(effort, 충돌 검사 sub-segment 수) ê까지 추정한다. 이 구현의
+// 전방 best-first는 사전순 (g+ĥ, effort_g+ê)로 정렬해 비용이 같은 후보들 사이에서 더
+// 싸게 충돌 검사되는 쪽을 먼저 본다. 고차원·검사 비용이 큰 공간에서는 그래프 탐색이 아니라
 // 충돌 검사가 런타임을 지배한다는 관찰이 동기다 (Strub & Gammell 2022).
 //
 // 저장소 단순화: 역방향 탐색은 배치마다 누적 표본 위에서 처음부터 다시 계산한다 (원
 // 논문의 LPA* 증분 수리가 아니다). ĥ과 ê는 각각 독립적인 단일 기준 Dijkstra 두 번에서
-// 나온다 (논문의 통합 처리가 아니다). effort는 dist/step_size 이산화 proxy다. 배치를
-// 넘어 남는 것은 c_best와 영구 무효 간선 집합뿐 — AIT*와 같은 적응형 피드백이다.
+// 나온다 (논문의 통합 처리가 아니다). 논문의 전방 탐색은 첫 해를 찾을 때까지 남은
+// effort가 가장 작은 간선부터 보지만, 여기서는 항상 비용 순이고 effort는 tie-break로만
+// 쓴다. effort는 dist/step_size 이산화 proxy다. 배치를 넘어 남는 것은 표본, 최선 해,
+// 영구 무효 간선 집합이다.
 //
 // 표본은 두 numpy PCG64 스트림에서 나온다: 아직 해가 없으면 map RNG(space.sample()),
 // 해가 생기면 planner RNG로 informed 타원 안. 같은 seed면 python demo와 표본·간선·확장
@@ -37,7 +39,7 @@ export interface EITStarOptions {
 // 알고리즘 한 번 실행의 산출물. 이벤트열은 재생·parity용이고, readout 스칼라는 sandbox가
 // EIT*의 정체(두 역방향 heuristic)를 읽는 값이다: 시작점에서 본 cost-to-go ĥ(meters)과
 // effort-to-go ê(충돌 검사 segment 수), 장애물을 못 보는 직선거리 effort 추정, 그리고
-// 실제 현직 해의 비용·effort.
+// 찾은 최선 경로의 비용·effort.
 interface EITStarResult {
     events: TraceEvent[];
     costToGoStart: number;
@@ -192,15 +194,17 @@ function eitStar(opts: EITStarOptions): EITStarResult {
     const points: Point[] = [start, goal]     // 0 = start (root), 1 = goal
     const invalidEdges = new Set<string>()    // 배치를 넘어 자라는 적응형 피드백
     let cBest = INF
+    // 최선 해의 비용·effort와 경로. 줄어드는 RGG 반경이 최선 경로의 간선을 뺄 수 있어,
+    // 뒤 배치의 트리에는 더 나쁜 경로만 남을 수 있으므로 경로도 보관한다.
+    let bestCost = INF
+    let bestEffort = INF
+    let bestPath: number[][] = []
     let expanded = 0
-    // 마지막 배치의 전방 탐색 결과. 최종 현직 해는 여기서 읽는다.
-    let g: number[] = [0, INF]
-    let parent: number[] = [-1, -1]
     // 마지막 배치의 역방향 heuristic이 시작점에서 본 값 (sandbox readout).
     let costToGoStart = space.distance(start, goal)
     let effortToGoStart = edgeEffort(space, start, goal, stepSize)
 
-    const reconstruct = (goalNode: number): number[][] => {
+    const reconstruct = (parent: number[], goalNode: number): number[][] => {
         const path: number[][] = []
         let node = goalNode
         while (node !== -1) {
@@ -247,14 +251,13 @@ function eitStar(opts: EITStarOptions): EITStarResult {
         if (eHat[startIdx] < INF) effortToGoStart = eHat[startIdx]
 
         // --- 4. 전방 탐색: (비용, effort) 사전순 lazy-deletion best-first ------
-        g = new Array<number>(n).fill(INF)
+        const g = new Array<number>(n).fill(INF)
         const effortG = new Array<number>(n).fill(INF)
-        parent = new Array<number>(n).fill(-1)
+        const parent = new Array<number>(n).fill(-1)
         const closed = new Array<boolean>(n).fill(false)
         g[startIdx] = 0
         effortG[startIdx] = 0
-        // 힙 key: (g+ĥ, effort_g+ê, idx). 비용이 1차, effort가 tie-break — 논문의
-        // "비용이 같은 해를 effort로 가른다" 정렬이다.
+        // 힙 key: (g+ĥ, effort_g+ê, idx). 비용이 1차, effort가 tie-break다.
         const heap = new Heap()
         heap.push(hHat[startIdx], eHat[startIdx], startIdx)
 
@@ -294,25 +297,33 @@ function eitStar(opts: EITStarOptions): EITStarResult {
                     }
                     if (x === goalIdx && newG < cBest) {
                         cBest = newG
-                        emit({event: "path_found", path: reconstruct(goalIdx), cost: newG})
+                        emit({event: "path_found", path: reconstruct(parent, goalIdx), cost: newG})
                     }
                 }
             }
         }
+
+        // 배치가 끝난 뒤 비교해, 비용이 같고 effort만 줄어든 경우도 반영한다.
+        const cost = g[goalIdx]
+        const effort = effortG[goalIdx]
+        if (cost < bestCost || (cost === bestCost && effort < bestEffort)) {
+            bestCost = cost
+            bestEffort = effort
+            bestPath = reconstruct(parent, goalIdx)
+        }
     }
 
-    // --- 최종 현직 해 추출 ----------------------------------------------------
     const n = points.length
-    const success = g[goalIdx] < INF
+    const success = bestCost < INF
     let pathCost = 0
     let pathEffort = 0
     if (success) {
-        const poly = reconstruct(goalIdx)
-        pathCost = pathLength(space, poly.map((p) => [p[0], p[1]] as Point))
-        for (let i = 1; i < poly.length; i++) {
-            pathEffort += edgeEffort(space, poly[i - 1] as Point, poly[i] as Point, stepSize)
+        pathCost = pathLength(space, bestPath.map((p) => [p[0], p[1]] as Point))
+        for (let i = 1; i < bestPath.length; i++) {
+            pathEffort += edgeEffort(
+                space, bestPath[i - 1] as Point, bestPath[i] as Point, stepSize)
         }
-        emit({event: "path_found", path: poly, cost: pathCost})
+        emit({event: "path_found", path: bestPath, cost: pathCost})
     }
     emit({
         event: "planning_finished",

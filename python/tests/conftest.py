@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +42,16 @@ def grid_from(free_rows: list[str], connectivity: int = 8, seed: int = 0) -> Occ
         origin=(0.0, 0.0, 0.0),
         connectivity=connectivity,
         seed=seed,
+    )
+
+
+def best_reported_cost(trace: str) -> float:
+    """Length of the shortest path announced by any ``path_found`` event."""
+    events = [json.loads(line) for line in trace.splitlines()]
+    return min(
+        sum(math.dist(a, b) for a, b in zip(e["path"], e["path"][1:], strict=False))
+        for e in events
+        if e["event"] == "path_found"
     )
 
 

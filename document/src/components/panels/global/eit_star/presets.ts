@@ -15,9 +15,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 // cost-to-go(≈50 m)와 effort-to-go(≈100 segments) 모두 직선 baseline(21 m,
 // 42 segments)을 크게 웃돌아 오른쪽으로 도는 우회를 반영한다. effort-to-go는
 // 거리가 아니라 충돌 검사 segment 수를 재며, 최소 segment 경로를 독립적으로
-// 찾는다. cost-to-go는 같은 파라미터의 AIT* 역방향 heuristic과 정확히 일치한다 —
-// EIT*는 AIT*의 cost heuristic을 그대로 두고 effort heuristic을 더한 것임을
-// 실측으로 보인다.
+// 찾는다. 이 구현의 cost-to-go는 AIT*의 역방향 heuristic과 같은 방식으로 계산한다.
 export const GATE_N = 30;
 export const GATE_START: Point = [2.5, 25.0];
 export const GATE_GOAL: Point = [2.5, 4.0];
