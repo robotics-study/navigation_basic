@@ -70,7 +70,8 @@ class SST(_SamplingPlanner["SamplingSE2Space[Point]"]):
         prop_min = self.params.get_float("prop_duration_min")
         prop_max = self.params.get_float("prop_duration_max")
         sst_star = self.params.get_bool("sst_star")
-        # 차체는 inscribed disc — 점이 아니라 몸체가 벽을 비켜 가야 한다.
+        # The body is the inscribed disc: the whole disc has to clear the walls, not
+        # just its centre.
         footprint = Footprint(self.params.get_float("footprint_radius"))
         rng = np.random.default_rng(self.params.get_int("seed"))
 
@@ -146,8 +147,9 @@ class SST(_SamplingPlanner["SamplingSE2Space[Point]"]):
                 x += v * math.cos(theta) * dt
                 y += v * math.sin(theta) * dt
                 p: Point = (x, y)
-                # 웨이포인트 간격(0.2 m)과 반경이 같은 자릿수라 disc 사슬이 몸체 여유를
-                # 근사하고, 점 수준 corner-cut 은 supercover chord 검사가 마저 막는다.
+                # Waypoints are 0.2 m apart, on the order of the disc radius, so the
+                # chain of discs approximates body clearance. The supercover chord check
+                # rules out corner cutting by the centre.
                 if space.is_collision(footprint, (x, y, theta)):
                     return None
                 if not space.is_state_valid(p) or not space.is_motion_valid(prev, p):

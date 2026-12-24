@@ -148,10 +148,14 @@ double rgg_radius(double gamma, int n) {
   return gamma * std::sqrt(std::log(dn) / dn);
 }
 
+double rrt_star_radius(double gamma, int n) {
+  if (n <= 1) return std::numeric_limits<double>::infinity();
+  double dn = static_cast<double>(n);
+  return gamma * std::pow(std::log(dn) / dn, 1.0 / 3.0);
+}
+
 double near_radius(const std::string& mode, double fixed_radius, double gamma, int n) {
-  // "shrinking" contracts the near-set with tree size (Karaman & Frazzoli 2011);
-  // every other declared mode keeps the constant so default runs stay unchanged.
-  if (mode == "shrinking") return rgg_radius(gamma, n);
+  if (mode == "shrinking") return rrt_star_radius(gamma, n);
   return fixed_radius;
 }
 

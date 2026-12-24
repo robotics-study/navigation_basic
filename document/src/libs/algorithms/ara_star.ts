@@ -1,6 +1,7 @@
-import {GridMap, isOccupied} from "../grid";
+import {GridMap} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
+import {mapNeighbors8, octile} from "./grid_moves";
 
 // 브라우저 라이브 데모용 ARA*. 저장소 구현과 같은 ε-스케줄 + INCONS 재사용 구조로
 // 같은 trace 이벤트를 방출한다 (Likhachev, Gordon & Thrun 2003).
@@ -25,14 +26,6 @@ export interface ARAStarRun {
     iterations: IterationStat[];
 }
 
-const SQRT2 = Math.SQRT2;
-
-const octile = (a: Cell, b: Cell): number => {
-    const dr = Math.abs(a[0] - b[0])
-    const dc = Math.abs(a[1] - b[1])
-    return Math.max(dr, dc) + (SQRT2 - 1) * Math.min(dr, dc)
-}
-
 export function runARAStar({map, start, goal, epsStart, epsFinal, epsStep}: ARAStarOptions): ARAStarRun {
     const events: TraceEvent[] = []
     let seq = 0
@@ -54,25 +47,9 @@ export function runARAStar({map, start, goal, epsStart, epsFinal, epsStep}: ARAS
     let heap: Array<{key: number; id: number; i: number}> = []
     let counter = 0
 
-    const DELTAS: Array<[number, number, number]> = [
-        [-1, 0, 1], [1, 0, 1], [0, -1, 1], [0, 1, 1],
-        [-1, -1, SQRT2], [-1, 1, SQRT2], [1, -1, SQRT2], [1, 1, SQRT2],
-    ]
-    const neighbors = (i: number): Array<[number, number]> => {
-        const r = Math.floor(i / W)
-        const c = i % W
-        const out: Array<[number, number]> = []
-        for (const [dr, dc, cost] of DELTAS) {
-            const nr = r + dr
-            const nc = c + dc
-            if (isOccupied(map, nr, nc)) continue
-            if (dr !== 0 && dc !== 0
-                && (isOccupied(map, r + dr, c) || isOccupied(map, r, c + dc))) continue
-            out.push([nr * W + nc, cost])
-        }
-        return out
-    }
     const cellOf = (i: number): Cell => [Math.floor(i / W), i % W]
+    const neighbors = (i: number): Array<[number, number]> =>
+        mapNeighbors8(map, cellOf(i)).map(([c, cost]) => [c[0] * W + c[1], cost])
     const h = (i: number) => octile(cellOf(i), goal)
 
     const push = (i: number, key: number) => {

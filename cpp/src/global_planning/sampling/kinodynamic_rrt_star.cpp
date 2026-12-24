@@ -229,8 +229,9 @@ std::optional<std::pair<double, std::vector<Point>>> connect(SamplingSpace<Point
   std::vector<Point> traj = trajectory_xy(x0, x1, tau);
   Point prev{x0[0], x0[1]};
   for (const Point& pt : traj) {
-    // disc 는 방향 불변이라 theta 는 형식상 0. 웨이포인트 간격(<=0.3 m)과 반경이 같은
-    // 자릿수라 disc 사슬이 몸체 여유를 근사하고, 점 수준은 supercover 가 마저 막는다.
+    // A disc looks the same at every heading, so theta is passed as 0. The waypoint spacing (at
+    // most 0.3 m) is on the order of the disc radius, so the chain of discs approximates body
+    // clearance, and the supercover chord check below rules out corner cutting by the centre.
     if (se2.is_collision(footprint, core::Pose{pt.x, pt.y, 0.0})) return std::nullopt;
     if (!space.is_motion_valid(prev, pt)) return std::nullopt;
     prev = pt;
@@ -291,8 +292,8 @@ core::PlanResult<Point> KinodynamicRrtStarPlanner::plan(SamplingSpace<Point>& sp
   const double neighbor_radius = params_.get_float("neighbor_radius");
   const double r = params_.get_float("control_weight");
   const double vmax = params_.get_float("max_velocity");
-  // 차체 disc — required_capabilities 가 SE(2) view 를 선언하므로 로드 단계에서
-  // 걸러지고, 같은 concrete grid 가 두 view 를 함께 구현해 cross-cast 로 얻는다.
+  // Loading already checked the SE(2) capability declared in required_capabilities. The same
+  // concrete grid implements both views, so a cross-cast reaches the SE(2) one.
   const core::Footprint footprint{params_.get_float("footprint_radius")};
   auto* se2 = dynamic_cast<core::SE2CollisionSpace<core::Pose>*>(&space);
   if (se2 == nullptr) {

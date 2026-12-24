@@ -30,8 +30,8 @@ core::PlanResult<Point> RrtPlanner::plan(SamplingSpace<Point>& space, const Poin
     ++samples;
 
     int ni = nearest(tree, space, q_rand);
-    // 값 복사 필수: 아래 tree.add()의 push_back 이 벡터를 재할당하면 참조가 무효화되어
-    // trace 방출(edge_added)이 해제된 메모리를 읽는다.
+    // Copy by value: the push_back inside tree.add() below may reallocate the vector, and a
+    // reference would then make the edge_added event read freed memory.
     Point q_near = tree.nodes[ni];
     Point q_new = space.steer(q_near, q_rand, step_size);
     if (!space.is_motion_valid(q_near, q_new)) continue;

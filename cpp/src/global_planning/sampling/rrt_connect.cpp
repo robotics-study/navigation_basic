@@ -16,8 +16,8 @@ namespace {
 int extend(Tree& tree, SamplingSpace<Point>& space, const Point& target, double step_size,
            TraceRecorder* recorder) {
   int ni = nearest(tree, space, target);
-  // 값 복사 필수: 아래 tree.add()의 push_back 이 벡터를 재할당하면 참조가 무효화되어
-  // trace 방출(edge_added)이 해제된 메모리를 읽는다.
+  // Copy by value: the push_back inside tree.add() below may reallocate the vector, and a reference
+  // would then make the edge_added event read freed memory.
   Point q_near = tree.nodes[ni];
   Point q_new = space.steer(q_near, target, step_size);
   if (!space.is_motion_valid(q_near, q_new)) return -1;
@@ -72,12 +72,12 @@ core::PlanResult<Point> RrtConnectPlanner::plan(SamplingSpace<Point>& space, con
 
     int new_idx = extend(*ta, space, q_rand, step_size, recorder);
     if (new_idx >= 0) {
-      // 값 복사: 아래 tb 확장이 ta 를 건드리진 않지만, connect 로 넘기기 전에 안전하게 고정.
+      // Copied by value so that connect() does not depend on ta's storage.
       Point q_new = ta->nodes[new_idx];
       int tb_idx = connect(*tb, space, q_new, step_size, goal_tolerance, recorder);
-      // CONNECT 는 tb 를 q_new 의 goal_tolerance 안까지만 당기므로 접합 두 노드 사이에
-      // 최대 goal_tolerance 구간이 남는다. 이 bridge 를 명시적으로 충돌 검사해야 얇은 벽을
-      // 관통하는 경로가 성공으로 새어나가지 않는다 (Kuffner & LaValle 2000 의 갭 보정).
+      // CONNECT stops once tb is within the goal tolerance of q_new, which leaves a gap of up to
+      // that length between the two trees. Without this explicit check of the bridge, a path
+      // through a thin wall could be reported as a success (Kuffner & LaValle 2000).
       if (tb_idx >= 0 && space.is_motion_valid(q_new, tb->nodes[tb_idx])) {
         std::vector<Point> bridge = extract_path(*ta, new_idx);  // root(ta)...q_new
         std::vector<Point> b_path = extract_path(*tb, tb_idx);   // root(tb)...q_step

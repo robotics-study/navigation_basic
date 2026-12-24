@@ -2,6 +2,7 @@ import {GridMap} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Point} from "./sampling_space";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
+import {advanceProgressIndex, lookaheadPoint} from "./polyline";
 
 // 브라우저 라이브 Pure Pursuit (Coulter 1992, CMU-RI-TR-92-01). 저장소
 // tracking/pure_pursuit.py를 그대로 미러한다: lookahead 원과 참조 경로의
@@ -30,72 +31,6 @@ export interface PurePursuitOptions {
 // 훨씬 작아 클램프 분기가 실전에서 실행되지 않는다 — 실제 동작을 튜닝하는 값이 아니라
 // 나눗셈을 방어적으로 가드할 뿐이다 (python 미러).
 const KAPPA_EPS = 1e-9;
-
-function closestPointOnSegment(p: Point, a: Point, b: Point): Point {
-    const [ax, ay] = a
-    const [bx, by] = b
-    const dx = bx - ax, dy = by - ay
-    const segLenSq = dx * dx + dy * dy
-    if (segLenSq < 1e-12) return a
-    const t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / segLenSq))
-    return [ax + t * dx, ay + t * dy]
-}
-
-function sqDist(a: Point, b: Point): number {
-    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
-}
-
-// 로봇 중심 lookahead 원에서 선분 a->b가 나가는 점(매개변수 t in [0,1]), 없으면 null.
-// |a + t*(b-a) - p|^2 = radius^2 (Coulter 1992 sec. 3의 원-직선 교차)을 풀고 큰 근만 쓴다.
-function segmentCircleForwardT(p: Point, a: Point, b: Point, radius: number): number | null {
-    const dx = b[0] - a[0], dy = b[1] - a[1]
-    const fx = a[0] - p[0], fy = a[1] - p[1]
-    const aa = dx * dx + dy * dy
-    if (aa < 1e-12) return null
-    const bb = 2 * (fx * dx + fy * dy)
-    const cc = fx * fx + fy * fy - radius * radius
-    const disc = bb * bb - 4 * aa * cc
-    if (disc < 0) return null
-    // 작은 근은 경로가 원으로 들어오는 점이라 로봇 뒤쪽일 수 있다. 나가는 점이 b를
-    // 넘어가면 다음 구간에서 찾는다.
-    const t = (-bb + Math.sqrt(disc)) / (2 * aa)
-    return t >= 0 && t <= 1 ? t : null
-}
-
-// 로봇이 추종 중인 참조 경로 구간의 index를 전진 전용으로 갱신한다. 단조 증가만
-// 허용해, 자기 자신과 교차하는 경로에서 lookahead 점이 뒤쪽의 기하적으로 더 가까운
-// 교차점으로 되돌아가지 않게 한다.
-function advanceProgressIndex(path: Point[], robotXy: Point, progressIndex: number): number {
-    if (path.length < 2) return progressIndex
-    let bestIndex = progressIndex
-    let bestSqDist = Infinity
-    for (let i = progressIndex; i < path.length - 1; i++) {
-        const closest = closestPointOnSegment(robotXy, path[i], path[i + 1])
-        const d = sqDist(robotXy, closest)
-        // <=, 아니라 <: 연속한 두 구간은 접점을 공유하므로, 로봇이 코너에 정확히 있으면
-        // 그 접점에서 끝나거나 시작하는 모든 구간이 동률이 된다. 동률일 때 더 앞선(later)
-        // 구간을 우선하면 코너를 지나며 진행이 계속 앞으로 가고, 방금 지나온 구간에
-        // 눌러앉지 않는다.
-        if (d <= bestSqDist) {
-            bestSqDist = d
-            bestIndex = i
-        }
-    }
-    return bestIndex
-}
-
-function lookaheadPoint(path: Point[], startIndex: number, robotXy: Point, lookaheadDistance: number): Point {
-    for (let i = startIndex; i < path.length - 1; i++) {
-        const t = segmentCircleForwardT(robotXy, path[i], path[i + 1], lookaheadDistance)
-        if (t !== null) {
-            const a = path[i], b = path[i + 1]
-            return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
-        }
-    }
-    // 어떤 구간도 lookahead 원과 만나지 않는다 — 남은 경로가 L_d보다 짧다는 뜻이므로
-    // 경로 끝(goal)을 겨냥한다.
-    return path[path.length - 1]
-}
 
 export function runPurePursuit(opts: PurePursuitOptions): TraceEvent[] {
     const {map, startPose, goal, referencePath, lookaheadDistance, maxSpeed, maxOmega, slowRadius,

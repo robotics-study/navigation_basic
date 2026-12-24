@@ -3,6 +3,7 @@ import {TraceEvent} from "../trace/types";
 import {Point} from "./sampling_space";
 import {distanceToNearest, occupiedWithin} from "./obstacle_grid";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
+import {pointAtArcLength, resamplePolyline, sqDist} from "./polyline";
 
 // Elastic Bands (Quinlan & Khatib, "Elastic bands: connecting path planning and
 // control," ICRA 1993, DOI 10.1109/ROBOT.1993.291936) 브라우저 라이브 엔진. 저장소
@@ -42,54 +43,6 @@ export interface ElasticBandsOptions {
 // 이 아래 제곱노름에서는 단위벡터 나눗셈이 불안정해 해당 항을 skip한다 --
 // tracking/_path.py의 세그먼트 퇴화 가드와 같은 1e-12 상수 (py band/_band.py, /elastic_bands.py 미러).
 const EPS_SQ = 1e-12;
-
-function sqDist(a: Point, b: Point): number {
-    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
-}
-
-// 폴리라인 위 arc-length s 지점(끝에 도달하면 마지막 점으로 clamp) -- 밴드 초기화
-// 재샘플과 명령 추출의 lookahead 점 둘 다가 쓴다 (py _band.point_at_arclength 미러).
-function pointAtArcLength(points: Point[], s: number): Point {
-    if (points.length === 1 || s <= 0.0) return points[0]
-    let remaining = s
-    for (let i = 0; i < points.length - 1; i++) {
-        const a = points[i], b = points[i + 1]
-        const segLen = Math.sqrt(sqDist(a, b))
-        if (remaining <= segLen) {
-            if (segLen < 1e-12) return a
-            const t = remaining / segLen
-            return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
-        }
-        remaining -= segLen
-    }
-    return points[points.length - 1]
-}
-
-// python round()의 half-to-even 재현 -- JS Math.round(half-up)는 .5 경계에서 갈린다
-// (eit_star.ts의 pyRound와 같은 이유).
-const pyRound = (x: number): number => {
-    const f = Math.floor(x)
-    const diff = x - f
-    if (diff < 0.5) return f
-    if (diff > 0.5) return f + 1
-    return f % 2 === 0 ? f : f + 1
-}
-
-// 폴리라인을 균등 arc-length 간격으로 재샘플 (시작/끝점 보존). 구간 수는
-// max(1, round(total/spacing)) -- global_planning/sampling 계열과 같은 반올림 계약
-// (py _band.resample_polyline 미러).
-function resamplePolyline(points: Point[], spacing: number): Point[] {
-    if (points.length < 2) return points.slice()
-    let total = 0
-    for (let i = 0; i < points.length - 1; i++) total += Math.sqrt(sqDist(points[i], points[i + 1]))
-    if (total < 1e-12) return [points[0], points[points.length - 1]]
-    const nSegments = Math.max(1, pyRound(total / spacing))
-    const step = total / nSegments
-    const out: Point[] = [points[0]]
-    for (let k = 1; k < nSegments; k++) out.push(pointAtArcLength(points, k * step))
-    out.push(points[points.length - 1])
-    return out
-}
 
 export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
     const {map, startPose, goal, referencePath, kContraction, kRepulsion, rhoMax, rhoInfluence,

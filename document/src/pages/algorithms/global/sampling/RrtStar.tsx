@@ -30,15 +30,15 @@ const RrtStar = () => {
                     the same growth loop and adds two local steps. Every new node first{" "}
                     <em>chooses</em> the cheapest parent in its neighborhood, then becomes the
                     new parent of any nearby node that gets cheaper through it. Repeating these
-                    two steps makes the path cost converge to the optimum almost surely.
+                    two steps makes the path cost converge to the optimum.
                 </p>}
                 ko={<p>
                     RRT는 경로를 한 번 찾으면 더 개선하지 않는다. 첫 가지가 지나간 삐죽삐죽한
                     길이 그대로 최종 답이 된다. RRT*(Karaman &amp; Frazzoli, 2011)는 같은 성장
                     루프에 국소적인 단계 둘을 더한다. 새 노드는 먼저 근방에서 비용이 가장 낮은
                     부모를 <em>고른다</em>. 그다음 자신을 거치면 더 싸지는 주변 노드가 있으면
-                    그 노드의 부모가 된다. 이 두 단계를 반복하면 경로 비용이 거의 확실히
-                    최적으로 수렴한다.
+                    그 노드의 부모가 된다. 이 두 단계를 반복하면 경로 비용이 최적으로
+                    수렴한다.
                 </p>}
             />
 
@@ -50,7 +50,7 @@ const RrtStar = () => {
                         <InlineMath math="q_{\text{new}}"/>, RRT* looks at every tree node
                         within a neighborhood radius and runs two passes:
                     </p>
-                    <BlockMath math="\text{parent}(q_{\text{new}}) = \arg\min_{v \in N} \bigl(\mathrm{cost}(v) + \lVert v - q_{\text{new}} \rVert\bigr) \qquad \mathrm{cost}(u) \leftarrow \mathrm{cost}(q_{\text{new}}) + \lVert q_{\text{new}} - u \rVert \;\;\text{if cheaper}"/>
+                    <BlockMath math="\begin{gathered} \text{parent}(q_{\text{new}}) = \arg\min_{v \in N} \bigl(\mathrm{cost}(v) + \lVert v - q_{\text{new}} \rVert\bigr) \\[6pt] \mathrm{cost}(u) \leftarrow \mathrm{cost}(q_{\text{new}}) + \lVert q_{\text{new}} - u \rVert \;\;\text{if cheaper} \end{gathered}"/>
                     <Terms items={[
                         ["q_{\\text{new}}", "the newly steered node being inserted"],
                         ["N", <>the neighborhood: tree nodes within the near radius of <InlineMath math="q_{\text{new}}"/> (feasible motions only)</>],
@@ -71,7 +71,7 @@ const RrtStar = () => {
                         <InlineMath math="q_{\text{new}}"/>를 만든 뒤, RRT*는 근방 반경 안의
                         트리 노드를 모두 살펴 두 단계를 차례로 수행한다:
                     </p>
-                    <BlockMath math="\text{parent}(q_{\text{new}}) = \arg\min_{v \in N} \bigl(\mathrm{cost}(v) + \lVert v - q_{\text{new}} \rVert\bigr) \qquad \mathrm{cost}(u) \leftarrow \mathrm{cost}(q_{\text{new}}) + \lVert q_{\text{new}} - u \rVert \;\;\text{(더 싸지면)}"/>
+                    <BlockMath math="\begin{gathered} \text{parent}(q_{\text{new}}) = \arg\min_{v \in N} \bigl(\mathrm{cost}(v) + \lVert v - q_{\text{new}} \rVert\bigr) \\[6pt] \mathrm{cost}(u) \leftarrow \mathrm{cost}(q_{\text{new}}) + \lVert q_{\text{new}} - u \rVert \;\;\text{(더 싸지면)} \end{gathered}"/>
                     <Terms items={[
                         ["q_{\\text{new}}", "방금 steer 되어 삽입되는 새 노드"],
                         ["N", <>근방. <InlineMath math="q_{\text{new}}"/>의 near 반경 안 트리 노드들 (이동이 실행 가능한 것만)</>],
@@ -91,9 +91,14 @@ const RrtStar = () => {
             <T
                 en={<ul>
                     <li><strong>Asymptotically optimal</strong>: path cost converges to the
-                        optimum almost surely, provided the near radius shrinks no faster
-                        than the RGG rate. A constant radius also qualifies, and this
-                        repository uses one by default because its maps are small.</li>
+                        optimum, provided the near radius does not shrink too fast. Karaman and
+                        Frazzoli (2011) gave the rate{" "}
+                        <InlineMath math="(\log n / n)^{1/d}"/>, but Solovey et al. (2020) found a
+                        gap in that proof and proved convergence for the slower rate{" "}
+                        <InlineMath math="(\log n / n)^{1/(d+1)}"/>. Whether{" "}
+                        <InlineMath math="1/d"/> is enough is still open. A constant radius is
+                        larger than both for large <InlineMath math="n"/>, and this repository uses
+                        one by default because its maps are small.</li>
                     <li><strong>Anytime</strong>: the current goal path improves whenever a
                         cheaper connection appears. The player's solution counter shows each
                         improvement.</li>
@@ -107,10 +112,14 @@ const RrtStar = () => {
                         tracked.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>점근 최적</strong>: near 반경이 RGG 속도보다 빨리 줄지만
-                        않으면 경로 비용이 거의 확실히 최적으로 수렴한다. 상수 반경도 이
-                        조건을 만족한다. 이 저장소는 맵이 작아서 상수 반경을 기본값으로
-                        쓴다.</li>
+                    <li><strong>점근 최적</strong>: near 반경이 너무 빨리 줄지 않으면 경로 비용이
+                        최적으로 수렴한다. Karaman과 Frazzoli(2011)는 반경이{" "}
+                        <InlineMath math="(\log n / n)^{1/d}"/>에 비례하면 된다고 했다. 그러나 Solovey
+                        et al.(2020)이 그 증명의 빈틈을 찾았고, 더 천천히 줄어드는{" "}
+                        <InlineMath math="(\log n / n)^{1/(d+1)}"/>에서 수렴을 증명했다.{" "}
+                        <InlineMath math="1/d"/>로도 충분한지는 아직 밝혀지지 않았다. 상수 반경은{" "}
+                        <InlineMath math="n"/>이 크면 두 반경보다 크다. 이 저장소는 맵이 작아서 상수
+                        반경을 기본값으로 쓴다.</li>
                     <li><strong>Anytime</strong>: 더 싼 연결이 나타날 때마다 goal 경로가
                         갱신된다. 플레이어의 해 카운터로 갱신 횟수를 볼 수 있다.</li>
                     <li>RRT처럼 <strong>확률적 완전</strong>이다.</li>
@@ -148,8 +157,9 @@ repeat max_iterations times:
         best ← that cost;  publish improved path`}/>
             <T
                 en={<ol>
-                    <li>Both passes work on this neighborhood. The radius is fixed here, but
-                        the shrinking RGG radius from the PRM* page also works.</li>
+                    <li>Both passes work on this neighborhood. The radius is fixed here. A
+                        radius that shrinks as <InlineMath math="(\log n / n)^{1/(d+1)}"/> also
+                        works.</li>
                     <li>Choose-parent: the nearest node produced the new node, but a farther
                         neighbor may offer a cheaper route from the start.</li>
                     <li>Rewire: the same comparison in the other direction. A common
@@ -159,8 +169,9 @@ repeat max_iterations times:
                         reaching the goal only updates the best solution.</li>
                 </ol>}
                 ko={<ol>
-                    <li>두 단계는 모두 이 근방 안에서 이루어진다. 여기서는 고정 반경을 쓰지만,
-                        PRM* 페이지의 줄어드는 RGG 반경을 써도 된다.</li>
+                    <li>두 단계는 모두 이 근방 안에서 이루어진다. 여기서는 고정 반경을 쓰지만,{" "}
+                        <InlineMath math="(\log n / n)^{1/(d+1)}"/>에 비례해 줄어드는 반경을 써도
+                        된다.</li>
                     <li>choose-parent: 새 노드는 nearest 노드에서 뻗어 나왔지만, 더 먼 이웃을
                         거치는 편이 시작점에서 더 쌀 수 있다.</li>
                     <li>rewire: 같은 비교를 반대 방향으로 한다. 후손의 비용 갱신을 빼먹는
@@ -293,6 +304,14 @@ repeat max_iterations times:
                         <em>Sampling-based Algorithms for Optimal Motion Planning</em>
                     </a>,
                     The International Journal of Robotics Research, 2011.
+                </li>
+                <li>
+                    K. Solovey, L. Janson, E. Schmerling, E. Frazzoli, M. Pavone,{" "}
+                    <a href="https://doi.org/10.1109/ICRA40945.2020.9196553" target="_blank"
+                       rel="noopener noreferrer">
+                        <em>Revisiting the Asymptotic Optimality of RRT*</em>
+                    </a>,
+                    IEEE International Conference on Robotics and Automation (ICRA), 2020.
                 </li>
                 <li>
                     S. M. LaValle,{" "}

@@ -2,6 +2,7 @@ import {GridMap} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Point} from "./sampling_space";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
+import {advanceProgressIndex, closestPointOnSegment, sqDist} from "./polyline";
 
 // 브라우저 라이브 Stanley (Thrun et al. 2006, DARPA Grand Challenge, sec. 9.2 +
 // Hoffmann et al. 2007의 k_soft 저속 softening). 저장소 tracking/stanley.py를
@@ -36,45 +37,6 @@ const TAN_EPS = 1e-9;
 // 이보다 짧은(제곱) 세그먼트는 접선 방향이 정의되지 않는다 — closestPointOnSegment의
 // 퇴화 가드와 같은 임계값을 써서 "길이 0 세그먼트" 판정을 일치시킨다 (python/cpp 미러).
 const SEG_EPS_SQ = 1e-12;
-
-// TS 엔진은 페이지 단위 교육 코드라 pure_pursuit.ts처럼 이 파일이 자체 보유한다
-// (저장소 tracking/_path.py를 공용화하지 않는 기존 관례 — 3중 미러 유지비보다 파일
-// 완결성이 우선이라는 판단).
-function closestPointOnSegment(p: Point, a: Point, b: Point): Point {
-    const [ax, ay] = a
-    const [bx, by] = b
-    const dx = bx - ax, dy = by - ay
-    const segLenSq = dx * dx + dy * dy
-    if (segLenSq < 1e-12) return a
-    const t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / segLenSq))
-    return [ax + t * dx, ay + t * dy]
-}
-
-function sqDist(a: Point, b: Point): number {
-    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
-}
-
-// 전륜축 위치를 추종 중인 참조 경로 구간 index로 전진 전용 갱신한다. 단조 증가만
-// 허용해, 자기 자신과 교차하는 경로에서 진행이 뒤쪽의 기하적으로 더 가까운
-// 교차점으로 되돌아가지 않게 한다 (pure_pursuit.ts의 advanceProgressIndex와 동일 규칙,
-// 기준점(probe)만 lookahead 원 위 점 대신 전륜축 점이다).
-function advanceProgressIndex(path: Point[], probe: Point, startIndex: number): number {
-    if (path.length < 2) return startIndex
-    let bestIndex = startIndex
-    let bestSqDist = Infinity
-    for (let i = startIndex; i < path.length - 1; i++) {
-        const closest = closestPointOnSegment(probe, path[i], path[i + 1])
-        const d = sqDist(probe, closest)
-        // <=, 아니라 <: 연속한 두 구간은 접점을 공유하므로, 전륜축 점이 코너에 정확히
-        // 있으면 그 접점에서 끝나거나 시작하는 모든 구간이 동률이 된다. 동률일 때
-        // 더 앞선(later) 구간을 우선하면 코너를 지나며 진행이 계속 앞으로 간다.
-        if (d <= bestSqDist) {
-            bestSqDist = d
-            bestIndex = i
-        }
-    }
-    return bestIndex
-}
 
 export function runStanley(opts: StanleyOptions): TraceEvent[] {
     const {map, startPose, goal, referencePath, kGain, kSoft, wheelbase, maxSteer, maxSpeed,

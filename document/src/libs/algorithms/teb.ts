@@ -3,6 +3,7 @@ import {TraceEvent} from "../trace/types";
 import {Point} from "./sampling_space";
 import {nearestOccupied} from "./obstacle_grid";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
+import {advanceProgressIndex, closestPointOnSegment, resamplePolyline, sqDist} from "./polyline";
 
 // Timed Elastic Band (Rösmann, Feiten, Wösch, Hoffmann & Bertram, ROBOTIK 2012;
 // 확장 Rösmann et al., Robotics and Autonomous Systems 88:142-153, 2017,
@@ -53,37 +54,6 @@ function clampSym(value: number, bound: number): number {
     return Math.max(-bound, Math.min(bound, value))
 }
 
-function sqDist(a: Point, b: Point): number {
-    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
-}
-
-function closestPointOnSegment(p: Point, a: Point, b: Point): Point {
-    const [ax, ay] = a
-    const [bx, by] = b
-    const dx = bx - ax, dy = by - ay
-    const segLenSq = dx * dx + dy * dy
-    if (segLenSq < EPS_SQ) return a
-    const t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / segLenSq))
-    return [ax + t * dx, ay + t * dy]
-}
-
-// 참조 경로 위 로봇의 단조 진행 세그먼트 index -- 전진 전용이라 자기교차 경로에서도
-// 뒤로 스냅되지 않는다 (py _geometry.advance_progress_index 미러).
-function advanceProgressIndex(path: Point[], probe: Point, startIndex: number): number {
-    if (path.length < 2) return startIndex
-    let bestIndex = startIndex
-    let bestSqDist = Infinity
-    for (let i = startIndex; i < path.length - 1; i++) {
-        const closest = closestPointOnSegment(probe, path[i], path[i + 1])
-        const d = sqDist(probe, closest)
-        if (d <= bestSqDist) {
-            bestSqDist = d
-            bestIndex = i
-        }
-    }
-    return bestIndex
-}
-
 // 밴드의 첫 구간 a->b 위 probe의 (클램프하지 않은) 사영 매개변수 -- warm start가
 // 로봇이 이 구간을 t>=1로 이미 지나쳤는지 알아야 하므로 clamp된 점이 아니라 t
 // 자체가 필요하다 (py teb._segment_t 미러).
@@ -108,45 +78,6 @@ function closestPointOnPolyline(points: Point[], p: Point): Point {
         }
     }
     return best
-}
-
-function pointAtArcLength(points: Point[], s: number): Point {
-    if (points.length === 1 || s <= 0.0) return points[0]
-    let remaining = s
-    for (let i = 0; i < points.length - 1; i++) {
-        const a = points[i], b = points[i + 1]
-        const segLen = Math.sqrt(sqDist(a, b))
-        if (remaining <= segLen) {
-            if (segLen < 1e-12) return a
-            const t = remaining / segLen
-            return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
-        }
-        remaining -= segLen
-    }
-    return points[points.length - 1]
-}
-
-// python round()의 half-to-even 재현 -- JS Math.round(half-up)는 .5 경계에서 갈린다
-// (eit_star.ts의 pyRound와 같은 이유).
-const pyRound = (x: number): number => {
-    const f = Math.floor(x)
-    const diff = x - f
-    if (diff < 0.5) return f
-    if (diff > 0.5) return f + 1
-    return f % 2 === 0 ? f : f + 1
-}
-
-function resamplePolyline(points: Point[], spacing: number): Point[] {
-    if (points.length < 2) return points.slice()
-    let total = 0
-    for (let i = 0; i < points.length - 1; i++) total += Math.sqrt(sqDist(points[i], points[i + 1]))
-    if (total < 1e-12) return [points[0], points[points.length - 1]]
-    const nSegments = Math.max(1, pyRound(total / spacing))
-    const step = total / nSegments
-    const out: Point[] = [points[0]]
-    for (let k = 1; k < nSegments; k++) out.push(pointAtArcLength(points, k * step))
-    out.push(points[points.length - 1])
-    return out
 }
 
 export function runTeb(opts: TebOptions): TraceEvent[] {

@@ -3,7 +3,6 @@ import {TraceEvent} from "../trace/types";
 import {NumpyRandom} from "./numpy_rng";
 import {Point, SamplingGrid} from "./sampling_space";
 import {biasedSample, pathLength, Tree} from "./rrt";
-import {rggRadius} from "./prm";
 
 // 브라우저 라이브 데모용 RRT* (Karaman & Frazzoli 2011). 저장소 구현을 그대로
 // 미러한다: RRT에 choose-parent(근방 최소 비용 부모)와 rewire(새 노드를 거치면
@@ -25,10 +24,15 @@ export interface RRTStarOptions {
 
 type Emit = (ev: Omit<TraceEvent, "seq">) => void;
 
-// RRT* 계열의 근방 반경: shrinking이면 트리 크기에 따라 RGG 반경으로 줄인다.
+// RRT*의 연결 반경 γ·(log n / n)^(1/(d+1)), d = 2. 표본을 하나씩 더하는 순서까지 고려해야
+// 최적성이 증명되므로 batch planner의 1/d보다 지수가 작다 (Solovey et al. 2020).
+const rrtStarRadius = (gamma: number, n: number): number =>
+    n <= 1 ? Infinity : gamma * Math.pow(Math.log(n) / n, 1 / 3)
+
+// RRT* 계열의 근방 반경: shrinking이면 트리가 커질수록 줄어든다.
 export const nearRadius = (
     mode: string, fixedRadius: number, gamma: number, n: number,
-): number => mode === "shrinking" ? rggRadius(gamma, n) : fixedRadius
+): number => mode === "shrinking" ? rrtStarRadius(gamma, n) : fixedRadius
 
 // choose-parent (Karaman & Frazzoli 2011): 근방에서 최소 비용의 실행 가능 부모.
 export function insertBestParent(

@@ -209,7 +209,8 @@ class KinodynamicRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         self._r = params.get_float("control_weight")
         self._vmax = params.get_float("max_velocity")
         self._seed = params.get_int("seed")
-        # 차체는 inscribed disc — 점이 아니라 몸체가 벽을 비켜 가야 한다.
+        # The body is the inscribed disc: the whole disc has to clear the walls, not
+        # just its centre.
         self._footprint = Footprint(params.get_float("footprint_radius"))
 
     @property
@@ -241,9 +242,10 @@ class KinodynamicRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         traj = _trajectory_xy(x0, x1, tau)
         prev = (x0[0], x0[1])
         for pt in traj:
-            # disc 는 방향 불변이라 pose 의 theta 는 형식상 0 을 넘긴다. 웨이포인트
-            # 간격(≤0.3 m)과 반경이 같은 자릿수라 disc 사슬이 몸체 여유를 근사하고,
-            # 점 수준 corner-cut 은 supercover chord 검사가 마저 막는다.
+            # A disc looks the same at every heading, so theta is passed as 0. The
+            # waypoint spacing (at most 0.3 m) is on the order of the disc radius, so
+            # the chain of discs approximates body clearance, and the supercover chord
+            # check below rules out corner cutting by the centre.
             if space.is_collision(self._footprint, (pt[0], pt[1], 0.0)):
                 return None
             if not space.is_motion_valid(prev, pt):

@@ -5,6 +5,9 @@ import {Point, SamplingGrid} from "./sampling_space";
 import {informedSample} from "./informed_rrt_star";
 import {pathLength} from "./rrt";
 import {rggRadius} from "./prm";
+import {LexHeap} from "./lex_heap";
+import {pyRound} from "./py_math";
+import {edgeKey, radiusNeighbors} from "./radius_graph";
 
 // 브라우저 라이브 데모용 EIT* — Effort Informed Trees (Strub & Gammell 2022, IJRR).
 // 저장소 python 구현을 연산 순서·RNG draw 순서·tie-break·이벤트 순서까지 그대로
@@ -52,103 +55,10 @@ interface EITStarResult {
 
 const INF = Infinity
 
-// 무향 간선 키: 충돌이 어느 방향으로 검출됐든 같은 간선은 같은 키를 갖는다.
-const edgeKey = (i: number, j: number): string => (i < j ? `${i}-${j}` : `${j}-${i}`)
-
-// python round()의 round-half-to-even을 재현한다 — effort가 ê·effort_g의 tie-break에
-// 들어가므로, .5 경계에서 JS Math.round(항상 올림)와 갈리면 python과 결과가 어긋날 수
-// 있다. 연속 표본에서 .5 경계는 사실상 없지만 readout 값을 python 보고치와 맞추려면
-// 은행가 반올림이 정확하다.
-const pyRound = (x: number): number => {
-    const f = Math.floor(x)
-    const diff = x - f
-    if (diff < 0.5) return f
-    if (diff > 0.5) return f + 1
-    return f % 2 === 0 ? f : f + 1
-}
-
 // 간선 (a,b)의 effort: step_size 크기 sub-segment 몇 개를 이산화 검증기가 검사하는가.
 // SamplingSpace의 distance만 읽는 capability-free proxy다 (Strub & Gammell 2022).
 const edgeEffort = (space: SamplingGrid, a: Point, b: Point, step: number): number =>
     Math.max(1, pyRound(space.distance(a, b) / step))
-
-// (k1, k2, idx) 사전순 최소 힙 — python heapq의 튜플 pop 순서를 그대로 낸다. 역방향
-// Dijkstra는 (dist, idx) 2튜플이라 b=0으로 밀어 넣어 (dist, idx) 비교로 환원되고, 전방
-// 탐색은 (g+ĥ, effort_g+ê, idx) 3튜플이라 비용→effort→idx로 tie-break 한다. idx가
-// 유일하므로 pop 순서가 결정적이다.
-class Heap {
-    private readonly k1: number[] = []
-    private readonly k2: number[] = []
-    private readonly id: number[] = []
-
-    get size(): number {
-        return this.id.length
-    }
-
-    private less(a: number, b: number): boolean {
-        if (this.k1[a] !== this.k1[b]) return this.k1[a] < this.k1[b]
-        if (this.k2[a] !== this.k2[b]) return this.k2[a] < this.k2[b]
-        return this.id[a] < this.id[b]
-    }
-
-    private swap(a: number, b: number): void {
-        [this.k1[a], this.k1[b]] = [this.k1[b], this.k1[a]];
-        [this.k2[a], this.k2[b]] = [this.k2[b], this.k2[a]];
-        [this.id[a], this.id[b]] = [this.id[b], this.id[a]]
-    }
-
-    push(k1: number, k2: number, id: number): void {
-        this.k1.push(k1)
-        this.k2.push(k2)
-        this.id.push(id)
-        let c = this.size - 1
-        while (c > 0) {
-            const p = (c - 1) >> 1
-            if (!this.less(c, p)) break
-            this.swap(c, p)
-            c = p
-        }
-    }
-
-    pop(): [number, number, number] {
-        const top: [number, number, number] = [this.k1[0], this.k2[0], this.id[0]]
-        const last = this.size - 1
-        this.swap(0, last)
-        this.k1.pop()
-        this.k2.pop()
-        this.id.pop()
-        let p = 0
-        const n = this.size
-        for (;;) {
-            const l = 2 * p + 1
-            const r = l + 1
-            let m = p
-            if (l < n && this.less(l, m)) m = l
-            if (r < n && this.less(r, m)) m = r
-            if (m === p) break
-            this.swap(p, m)
-            p = m
-        }
-        return top
-    }
-}
-
-// 배치마다 한 번, 각 점의 반경 내 이웃 index를 미리 계산한다. 오름차순 index로 채워져
-// tie-break가 python과 같다.
-function radiusNeighbors(space: SamplingGrid, points: Point[], radius: number): number[][] {
-    const n = points.length
-    const nbr: number[][] = Array.from({length: n}, () => [])
-    for (let i = 0; i < n; i++) {
-        const pi = points[i]
-        for (let j = i + 1; j < n; j++) {
-            if (space.distance(pi, points[j]) <= radius) {
-                nbr[i].push(j)
-                nbr[j].push(i)
-            }
-        }
-    }
-    return nbr
-}
 
 // goal로부터 고정 무향 그래프 위 단일 기준 Dijkstra. EIT*는 이것을 goal에서 두 번 부른다
 // (거리 가중치로 ĥ, effort 가중치로 ê) — 두 역방향 heuristic을 독립적으로 세운다.
@@ -156,8 +66,8 @@ function dijkstraFrom(adjacency: number[][], weight: number[][], source: number)
     const n = adjacency.length
     const dist = new Array<number>(n).fill(INF)
     dist[source] = 0
-    const heap = new Heap()
-    heap.push(0, source, 0)
+    const heap = new LexHeap<[number, number]>()
+    heap.push([0, source])
     while (heap.size > 0) {
         const [d, u] = heap.pop()
         if (d > dist[u]) continue
@@ -168,7 +78,7 @@ function dijkstraFrom(adjacency: number[][], weight: number[][], source: number)
             const nd = d + wU[k]
             if (nd < dist[v]) {
                 dist[v] = nd
-                heap.push(nd, v, 0)
+                heap.push([nd, v])
             }
         }
     }
@@ -258,8 +168,9 @@ function eitStar(opts: EITStarOptions): EITStarResult {
         g[startIdx] = 0
         effortG[startIdx] = 0
         // 힙 key: (g+ĥ, effort_g+ê, idx). 비용이 1차, effort가 tie-break다.
-        const heap = new Heap()
-        heap.push(hHat[startIdx], eHat[startIdx], startIdx)
+        // (비용, effort, index) 순. 비용이 같으면 effort가 작은 쪽을 먼저 꺼낸다.
+        const heap = new LexHeap<[number, number, number]>()
+        heap.push([hHat[startIdx], eHat[startIdx], startIdx])
 
         while (heap.size > 0) {
             const [, , v] = heap.pop()
@@ -282,7 +193,7 @@ function eitStar(opts: EITStarOptions): EITStarResult {
                     effortG[x] = newEffort
                     parent[x] = v
                     closed[x] = false  // 개선됨: 이번 배치에서 재확장 허용
-                    heap.push(newG + hHat[x], newEffort + eHat[x], x)
+                    heap.push([newG + hHat[x], newEffort + eHat[x], x])
                     // candidate_evaluated는 실행 가능하고 개선되는 간선에만 방출한다
                     // (이완한 이웃 전부가 아니라). 배치마다 그래프를 다시 세우는 이
                     // 구현에서 trace가 replay 가능한 규모를 유지하게 한다.

@@ -31,7 +31,7 @@ const InformedRrtStar = () => {
                     2014) changes only the sampling step. Once a path of cost{" "}
                     <InlineMath math="c_{\text{best}}"/> exists, it draws samples only from the
                     ellipse of states that could still improve on it. Choose-parent, rewire,
-                    and the almost-sure convergence stay the same as in RRT*. Because later
+                    and the convergence guarantee stay the same as in RRT*. Because later
                     samples all land in the useful region, the cost usually drops much faster.
                 </p>}
                 ko={<p>
@@ -40,7 +40,7 @@ const InformedRrtStar = () => {
                     &amp; Barfoot, 2014)는 표본 추출 단계만 바꾼다. 비용{" "}
                     <InlineMath math="c_{\text{best}}"/>의 경로가 하나 생기면, 그보다 나은 경로가
                     지날 수 있는 상태들의 타원 안에서만 표본을 뽑는다. choose-parent와 rewire,
-                    거의 확실한 수렴은 RRT*와 같다. 해를 찾은 뒤의 표본이 모두 쓸모 있는 영역에
+                    수렴 보장은 RRT*와 같다. 해를 찾은 뒤의 표본이 모두 쓸모 있는 영역에
                     떨어지므로 비용이 대체로 훨씬 빨리 내려간다.
                 </p>}
             />

@@ -93,8 +93,7 @@ const PageSelector = () => {
 }
 
 const App = () => {
-    return <BrowserRouter basename={BASE_PATH || "/"}
-                          future={{v7_startTransition: true, v7_relativeSplatPath: true}}>
+    return <BrowserRouter basename={BASE_PATH || "/"}>
         <LangProvider>
             <Routes>
                 <Route path={"/"} element={<PageSelector/>}/>

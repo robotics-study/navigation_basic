@@ -58,7 +58,7 @@ const ThetaStar = () => {
                         Theta* smooths <em>during</em> the search instead. When expanding{" "}
                         <InlineMath math="s"/>, it considers two possible parents for each neighbor:
                     </p>
-                    <BlockMath math="\text{path 1: } g(s) + c(s, s') \qquad \text{path 2: } g(\text{parent}(s)) + \lVert \text{parent}(s) - s' \rVert \;\;\text{if line-of-sight}"/>
+                    <BlockMath math="\begin{gathered} \text{path 1: } g(s) + c(s, s') \\[6pt] \text{path 2: } g(\text{parent}(s)) + \lVert \text{parent}(s) - s' \rVert \;\;\text{if line-of-sight} \end{gathered}"/>
                     <Terms items={[
                         ["s,\\ s'", <>the node being expanded and the neighbor being relaxed</>],
                         ["g(\\cdot)", "cost of the cheapest path found so far from the start"],
@@ -87,7 +87,7 @@ const ThetaStar = () => {
                         Theta*는 탐색 <em>도중에</em> smoothing을 한다. <InlineMath math="s"/>를
                         확장할 때 이웃마다 부모 후보 두 개를 고려한다:
                     </p>
-                    <BlockMath math="\text{path 1: } g(s) + c(s, s') \qquad \text{path 2: } g(\text{parent}(s)) + \lVert \text{parent}(s) - s' \rVert \;\;\text{(line of sight가 있을 때)}"/>
+                    <BlockMath math="\begin{gathered} \text{path 1: } g(s) + c(s, s') \\[6pt] \text{path 2: } g(\text{parent}(s)) + \lVert \text{parent}(s) - s' \rVert \;\;\text{(line of sight가 있을 때)} \end{gathered}"/>
                     <Terms items={[
                         ["s,\\ s'", "확장 중인 노드와 relax 되는 이웃"],
                         ["g(\\cdot)", "시작점에서 지금까지 찾은 경로의 최소 비용"],
