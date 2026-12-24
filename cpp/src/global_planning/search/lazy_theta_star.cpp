@@ -33,7 +33,7 @@ core::PlanResult<Cell> LazyThetaStarPlanner::plan(LineOfSightSpace<Cell>& space,
                                                   const Cell& goal, TraceRecorder* recorder) {
   // Weighted Lazy Theta*: f = g + w*h, h Euclidean (straight-line). w == 1 is
   // standard Lazy Theta*; the octile heuristic (space.heuristic) would be
-  // inadmissible for any-angle costs since octile >= Euclidean (Nash & Koenig 2010;
+  // inadmissible for any-angle costs since octile >= Euclidean (Nash et al. 2010;
   // Pohl 1970).
   const double w = params_.get_float("heuristic_weight");
   auto h = [&](const Cell& c) { return w * euclid(c, goal); };
@@ -69,7 +69,7 @@ core::PlanResult<Cell> LazyThetaStarPlanner::plan(LineOfSightSpace<Cell>& space,
     Cell s = open.top().cell;
     open.pop();
     if (settled[s]) continue;  // stale duplicate with a worse key
-    // set_vertex — the deferred line-of-sight check (Nash & Koenig 2010). The parent
+    // set_vertex — the deferred line-of-sight check (Nash et al. 2010). The parent
     // was assumed visible when s was generated; verify it only now, once per expanded
     // vertex.
     Cell p = parent[s];
@@ -113,7 +113,7 @@ core::PlanResult<Cell> LazyThetaStarPlanner::plan(LineOfSightSpace<Cell>& space,
       (void)edge_cost;  // lazy Path 2 uses the straight-line cost, not the grid edge
       if (settled[s2]) continue;
       // Lazy Path 2: OPTIMISTICALLY assume line_of_sight(p, s2) instead of checking
-      // it here — the check is deferred to set_vertex when s2 pops (Nash & Koenig 2010).
+      // it here — the check is deferred to set_vertex when s2 pops (Nash et al. 2010).
       double ecost = euclid(p, s2);
       double cand = g[p] + ecost;
       auto it = g.find(s2);

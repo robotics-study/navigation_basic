@@ -8,7 +8,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 // 기하 planner와 달리 곡선 궤적이 선명히 드러난다.
 // (sandbox 실측: seed 1, 2000 반복, goal_tol 1.0, neighbor_radius 2.0, v_max 1.5.
 // control_weight r을 키우면 제어 노력에 페널티가 커져 비용이 단조로 오른다 —
-// r 0.3 → 제어비용 30.3·트리 1642, r 1.0 → 38.2·1612, r 3.0 → 56.3·1577. 같은 맵의
+// r 0.3 → 비용 30.3·트리 1569, r 1.0 → 38.2·1547, r 3.0 → 56.3·1502. 같은 맵의
 // 기하 RRT*는 직선 길이 29.0로 끝나지만 관성을 무시한 값이라 단위가 다르다.)
 export const KINO_N = 24;
 export const KINO_START: Point = [3.0, 3.0];

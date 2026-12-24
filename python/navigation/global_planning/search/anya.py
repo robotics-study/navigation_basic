@@ -19,7 +19,7 @@ A search node is a corner ROOT plus the visibility INTERVALS it projects across
 the grid. Expanding a root sweeps its visibility row by row (cone successors) and
 along its own row (flat successors); every convex obstacle corner the sweep
 reaches is a successor turning point. g(root) is the accumulated Euclidean start->
-root distance; the frontier is ordered by f = g(root) + w * ||root - goal|| (an
+root distance; the frontier is ordered by f = g(root) + ||root - goal|| (an
 admissible straight-line bound). The taut root->corner edges are exactly those an
 optimal path can use, so best-first expansion settles the Euclidean optimum.
 
@@ -65,8 +65,9 @@ def _cell_free(free: frozenset[Cell], cx: int, cy: int) -> bool:
 
 
 def _is_corner(free: frozenset[Cell], x: int, y: int) -> bool:
-    # A grid vertex is a convex/reflex obstacle corner (a candidate turning point)
-    # iff its four incident cells mix free and blocked.
+    # Candidate turning point: a grid vertex whose four incident cells mix free and
+    # blocked. This covers every obstacle corner but also points along a flat wall;
+    # those only add roots and do not affect optimality.
     cells = ((x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y))
     blocked = [not _cell_free(free, cx, cy) for cx, cy in cells]
     return any(blocked) and not all(blocked)

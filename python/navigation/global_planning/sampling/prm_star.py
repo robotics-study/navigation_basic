@@ -2,9 +2,9 @@
 
 Identical to PRM except the connection radius is not fixed: it shrinks with the
 sample count as r_n = γ·(log n / n)^(1/d) (d = 2). This keeps the expected
-neighbour count at Θ(log n), which is exactly what buys almost-sure convergence
-to the optimal path (a fixed radius either over-connects or, if too small,
-breaks optimality).
+neighbour count at Θ(log n), which is enough for almost-sure convergence to the
+optimal path when γ is large enough. A fixed radius that connects every pair within
+it also converges, but needs Θ(n²) edges instead of Θ(n log n).
 """
 
 from __future__ import annotations

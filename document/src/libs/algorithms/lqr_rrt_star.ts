@@ -6,7 +6,7 @@ import {discCollides, Point, SamplingGrid} from "./sampling_space";
 // 브라우저 라이브 데모용 LQR-RRT* (Perez, Platt, Konidaris, Kaelbling &
 // Lozano-Pérez 2012). 저장소 python 구현을 그대로 미러한다. RRT*의 거리 metric과
 // steering을 손으로 짜지 않고, double integrator를 선형화한 뒤 이차 비용
-// J=∫(xᵀQx+uᵀRu)dt의 LQR 해에서 자동으로 끌어낸다. 거리 = LQR cost-to-go
+// J=∫(xᵀQx+uᵀRu)dt의 LQR 해에서 자동으로 끌어낸다. 거리 = LQR 이차형식
 // dist(a,b)=(a−b)ᵀS(a−b), steering = 피드백 u=−K(x−ref)를 정방향 적분한 rest→rest
 // 궤적이다. numpy PCG64 RNG(표본)와 2×2 Riccati/궤적 적분의 연산 순서까지 미러하므로,
 // 같은 seed면 python demo와 확장 수·비용까지 일치한다.
@@ -35,7 +35,7 @@ export interface LQRRRTStarOptions {
 type State4 = [number, number, number, number];
 
 const EPS = 1e-9;
-// 정확한 LQR-metric 비교 전, 위치 유클리드로 K개 후보만 추리는 prefilter
+// LQR-metric 비교 전, 위치 유클리드로 K개 후보만 추리는 prefilter
 // (k-nearest RRT* 변형, Karaman & Frazzoli 2011).
 const NEAREST_CANDIDATES = 16;
 // choose-parent / rewire 근방 크기 상한 — 반복당 작업을 유계로 유지한다.
@@ -129,7 +129,7 @@ export function lqrCostToGo(a: State4, b: State4, s: Mat2): number {
 
 // double integrator rest 상태 위 탐색 트리 (병렬 배열). 각 노드는 들어오는 edge 비용과
 // LQR roll의 dense (x, y) 궤적을 들어, rewire가 부분 트리 비용을 re-steer 없이 전파하고
-// 경로 복원이 실제 곡선 궤적을 방출한다.
+// 경로 복원이 roll 궤적을 그대로 방출한다.
 class LqrTree {
     states: State4[];
     parent: number[];
@@ -244,7 +244,7 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
     };
 
     // sample 위치 방향으로 최대 step_size 떨어진 rest waypoint (RRT* eta 캡). 속도 0이라
-    // LQR 피드백이 정확히 조절되는 rest 평형점이다.
+    // LQR 피드백의 평형점이다.
     const restTarget = (xFrom: State4, s2: State4): State4 => {
         const dx = s2[0] - xFrom[0], dy = s2[1] - xFrom[1];
         const dist = Math.hypot(dx, dy);
@@ -296,7 +296,7 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
         return null;
     };
 
-    // 위치 유클리드로 K개 후보를 추린 뒤 정확한 LQR cost-to-go 최소값. 후보 집합은
+    // 위치 유클리드로 K개 후보를 추린 뒤 LQR metric 최소값. 후보 집합은
     // 거리 오름차순(동거리는 index 오름차순)으로 결정론화한다.
     const nearest = (target: State4): number => {
         const n = tree.size;
@@ -368,7 +368,7 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
         }
         const edgeCost = bestTotal - tree.cost[bestParent];
         const newIdx = tree.add(xNew, bestParent, edgeCost, bestEdge);
-        // 곡선 edge를 chord 사슬로 방출해 궤적이 렌더된다.
+        // roll 궤적을 chord 사슬로 방출해 궤적이 렌더된다.
         let prev: Point = [tree.states[bestParent][0], tree.states[bestParent][1]];
         for (const pt of bestEdge) {
             emit({event: "edge_added", state: [pt[0], pt[1]],

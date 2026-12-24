@@ -7,8 +7,9 @@ continuous ``Pose`` (x, y, theta). Successors are constant-curvature motion prim
 (``SE2CollisionSpace``). The closed set keys on a discretized (x, y, theta) bin, so the
 continuous search stays finite. The heuristic is the straight-line Euclidean distance to
 goal (admissible, w = 1); there is no Reeds-Shepp/Dubins heuristic and no analytic
-expansion (resolution-complete / resolution-suboptimal — the goal is reached within a
-position + heading tolerance, Dolgov et al. 2008).
+expansion. Each bin keeps a single pose, so neither optimality nor completeness is
+guaranteed: a coarse bin or primitive set can miss an existing path. The goal is reached
+within a position + heading tolerance.
 
 Determinism note: x, y come from sin/cos (arc integration), which IEEE-754 does NOT
 require to be correctly-rounded. CPython's ``math`` and C++ ``std`` wrap the SAME libm,

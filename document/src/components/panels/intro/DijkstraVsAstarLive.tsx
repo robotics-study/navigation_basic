@@ -63,8 +63,8 @@ const Scene = ({panel = 320}: {panel?: number}) => {
                         </span>
                     </div>
                     <div className="text-xs text-muted text-center">
-                        {t("same graph, same optimal cost — the heuristic only changes how much gets touched",
-                            "같은 그래프, 같은 최적 비용. heuristic은 얼마나 건드리는가만 바꾼다")}
+                        {t("Same graph, same optimal cost. The heuristic only reduces the number of expansions",
+                            "그래프도 최적 비용도 같다. heuristic은 확장 수만 줄인다")}
                     </div>
                 </div>
             }
@@ -76,8 +76,8 @@ const DijkstraVsAstarLive = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Dijkstra (w = 0) versus A* (w = 1) on one graph: the gray shadow is everything Dijkstra expands blindly; A* touches only the wedge the heuristic points at, for the same optimal path",
-            "한 그래프에서 Dijkstra (w = 0) 대 A* (w = 1). 회색 그림자가 Dijkstra가 맹목적으로 확장하는 전부이고, A*는 heuristic이 가리키는 쐐기만 건드려 같은 최적 경로를 얻는다",
+            "Dijkstra (w = 0) and A* (w = 1) on the same graph. The gray shadow is the area Dijkstra expands. A* expands only a narrow area toward the goal and finds a path of the same optimal cost",
+            "같은 그래프에서 비교한 Dijkstra(w = 0)와 A*(w = 1). 회색 그림자가 Dijkstra가 확장한 영역이다. A*는 목표 쪽의 좁은 영역만 확장하고도 비용이 같은 최적 경로를 찾는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene panel={Math.min(modalCanvasSize(1).width, 560)}/>}

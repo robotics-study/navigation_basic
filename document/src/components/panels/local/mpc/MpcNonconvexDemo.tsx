@@ -6,13 +6,12 @@ import {Pose} from "../../../../libs/algorithms/local_sim";
 import {GridMap, parseGridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 
-// 비볼록 함정 전용 데모: 저장소 maps/grid/clutter01.yaml + clutter01_s1의 코너 goal
+// goal 앞에서 멈추는 사례의 데모: 저장소 maps/grid/clutter01.yaml + clutter01_s1의 코너 goal
 // (9.25,9.25). 이 goal은 경계 벽에 붙어 clearance(~0.5 − footprint 0.2 = 0.3)가
-// min_obstacle_dist(0.8)보다 작아 장애물 페널티 등고선 안에 있다 -- soft penalty를 쓰는
-// 예측 planner는 페널티가 밀어내는 코너를 물리적으로 밟을 수 없어, 유한차분 gradient가
-// goal 인력과 장애물 반발이 상쇄되는 국소 최적에서 얼어붙는다. 실행 검증: 약 181 tick
-// 뒤 goal 코앞(~(8.98,8.95))에서 STALLED. MPPI가 stochastic 표본으로 이 정체를 흔드는
-// 대비의 출발점이다.
+// min_obstacle_dist(0.8)보다 작아 장애물 페널티 등고선 안에 있다 -- goal까지 갈 수는
+// 있지만, goal 인력과 장애물 페널티를 더한 비용이 가장 낮은 지점이 goal보다 앞에 있어
+// 로봇이 그 근처에서 멈춘다(약 181 tick 뒤 (8.98, 8.95) 부근에서 STALLED). 비용 자체의
+// 문제라 MPPI처럼 표본을 뽑는 방식도 같은 곳에서 멈춘다.
 const CLUTTER01_ROWS = [
     "####################", "#..................#", "#..................#", "#..............##..#",
     "#..............##..#", "#....##............#", "#....##......##....#", "#............##....#",

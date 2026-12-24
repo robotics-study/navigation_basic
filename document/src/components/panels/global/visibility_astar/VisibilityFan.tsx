@@ -85,8 +85,8 @@ const VisibilityFan = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The successor set of one expansion: every cell with line of sight becomes a neighbor at straight-line cost — walls cast shadows the search cannot cross in one step",
-            "확장 한 번의 successor 집합. line of sight가 닿는 모든 셀이 직선거리 비용의 이웃이 되고, 벽은 한 스텝에 넘을 수 없는 그림자를 드리운다",
+            "The successor set of one expansion. Every cell with line of sight becomes a neighbor at straight-line cost. Cells in the shadow of a wall cannot be reached in one step",
+            "확장 한 번의 successor 집합. line of sight가 있는 모든 셀이 직선거리 비용의 이웃이 된다. 벽 뒤 그림자에 있는 셀은 한 스텝에 갈 수 없다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

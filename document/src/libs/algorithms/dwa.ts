@@ -106,9 +106,9 @@ function scoreCandidate(
 }
 
 function decelerate(vA: number, omegaA: number, accel: number, accelOmega: number, dt: number): VelocityCommand {
-    // 이번 tick에 admissible 후보가 하나도 살아남지 못했다(예: 사방이 막힘) — 채점되지
-    // 않은 명령을 실행하는 대신 가감속 한계로 감속한다. 계속 발동되면 local minima이며,
-    // 시뮬레이터의 stall 검출이 STALLED로 정직하게 보고한다.
+    // 이번 tick에 admissible 후보가 없다. window 안의 모든 속도가 충돌하거나 제때 멈추지
+    // 못한다는 뜻이다. 채점되지 않은 명령을 실행하는 대신 가감속 한계로 감속한다. 이
+    // 상태가 이어지면 시뮬레이터가 STALLED로 끝낸다.
     const v = Math.max(0, vA - accel * dt)
     const sign = omegaA > 0 ? 1 : (omegaA < 0 ? -1 : 0)
     const omega = omegaA - sign * Math.min(Math.abs(omegaA), accelOmega * dt)

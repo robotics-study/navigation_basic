@@ -9,7 +9,7 @@
 namespace navigation::local_planning {
 
 // Regulated Pure Pursuit (Macenski, Singh, Martin & Gines 2023, "Regulated
-// Pure Pursuit for Robot Path Tracking"; Nav2's default local controller).
+// Pure Pursuit for Robot Path Tracking"; shipped as a controller plugin in Nav2).
 // Builds on the plain lookahead-arc law (Coulter 1992) but adds three
 // regulations Pure Pursuit never had: an adaptive lookahead distance
 // (lineage Campbell 2007), a curvature-proportional speed cap, and a

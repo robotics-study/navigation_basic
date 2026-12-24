@@ -16,7 +16,7 @@ export interface LpaStarRevision {
 export interface LpaStarOptions {
     map: GridMap;                  // ground truth — LPA*는 round 0부터 이것을 안다
     start: Cell;
-    goal: Cell;                    // 고정 goal (re-rooting은 D* Lite의 몫)
+    goal: Cell;                    // 고정 goal (start가 움직이는 문제는 D* Lite가 다룬다)
     revisions: Array<LpaStarRevision>;  // plan 라운드 사이에 "알려진" cost change 배치
 }
 
@@ -160,8 +160,9 @@ export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaSt
             emit({event: "node_expanded", state: u, cost: Math.min(gOf(u), rhsOf(u))})
             const kNew = calcKey(u)
             if (keyLess(top.key, kNew)) {
-                // key-invariant (k_m 없음): popped key는 pop 자체로 낡은 것일 뿐이라
-                // 재삽입은 증명된 dead code — 논문 pseudocode대로 그대로 둔다.
+                // 낡은 key 검사는 D* Lite(Koenig & Likhachev 2002)의 것이고 LPA* 논문의
+                // pseudocode에는 없다. 여기서는 goal이 고정이고 g/rhs가 바뀔 때마다 현재
+                // key로 다시 넣으므로 실행되지 않는다.
                 queueInsert(u, kNew)
             } else if (gOf(u) > rhsOf(u)) {
                 g.set(idx(u), rhsOf(u))   // over-consistent: 받아들이고 successor 갱신

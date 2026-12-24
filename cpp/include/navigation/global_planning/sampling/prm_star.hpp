@@ -10,7 +10,9 @@ namespace navigation::global_planning {
 // PRM* — asymptotically optimal PRM (Karaman & Frazzoli 2011). Identical to PRM
 // except the connection radius is not fixed: it shrinks with the sample count as
 // r_n = gamma*(log n / n)^(1/2), keeping the expected neighbour count at
-// Theta(log n), which is what buys almost-sure convergence to the optimal path.
+// Theta(log n), which is enough for almost-sure convergence to the optimal path when
+// gamma is large enough. A fixed radius that connects every pair within it also
+// converges, but needs Theta(n^2) edges instead of Theta(n log n).
 class PrmStarPlanner final : public core::SamplingPlanner {
  public:
   explicit PrmStarPlanner(core::ParamSet params) : core::SamplingPlanner(std::move(params)) {}

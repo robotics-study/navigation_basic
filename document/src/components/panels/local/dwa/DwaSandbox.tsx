@@ -44,8 +44,8 @@ const clutterMap = (): GridMap => {
 const CLUTTER_START: Pose = [1.25, 1.25, 0]
 const CLUTTER_GOAL: [number, number] = [8.75, 8.75]
 // "dead end" 프리셋: 저장소 pf_trap01 맵(maps/grid/pf_trap01.pgm) 그대로 -- ㄷ자 함정의
-// 등 쪽에 goal을 두어, dynamic window 전체가 admissible을 잃고 STALLED로 끝나는 한계를
-// 정직하게 보여준다(python/tests/test_dwa.py의 local-minima 케이스와 같은 시나리오).
+// 등 쪽에 goal을 두어, 막다른 곳에서 멈춰 STALLED로 끝나는 한계를 보여준다
+// (python/tests/test_dwa.py의 local-minima 케이스와 같은 시나리오).
 const TRAP_ROWS: Rows = [
     "255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255",
     "255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255",

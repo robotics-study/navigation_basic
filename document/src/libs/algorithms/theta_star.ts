@@ -4,7 +4,7 @@ import {Cell} from "../trace/timeline";
 
 // 브라우저 라이브 데모용 Theta* / Lazy Theta*. 저장소 구현과 같은 연산(유클리드 sqrt,
 // supercover LOS, FIFO tie-break, 이웃 순서)을 그대로 미러해 trace 이벤트·확장 수가
-// python demo와 일치한다 (Nash, Daniel, Koenig & Felner 2007; Nash & Koenig 2010).
+// python demo와 일치한다 (Nash, Daniel, Koenig & Felner 2007; Nash, Koenig & Tovey 2010).
 export interface ThetaStarOptions {
     map: GridMap;
     start: Cell;

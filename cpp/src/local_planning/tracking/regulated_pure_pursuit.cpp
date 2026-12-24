@@ -87,9 +87,9 @@ core::VelocityCommand RegulatedPurePursuitPlanner::compute_command(
     }
   }
 
-  // Proximity heuristic (Macenski 2023 sec. 3.2): the paper scales by
-  // costmap cost, this implementation scales by EDT distance to the nearest
-  // obstacle instead -- a simplification (no costmap layer here).
+  // Proximity heuristic (Macenski 2023 sec. 3.2): like the paper, scales by
+  // the distance to the nearest obstacle. Here it is the EDT distance minus the
+  // footprint radius, since there is no costmap layer.
   const double proximity_distance = params_.get_float("proximity_distance");
   const double footprint_radius = params_.get_float("footprint_radius");
   const double clearance = space.distance_to_nearest(core::Point{x, y}) - footprint_radius;

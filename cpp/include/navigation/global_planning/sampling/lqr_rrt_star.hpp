@@ -23,9 +23,11 @@ namespace navigation::global_planning {
 // benchmark, and depends only on the SamplingSpace capability, queried on the
 // (x, y) projection for collision checking. S and K are state-independent for this
 // LTI system, solved once via a 2x2 discrete Riccati (DARE) iteration. Nodes are
-// lifted to REST states so the LQR feedback regulates onto them exactly (the closed
-// loop A-BK is Hurwitz), keeping every stored edge a real, feasible trajectory and
-// the RRT* rewiring exact.
+// lifted to REST states, equilibria the feedback converges to without steady-state
+// offset but only asymptotically: a roll stops within a small position/velocity
+// tolerance and its last point is snapped onto the target. The metric is the exact
+// cost-to-go only for an equilibrium reference; against a sample that carries
+// velocity it is a ranking heuristic.
 class LqrRrtStarPlanner final : public core::SamplingPlanner {
  public:
   explicit LqrRrtStarPlanner(core::ParamSet params)
