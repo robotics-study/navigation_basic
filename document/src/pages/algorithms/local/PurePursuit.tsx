@@ -363,20 +363,16 @@ return (v, omega)                                               # 8`}/>
                     presets share that path and differ only in <InlineMath math="L_d"/>. With a short{" "}
                     <InlineMath math="L_d"/> the robot stays close to every corner but slows down sharply
                     in each one. With a long <InlineMath math="L_d"/> it keeps its speed and turns
-                    smoothly, but leaves the path by up to about 0.7 m at the corners. The deviation here
-                    is to the outside of the corner. This implementation keeps searching the current
-                    segment until the robot reaches its end, so it starts turning late instead of cutting
-                    the inside. Drag the robot off the path to watch it return, or move{" "}
+                    smoothly, but starts turning early and cuts the inside of the corners by up to about
+                    0.27 m. Drag the robot off the path to watch it return, or move{" "}
                     <InlineMath math="L_d"/> between the two presets to compare values in between.
                 </p>}
                 ko={<p>
                     아래 sandbox는 지그재그 경로를 따라 브라우저에서 Pure Pursuit을 라이브로 실행한다. 두
                     프리셋은 같은 경로를 쓰고 <InlineMath math="L_d"/>만 다르다.{" "}
                     <InlineMath math="L_d"/>가 짧으면 코너마다 경로에 바짝 붙지만 크게 감속한다.{" "}
-                    <InlineMath math="L_d"/>가 길면 속도를 유지하며 부드럽게 돌지만 코너에서 경로를 최대
-                    0.7 m쯤 벗어난다. 이 데모에서는 코너 안쪽이 아니라 바깥쪽으로 벗어난다. 이 구현은
-                    로봇이 현재 구간의 끝에 닿을 때까지 그 구간에서만 교점을 찾기 때문에, 안쪽을 자르는
-                    대신 늦게 돌기 시작한다. 로봇을 경로 밖으로 끌면 다시 경로로 돌아오는 모습을 볼 수
+                    <InlineMath math="L_d"/>가 길면 속도를 유지하며 부드럽게 돌지만, 일찍 돌기 시작해
+                    코너 안쪽을 최대 0.27 m쯤 자른다. 로봇을 경로 밖으로 끌면 다시 경로로 돌아오는 모습을 볼 수
                     있고, <InlineMath math="L_d"/>를 두 프리셋 사이에서 움직이면 중간값도 비교할 수 있다.
                 </p>}
             />

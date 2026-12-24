@@ -198,10 +198,10 @@ const Orca = () => {
 v_pref ← toward(goal), capped at max_speed, tapered near goal              # 2
 v_self ← (v · cos(theta), v · sin(theta))                                  # 3
 planes ← [orca_half_plane(o.pos − pos, v_self − o.velocity,                # 4
-                           v_self, r_self + o.r, time_horizon, dt)
+                           v_self, r_self + o.r, time_horizon, dt, 0.5)
           for o in neighbors if dist(o.pos, pos) < neighbor_dist + o.r]
 planes += [orca_half_plane(o.pos − pos, v_self − o.velocity,               # 5
-                            v_self, r_self + o.r, time_horizon_obst, dt)
+                            v_self, r_self + o.r, time_horizon_obst, dt, 1.0)
            for o in statics if dist(o.pos, pos) < neighbor_dist + o.r]
 ok, v_new, fail ← linear_program_2d(planes, v_pref, max_speed)              # 6
 if not ok:                                                                  # 7
@@ -214,11 +214,12 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                     <li>The robot's own velocity is computed from forward speed and heading, like
                         RVO's <InlineMath math="v_{\text{self}}"/>.</li>
                     <li>Build one half-plane per moving neighbor
-                        with <InlineMath math="\text{time\_horizon}"/>, using the geometry above. The reciprocal split
-                        is already part of the plane's position.</li>
+                        with <InlineMath math="\text{time\_horizon}"/>, using the geometry above. The last argument is
+                        the share of <InlineMath math="u"/> this robot takes, one half between two agents.</li>
                     <li>Build one half-plane per static obstacle cell with its own
                         horizon, <InlineMath math="\text{time\_horizon\_obst}"/>. It is a separate parameter because
-                        the lookahead that suits a moving agent does not necessarily suit a wall.</li>
+                        the lookahead that suits a moving agent does not necessarily suit a wall. A wall does not avoid
+                        anyone, so the robot takes all of <InlineMath math="u"/>.</li>
                     <li>Solve a single 2D linear program over both groups.</li>
                     <li><strong>Pitfall:</strong> <InlineMath math="\text{ok}"/> must be checked. If the 2D program
                         fails, it returns the index of the line it failed on
@@ -235,10 +236,12 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                     <li>로봇 자신의 속도는 RVO의 <InlineMath math="v_{\text{self}}"/>처럼 전진 속력과 heading으로
                         계산한다.</li>
                     <li>움직이는 이웃마다 <InlineMath math="\text{time\_horizon}"/>을 써서 half-plane을 하나씩 만든다.
-                        위에서 본 기하를 그대로 쓰며, 회피 분담은 평면의 위치에 이미 반영돼 있다.</li>
+                        위에서 본 기하를 그대로 쓴다. 마지막 인자는 <InlineMath math="u"/> 중 이 로봇이 맡는
+                        몫이고, agent끼리는 절반이다.</li>
                     <li>정적 obstacle 셀마다 별도의 시간 지평{" "}
                         <InlineMath math="\text{time\_horizon\_obst}"/>를 써서 half-plane을 하나씩 만든다. 움직이는
-                        agent에 맞는 시간 지평이 벽에도 맞는다는 법은 없어서 파라미터를 나눠 둔다.</li>
+                        agent에 맞는 시간 지평이 벽에도 맞는다는 법은 없어서 파라미터를 나눠 둔다. 벽은 피해 주지 않으므로{" "}
+                        <InlineMath math="u"/> 전부를 로봇이 맡는다.</li>
                     <li>두 종류를 합쳐 하나의 2D 선형계획으로 푼다.</li>
                     <li><strong>함정.</strong> <InlineMath math="\text{ok}"/>를 반드시 확인해야 한다. 2D 풀이가
                         실패하면 실패한 line의 번호(<InlineMath math="\text{fail}"/>)와 함께, 그 앞의 line만 만족하는

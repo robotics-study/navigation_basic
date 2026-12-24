@@ -19,6 +19,11 @@ from navigation.core.params import ParamError, ParamSet
 from navigation.core.trace import TraceRecorder
 from navigation.core.types import LocalTask, RobotState
 from navigation.local_planning.simulation import SimConfig, SimStatus
+from navigation.local_planning.velocity._velocity_obstacle import (
+    in_velocity_obstacle,
+    rvo_apex,
+    truncated_vo_cone,
+)
 from navigation.local_planning.velocity.agent_scenario import load_agent_scenario
 from navigation.local_planning.velocity.agent_sim import AgentSpec, simulate_agents
 from navigation.local_planning.velocity.rvo import Rvo
@@ -138,8 +143,6 @@ def test_rerun_is_deterministic(tmp_path: Path) -> None:
 
 # --- reciprocity=0 collapses onto plain VO (behavioral contract, not an echo) -
 def test_reciprocity_zero_matches_plain_vo_apex() -> None:
-    from navigation.local_planning.velocity._velocity_obstacle import rvo_apex
-
     v_self = (1.0, 0.5)
     v_other = (-0.5, 0.2)
     assert rvo_apex(v_self, v_other, 0.0) == pytest.approx(v_other)
@@ -201,3 +204,23 @@ def test_trace_ends_with_ego_centric_planning_finished(tmp_path: Path) -> None:
     assert event["metrics"]["collided"] == 0.0
     assert event["metrics"]["stalled"] == 0.0
     assert event["metrics"]["min_pair_clearance"] == pytest.approx(ego.min_pair_clearance)
+
+
+# --- a wall does not take a share of the avoidance ----------------------------
+def test_agent_takes_the_whole_avoidance_for_a_static_obstacle(tmp_path: Path) -> None:
+    # Driving at a wall cell 1 m ahead: the chosen velocity itself must stay out
+    # of the wall's velocity obstacle, not only half of the way out.
+    grid = grid_from([".....", "..#..", "....."])
+    params = _config(tmp_path)
+    buf = io.StringIO()
+    Rvo(params).compute_command(
+        grid, RobotState(pose=(1.5, 1.5, 0.0), v=0.8), LocalTask(goal=(4.5, 1.5)),
+        params.get_float("control_dt"), TraceRecorder(buf))
+    events = [json.loads(line) for line in buf.getvalue().splitlines()]
+    data = next(e for e in events if e["event"] == "velocity_obstacle")["data"]
+
+    radius = params.get_float("agent_radius") + params.get_float("obstacle_radius")
+    cone = truncated_vo_cone((1.0, 0.0), radius, (0.0, 0.0), params.get_float("time_horizon"))
+    # Shrunk by a hair: the best velocity lies exactly on the boundary.
+    chosen = (data["new_vx"] * (1.0 - 1e-6), data["new_vy"] * (1.0 - 1e-6))
+    assert not in_velocity_obstacle(chosen, cone)

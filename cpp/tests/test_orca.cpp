@@ -254,3 +254,34 @@ TEST(Orca, TraceEndsWithEgoCentricPlanningFinished) {
   EXPECT_DOUBLE_EQ(find_data_value(event, "stalled"), 0.0);
   EXPECT_NEAR(find_data_value(event, "min_pair_clearance"), results[0].min_pair_clearance, 1e-9);
 }
+
+// --- a wall does not take a share of the avoidance ---------------------------
+TEST(Orca, AgentTakesTheWholeAvoidanceForAStaticObstacle) {
+  // Driving at a wall cell 1 m ahead: the chosen velocity itself must stay out
+  // of the wall's velocity obstacle, not only half of the way out.
+  auto params = ParamSet::from_yaml(config_path());
+  std::vector<bool> free_cells(3 * 5, true);
+  free_cells[1 * 5 + 2] = false;
+  maps::OccupancyGrid2D grid(3, 5, 1.0, 0.0, 0.0, std::move(free_cells));
+
+  std::ostringstream os;
+  core::TraceRecorder rec(os);
+  Orca planner(params);
+  planner.compute_command(grid, RobotState{Pose{1.5, 1.5, 0.0}, 0.8, 0.0},
+                          LocalTask{Pose{4.5, 1.5, 0.0}, {}}, params.get_float("control_dt"),
+                          &rec);
+  std::string event;
+  for (const std::string& line : split_lines(os.str())) {
+    if (line.find("\"velocity_obstacle\"") != std::string::npos) event = line;
+  }
+  ASSERT_FALSE(event.empty());
+
+  double radius = params.get_float("agent_radius") + params.get_float("obstacle_radius");
+  auto cone = local_planning::truncated_vo_cone(core::Point{1.0, 0.0}, radius,
+                                                core::Point{0.0, 0.0},
+                                                params.get_float("time_horizon_obst"));
+  // Shrunk by a hair: the best velocity lies exactly on the boundary.
+  core::Point chosen{find_data_value(event, "new_vx") * (1.0 - 1e-6),
+                     find_data_value(event, "new_vy") * (1.0 - 1e-6)};
+  EXPECT_FALSE(local_planning::in_velocity_obstacle(chosen, cone));
+}

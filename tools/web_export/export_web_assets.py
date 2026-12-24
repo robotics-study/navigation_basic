@@ -20,7 +20,6 @@ from __future__ import annotations
 import argparse
 import gzip
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -159,8 +158,10 @@ def export_traces(algo: str, map_name: str, scenario: Path,
             out = DATA_DIR / "traces" / algo / f"{map_name}.{impl}.jsonl.gz"
             out.parent.mkdir(parents=True, exist_ok=True)
             # mtime=0 으로 고정해 같은 입력이면 같은 바이트가 나오게 한다 (git diff 안정).
+            # planning_started 에 찍힌 맵의 절대 경로는 실행한 사람의 디렉터리라 상대 경로로 바꾼다.
+            local_prefix = f"{REPO}/".encode()
             with trace.open("rb") as src, gzip.GzipFile(out, "wb", mtime=0) as dst:
-                shutil.copyfileobj(src, dst)
+                dst.writelines(line.replace(local_prefix, b"") for line in src)
             print(f"trace: {out.relative_to(REPO)} ({events} events)")
 
 

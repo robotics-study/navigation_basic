@@ -76,9 +76,10 @@ class Vfh(ObstacleLocalPlanner):
             beta = math.atan2(oy - y, ox - x)
             k = self._sector_of(beta)
             d = math.hypot(ox - x, oy - y)
-            # c^2*(a - b*d) with a=1, b=1/window_radius, c=1 (Borenstein & Koren
-            # 1991 eq. 5) for a known/static map: normalized so d=0 -> m=1 and
-            # d=window_radius -> m=0, near obstacles dominate the vote.
+            # Borenstein & Koren 1991 weight an active cell by c^2*(a - b*d). With
+            # a known static map c=1; a=1 and b=1/window_radius give 1 at d=0 and
+            # 0 at the window edge. The distance term is squared here, unlike the
+            # paper, so near obstacles weigh more.
             m = (1.0 - d / self._window_radius) ** 2
             h[k] += m
         return h
@@ -146,6 +147,10 @@ class Vfh(ObstacleLocalPlanner):
     def _candidate_direction(self, valley: _Valley, k_target: int, goal_dir: float) -> float:
         start, end, width = valley
         n = self._num_sectors
+        if width == n:
+            # Every sector is open: the valley has no border, and start/end are
+            # only where the circular array happens to be cut.
+            return goal_dir
         # Half the wide-valley threshold also doubles as the minimum border
         # standoff a target bearing needs before "steer straight at the goal" is
         # trusted: a target sector right next to a blocked neighbor is one

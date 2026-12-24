@@ -491,7 +491,6 @@ const data: IAlgoData[] = [
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Valleys, Wide and Narrow", ko: "넓은 valley, 좁은 valley"},
-            {en: "The Open-Field Zigzag", ko: "개활지 지그재그"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},

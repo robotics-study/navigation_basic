@@ -46,6 +46,9 @@ class DynamicObstacle:
     position: Point
     velocity: Point
     radius: float
+    # False for walls: they do not move out of the way, so RVO/ORCA must not
+    # leave them a share of the avoidance.
+    reciprocates: bool = True
 
 
 @dataclass(frozen=True)
@@ -152,8 +155,9 @@ def halfplane_to_constraint(plane: HalfPlane) -> tuple[float, ...]:
 def rvo_apex(v_self: Point, v_other: Point, reciprocity: float) -> Point:
     """RVO apex (van den Berg et al. 2008): shift the VO's apex from the other
     agent's velocity toward the midpoint of both velocities so each side
-    absorbs half the avoidance effort. reciprocity=0 recovers plain VO
-    (other bears all responsibility), 1 collapses the cone onto self."""
+    absorbs half the avoidance effort. reciprocity=0 recovers plain VO (self
+    takes all of the avoidance), 1 puts the apex on the agent's own velocity
+    (all of it is left to the other agent)."""
     return (
         (1.0 - reciprocity) * v_other[0] + reciprocity * v_self[0],
         (1.0 - reciprocity) * v_other[1] + reciprocity * v_self[1],
@@ -192,7 +196,7 @@ def static_obstacles(
     so the disc size is an explicit tunable instead of an implicit map detail.
     `occupied_within` is already row/col ascending (deterministic)."""
     return tuple(
-        DynamicObstacle(p, (0.0, 0.0), obstacle_radius)
+        DynamicObstacle(p, (0.0, 0.0), obstacle_radius, reciprocates=False)
         for p in space.occupied_within(center, sensor_radius)
     )
 
@@ -259,11 +263,19 @@ def select_sampled_velocity(
 
 
 def orca_half_plane(
-    rel_pos: Point, rel_vel: Point, v_self: Point, combined_radius: float, tau: float, dt: float
+    rel_pos: Point,
+    rel_vel: Point,
+    v_self: Point,
+    combined_radius: float,
+    tau: float,
+    dt: float,
+    responsibility: float,
 ) -> HalfPlane:
     """ORCA line for one obstacle (van den Berg et al. 2011; RVO2 reference
     implementation's Agent::computeNewVelocity). `rel_pos` = other - self,
-    `rel_vel` = self - other (both absolute). Returns (point, normal) with
+    `rel_vel` = self - other (both absolute). `responsibility` is the share of
+    the velocity change this agent takes: 0.5 for a reciprocating agent, 1.0 for
+    an obstacle that will not move out of the way. Returns (point, normal) with
     feasible region `dot(v - point, normal) >= 0`."""
     px, py = rel_pos
     vx, vy = rel_vel
@@ -308,7 +320,7 @@ def orca_half_plane(
             unit_wx, unit_wy = wx / w_len, wy / w_len
         normal = (unit_wx, unit_wy)
         u = ((r * inv_dt - w_len) * unit_wx, (r * inv_dt - w_len) * unit_wy)
-    point = (v_self[0] + 0.5 * u[0], v_self[1] + 0.5 * u[1])
+    point = (v_self[0] + responsibility * u[0], v_self[1] + responsibility * u[1])
     return point, normal
 
 
@@ -417,8 +429,8 @@ def linear_program_2d(
 def linear_program_3d(
     half_planes: Sequence[HalfPlane], begin_line: int, v_pref: Point, max_speed: float
 ) -> Point:
-    """RVO2 linearProgram3: over-constrained fallback, minimizing total
-    penetration across every line from `begin_line` on. Always returns a
+    """RVO2 linearProgram3: over-constrained fallback, minimizing the
+    maximum penetration over every line from `begin_line` on. Always returns a
     Point -- never raises (hot path). Re-derives (rather than receives) the
     prefix result already satisfied before `begin_line`, since that prefix
     computation is deterministic and bit-identical to what linear_program_2d

@@ -5,7 +5,7 @@ import {distanceToNearest} from "./obstacle_grid";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
 
 // 브라우저 라이브 Regulated Pure Pursuit (Macenski, Singh, Martin & Gines 2023,
-// "Regulated Pure Pursuit for Robot Path Tracking"; Nav2 기본 local controller).
+// "Regulated Pure Pursuit for Robot Path Tracking"; Nav2에 controller plugin으로 들어 있다).
 // 저장소 tracking/regulated_pure_pursuit.py를 문자 그대로 미러한다: Coulter 1992의
 // 단순 lookahead-원호 조향(pure_pursuit.ts와 같은 기하)에 세 규제를 얹는다 — 속도에
 // 비례하는 adaptive lookahead(Campbell 2007), 곡률에 반비례하는 속도 상한, 장애물
@@ -65,9 +65,8 @@ function sqDist(a: Point, b: Point): number {
     return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
 }
 
-// 로봇 중심 lookahead 원과 선분 a->b의 전방 교점(매개변수 t in [0,1]), 없으면 null.
-// |a + t*(b-a) - p|^2 = radius^2 (Coulter 1992 sec. 3의 원-직선 교차)을 풀고 범위 안의
-// 큰 근(exit point)을 취한다 — 항상 로봇을 앞으로 이끄는 점을 고르기 위해서다.
+// 로봇 중심 lookahead 원에서 선분 a->b가 나가는 점(매개변수 t in [0,1]), 없으면 null.
+// |a + t*(b-a) - p|^2 = radius^2 (Coulter 1992 sec. 3의 원-직선 교차)을 풀고 큰 근만 쓴다.
 function segmentCircleForwardT(p: Point, a: Point, b: Point, radius: number): number | null {
     const dx = b[0] - a[0], dy = b[1] - a[1]
     const fx = a[0] - p[0], fy = a[1] - p[1]
@@ -77,11 +76,10 @@ function segmentCircleForwardT(p: Point, a: Point, b: Point, radius: number): nu
     const cc = fx * fx + fy * fy - radius * radius
     const disc = bb * bb - 4 * aa * cc
     if (disc < 0) return null
-    const sq = Math.sqrt(disc)
-    for (const t of [(-bb + sq) / (2 * aa), (-bb - sq) / (2 * aa)]) {
-        if (t >= 0 && t <= 1) return t
-    }
-    return null
+    // 작은 근은 경로가 원으로 들어오는 점이라 로봇 뒤쪽일 수 있다. 나가는 점이 b를
+    // 넘어가면 다음 구간에서 찾는다.
+    const t = (-bb + Math.sqrt(disc)) / (2 * aa)
+    return t >= 0 && t <= 1 ? t : null
 }
 
 // 로봇이 추종 중인 참조 경로 구간의 index를 전진 전용으로 갱신한다. 단조 증가만
@@ -189,9 +187,8 @@ export function runRegulatedPurePursuit(opts: RegulatedPurePursuitOptions): Trac
             vCurv = radius < regulatedMinRadius ? maxSpeed * (radius / regulatedMinRadius) : maxSpeed
         }
 
-        // 근접 휴리스틱(Macenski 2023 sec. 3.2): 원 논문은 costmap 비용에 비례해
-        // 감속하지만, costmap 계층이 없는 이 구현은 EDT 거리에 비례해 감속하는
-        // 단순화를 쓴다.
+        // 근접 휴리스틱(Macenski 2023 sec. 3.2): 논문처럼 가장 가까운 장애물까지의 거리에
+        // 비례해 감속한다. costmap 계층이 없어 EDT 거리에서 footprint 반경을 뺀 값을 쓴다.
         const clearance = distanceToNearest(map, [x, y]) - footprintRadius
         const vProx = clearance < proximityDistance
             ? maxSpeed * Math.max(clearance, 0) / proximityDistance

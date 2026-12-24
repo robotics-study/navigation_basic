@@ -16,6 +16,7 @@ from conftest import REPO_ROOT
 from navigation.core.params import ParamError, ParamSet
 from navigation.core.types import LocalTask, Point, RobotState
 from navigation.local_planning.simulation import SimConfig, SimStatus, simulate
+from navigation.local_planning.tracking._path import lookahead_point, segment_circle_forward_t
 from navigation.local_planning.tracking.pure_pursuit import PurePursuit
 from navigation.maps.loader import load_map, load_scenario
 
@@ -146,3 +147,15 @@ def test_rerun_after_implicit_reset_is_deterministic() -> None:
     assert len(second.trajectory) == len(first.trajectory)
     for pose_a, pose_b in zip(first.trajectory, second.trajectory, strict=True):
         assert pose_a == pytest.approx(pose_b)
+
+
+# --- the lookahead point is where the path leaves the circle ------------------
+def test_segment_that_only_enters_the_circle_has_no_forward_point() -> None:
+    # The circle around (1.5, 0) is entered at x=0.5, behind the robot.
+    assert segment_circle_forward_t((1.5, 0.0), (0.0, 0.0), (1.0, 0.0), 1.0) is None
+    assert segment_circle_forward_t((0.0, 0.0), (0.0, 0.0), (2.0, 0.0), 1.0) == pytest.approx(0.5)
+
+
+def test_lookahead_point_stays_ahead_across_a_segment_boundary() -> None:
+    path = [(0.0, 0.0), (1.0, 0.0), (4.0, 0.0)]
+    assert lookahead_point(path, 0, (1.5, 0.0), 1.0) == pytest.approx((2.5, 0.0))

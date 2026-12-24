@@ -45,10 +45,8 @@ function sqDist(a: Point, b: Point): number {
     return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
 }
 
-// 로봇 중심 lookahead 원과 선분 a->b의 전방 교점 (매개변수 t in [0,1]), 없으면 null.
-// |a + t*(b-a) - p|^2 = radius^2 (Coulter 1992 sec. 3의 원-직선 교차)을 풀고 범위 안의
-// 큰 근(exit point, 경로를 따라 더 앞선 쪽)을 취한다 — 진입점(뒤쪽)이 아니라 항상
-// 로봇을 앞으로 이끄는 점을 고르기 위해서다.
+// 로봇 중심 lookahead 원에서 선분 a->b가 나가는 점(매개변수 t in [0,1]), 없으면 null.
+// |a + t*(b-a) - p|^2 = radius^2 (Coulter 1992 sec. 3의 원-직선 교차)을 풀고 큰 근만 쓴다.
 function segmentCircleForwardT(p: Point, a: Point, b: Point, radius: number): number | null {
     const dx = b[0] - a[0], dy = b[1] - a[1]
     const fx = a[0] - p[0], fy = a[1] - p[1]
@@ -58,11 +56,10 @@ function segmentCircleForwardT(p: Point, a: Point, b: Point, radius: number): nu
     const cc = fx * fx + fy * fy - radius * radius
     const disc = bb * bb - 4 * aa * cc
     if (disc < 0) return null
-    const sq = Math.sqrt(disc)
-    for (const t of [(-bb + sq) / (2 * aa), (-bb - sq) / (2 * aa)]) {
-        if (t >= 0 && t <= 1) return t
-    }
-    return null
+    // 작은 근은 경로가 원으로 들어오는 점이라 로봇 뒤쪽일 수 있다. 나가는 점이 b를
+    // 넘어가면 다음 구간에서 찾는다.
+    const t = (-bb + Math.sqrt(disc)) / (2 * aa)
+    return t >= 0 && t <= 1 ? t : null
 }
 
 // 로봇이 추종 중인 참조 경로 구간의 index를 전진 전용으로 갱신한다. 단조 증가만

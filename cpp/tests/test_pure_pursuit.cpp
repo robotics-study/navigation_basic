@@ -9,6 +9,7 @@
 #include "navigation/core/params.hpp"
 #include "navigation/core/types.hpp"
 #include "navigation/local_planning/simulation.hpp"
+#include "navigation/local_planning/tracking/path.hpp"
 #include "navigation/local_planning/tracking/pure_pursuit.hpp"
 #include "navigation/maps/loader.hpp"
 #include "navigation/maps/occupancy_grid.hpp"
@@ -151,4 +152,23 @@ TEST(PurePursuit, RerunAfterImplicitResetIsDeterministic) {
     EXPECT_NEAR(first.trajectory[i].y, second.trajectory[i].y, 1e-9);
     EXPECT_NEAR(first.trajectory[i].theta, second.trajectory[i].theta, 1e-9);
   }
+}
+
+// --- the lookahead point is where the path leaves the circle -----------------
+TEST(PurePursuit, SegmentThatOnlyEntersTheCircleHasNoForwardPoint) {
+  // The circle around (1.5, 0) is entered at x=0.5, behind the robot.
+  EXPECT_FALSE(local_planning::segment_circle_forward_t(Point{1.5, 0.0}, Point{0.0, 0.0},
+                                                        Point{1.0, 0.0}, 1.0)
+                   .has_value());
+  auto t = local_planning::segment_circle_forward_t(Point{0.0, 0.0}, Point{0.0, 0.0},
+                                                    Point{2.0, 0.0}, 1.0);
+  ASSERT_TRUE(t.has_value());
+  EXPECT_NEAR(*t, 0.5, 1e-9);
+}
+
+TEST(PurePursuit, LookaheadPointStaysAheadAcrossASegmentBoundary) {
+  std::vector<Point> path{{0.0, 0.0}, {1.0, 0.0}, {4.0, 0.0}};
+  Point target = local_planning::lookahead_point(path, 0, Point{1.5, 0.0}, 1.0);
+  EXPECT_NEAR(target.x, 2.5, 1e-9);
+  EXPECT_NEAR(target.y, 0.0, 1e-9);
 }

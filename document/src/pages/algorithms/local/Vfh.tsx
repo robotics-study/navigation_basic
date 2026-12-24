@@ -5,7 +5,6 @@ import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import Pseudocode from "../../../components/Pseudocode";
 import CodeTabs from "../../../components/CodeTabs";
 import VfhSandbox from "../../../components/panels/local/vfh/VfhSandbox";
-import VfhOpenFieldDemo from "../../../components/panels/local/vfh/VfhOpenFieldDemo";
 import VfhHistogramFigure from "../../../components/panels/local/vfh/VfhHistogramFigure";
 import vfhPy from "../../../../../python/navigation/local_planning/reactive/vfh.py?raw";
 import vfhCpp from "../../../../../cpp/src/local_planning/reactive/vfh.cpp?raw";
@@ -396,39 +395,23 @@ return heading_command(θ_sel − θ, v)`}/>
                 />
             </Collapsible>
 
-            <h2>{t("The Open-Field Zigzag", "개활지 지그재그")}</h2>
             <T
                 en={<p>
-                    VFH can behave worse in open space than in clutter. The steering direction is
-                    decided from scratch every tick, and nothing carries over from the previous
-                    decision. With no obstacle in the window, every sector is open and a single
-                    valley covers the full turn. This implementation stores that valley as sectors
-                    0 to <InlineMath math="n-1"/>, which creates a border at sector 0 (the world +x
-                    direction) that does not exist in reality. When the goal bearing falls next to
-                    that border, the condition for steering straight at the goal fails, and the
-                    rule for wide valleys aims <InlineMath math="w_{\text{wide}}/2"/> sectors
-                    inside one border or the other. The nearer border keeps changing, so the
-                    steering target jumps between about +63° and −63°, and forward speed drops with
-                    the heading error. The robot zigzags and needs about 2.5 times as many ticks as
-                    it does with a wall beside the route, where the wall gives the valley a real
-                    border. VFH+ (Ulrich &amp; Borenstein, 1998) reduces oscillation in steering by
-                    adding threshold hysteresis and a cost for changing direction.
+                    When no sector is blocked, the valley covers the full turn and has no border, so the
+                    robot steers straight at the goal. The steering direction is decided from scratch
+                    every tick and nothing carries over from the previous decision, so it can jump when
+                    two valleys are about equally close to the goal bearing. VFH+ (Ulrich &amp;
+                    Borenstein, 1998) reduces this oscillation with threshold hysteresis and a cost for
+                    changing direction.
                 </p>}
                 ko={<p>
-                    VFH는 밀집 지형보다 빈 공간에서 더 불안하게 움직일 수 있다. 조향 방향은 매 tick
-                    처음부터 다시 정해지고, 직전 결정을 참고하지 않는다. window 안에 장애물이 없으면
-                    모든 sector가 열려 valley 하나가 한 바퀴를 다 차지한다. 이 구현은 그 valley를 sector
-                    0부터 <InlineMath math="n-1"/>까지로 저장한다. 그래서 sector 0(world +x 방향)에
-                    실제로는 없는 경계가 생긴다. goal 방위가 이 경계 옆에 놓이면 goal을 직접 겨누는
-                    조건이 깨지고, 넓은 valley의 규칙에 따라 한쪽 경계에서{" "}
-                    <InlineMath math="w_{\text{wide}}/2"/> sector 안쪽을 겨눈다. 어느 경계가 더 가까운지는
-                    계속 바뀌므로 조향 목표가 약 +63°와 −63° 사이를 오간다. heading 오차가 커질 때마다
-                    전진 속도도 줄어든다. 로봇은 지그재그로 움직이며, 경로 옆에 벽이 있을 때보다 tick을
-                    2.5배쯤 쓴다. 벽이 있으면 valley에 실제 경계가 생겨 이런 일이 없다. VFH+(Ulrich &amp;
-                    Borenstein, 1998)는 threshold hysteresis와 방향 변경 비용을 더해 조향 진동을 줄인다.
+                    막힌 sector가 없으면 valley가 한 바퀴를 다 차지해 경계가 없으므로 goal을 곧장
+                    겨눈다. 조향 방향은 매 tick 처음부터 다시 정해지고 직전 결정을 참고하지 않는다.
+                    그래서 goal 방위까지의 거리가 비슷한 valley가 둘이면 방향이 크게 바뀔 수 있다.
+                    VFH+(Ulrich &amp; Borenstein, 1998)는 threshold hysteresis와 방향 변경 비용을 더해
+                    이런 진동을 줄인다.
                 </p>}
             />
-            <VfhOpenFieldDemo/>
 
             <h2>Demo</h2>
             <T

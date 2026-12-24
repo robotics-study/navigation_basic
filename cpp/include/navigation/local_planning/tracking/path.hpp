@@ -16,9 +16,8 @@ namespace navigation::local_planning {
 // callers of this header keep getting them unqualified. Mirrors the Python
 // `local_planning/tracking/_path.py`.
 
-// Forward-most intersection of the probe-centered lookahead circle with segment
-// a->b, as a parameter t in [0, 1], or nullopt if the segment stays entirely
-// inside/outside the circle.
+// Point where segment a->b leaves the probe-centered lookahead circle, as a
+// parameter t in [0, 1], or nullopt if the segment does not leave the circle.
 std::optional<double> segment_circle_forward_t(const core::Point& p, const core::Point& a,
                                                const core::Point& b, double radius);
 

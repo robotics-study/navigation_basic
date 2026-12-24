@@ -11,9 +11,8 @@ import {
 // DOI 10.1007/978-3-642-19457-3_1) 브라우저 라이브 엔진. 저장소 velocity/orca.py를
 // 그대로 미러한다 -- VO/RVO의 표본 격자 대신 obstacle마다 정확한 half-plane을
 // 만들고 결정적 2D 선형계획(RVO2의 linearProgram1/2)으로 푼다. 제약이 함께
-// infeasible이면 침투 최소화 3D fallback으로 넘어간다. 정적 장애물은 동적
-// 이웃과 별도로 설정된(더 짧은) time horizon을 쓴다 -- 벽의 "충돌" 긴급도는
-// 다른 agent와 같은 lookahead로 다룰 대상이 아니기 때문이다.
+// infeasible이면 침투 최소화 3D fallback으로 넘어간다. 정적 장애물은 time horizon을
+// 따로 두고, 벽은 피해 주지 않으므로 회피를 agent가 전부 맡는다.
 export interface OrcaOptions {
     map: GridMap;
     agents: AgentSpec[];
@@ -42,7 +41,7 @@ function halfPlanesFor(
         const relPos: Point = [o.position[0] - pos[0], o.position[1] - pos[1]]
         if (Math.hypot(relPos[0], relPos[1]) >= neighborDist + o.radius) continue
         const relVel: Point = [vSelf[0] - o.velocity[0], vSelf[1] - o.velocity[1]]
-        planes.push(orcaHalfPlane(relPos, relVel, vSelf, agentRadius + o.radius, tau, dt))
+        planes.push(orcaHalfPlane(relPos, relVel, vSelf, agentRadius + o.radius, tau, dt, o.reciprocates ? 0.5 : 1))
     }
     return planes
 }

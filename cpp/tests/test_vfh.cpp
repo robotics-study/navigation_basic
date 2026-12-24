@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <sstream>
 #include <string>
@@ -164,7 +165,7 @@ TEST(Vfh, FrontalObstacleWithOpenSideSteersTowardOpeningAndReportsBins) {
   maps::OccupancyGrid2D grid(7, 7, 1.0, 0.0, 0.0, free_cells);
   auto params = real_config();
   VfhPlanner planner(params);
-  RobotState state{Pose{2.5, 3.5, 0.0}, 0.0, 0.0};
+  RobotState state{Pose{2.8, 3.5, 0.0}, 0.0, 0.0};
   LocalTask task{Pose{10.0, 3.5, 0.0}, {}};
 
   std::ostringstream os;
@@ -194,6 +195,13 @@ TEST(Vfh, FrontalObstacleWithOpenSideSteersTowardOpeningAndReportsBins) {
   }
   EXPECT_EQ(bins_count, params.get_int("num_sectors"));
 
+  // Close enough that the block really closes sectors; otherwise the direction
+  // below would say nothing about avoiding it.
+  double peak = 0.0;
+  std::istringstream bins_in(bins_body);
+  for (std::string bin; std::getline(bins_in, bin, ',');) peak = std::max(peak, std::stod(bin));
+  EXPECT_GE(peak, find_data_value(hl, "threshold"));
+
   double selected_direction = find_data_value(hl, "selected_direction");
   EXPECT_GT(selected_direction, 20.0 * M_PI / 180.0);
   EXPECT_LT(selected_direction, 160.0 * M_PI / 180.0);
@@ -204,4 +212,31 @@ TEST(Vfh, FrontalObstacleWithOpenSideSteersTowardOpeningAndReportsBins) {
     if (find_data_value(line, "selected") == 1.0) ++selected_count;
   }
   EXPECT_EQ(selected_count, 1);
+}
+
+// (behavior) nothing inside the window -> steer straight at the goal ----------
+
+TEST(Vfh, OpenFieldSteersStraightAtTheGoal) {
+  // With every sector open the valley has no border, so goals whose bearing is
+  // near sector 0 must not be treated as hugging one.
+  maps::OccupancyGrid2D grid(9, 9, 1.0, 0.0, 0.0, std::vector<bool>(81, true));
+  auto params = real_config();
+  for (const core::Point& goal : std::vector<core::Point>{
+           {8.5, 4.5}, {8.5, 4.2}, {4.5, 8.5}, {0.5, 4.4}, {2.0, 1.0}}) {
+    VfhPlanner planner(params);
+    std::ostringstream os;
+    TraceRecorder rec(os);
+    planner.compute_command(grid, RobotState{Pose{4.5, 4.5, 0.0}, 0.0, 0.0},
+                            LocalTask{Pose{goal.x, goal.y, 0.0}, {}},
+                            params.get_float("control_dt"), &rec);
+    std::string hist;
+    for (const std::string& line : split_lines(os.str())) {
+      if (line.find("\"histogram_updated\"") != std::string::npos) hist = line;
+    }
+    ASSERT_FALSE(hist.empty());
+    EXPECT_NEAR(find_data_value(hist, "target_direction"),
+                std::atan2(goal.y - 4.5, goal.x - 4.5), 1e-9);
+    EXPECT_DOUBLE_EQ(find_data_value(hist, "selected_direction"),
+                     find_data_value(hist, "target_direction"));
+  }
 }

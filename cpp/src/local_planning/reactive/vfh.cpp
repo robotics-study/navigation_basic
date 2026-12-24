@@ -147,6 +147,11 @@ int VfhPlanner::nearest_sector_gap(const Valley& v, int k_target) const {
 
 double VfhPlanner::candidate_direction(const Valley& v, int k_target, double goal_dir) const {
   const int n = num_sectors_;
+  if (v.width == n) {
+    // Every sector is open: the valley has no border, and start/end are only
+    // where the circular array happens to be cut.
+    return goal_dir;
+  }
   // Half the wide-valley threshold also doubles as the minimum border
   // standoff a target bearing needs before "steer straight at the goal" is
   // trusted: a target sector right next to a blocked neighbor is one

@@ -149,7 +149,8 @@ obstacles ← neighbors + statics                                            # 2
 v_pref ← toward(goal), capped at max_speed, tapered near goal              # 3
 v_self ← (v · cos(theta), v · sin(theta))                                  # 4
 cones ← [truncated_vo_cone(o.pos − pos, r_self + o.r,                      # 5
-                            rvo_apex(v_self, o.velocity, reciprocity), tau)
+                            rvo_apex(v_self, o.velocity,
+                                     reciprocity if o is an agent else 0), tau)
          for o in obstacles if dist(o.pos, pos) < neighbor_dist + o.r]
 candidates ← [v_pref] + polar_grid(max_speed, speed_samples, angle_samples) # 6
 best ← v_pref, best_cost ← ∞                                               # 7
@@ -161,9 +162,9 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
             <T
                 en={<ol>
                     <li>Static obstacles become zero-velocity bodies, as in VO.</li>
-                    <li>Neighbors and static obstacles are concatenated, and the apex shift below applies to both.
-                        A wall's velocity is zero, so its apex
-                        is <InlineMath math="\rho \cdot v_{\text{self}}"/>.</li>
+                    <li>Neighbors and static obstacles are concatenated. The apex shift below applies to
+                        neighbors only. A wall does not avoid anyone, so it uses <InlineMath math="\rho = 0"/>{" "}
+                        and its apex stays at zero velocity, as in VO.</li>
                     <li>The preferred velocity is the same as in VO. It points at the goal and decreases near
                         it.</li>
                     <li><strong>New in RVO.</strong> Compute the robot's own velocity from its forward speed and
@@ -183,8 +184,8 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                 </ol>}
                 ko={<ol>
                     <li>정적 obstacle은 VO와 마찬가지로 속도가 0인 물체로 바꾼다.</li>
-                    <li>이웃과 정적 obstacle을 이어 붙인다. 아래의 apex 이동은 둘 모두에 적용된다. 벽의 속도는 0이므로
-                        벽의 apex는 <InlineMath math="\rho \cdot v_{\text{self}}"/>다.</li>
+                    <li>이웃과 정적 obstacle을 이어 붙인다. 아래의 apex 이동은 이웃에만 적용된다. 벽은 피해 주지 않으므로{" "}
+                        <InlineMath math="\rho = 0"/>으로 두고, apex는 VO처럼 속도 0에 그대로 있다.</li>
                     <li>선호 속도는 VO와 같다. goal을 향하고 goal 근처에서 줄어든다.</li>
                     <li><strong>RVO에서 추가된 단계.</strong> 전진 속력과 heading으로 로봇 자신의 속도를 계산한다.
                         위에서 말한 비홀로노믹 근사다.</li>

@@ -42,6 +42,9 @@ struct DynamicObstacle {
   core::Point position;
   core::Point velocity;
   double radius = 0.0;
+  // False for walls: they do not move out of the way, so RVO/ORCA must not
+  // leave them a share of the avoidance.
+  bool reciprocates = true;
 };
 
 // Truncated velocity obstacle (Fiorini & Shiller 1998): the set of (absolute)
@@ -89,8 +92,9 @@ std::vector<double> halfplane_to_constraint(const HalfPlane& plane);
 
 // RVO apex (van den Berg et al. 2008): shift the VO's apex from the other
 // agent's velocity toward the midpoint of both velocities so each side
-// absorbs half the avoidance effort. reciprocity=0 recovers plain VO (other
-// bears all responsibility), 1 collapses the cone onto self.
+// absorbs half the avoidance effort. reciprocity=0 recovers plain VO (self
+// takes all of the avoidance), 1 puts the apex on the agent's own velocity (all
+// of it is left to the other agent).
 core::Point rvo_apex(const core::Point& v_self, const core::Point& v_other, double reciprocity);
 
 // Deterministic polar candidate grid for VO/RVO (no RNG): speed-outer /
@@ -139,10 +143,13 @@ VelocitySelection select_sampled_velocity(
 
 // ORCA line for one obstacle (van den Berg et al. 2011; RVO2 reference
 // implementation's Agent::computeNewVelocity). `rel_pos` = other - self,
-// `rel_vel` = self - other (both absolute). Returns (point, normal) with
+// `rel_vel` = self - other (both absolute). `responsibility` is the share of the
+// velocity change this agent takes: 0.5 for a reciprocating agent, 1.0 for an
+// obstacle that will not move out of the way. Returns (point, normal) with
 // feasible region `dot(v - point, normal) >= 0`.
 HalfPlane orca_half_plane(const core::Point& rel_pos, const core::Point& rel_vel,
-                         const core::Point& v_self, double combined_radius, double tau, double dt);
+                         const core::Point& v_self, double combined_radius, double tau, double dt,
+                         double responsibility);
 
 struct LinearProgram2DResult {
   bool ok = false;
@@ -155,8 +162,8 @@ struct LinearProgram2DResult {
 LinearProgram2DResult linear_program_2d(const std::vector<HalfPlane>& half_planes,
                                         const core::Point& v_pref, double max_speed);
 
-// RVO2 linearProgram3: over-constrained fallback, minimizing total
-// penetration across every line from `begin_line` on. Always returns a
+// RVO2 linearProgram3: over-constrained fallback, minimizing the
+// maximum penetration over every line from `begin_line` on. Always returns a
 // Point -- never raises (hot path). Re-derives (rather than receives) the
 // prefix result already satisfied before `begin_line`, since that prefix
 // computation is deterministic and bit-identical to what linear_program_2d

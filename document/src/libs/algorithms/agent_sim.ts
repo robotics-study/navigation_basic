@@ -130,7 +130,7 @@ export function simulateAgents(
     for (let step = 1; step <= config.maxSteps; step++) {
         // 1) 이번 tick 이전, 모든 몸체의 스냅샷.
         const snapshot: DynamicObstacle[] = states.map((s, k) => ({
-            position: [s.pose[0], s.pose[1]], velocity: worldVel[k], radius: specs[k].radius,
+            position: [s.pose[0], s.pose[1]], velocity: worldVel[k], radius: specs[k].radius, reciprocates: true,
         }))
         // 2) 그 고정 스냅샷에 대해 모든 명령을 계산한다(index 순).
         const commands = computeCommands(commandFns, plannerIndices, states, specs, snapshot, config.controlDt, emit)

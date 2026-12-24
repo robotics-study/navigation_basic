@@ -21,9 +21,8 @@ const CORNER_START: Pose = [1, 1, Math.PI / 2]
 const CORNER_GOAL: [number, number] = [9, 8]
 
 // 짧은/긴 L_d는 엔진 스윕으로 고른 값이다. maxSpeed=0.8(yaml 기본)에서 짧은 L_d(0.2)는
-// 코너를 거의 정확히 추종하되 코너마다 속도를 0.15까지 떨어뜨리고, 긴 L_d(1.1)는 속도를
-// 유지한 채 코너를 크게 벌린다 (1.4 이상은 되돌아오는 코너에서 lookahead 가
-// 다음 구간으로 건너뛰어 제자리 orbit 이 생긴다). clamp-recompute 폐루프라 짧은 L_d에서도
+// 코너를 거의 정확히 추종하되 코너마다 속도를 0.22까지 떨어뜨리고, 긴 L_d(1.1)는 속도를
+// 유지한 채 코너 안쪽을 최대 0.27 m 자른다. clamp-recompute 폐루프라 짧은 L_d에서도
 // 오버슈트로 발산하지 않아, 대비는 "바짝 추종+감속" 대 "부드럽지만 코너 컷"으로 나타난다.
 const SHORT_LOOKAHEAD = 0.2
 const LONG_LOOKAHEAD = 1.1
@@ -107,8 +106,8 @@ const PurePursuitScene = ({panel = 340}: {panel?: number}) => {
                             "주황 화살표 = 현재 heading · 파란 점선 = lookahead 점 방향. 둘 사이의 각이 명령 곡률을 정하는 α다")}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
-                        {t("short L_d stays close at every corner but slows down · long L_d stays fast but turns wide",
-                            "짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 빠르지만 코너를 크게 돈다")}
+                        {t("short L_d stays close at every corner but slows down · long L_d stays fast but cuts the corners",
+                            "짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 빠르지만 코너 안쪽을 자른다")}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t("drag the robot off the path and watch it converge back",
@@ -125,8 +124,8 @@ const PurePursuitSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live Pure Pursuit. The two presets share one path and differ only in L_d. A short L_d stays close at every corner but slows down; a long L_d is smooth and fast but turns wide",
-            "라이브 Pure Pursuit. 두 프리셋은 같은 경로를 쓰고 L_d만 다르다. 짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 부드럽고 빠르지만 코너를 크게 돈다",
+            "Live Pure Pursuit. The two presets share one path and differ only in L_d. A short L_d stays close at every corner but slows down; a long L_d is smooth and fast but cuts the corners",
+            "라이브 Pure Pursuit. 두 프리셋은 같은 경로를 쓰고 L_d만 다르다. 짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 부드럽고 빠르지만 코너 안쪽을 자른다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<PurePursuitScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
