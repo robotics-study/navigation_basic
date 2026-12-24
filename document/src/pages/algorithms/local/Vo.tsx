@@ -302,7 +302,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                             directions. Since the sine and cosine of <InlineMath math="\phi"/> are already known, the
                             rotation can be written directly without computing the angle:
                         </p>
-                        <BlockMath math="\text{left} = (u_x\cos\phi - u_y\sin\phi,\ u_x\sin\phi + u_y\cos\phi), \quad \text{right} = (u_x\cos\phi + u_y\sin\phi,\ -u_x\sin\phi + u_y\cos\phi)"/>
+                        <BlockMath math="\begin{gathered} \text{left} = (u_x\cos\phi - u_y\sin\phi,\ u_x\sin\phi + u_y\cos\phi), \\[6pt] \text{right} = (u_x\cos\phi + u_y\sin\phi,\ -u_x\sin\phi + u_y\cos\phi) \end{gathered}"/>
                         <Terms items={[
                             ["\\text{left},\\ \\text{right}", "unit vectors along the cone's two boundary rays, from the apex"],
                             ["u_x,\\ u_y", "components of the unit bearing u toward the obstacle"],
@@ -347,7 +347,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                             <InlineMath math="\phi"/>의 사인과 코사인을 이미 알고 있으므로 각도를 계산하지 않고 회전을
                             바로 쓸 수 있다:
                         </p>
-                        <BlockMath math="\text{left} = (u_x\cos\phi - u_y\sin\phi,\ u_x\sin\phi + u_y\cos\phi), \quad \text{right} = (u_x\cos\phi + u_y\sin\phi,\ -u_x\sin\phi + u_y\cos\phi)"/>
+                        <BlockMath math="\begin{gathered} \text{left} = (u_x\cos\phi - u_y\sin\phi,\ u_x\sin\phi + u_y\cos\phi), \\[6pt] \text{right} = (u_x\cos\phi + u_y\sin\phi,\ -u_x\sin\phi + u_y\cos\phi) \end{gathered}"/>
                         <Terms items={[
                             ["\\text{left},\\ \\text{right}", "apex에서 뻗는 원뿔의 두 경계 반직선 방향의 단위 벡터"],
                             ["u_x,\\ u_y", "obstacle을 향한 단위 방위 u의 성분"],

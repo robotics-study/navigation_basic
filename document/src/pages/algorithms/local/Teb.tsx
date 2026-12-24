@@ -185,7 +185,7 @@ const Teb = () => {
                     <InlineMath math="\max(0, \cdot)^2"/>을 적용한다:
                 </p>}
             />
-            <BlockMath math="v_i = \frac{\ell_i}{\Delta T_i},\quad \omega_i = \frac{\operatorname{wrap}(\theta_{i+1} - \theta_i)}{\Delta T_i}, \qquad f_{\text{vel}} = w_{\text{velocity}} \sum_{i=0}^{n-2} \Big[ \max(0, v_i - v_{\max})^2 + \max(0, |\omega_i| - \omega_{\max})^2 \Big]"/>
+            <BlockMath math="\begin{gathered} v_i = \frac{\ell_i}{\Delta T_i},\quad \omega_i = \frac{\operatorname{wrap}(\theta_{i+1} - \theta_i)}{\Delta T_i}, \\[6pt] f_{\text{vel}} = w_{\text{velocity}} \sum_{i=0}^{n-2} \Big[ \max(0, v_i - v_{\max})^2 + \max(0, |\omega_i| - \omega_{\max})^2 \Big] \end{gathered}"/>
             <T
                 en={<Terms items={[
                     ["\\ell_i", <>chord length <InlineMath math="\lVert p_{i+1} - p_i \rVert"/> of segment i</>],

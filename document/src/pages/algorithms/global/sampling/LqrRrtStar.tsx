@@ -63,7 +63,7 @@ const LqrRrtStar = () => {
                         a quadratic cost <InlineMath math="J = \int (x^\top Q x + u^\top R u)\, dt"/>, the
                         LQR solution provides both the metric and the steering:
                     </p>
-                    <BlockMath math="\mathrm{dist}(a, b) = (a - b)^\top S\,(a - b), \qquad\qquad u = -K\,(x - x_{\text{ref}}), \quad K = (R + B^\top P B)^{-1} B^\top P A"/>
+                    <BlockMath math="\begin{gathered} \mathrm{dist}(a, b) = (a - b)^\top S\,(a - b), \\[6pt] u = -K\,(x - x_{\text{ref}}), \quad K = (R + B^\top P B)^{-1} B^\top P A \end{gathered}"/>
                     <Terms items={[
                         ["a, b", <>two full states <InlineMath math="(x, y, v_x, v_y)"/> whose distance is measured</>],
                         ["x", "the current state under the feedback law (per axis, a position and a velocity)"],
@@ -117,7 +117,7 @@ const LqrRrtStar = () => {
                         <InlineMath math="J = \int (x^\top Q x + u^\top R u)\, dt"/>를 정하면 LQR 해에서
                         metric과 steering을 모두 얻는다.
                     </p>
-                    <BlockMath math="\mathrm{dist}(a, b) = (a - b)^\top S\,(a - b), \qquad\qquad u = -K\,(x - x_{\text{ref}}), \quad K = (R + B^\top P B)^{-1} B^\top P A"/>
+                    <BlockMath math="\begin{gathered} \mathrm{dist}(a, b) = (a - b)^\top S\,(a - b), \\[6pt] u = -K\,(x - x_{\text{ref}}), \quad K = (R + B^\top P B)^{-1} B^\top P A \end{gathered}"/>
                     <Terms items={[
                         ["a, b", <>거리를 재려는 두 상태 <InlineMath math="(x, y, v_x, v_y)"/></>],
                         ["x", "피드백 법칙을 적용받는 현재 상태 (축별로 위치와 속도)"],
