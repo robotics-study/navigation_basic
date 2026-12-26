@@ -29,7 +29,7 @@ const PRESET_BUILDERS: Record<PresetId, (radius: number) => ReturnType<typeof he
     circle_swap: circleSwapAgents,
 }
 
-const OrcaScene = ({panel = 340}: {panel?: number}) => {
+const OrcaScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("head_on")
     const [maxSpeed, setMaxSpeed] = useState(1.2)
@@ -101,9 +101,9 @@ const OrcaSandbox = () => {
             "ORCA 실시간 실행. ego inset에는 VO와 RVO의 원뿔 대신 이웃마다 half-plane 경계선이 하나씩 그려진다. 제약이 걸리면 선택 속도는 경계선 위나 경계의 교점에 놓인다",
         )}
         tight bodyClassName="w-fit max-w-full" className="w-full"
-        modal={<OrcaScene panel={Math.min(modalCanvasSize(1).width, 520)}/>}
+        modal={<OrcaScene panel={Math.min(modalCanvasSize(1).width, 720)}/>}
     >
-        <OrcaScene panel={300}/>
+        <OrcaScene panel={480}/>
     </CanvasFigure>
 }
 

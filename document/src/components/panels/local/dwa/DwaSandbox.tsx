@@ -104,7 +104,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const DwaScene = ({panel = 340}: {panel?: number}) => {
+const DwaScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("sudden_wall")
     const preset = PRESETS[presetId]
@@ -210,9 +210,9 @@ const DwaSandbox = () => {
             "DWA 실시간 실행. 이번 tick에 롤아웃한 모든 후보 원호는 가는 선으로, 선택된 원호는 굵고 밝게 그려진다. clearance 가중치 β를 올리면 벽에서 먼 원호를 선호한다. 막다른 길에서는 로봇이 벽 앞에서 느려지다가 멈춘다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<DwaScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<DwaScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <DwaScene panel={340}/>
+        <DwaScene panel={640}/>
     </CanvasFigure>
 }
 

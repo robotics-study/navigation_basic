@@ -8,12 +8,12 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {cellCenterWorld, GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {SST_GOAL, SST_START, islandMap} from "./presets";
 
 const BUDGET = 4000
 
-const SstScene = ({panel = 340}: {panel?: number}) => {
+const SstScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(islandMap)
     const [start, setStart] = useState<Point>(SST_START)
@@ -115,9 +115,9 @@ const SstSandbox = () => {
             "섬을 돌아가는 SST. witness 반경 δ_s를 키우면 active 트리에 남는 노드가 줄어든다. 반복 횟수가 같은 RRT*는 추가한 노드를 모두 유지한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<SstScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<SstScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <SstScene panel={340}/>
+        <SstScene panel={640}/>
     </CanvasFigure>
 }
 

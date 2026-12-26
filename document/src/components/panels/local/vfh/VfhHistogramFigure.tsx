@@ -1,9 +1,8 @@
 import {useMemo, useState} from "react";
 import {Arrow, Circle, Layer, Shape, Stage} from "react-konva";
 import CanvasFigure, {modalScale} from "../../../CanvasFigure";
-import {useCanvasColors} from "../../../../libs/useTheme";
+import {PATH_COLOR, useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
 
 // "polar histogram + valley 선택" 개념 그림 — 실제 엔진(runVfh)이 아니라, 두 장애물
 // 뭉치가 만드는 합성 밀도 곡선을 직접 그려 threshold 슬라이더 하나로 valley가

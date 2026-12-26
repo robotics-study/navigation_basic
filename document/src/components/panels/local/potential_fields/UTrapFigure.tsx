@@ -1,8 +1,7 @@
 import {Arrow, Circle, Layer, Line, Rect, Stage, Text} from "react-konva";
 import CanvasFigure, {modalScale} from "../../../CanvasFigure";
-import {useCanvasColors} from "../../../../libs/useTheme";
+import {PATH_COLOR, useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
 
 // 증명에서 다루는 대칭 배치를 그대로 그린다: 목표 축 위에 로봇이 있고, 축에 대해
 // 대칭인 두 장애물이 옆에서 밀며, 정면(목표 쪽)의 벽이 반대로 민다. 옆 성분은

@@ -24,7 +24,7 @@ const PRESETS: Record<Preset, {map: () => GridMap; start: Cell; goal: Cell}> = {
 const totalExpansions = (events: ReturnType<typeof runADStar>): number =>
     events.filter(ev => ev.event === "node_expanded").length
 
-const AdScene = ({panel = 340}: {panel?: number}) => {
+const AdScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [preset, setPreset] = useState<Preset>("trap")
     const [map, setMap] = useState<GridMap>(trapMap)
@@ -113,9 +113,9 @@ const AdStarSandbox = () => {
             "라이브 AD*. D* Lite와 같은 모르는 지도를 주행한다. 벽을 발견할 때마다 ε을 다시 올려 임시 계획을 빨리 얻고, 이어서 ε을 줄여 간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<AdScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<AdScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <AdScene panel={340}/>
+        <AdScene panel={640}/>
     </CanvasFigure>
 }
 

@@ -1,11 +1,11 @@
 import {ReactNode, useEffect, useMemo, useRef, useState} from "react";
-import {Arrow, Circle, Group, Layer, Line, Rect, Shape, Stage} from "react-konva";
-import Konva from "konva";
-import {GridMap, worldToCellUnits} from "../../../libs/grid";
+import Field, {arrow, circle, Edit, INSCRIBED, Layers, RowCol, strip, XY} from "../../3d/Field";
+import {GridMap} from "../../../libs/grid";
+import {groundOf, wallLayer} from "../../../libs/ground";
+import {speedTints} from "../../../libs/speedTrail";
 import {TraceEvent} from "../../../libs/trace/types";
-import {useCanvasColors} from "../../../libs/useTheme";
+import {PATH_COLOR, useCanvasColors} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
-import {PATH_COLOR} from "../../2d/GridCanvas";
 import cn from "../../../libs/cn";
 
 // local planner sandbox 3종(potential fields, VFH, pure pursuit)이 공유하는 재생기.
@@ -145,6 +145,22 @@ function deriveStatus(timeline: LocalTimeline): SimStatus | undefined {
     return "timeout"
 }
 
+// 참조 경로에서 점 p에 가장 가까운 점 — 각 선분에 사영해 최소 거리 점을 고른다.
+const nearestOnPath = (path: XY[], p: XY): XY | null => {
+    let best: XY | null = null
+    let distance = Infinity
+    for (let i = 1; i < path.length; i++) {
+        const [a, b] = [path[i - 1], path[i]]
+        const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+        const squared = dx * dx + dy * dy
+        const s = squared > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / squared)) : 0
+        const q: XY = [a[0] + s * dx, a[1] + s * dy]
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1])
+        if (d < distance) [best, distance] = [q, d]
+    }
+    return best
+}
+
 const Btn = ({onClick, label, children}: {onClick: () => void; label: string; children: ReactNode}) => (
     <button type="button" onClick={onClick} aria-label={label}
             className="px-1.5 py-1 rounded border border-border hover:bg-surface leading-none">
@@ -199,7 +215,7 @@ export interface LocalTracePlayerProps {
 const LocalTracePlayer = ({
                               map, events, startPose, goal, referencePath, footprintRadius,
                               showLookahead, showHeadingRay, showCrosstrack, crosstrackWheelbase, showBand = true,
-                              auxCircleRadius, panel = 340, durationMs, cellHeat,
+                              auxCircleRadius, panel = 640, durationMs, cellHeat,
                               autoPlay = true, onPaintCell, onMoveStart, onMoveGoal, onReset, footer,
                           }: LocalTracePlayerProps) => {
     const t = useTr()
@@ -237,32 +253,6 @@ const LocalTracePlayer = ({
         setPlaying(true)
     }
 
-    // --- 좌표 변환: grid.ts의 worldToCellUnits만 재사용(새 변환 없음) -----------------
-    const cellPx = panel / Math.max(map.width, map.height)
-    const stageW = Math.round(cellPx * map.width)
-    const stageH = Math.round(cellPx * map.height)
-    const toPixel = (x: number, y: number): [number, number] => {
-        const [u, v] = worldToCellUnits(map, x, y)
-        return [u * cellPx, v * cellPx]
-    }
-    // worldToCellUnits의 역변환(sandbox 드래그용) — 순수 대수적 역산이라 새 좌표계가 아니다.
-    const pixelToWorld = (px: number, py: number): [number, number] => [
-        map.originX + (px / cellPx) * map.resolution,
-        map.originY + (map.height - py / cellPx) * map.resolution,
-    ]
-
-    // --- 벽 페인팅(GridCanvas의 붓 페인팅과 같은 관례) -----------------------------
-    const paintValue = useRef<boolean | null>(null)
-    const cellAt = (stage: Konva.Stage | null): [number, number] | null => {
-        const pos = stage?.getPointerPosition()
-        if (!pos) return null
-        const col = Math.floor(pos.x / cellPx)
-        const row = Math.floor(pos.y / cellPx)
-        if (row < 0 || row >= map.height || col < 0 || col >= map.width) return null
-        return [row, col]
-    }
-    const startPx = toPixel(startPose[0], startPose[1])
-    const goalPx = toPixel(goal[0], goal[1])
     // 드롭 지점이 맵 안이고 footprint 원이 벽과 겹치지 않아야 이동을 허용한다 —
     // 충돌 지점에 놓으면 시뮬레이션이 0 tick 충돌로 끝나 조작이 고장 나 보인다.
     const droppedFree = (p: [number, number]): boolean => {
@@ -287,16 +277,6 @@ const LocalTracePlayer = ({
         }
         return true
     }
-    const nearPoint = (ax: number, ay: number, px: number, py: number): boolean =>
-        Math.hypot(px - ax, py - ay) <= cellPx * 0.75
-    const paint = (c: [number, number]) => {
-        if (!onPaintCell || paintValue.current === null) return
-        const px = (c[1] + 0.5) * cellPx
-        const py = (c[0] + 0.5) * cellPx
-        if (nearPoint(startPx[0], startPx[1], px, py) || nearPoint(goalPx[0], goalPx[1], px, py)) return
-        onPaintCell(c[0], c[1], paintValue.current)
-    }
-
     // --- 재생 시점(step) 이하의 최신/누적 이벤트 -----------------------------------
     const robotTrail = useMemo(
         () => timeline.robot.filter((r) => r.step <= step),
@@ -329,228 +309,172 @@ const LocalTracePlayer = ({
         const boundary = step > lastRobotStep ? lastRobotStep : prevRobotStep
         return timeline.candidates.filter((c) => c.step <= step && c.step > boundary)
     }, [timeline, step])
-    const visiblePath = finished && timeline.path ? timeline.path : null
 
-    // --- 렌더 헬퍼 ------------------------------------------------------------------
-    const pxPerWorld = cellPx / map.resolution
+    // --- 장면의 층. 바뀌지 않은 층은 다시 만들지 않도록 따로 기억해 둔다 ------------------
     const vmax = useMemo(
         () => timeline.robot.reduce((m, r) => Math.max(m, r.v ?? 0), 0),
         [timeline],
     )
+    const size = map.resolution
+    const radius = footprintRadius ?? 0.4 * size
+    const ground = useMemo(() => groundOf(map), [map])
 
-    const headingArrow = (pose: Pose, len = cellPx * 0.9, color = colors.accent2) => {
-        const [px, py] = toPixel(pose[0], pose[1])
-        // world θ(ccw, +x 기준) → canvas 회전은 y축 반전 때문에 부호가 반대다(GridCanvas와 동일 관례).
-        const dx = Math.cos(-pose[2]) * len
-        const dy = Math.sin(-pose[2]) * len
-        return <Arrow key="heading" points={[px, py, px + dx, py + dy]}
-                      pointerLength={cellPx * 0.32} pointerWidth={cellPx * 0.28}
-                      stroke={color} fill={color}
-                      strokeWidth={Math.max(1.5, cellPx * 0.14)}/>
-    }
+    // 셀 히트맵 (costmap풍): 파랑(낮음) → 빨강(높음) hue 스윕.
+    const base = useMemo<Layers>(() => {
+        const shown = (cellHeat ?? []).flatMap((v, i) => v === null || map.occupied[i] ? [] : [{v, i}])
+        return {
+            heat: cellHeat && {
+                kind: "cells", cells: shown.map(({i}): RowCol => [Math.floor(i / map.width), i % map.width]),
+                tints: shown.map(({v}) => `hsl(${Math.round(220 * (1 - Math.min(1, Math.max(0, v))))}, 85%, 55%)`),
+                color: colors.accent, opacity: 0.35,
+            },
+            walls: wallLayer(map, map.occupied, colors.muted),
+            reference: referencePath && {
+                kind: "line", points: referencePath, width: 0.1 * size, dash: [0.4 * size, 0.3 * size], color: colors.muted,
+            },
+        }
+    }, [map, cellHeat, referencePath, size, colors])
 
-    // 모바일 로봇: footprint 원(충돌 모델 그대로) + 그 안에 내접하는 차체. GridCanvas의
-    // car()와 같은 시각 어휘 — 대각선이 원 안에 들어오도록 몸체 길이를 지름의 0.86으로 잡는다.
-    const vehicle = (pose: Pose, fr: number) => {
-        const [px, py] = toPixel(pose[0], pose[1])
-        const rPx = fr * pxPerWorld
-        const len = rPx * 2 * 0.86
-        const wid = len * 0.58
-        const sw = Math.max(1.2, rPx * 0.14)
-        return <Group key="vehicle" x={px} y={py} rotation={-pose[2] * 180 / Math.PI} listening={false}>
-            <Circle radius={rPx} stroke={colors.accent2} strokeWidth={Math.max(1, rPx * 0.09)}
-                    dash={[rPx * 0.35, rPx * 0.3]} opacity={0.7}/>
-            <Rect x={-len / 2} y={-wid / 2} width={len} height={wid}
-                  cornerRadius={wid * 0.28} fill={colors.surface}
-                  stroke={colors.accent2} strokeWidth={sw}/>
-            <Line points={[len * 0.14, -wid * 0.3, len * 0.14, wid * 0.3]}
-                  stroke={colors.accent2} strokeWidth={sw} lineCap="round"/>
-        </Group>
-    }
+    const trail = useMemo<Layers>(() => {
+        const color = finished && timeline.path ? PATH_COLOR : colors.accent2
+        return {trail: {
+            kind: "line", points: robotTrail.map((r): XY => [r.pose[0], r.pose[1]]), width: 0.14 * size,
+            tints: speedTints(robotTrail, color, colors.muted, vmax), color,
+        }}
+    }, [robotTrail, finished, timeline, vmax, size, colors])
 
-    // 균일 굵기 trail, 감속 구간은 색이 옅어진다 — 굵기를 속도에 비례시키면 선이
-    // 두꺼워졌다 얇아졌다 해 렌더링 결함처럼 읽힌다. 속도 데이터가 없으면 단색.
-    const hexLerp = (a: string, b: string, f: number): string => {
-        const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16))
-        const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16))
-        const px = pa.map((v, i) => Math.round(v + (pb[i] - v) * f))
-        return `#${px.map((v) => v.toString(16).padStart(2, "0")).join("")}`
-    }
-    const speedTrail = (trail: RobotTick[], color: string) => {
-        const wBase = Math.max(2, cellPx * 0.2)
-        const canLerp = /^#[0-9a-fA-F]{6}$/.test(color) && /^#[0-9a-fA-F]{6}$/.test(colors.muted)
-        return <Shape key="trail" listening={false} sceneFunc={(ctx, shape) => {
-            for (let i = 1; i < trail.length; i++) {
-                const [x0, y0] = toPixel(trail[i - 1].pose[0], trail[i - 1].pose[1])
-                const [x1, y1] = toPixel(trail[i].pose[0], trail[i].pose[1])
-                const v = trail[i].v
-                const f = vmax > 0 && v !== undefined ? Math.min(1, v / vmax) : 1
-                ctx.beginPath()
-                ctx.moveTo(x0, y0)
-                ctx.lineTo(x1, y1)
-                ctx.setAttr("lineWidth", wBase)
-                ctx.setAttr("lineCap", "round")
-                ctx.setAttr("strokeStyle", canLerp && f < 1 ? hexLerp(colors.muted, color, 0.25 + 0.75 * f) : color)
-                ctx.setAttr("globalAlpha", 0.9)
-                ctx.stroke()
+    // tick 오버레이는 재생/스크럽 중에만 — 종료 화면은 궤적 + 로봇만 남겨 마지막 tick의
+    // 히스토그램/후보가 goal 위에 박제되는 것을 막는다.
+    const overlay = useMemo<Layers>(() => {
+        if (finished) return {}
+        const out: Layers = {}
+        const center: XY = [currentPose[0], currentPose[1]]
+        const thin = 0.045 * size
+        const dash: [number, number] = [0.16 * size, 0.12 * size]
+
+        // threshold 이상(막힘)은 경고색, 미만(열린 valley 후보)은 accent — 로즈에서 valley가
+        // "색이 끊긴 틈"으로 바로 읽히게 한다.
+        if (latestHistogram) {
+            const {bins, threshold = Infinity, pos} = latestHistogram
+            const peak = Math.max(...bins, 1e-9)
+            const wedge = (value: number, k: number): XY[] => {
+                const r = 2.4 * size * Math.min(1, value / peak)
+                const a = 2 * Math.PI * k / bins.length
+                const b = 2 * Math.PI * (k + 1) / bins.length
+                return [pos, [pos[0] + r * Math.cos(a), pos[1] + r * Math.sin(a)], [pos[0] + r * Math.cos(b), pos[1] + r * Math.sin(b)]]
             }
-            ctx.setAttr("globalAlpha", 1)
-            ctx.fillStrokeShape(shape)
-        }}/>
-    }
+            const wedges = (blocked: boolean) => bins.flatMap((v, k) => v > 0 && v >= threshold === blocked ? [wedge(v, k)] : [])
+            out.open = {kind: "areas", polygons: wedges(false), color: colors.accent, opacity: 0.4}
+            out.blocked = {kind: "areas", polygons: wedges(true), color: PATH_COLOR, opacity: 0.45}
+        }
 
-    // 로봇→참조 경로 최근접점 (Stanley crosstrack 표시용) — 각 선분에 사영해 최소 거리 점.
-    const nearestOnPath = (pose: Pose): [number, number] | null => {
-        if (!referencePath || referencePath.length < 2) return null
-        let best: [number, number] | null = null
-        let bestD = Infinity
-        for (let i = 1; i < referencePath.length; i++) {
-            const [ax, ay] = referencePath[i - 1]
-            const [bx, by] = referencePath[i]
-            const dx = bx - ax
-            const dy = by - ay
-            const L2 = dx * dx + dy * dy
-            const s = L2 > 0 ? Math.max(0, Math.min(1, ((pose[0] - ax) * dx + (pose[1] - ay) * dy) / L2)) : 0
-            const qx = ax + s * dx
-            const qy = ay + s * dy
-            const d = Math.hypot(pose[0] - qx, pose[1] - qy)
-            if (d < bestD) {
-                bestD = d
-                best = [qx, qy]
+        // 이번 tick의 후보와 예측 궤적. 기각 후보는 더 옅게, 선택한 후보는 굵게 맨 위에 그린다.
+        const groups = [
+            ["rejected", currentCandidates.filter((c) => !c.selected && !c.admissible), colors.muted, 0.25],
+            ["admissible", currentCandidates.filter((c) => !c.selected && c.admissible), colors.muted, 0.6],
+            ["selected", currentCandidates.filter((c) => c.selected), colors.accent2, 1],
+        ] as const
+        for (const [name, group, color, opacity] of groups) {
+            const pairs = group.flatMap(({rollout = []}) => rollout.slice(1).map((p, i): [XY, XY] => [rollout[i], p]))
+            out[`${name}Rollouts`] = {kind: "segments", pairs, width: name === "selected" ? 0.14 * size : thin, color, opacity}
+            out[name] = {kind: "dots", points: group.map((c) => c.pos), radius: 0.09 * size, color, opacity}
+        }
+
+        if (latestForce) {
+            const push = ([fx, fy]: [number, number]): XY[][] => {
+                const mag = Math.hypot(fx, fy)
+                const k = mag < 1e-6 ? 0 : Math.min(2.2, 0.6 * mag) * size / mag
+                return arrow(latestForce.pos, [latestForce.pos[0] + k * fx, latestForce.pos[1] + k * fy], 0.12 * size)
+            }
+            out.attraction = {kind: "areas", polygons: push(latestForce.att), color: "#2563eb"}
+            out.repulsion = {kind: "areas", polygons: push(latestForce.rep), color: "#dc2626"}
+        }
+
+        // band (Elastic Bands bubble 열 / TEB pose 열) — 항목 길이로 자동 판별. 길이 3은
+        // [x, y, radius], 길이 4는 [x, y, theta, dt]이고 굵기로 ΔT(시간 간격)를 나타낸다.
+        const band = showBand ? latestBand?.band : undefined
+        if (band && band.length > 0) {
+            const points = band.map(([x, y]): XY => [x, y])
+            if (band[0].length >= 4) {
+                const longest = Math.max(...band.map((p) => p[3]), 1e-9)
+                // entry 0의 dt=0은 placeholder(이전 세그먼트 없음)이므로 세그먼트의 굵기는 종점의 dt다.
+                out.band = {
+                    kind: "areas", color: colors.accent,
+                    polygons: points.slice(1).map((p, i) => strip(points[i], p, thin * (1 + 3 * band[i + 1][3] / longest))),
+                }
+                out.poses = {kind: "dots", points, radius: 0.08 * size, color: colors.accent}
+            } else {
+                const bubbles = band.map(([x, y, r]) => circle([x, y], r))
+                out.bubbles = {kind: "areas", polygons: bubbles, color: colors.accent, opacity: 0.16}
+                out.rims = {
+                    kind: "segments", width: 0.6 * thin, color: colors.accent,
+                    pairs: bubbles.flatMap((rim) => rim.slice(1).map((p, i): [XY, XY] => [rim[i], p])),
+                }
+                out.band = {kind: "line", points, width: 1.5 * thin, color: colors.accent}
             }
         }
-        return best
-    }
 
-    const forceArrows = (f: ForceTick) => {
-        const [px, py] = toPixel(f.pos[0], f.pos[1])
-        // world 벡터(x,y) → canvas: x는 그대로, y는 반전.
-        const scale = cellPx * 0.6
-        const toArrow = (vec: [number, number], color: string, key: string) => {
-            const mag = Math.hypot(vec[0], vec[1])
-            if (mag < 1e-6) return null
-            const ux = vec[0] / mag
-            const uy = -vec[1] / mag
-            const len = Math.min(cellPx * 2.2, scale * mag)
-            return <Arrow key={key} points={[px, py, px + ux * len, py + uy * len]}
-                          pointerLength={cellPx * 0.22} pointerWidth={cellPx * 0.2}
-                          stroke={color} fill={color} strokeWidth={Math.max(1.2, cellPx * 0.08)}
-                          opacity={0.85}/>
+        const aim = showLookahead ? currentCandidates[currentCandidates.length - 1] : undefined
+        if (aim) {
+            const reach = Math.hypot(aim.pos[0] - center[0], aim.pos[1] - center[1])
+            out.reach = {kind: "line", points: circle(center, reach), width: thin, dash, color: colors.accent, opacity: 0.7}
+            out.aim = {kind: "line", points: [center, aim.pos], width: 1.4 * thin, dash, color: colors.accent}
+            out.lookahead = {kind: "dots", points: [aim.pos], radius: 0.15 * size, color: colors.accent}
         }
-        return <>
-            {toArrow(f.att, "#2563eb", "att")}
-            {toArrow(f.rep, "#dc2626", "rep")}
-        </>
-    }
-
-    // threshold 이상(막힘)은 경고색, 미만(열린 valley 후보)은 accent — 로즈에서 valley가
-    // "색이 끊긴 틈"으로 바로 읽히게 한다.
-    const histogramRose = (h: HistogramTick) => {
-        const [cx, cy] = toPixel(h.pos[0], h.pos[1])
-        const n = h.bins.length
-        if (n === 0) return null
-        const maxBin = Math.max(...h.bins, 1e-9)
-        const baseR = cellPx * 2.4
-        const sector = (2 * Math.PI) / n
-        const wedges = (blocked: boolean) => (ctx: Konva.Context, shape: Konva.Shape) => {
-            ctx.beginPath()
-            for (let k = 0; k < n; k++) {
-                const isBlocked = h.threshold !== undefined && h.bins[k] >= h.threshold
-                if (isBlocked !== blocked) continue
-                const r = baseR * Math.min(1, h.bins[k] / maxBin)
-                if (r <= 0) continue
-                const a0 = k * sector
-                const a1 = (k + 1) * sector
-                // world CCW 각 → canvas 각(-각, y-flip) — 구간이 뒤집혀 start/end를 교환한다.
-                ctx.moveTo(cx, cy)
-                ctx.arc(cx, cy, r, -a1, -a0, false)
-                ctx.closePath()
+        // Stanley는 오차를 로봇 중심이 아니라 전륜축(pose에서 heading 방향으로 L 앞선 점)에서 재므로,
+        // 선분을 전륜축에서 시작한다.
+        if (showCrosstrack) {
+            const L = crosstrackWheelbase ?? 0
+            const front: XY = [center[0] + L * Math.cos(currentPose[2]), center[1] + L * Math.sin(currentPose[2])]
+            const nearest = nearestOnPath(referencePath ?? [], front)
+            if (nearest) {
+                out.crosstrack = {kind: "segments", pairs: [[front, nearest]], width: 2 * thin, color: PATH_COLOR}
+                out.nearest = {kind: "dots", points: [nearest], radius: 0.12 * size, color: PATH_COLOR}
             }
-            ctx.fillStrokeShape(shape)
         }
-        return <Group key="hist" listening={false}>
-            <Shape sceneFunc={wedges(false)} fill={colors.accent} opacity={0.3}
-                   stroke={colors.accent} strokeWidth={1}/>
-            <Shape sceneFunc={wedges(true)} fill={PATH_COLOR} opacity={0.35}
-                   stroke={PATH_COLOR} strokeWidth={1}/>
-        </Group>
-    }
-
-    // band 오버레이 (Elastic Bands bubble 열 / TEB pose 열) — 항목 길이로 자동 판별.
-    // 길이 3 = [x, y, radius] (bubble): 중심 폴리라인 + 저알파 채움/실선 테두리 원.
-    // 길이 4 = [x, y, theta, dt] (pose): 세그먼트 굵기로 ΔT(시간 간격)를 인코딩 + pose 점.
-    const bandOverlay = (b: BandTick) => {
-        const band = b.band
-        if (band.length === 0) return null
-        if (band[0].length >= 4) {
-            const dts = band.map((p) => p[3] ?? 0)
-            const dtMax = Math.max(...dts, 0)
-            const segments = []
-            for (let i = 0; i < band.length - 1; i++) {
-                // entry 0의 dt=0은 placeholder(이전 세그먼트 없음)이므로 세그먼트 i는
-                // 그 종점(i+1)의 dt를 굵기로 쓴다.
-                const dt = dts[i + 1] ?? 0
-                const sw = dtMax > 0 ? 1 + 3 * (dt / dtMax) : 1
-                const [x0, y0] = toPixel(band[i][0], band[i][1])
-                const [x1, y1] = toPixel(band[i + 1][0], band[i + 1][1])
-                segments.push(<Line key={`bseg${i}`} points={[x0, y0, x1, y1]}
-                                     stroke={colors.accent} strokeWidth={sw} opacity={0.9}
-                                     lineCap="round" listening={false}/>)
-            }
-            const poses = band.map((p, i) => {
-                const [px, py] = toPixel(p[0], p[1])
-                return <Circle key={`bpose${i}`} x={px} y={py} radius={Math.max(1.5, cellPx * 0.1)}
-                                fill={colors.accent} opacity={0.9} listening={false}/>
-            })
-            return <Group key="band" listening={false}>{segments}{poses}</Group>
+        if (auxCircleRadius !== undefined) {
+            out.aux = {kind: "line", points: circle(center, auxCircleRadius), width: thin, dash, color: colors.muted, opacity: 0.8}
         }
-        const centers = band.flatMap(([x, y]) => toPixel(x, y))
-        const bubbles = band.flatMap(([x, y, radius], i) => {
-            const [px, py] = toPixel(x, y)
-            const rPx = radius * pxPerWorld
-            // Konva의 opacity는 fill/stroke에 함께 적용되므로, 저알파 채움과 불투명 테두리를
-            // 따로 그린다(replay.py의 facecolor/edgecolor 분리와 같은 이유).
-            return [
-                <Circle key={`bfill${i}`} x={px} y={py} radius={rPx} fill={colors.accent}
-                        opacity={0.15} listening={false}/>,
-                <Circle key={`bedge${i}`} x={px} y={py} radius={rPx} stroke={colors.accent}
-                        strokeWidth={1} opacity={0.9} listening={false}/>,
-            ]
-        })
-        return <Group key="band" listening={false}>
-            <Line points={centers} stroke={colors.accent} strokeWidth={Math.max(1.2, cellPx * 0.08)}
-                  opacity={0.9} lineCap="round" lineJoin="round" listening={false}/>
-            {bubbles}
-        </Group>
-    }
+        return out
+    }, [
+        finished, latestHistogram, currentCandidates, latestForce, latestBand, showBand, showLookahead, showCrosstrack,
+        crosstrackWheelbase, referencePath, auxCircleRadius, currentPose, size, colors,
+    ])
 
-    const candidateMarkers = currentCandidates.map((c, i) => {
-        const [px, py] = toPixel(c.pos[0], c.pos[1])
-        return <Circle key={`cand${i}`} x={px} y={py} radius={Math.max(1.5, cellPx * 0.12)}
-                       fill={c.selected ? colors.accent2 : colors.muted}
-                       opacity={c.selected ? 0.95 : c.admissible ? 0.55 : 0.25}/>
+    const body = useMemo<Layers>(() => {
+        const [x, y, yaw] = currentPose
+        const ray = Math.max(2.2 * size, 3 * radius)
+        return {
+            // 충돌 검사에 쓰는 원. 로봇은 네 모서리가 이 원 안에 들어가는 크기로 그린다.
+            footprint: {
+                kind: "line", points: circle([x, y], radius), width: 0.09 * radius, dash: [0.3 * radius, 0.2 * radius],
+                color: colors.accent2,
+            },
+            heading: showHeadingRay && {
+                kind: "areas", color: HEADING_COLOR, z: 0.02 * size,
+                polygons: arrow([x, y], [x + ray * Math.cos(yaw), y + ray * Math.sin(yaw)], 0.1 * size),
+            },
+            robot: {kind: "robot", pose: currentPose, length: INSCRIBED * radius},
+        }
+    }, [currentPose, radius, showHeadingRay, size, colors])
+
+    const ends = useMemo<Layers>(() => ({
+        start: {kind: "areas", polygons: [circle([startPose[0], startPose[1]], 0.22 * size)], color: colors.accent},
+        goal: {kind: "flag", at: goal, size: 0.9 * size, color: PATH_COLOR},
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }), [startPose[0], startPose[1], goal[0], goal[1], size, colors])
+
+    const drop = (move?: (xy: XY) => void) => move && ((to: XY) => {
+        if (droppedFree(to)) move(to)
     })
-
-    // 롤아웃 폴리라인(직전 tick): 비선택은 muted 얇게(기각 후보는 더 옅게), 선택 후보는
-    // accent2 굵게 — 선택 arc가 항상 위에 오도록 나중에 그린다.
-    const rolloutLines = currentCandidates
-        .flatMap((c) => {
-            // flatMap 으로 rollout 이 실재하는 후보만 남긴다 — filter 는 optional 필드를
-            // 타입으로 좁혀 주지 못해 뒤에서 non-null 단언이 필요해진다.
-            const rollout = c.rollout
-            return rollout && rollout.length > 1 ? [{candidate: c, rollout}] : []
-        })
-        .sort((a, b) => Number(a.candidate.selected) - Number(b.candidate.selected))
-        .map(({candidate, rollout}, i) => (
-            <Line key={`roll${i}`}
-                  points={rollout.flatMap(([x, y]) => toPixel(x, y))}
-                  stroke={candidate.selected ? colors.accent2 : colors.muted}
-                  strokeWidth={candidate.selected
-                      ? Math.max(2, cellPx * 0.18)
-                      : Math.max(1, cellPx * 0.07)}
-                  opacity={candidate.selected ? 0.95 : candidate.admissible ? 0.4 : 0.15}
-                  lineCap="round" lineJoin="round" listening={false}/>
-        ))
+    const edit: Edit | undefined = onPaintCell || onMoveStart || onMoveGoal ? {
+        occupied: map.occupied,
+        onPaintCell,
+        handles: [
+            {at: goal, onMove: drop(onMoveGoal)},
+            {at: [startPose[0], startPose[1]], onMove: drop(onMoveStart)},
+        ],
+    } : undefined
 
     const statusLabel = (s: SimStatus): string => ({
         reached: t("reached", "도달"),
@@ -564,132 +488,11 @@ const LocalTracePlayer = ({
 
     return (
         <div className="flex flex-col gap-2 items-center">
-            <Stage width={stageW} height={stageH}
-                   className="bg-surface border border-border rounded-lg overflow-hidden w-fit"
-                   onPointerDown={(e) => {
-                       if (!onPaintCell) return
-                       const c = cellAt(e.target.getStage())
-                       if (!c) return
-                       const pos = e.target.getStage()?.getPointerPosition()
-                       if (pos && (nearPoint(startPx[0], startPx[1], pos.x, pos.y)
-                           || nearPoint(goalPx[0], goalPx[1], pos.x, pos.y))) return
-                       paintValue.current = !map.occupied[c[0] * map.width + c[1]]
-                       paint(c)
-                   }}
-                   onPointerMove={(e) => {
-                       if (paintValue.current === null) return
-                       const c = cellAt(e.target.getStage())
-                       if (c) paint(c)
-                   }}
-                   onPointerUp={() => { paintValue.current = null }}
-                   onPointerLeave={() => { paintValue.current = null }}>
-                <Layer>
-                    {/* 셀 히트맵 (costmap풍): 파랑(낮음) → 빨강(높음) hue 스윕. 벽보다 먼저
-                        그려 벽·궤적·오버레이가 항상 위에 오게 한다. */}
-                    {cellHeat && cellHeat.map((v, i) => (v === null || map.occupied[i]) ? null : (
-                        <Rect key={`h${i}`} x={(i % map.width) * cellPx} y={Math.floor(i / map.width) * cellPx}
-                              width={cellPx + 0.5} height={cellPx + 0.5}
-                              fill={`hsl(${Math.round(220 * (1 - Math.min(1, Math.max(0, v))))}, 85%, 55%)`}
-                              opacity={0.3} listening={false}/>
-                    ))}
-                    {/* 벽 */}
-                    {map.occupied.map((occ, i) => occ && (
-                        <Rect key={`w${i}`} x={(i % map.width) * cellPx} y={Math.floor(i / map.width) * cellPx}
-                              width={cellPx} height={cellPx} fill={colors.text} opacity={0.78}/>
-                    ))}
-                    {/* 참조 경로 (추종 계열) */}
-                    {referencePath && referencePath.length > 1 && (
-                        <Line points={referencePath.flatMap(([x, y]) => toPixel(x, y))}
-                              stroke={colors.muted} strokeWidth={Math.max(1.6, cellPx * 0.14)}
-                              dash={[cellPx * 0.5, cellPx * 0.4]} lineCap="round" lineJoin="round"
-                              opacity={0.85}/>
-                    )}
-                    {/* 실행 궤적 — 속도 비례 굵기 */}
-                    {robotTrail.length > 1 && speedTrail(robotTrail, visiblePath ? PATH_COLOR : colors.accent2)}
-                    {/* tick 오버레이는 재생/스크럽 중에만 — 종료 화면은 궤적 + 차량만 남겨
-                        마지막 tick의 히스토그램/후보가 goal 위에 박제되는 것을 막는다 */}
-                    {!finished && <>
-                        {/* histogram rose (VFH, 최신 tick) */}
-                        {latestHistogram && histogramRose(latestHistogram)}
-                        {/* 롤아웃 폴리라인(DWA, 직전 tick) — candidate 마커 아래 */}
-                        {rolloutLines}
-                        {/* candidate 마커(직전 tick) */}
-                        {candidateMarkers}
-                        {/* force 화살표(PF, 최신 tick 1건만) */}
-                        {latestForce && forceArrows(latestForce)}
-                        {/* band 오버레이(Elastic Bands/TEB, 최신 tick 1건만) */}
-                        {showBand && latestBand && bandOverlay(latestBand)}
-                        {/* lookahead 원 (추종 계열): 로봇 중심, 이번 tick 후보점을 지나는 원 */}
-                        {showLookahead && currentCandidates.length > 0 && (() => {
-                            const cand = currentCandidates[currentCandidates.length - 1]
-                            const [rx, ry] = toPixel(currentPose[0], currentPose[1])
-                            const [lx, ly] = toPixel(cand.pos[0], cand.pos[1])
-                            const r = Math.hypot(lx - rx, ly - ry)
-                            return <Group listening={false}>
-                                <Circle x={rx} y={ry} radius={r} stroke={colors.accent}
-                                        strokeWidth={1.2} dash={[5, 4]} opacity={0.55}/>
-                                <Line points={[rx, ry, lx, ly]} stroke={colors.accent}
-                                      strokeWidth={1.2} dash={[3, 3]} opacity={0.55}/>
-                                <Circle x={lx} y={ly} radius={Math.max(2.5, cellPx * 0.18)}
-                                        fill={colors.accent}/>
-                            </Group>
-                        })()}
-                        {/* crosstrack 선분 (Stanley): 전륜축→참조 경로 최근접점. Stanley는
-                            오차를 로봇 중심이 아니라 전륜축(pose에서 heading 방향으로 L 앞선
-                            점)에서 재므로, 측정 시작점을 전륜축으로 옮긴다. */}
-                        {showCrosstrack && (() => {
-                            const wb = crosstrackWheelbase ?? 0
-                            const front: Pose = [
-                                currentPose[0] + wb * Math.cos(currentPose[2]),
-                                currentPose[1] + wb * Math.sin(currentPose[2]),
-                                currentPose[2],
-                            ]
-                            const q = nearestOnPath(front)
-                            if (!q) return null
-                            const [rx, ry] = toPixel(front[0], front[1])
-                            const [qx, qy] = toPixel(q[0], q[1])
-                            return <Group listening={false}>
-                                <Line points={[rx, ry, qx, qy]} stroke={PATH_COLOR}
-                                      strokeWidth={Math.max(1.5, cellPx * 0.1)} dash={[4, 3]}/>
-                                <Circle x={qx} y={qy} radius={Math.max(2, cellPx * 0.14)} fill={PATH_COLOR}/>
-                            </Group>
-                        })()}
-                    </>}
-                    {/* 보조 반경 (예: RPP d_prox) — 재생 중에만 */}
-                    {!finished && auxCircleRadius !== undefined && (() => {
-                        const [rx, ry] = toPixel(currentPose[0], currentPose[1])
-                        return <Circle x={rx} y={ry} radius={auxCircleRadius * pxPerWorld}
-                                       stroke={colors.muted} strokeWidth={1} dash={[3, 4]}
-                                       opacity={0.5} listening={false}/>
-                    })()}
-                    {/* 로봇: footprint + 차량 (없으면 heading 화살표만) */}
-                    {footprintRadius ? vehicle(currentPose, footprintRadius) : headingArrow(currentPose)}
-                    {/* heading ray: 차체보다 길게 뽑아 lookahead 겨냥선과의 각(α)이 보이게 한다.
-                        차체(accent2)·겨냥선(accent)과 색이 겹치면 묻히므로 전용 색을 쓴다. */}
-                    {showHeadingRay && footprintRadius !== undefined &&
-                        headingArrow(currentPose, Math.max(cellPx * 2.2, footprintRadius * pxPerWorld * 3), HEADING_COLOR)}
-                    {/* 시작/목표 마커 */}
-                    <Circle x={startPx[0]} y={startPx[1]} radius={cellPx * 0.2} fill={colors.accent}
-                            stroke={colors.bg} strokeWidth={Math.max(1, cellPx * 0.05)}
-                            hitStrokeWidth={cellPx * 0.9} draggable={!!onMoveStart}
-                            onDragEnd={(e) => {
-                                // 드롭 좌표를 먼저 읽는다 — position() 리셋 후에 읽으면 원위치가 읽힌다.
-                                const dropped = pixelToWorld(e.target.x(), e.target.y())
-                                e.target.position({x: startPx[0], y: startPx[1]})
-                                if (droppedFree(dropped)) onMoveStart?.(dropped)
-                            }}/>
-                    <Circle x={goalPx[0]} y={goalPx[1]} radius={cellPx * 0.2} fill={PATH_COLOR}
-                            stroke={colors.bg} strokeWidth={Math.max(1, cellPx * 0.05)}
-                            hitStrokeWidth={cellPx * 0.9} draggable={!!onMoveGoal}
-                            onDragEnd={(e) => {
-                                const dropped = pixelToWorld(e.target.x(), e.target.y())
-                                e.target.position({x: goalPx[0], y: goalPx[1]})
-                                if (droppedFree(dropped)) onMoveGoal?.(dropped)
-                            }}/>
-                </Layer>
-            </Stage>
+            <Field ground={ground} width={panel} edit={edit}
+                   label={t("the robot on the map", "지도 위의 로봇")}
+                   layers={{...base, ...trail, ...overlay, ...ends, ...body}}/>
 
-            <div className="flex items-center gap-1.5 text-xs text-muted w-full" style={{maxWidth: stageW}}>
+            <div className="flex items-center gap-1.5 text-xs text-muted w-full" style={{maxWidth: panel}}>
                 {playing
                     ? <Btn onClick={() => setPlaying(false)} label={t("pause", "일시정지")}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

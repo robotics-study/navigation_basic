@@ -7,12 +7,12 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {cellCenterWorld, GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {KINO_GOAL, KINO_START, slashMap} from "./presets";
 
 const BUDGET = 2000
 
-const KinodynamicScene = ({panel = 340}: {panel?: number}) => {
+const KinodynamicScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(slashMap)
     const [start, setStart] = useState<Point>(KINO_START)
@@ -94,9 +94,9 @@ const KinodynamicSandbox = () => {
             "대각선 벽을 돌아가는 Kinodynamic RRT*. double integrator에는 관성이 있어 차가 벽 끝을 넓은 호로 돈다. 제어 페널티 r을 키우면 궤적이 완만해지고 비용이 커진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<KinodynamicScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<KinodynamicScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <KinodynamicScene panel={340}/>
+        <KinodynamicScene panel={640}/>
     </CanvasFigure>
 }
 

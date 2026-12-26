@@ -100,7 +100,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const TebScene = ({panel = 340}: {panel?: number}) => {
+const TebScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("corner_cutting")
     const preset = PRESETS[presetId]
@@ -204,9 +204,9 @@ const TebSandbox = () => {
             "TEB 실시간 실행. ΔT에 비례한 굵기로 그린 pose 사슬이 이번 tick에 최적화된 밴드다. w_time을 올리면 코너를 더 바짝 돌고, sharp corner로 바꾸면 회전율 한계 때문에 로봇이 감속한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<TebScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<TebScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <TebScene panel={340}/>
+        <TebScene panel={640}/>
     </CanvasFigure>
 }
 

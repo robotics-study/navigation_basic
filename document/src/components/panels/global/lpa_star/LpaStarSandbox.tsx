@@ -22,7 +22,7 @@ function baseMap(): GridMap {
     return map;
 }
 
-const LpaStarScene = ({panel = 340}: {panel?: number}) => {
+const LpaStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     // LPA*는 지도를 모른 채 시작하지 않는다 — 배경은 항상 ground truth이고, 클릭은
     // planner가 "알려받은" cost change다. 반전은 timeline의 obstacle_changed로
@@ -117,7 +117,7 @@ const LpaStarSandbox = () => {
             "라이브 LPA*. 지도는 round 0부터 알려져 있다. 셀을 클릭하면 cost 변경이 전달되고, planner는 영향을 받은 부분만 수리한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<LpaStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<LpaStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
         <LpaStarScene/>
     </CanvasFigure>

@@ -1,7 +1,7 @@
 import {useMemo, useState} from "react";
 import CanvasFigure, {modalCanvasSize} from "../../../CanvasFigure";
 import TracePlayer from "../../../player/TracePlayer";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {runAStar} from "../../../../libs/algorithms/astar";
 import {runBFS} from "../../../../libs/algorithms/bfs";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
@@ -14,7 +14,7 @@ import {hopcostMap, HOPCOST_GOAL, HOPCOST_START} from "../astar/presets";
 // 비교한다. 8-connected에서 hop-최단과 비용-최단이 갈라지는 것이 핵심 볼거리다.
 type Mode = "bfs" | "dijkstra";
 
-const DijkstraScene = ({panel = 340}: {panel?: number}) => {
+const DijkstraScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(hopcostMap)
     const [start, setStart] = useState<Cell>(HOPCOST_START)
@@ -89,9 +89,9 @@ const DijkstraSandbox = () => {
             "같은 문제를 푸는 라이브 비교. FIFO 큐를 priority queue로 바꾸면 최소 edge 경로 대신 최소 비용 경로가 나온다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<DijkstraScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<DijkstraScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <DijkstraScene panel={340}/>
+        <DijkstraScene panel={640}/>
     </CanvasFigure>
 }
 

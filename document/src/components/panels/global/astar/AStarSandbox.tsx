@@ -10,7 +10,7 @@ import cn from "../../../../libs/cn";
 import {pocketMap, SANDBOX_GOAL, SANDBOX_START} from "./presets";
 
 
-export const SandboxScene = ({panel = 340}: {panel?: number}) => {
+export const SandboxScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(pocketMap)
     const [start, setStart] = useState<Cell>(SANDBOX_START)
@@ -85,9 +85,9 @@ const AStarSandbox = () => {
         tight
         bodyClassName="w-fit"
         className="w-full"
-        modal={<SandboxScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<SandboxScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <SandboxScene panel={340}/>
+        <SandboxScene panel={640}/>
     </CanvasFigure>
 }
 

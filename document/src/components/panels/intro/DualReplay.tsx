@@ -1,7 +1,8 @@
 import {ReactNode, useEffect, useMemo, useRef, useState} from "react";
-import {GridMap} from "../../../libs/grid";
+import {cellCenterWorld, GridMap} from "../../../libs/grid";
 import {Cell, GridTimeline} from "../../../libs/trace/timeline";
-import GridCanvas, {PATH_COLOR} from "../../2d/GridCanvas";
+import GridField from "../../player/GridField";
+import {PATH_COLOR} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
 
 // 두 timeline을 하나의 진행률로 나란히 재생한다. 카테고리 인트로에서 "같은 문제를
@@ -12,11 +13,18 @@ export interface ReplaySide {
     map: GridMap;
     timeline: GridTimeline;
     // grid planner는 (row, col) 셀, 연속 planner는 [x, y] world 좌표를 그대로 넘긴다
-    // (GridCanvas가 timeline.continuous로 구분해 그린다).
+    // (GridField가 timeline.continuous로 구분해 그린다).
     start?: Cell;
     goal?: Cell;
     showTree?: boolean;
     shadowCells?: Cell[];
+}
+
+// 출발점에서 목표 쪽을 보고 선 로봇.
+const standing = ({map, timeline, start, goal}: ReplaySide): [number, number, number] | undefined => {
+    if (!start || !goal) return undefined
+    const [a, b] = [start, goal].map((c) => timeline.continuous ? c : cellCenterWorld(map, c))
+    return [a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0])]
 }
 
 const TICK_MS = 30;
@@ -50,7 +58,7 @@ const SideStat = ({timeline, step}: {timeline: GridTimeline; step: number}) => {
     )
 }
 
-const DualReplay = ({left, right, panel = 236, caption}: {
+const DualReplay = ({left, right, panel = 340, caption}: {
     left: ReplaySide; right: ReplaySide; panel?: number; caption?: ReactNode;
 }) => {
     const t = useTr()
@@ -86,9 +94,10 @@ const DualReplay = ({left, right, panel = 236, caption}: {
     const side = (s: ReplaySide) => (
         <div className="flex flex-col items-center gap-1">
             <span className="text-xs font-semibold" style={{color: "var(--accent)"}}>{s.label}</span>
-            <GridCanvas map={s.map} panel={panel} timeline={s.timeline} step={stepOf(s.timeline)}
-                        start={s.start} goal={s.goal} showTree={s.showTree}
-                        shadowCells={s.shadowCells}/>
+            <GridField map={s.map} panel={panel} timeline={s.timeline} step={stepOf(s.timeline)}
+                       label={t("the robot on the map", "지도 위의 로봇")}
+                       start={s.start} goal={s.goal} showTree={s.showTree} shadowCells={s.shadowCells}
+                       robotPose={standing(s)}/>
             <SideStat timeline={s.timeline} step={stepOf(s.timeline)}/>
         </div>
     )

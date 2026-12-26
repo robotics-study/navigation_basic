@@ -7,7 +7,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {GATE_GOAL, GATE_START, shelfMap} from "./presets";
 
 const BATCH_SIZE = 120;
@@ -18,7 +18,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const EitStarScene = ({panel = 340}: {panel?: number}) => {
+const EitStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(shelfMap)
     const [start, setStart] = useState<Point>(GATE_START)
@@ -112,9 +112,9 @@ const EitStarSandbox = () => {
             "가로 선반을 돌아가는 EIT*. 시작점의 역방향 heuristic 두 개를 표시한다. cost-to-go ĥ(미터)는 AIT*의 추정과 같고, effort-to-go ê(충돌 검사 segment 수)는 EIT*가 추가한 것이다. 둘 다 선반 오른쪽 끝을 도는 값이라 직선으로 잰 값보다 크다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<EitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<EitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <EitStarScene panel={340}/>
+        <EitStarScene panel={640}/>
     </CanvasFigure>
 }
 

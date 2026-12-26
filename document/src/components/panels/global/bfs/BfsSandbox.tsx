@@ -10,7 +10,7 @@ import {roomsMap, ROOMS_GOAL, ROOMS_START} from "./presets";
 
 // 라이브 BFS sandbox — FIFO frontier가 hop 동심원으로 번지는 것을 본다.
 // 벽을 그리고 시작/목표를 끌면 즉시 재탐색한다.
-const BfsScene = ({panel = 340}: {panel?: number}) => {
+const BfsScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(roomsMap)
     const [start, setStart] = useState<Cell>(ROOMS_START)
@@ -81,9 +81,9 @@ const BfsSandbox = () => {
             "라이브 BFS. frontier가 방향 구분 없이 hop 동심원으로 퍼진다. 반환한 경로는 edge 수가 최소지만 비용까지 최소라는 보장은 없다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<BfsScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<BfsScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <BfsScene panel={340}/>
+        <BfsScene panel={640}/>
     </CanvasFigure>
 }
 

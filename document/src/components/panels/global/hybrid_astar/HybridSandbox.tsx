@@ -6,7 +6,7 @@ import {runHybridAStar, Pose} from "../../../../libs/algorithms/hybrid_astar";
 import {buildGridTimeline} from "../../../../libs/trace/timeline";
 import {cellCenterWorld, emptyGrid, GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 
 // Hybrid A* 전용: 주차 베이. goal은 베이 안쪽을 향한 heading이 걸린 pose 라
@@ -27,7 +27,7 @@ export function parkingLotMap(): GridMap {
 }
 
 
-const HybridScene = ({panel = 340}: {panel?: number}) => {
+const HybridScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(parkingLotMap)
     const [start, setStart] = useState<Pose>(LOT_START)
@@ -116,9 +116,9 @@ const HybridSandbox = () => {
             "라이브 Hybrid A* 주차. 탐색 트리는 arc로 이루어지고, 경로는 정해진 heading으로 베이에 들어간다. 회전 반경, 시작점, 후진 허용 여부를 바꿔 볼 수 있다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<HybridScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<HybridScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <HybridScene panel={340}/>
+        <HybridScene panel={640}/>
     </CanvasFigure>
 }
 

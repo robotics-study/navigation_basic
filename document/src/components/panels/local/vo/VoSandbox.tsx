@@ -30,7 +30,7 @@ const PRESET_BUILDERS: Record<PresetId, (radius: number) => ReturnType<typeof cr
     head_on: headOnAgents,
 }
 
-const VoScene = ({panel = 340}: {panel?: number}) => {
+const VoScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("head_on")
     const [maxSpeed, setMaxSpeed] = useState(1.2)
@@ -102,9 +102,9 @@ const VoSandbox = () => {
             "VO 실시간 실행. crossing 프리셋에는 로봇 하나와 움직이는 장애물 하나가, head-on 프리셋에는 거의 대칭으로 마주 보는 두 agent가 있다. head-on에서 원뿔이 선호 속도(파선)를 막을 때마다 ego inset의 선택 속도(실선)가 그 속도에서 벗어난다",
         )}
         tight bodyClassName="w-fit max-w-full" className="w-full"
-        modal={<VoScene panel={Math.min(modalCanvasSize(1).width, 520)}/>}
+        modal={<VoScene panel={Math.min(modalCanvasSize(1).width, 720)}/>}
     >
-        <VoScene panel={300}/>
+        <VoScene panel={480}/>
     </CanvasFigure>
 }
 

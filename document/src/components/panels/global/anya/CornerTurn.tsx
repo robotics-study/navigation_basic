@@ -1,7 +1,6 @@
 import {Circle, Layer, Line, Rect, Stage, Text} from "react-konva";
 import CanvasFigure from "../../../CanvasFigure";
-import {useCanvasColors} from "../../../../libs/useTheme";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR, useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
 
 // 확대해 본 turning point 하나: 참 최단 경로는 블록 모서리(격자 꼭짓점)를 정확히

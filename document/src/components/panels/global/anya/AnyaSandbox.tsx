@@ -7,14 +7,14 @@ import {runThetaStar} from "../../../../libs/algorithms/theta_star";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {BLOCK_GOAL, BLOCK_START, blockMap} from "./presets";
 
 // 라이브 Anya sandbox. 빨간 경로는 corner 기하 그대로(truePath)이고, 점선은 같은
 // 문제의 Visibility A* 경로다. any-angle 위계(Anya ≤ Visibility ≤ Theta*)를 비용
 // 숫자 세 개로 한 화면에서 보인다.
-const AnyaScene = ({panel = 340}: {panel?: number}) => {
+const AnyaScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(blockMap)
     const [start, setStart] = useState<Cell>(BLOCK_START)
@@ -102,9 +102,9 @@ const AnyaSandbox = () => {
             "블록을 돌아가는 라이브 Anya. 빨간 경로는 셀 중심이 아닌 블록 모서리(격자 꼭짓점)에서 꺾이므로 점선 Visibility A* 경로보다 짧다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<AnyaScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<AnyaScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <AnyaScene panel={340}/>
+        <AnyaScene panel={640}/>
     </CanvasFigure>
 }
 

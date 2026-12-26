@@ -8,7 +8,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {FCIT_BATCH_SIZE, FCIT_GOAL, FCIT_START, staggeredMap} from "./presets";
 
 const AIT_GAMMA = 30
@@ -17,7 +17,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const FcitStarScene = ({panel = 340}: {panel?: number}) => {
+const FcitStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(staggeredMap)
     const [start, setStart] = useState<Point>(FCIT_START)
@@ -120,9 +120,9 @@ const FcitStarSandbox = () => {
             "엇갈린 블록 사이를 지나는 FCIT*. 완전 연결 그래프는 긴 빈 구간을 간선 하나로 지나가 첫 배치부터 최적에 가깝다. 표본 수가 같은 AIT*는 간선 길이가 반경으로 제한되어 중간 표본을 거치고, 배치가 쌓이면서 비용이 비슷해진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<FcitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<FcitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <FcitStarScene panel={340}/>
+        <FcitStarScene panel={640}/>
     </CanvasFigure>
 }
 

@@ -7,11 +7,11 @@ import {runAStar} from "../../../../libs/algorithms/astar";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {greedyTrapMap, GREEDY_GOAL, GREEDY_START} from "./presets";
 
 
-const AraScene = ({panel = 340}: {panel?: number}) => {
+const AraScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(greedyTrapMap)
     const [start, setStart] = useState<Cell>(GREEDY_START)
@@ -93,9 +93,9 @@ const AraStarSandbox = () => {
             "라이브 ARA*. ε 반복마다 빨간 경로가 나오고, 카운터가 반복별 확장 수와 경로 비용을 보여 준다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<AraScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<AraScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <AraScene panel={340}/>
+        <AraScene panel={640}/>
     </CanvasFigure>
 }
 

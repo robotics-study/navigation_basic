@@ -1,8 +1,7 @@
 import {useState} from "react";
 import {Circle, Layer, Line, Rect, Stage} from "react-konva";
 import CanvasFigure from "../../../CanvasFigure";
-import {useCanvasColors} from "../../../../libs/useTheme";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR, useCanvasColors} from "../../../../libs/useTheme";
 import {emptyGrid} from "../../../../libs/grid";
 import {lineOfSight} from "../../../../libs/algorithms/theta_star";
 import {Cell} from "../../../../libs/trace/timeline";

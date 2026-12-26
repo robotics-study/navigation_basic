@@ -23,7 +23,7 @@ function openMap(): GridMap {
 const START: Cell = [N - 3, 3];
 const GOAL: Cell = [3, N - 3];
 
-const Scene = ({panel = 320}: {panel?: number}) => {
+const Scene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [showShadow, setShowShadow] = useState(true)
     const map = useMemo(() => openMap(), [])
@@ -80,9 +80,9 @@ const DijkstraVsAstarLive = () => {
             "같은 그래프에서 비교한 Dijkstra(w = 0)와 A*(w = 1). 회색 그림자가 Dijkstra가 확장한 영역이다. A*는 목표 쪽의 좁은 영역만 확장하고도 비용이 같은 최적 경로를 찾는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<Scene panel={Math.min(modalCanvasSize(1).width, 560)}/>}
+        modal={<Scene panel={Math.min(modalCanvasSize(1).width, 760)}/>}
     >
-        <Scene panel={320}/>
+        <Scene panel={640}/>
     </CanvasFigure>
 }
 

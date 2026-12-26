@@ -59,7 +59,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const SymmetryStallScene = ({panel = 340}: {panel?: number}) => {
+const SymmetryStallScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(symmetricMap)
     const [start, setStart] = useState<Pose>(START)
@@ -123,9 +123,9 @@ const EbSymmetryStallDemo = () => {
             "Elastic Bands의 약점. 장애물이 밴드를 중심으로 대칭이면 중심선에서 반발력이 상쇄되어 로봇이 정체된다. 셀 하나만 더해 대칭을 깨도 빠져나온다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<SymmetryStallScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<SymmetryStallScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <SymmetryStallScene panel={340}/>
+        <SymmetryStallScene panel={640}/>
     </CanvasFigure>
 }
 

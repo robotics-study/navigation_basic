@@ -1,8 +1,7 @@
 import {useState} from "react";
 import {Arc, Circle, Layer, Line, Rect, Stage, Text} from "react-konva";
 import CanvasFigure from "../../CanvasFigure";
-import {useCanvasColors} from "../../../libs/useTheme";
-import {PATH_COLOR} from "../../2d/GridCanvas";
+import {PATH_COLOR, useCanvasColors} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
 
 // Pure Pursuit의 핵심 그림: 로봇은 참조 경로 위에서 lookahead 거리 L_d 앞의 점 하나를 골라,

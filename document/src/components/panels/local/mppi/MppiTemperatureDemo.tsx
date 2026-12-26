@@ -65,7 +65,7 @@ const meanNeff = (events: TraceEvent[]): number => {
     return neffs.reduce((a, b) => a + b, 0) / neffs.length
 }
 
-const TemperatureScene = ({panel = 340}: {panel?: number}) => {
+const TemperatureScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(buildOpen01)
     const [start, setStart] = useState<Pose>(START)
@@ -134,9 +134,9 @@ const MppiTemperatureDemo = () => {
             "MPPI 온도의 영향. λ→0이면 N_eff가 1에 가까워져 갱신이 표본 하나를 따른다. λ가 커지면 N_eff가 K 쪽으로 커지고, 가중치가 비용을 무시해 goal에 도달하지 못할 수 있다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<TemperatureScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<TemperatureScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <TemperatureScene panel={340}/>
+        <TemperatureScene panel={640}/>
     </CanvasFigure>
 }
 

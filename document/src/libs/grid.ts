@@ -1,5 +1,5 @@
 // 웹 패널이 쓰는 occupancy grid 모델. 저장소 컨벤션과 동일하게 셀 인덱스는 (row, col)
-// 이며 row 0이 이미지 상단이다 (world 좌표 변환은 여기서 다루지 않는다 — 패널은 셀만 그린다).
+// 이며 row 0이 이미지 상단이다 (world 좌표 변환도 여기서만 한다).
 export interface GridMap {
     name: string;
     width: number;    // cols
@@ -63,23 +63,14 @@ export function gridFromPgmRows(name: string, rows: string[], resolution: number
     return {name, width, height, occupied, resolution, originX: 0, originY: 0}
 }
 
-// world (x, y) → grid 단위 좌표 (연속 상태 planner 렌더용). u는 col 방향(0..width),
-// v는 row 방향(0..height, 위가 0). world y는 아래가 원점이라 뒤집는다.
-export const worldToCellUnits = (map: GridMap, x: number, y: number): [number, number] => [
-    (x - map.originX) / map.resolution,
-    map.height - (y - map.originY) / map.resolution,
-]
-
-// grid cell (row, col) → 그 셀 중심의 world (x, y). 위 worldToCellUnits의 역방향
-// (연속 상태 planner의 endpoint 드래그용) — world y는 위로 증가라 row를 뒤집는다.
+// grid cell (row, col) → 그 셀 중심의 world (x, y). world y는 위로 증가라 row를 뒤집는다.
 export const cellCenterWorld = (map: GridMap, c: [number, number]): [number, number] => [
     map.originX + (c[1] + 0.5) * map.resolution,
     map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution,
 ]
 
 // world (x, y) → 정수 셀 인덱스 (row, col) — 저장소 OccupancyGrid2D.world_to_cell 미러.
-// worldToCellUnits(연속 렌더용, 반올림 없음)와 달리 충돌/거리 질의가 요구하는 정확한
-// floor 셀 인덱스를 낸다. occupancy 질의(충돌 검사, EDT, 근방 열거)가 전부 공유한다.
+// 충돌/거리 질의가 요구하는 정확한 floor 셀 인덱스를 낸다. occupancy 질의(충돌 검사, EDT, 근방 열거)가 전부 공유한다.
 export const worldToCellIndex = (map: GridMap, x: number, y: number): [number, number] => [
     map.height - 1 - Math.floor((y - map.originY) / map.resolution),
     Math.floor((x - map.originX) / map.resolution),

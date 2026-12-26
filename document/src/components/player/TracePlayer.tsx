@@ -1,14 +1,15 @@
 import {ReactNode, useEffect, useMemo, useRef, useState} from "react";
-import {GridMap} from "../../libs/grid";
+import {cellCenterWorld, GridMap} from "../../libs/grid";
 import {Cell, GridTimeline, pathSampler} from "../../libs/trace/timeline";
-import GridCanvas, {PATH_COLOR} from "../2d/GridCanvas";
+import GridField from "./GridField";
+import {PATH_COLOR} from "../../libs/useTheme";
 import {useTr} from "../../libs/i18n";
 import cn from "../../libs/cn";
 
 // 타임라인 전체를 도는 목표 시간. 이벤트 수와 무관하게 체감 속도를 맞춘다 (고정 배속).
 const BASE_DURATION_MS = 3000;
 const TICK_MS = 30;
-// 연속(SE(2)) planner: 탐색이 끝나면 찾은 경로를 차량이 주행해 보인다.
+// 탐색이 끝나면 로봇이 찾은 경로를 주행해 보인다.
 const DRIVE_MS = 2600;
 
 interface TracePlayerProps {
@@ -19,11 +20,8 @@ interface TracePlayerProps {
     // 연속 상태 planner 용 시작/목표 pose (θ 포함). 없으면 경로 양끝에서 유도한다.
     startPose?: [number, number, number];
     goalPose?: [number, number, number];
-    // SE(2) 차량 planner 전용: 로봇을 차로 그리고 경로를 주행한다. sampling 계열의
-    // 연속 timeline 에서는 꺼져 있어야 한다.
+    // heading까지 계획하는 planner. 목표 자세를 비쳐 보이는 로봇으로 함께 그린다.
     vehicle?: boolean;
-    // 차 몸체 길이 (셀 단위) — 점 로봇 planner는 작게.
-    carLength?: number;
     panel?: number;
     showTree?: boolean;
     overlayPath?: Cell[];
@@ -32,7 +30,7 @@ interface TracePlayerProps {
     autoPlay?: boolean;
     // sandbox 상호작용 passthrough — 입력이 바뀌면 부모가 timeline을 새로 만든다.
     onPaintCell?: (row: number, col: number, occupied: boolean) => void;
-    // 페인팅 붓의 점유 기준 (lifelong replanner sandbox용, GridCanvas 참조).
+    // 페인팅 붓의 점유 기준 (lifelong replanner sandbox용, GridField 참조).
     paintOccupied?: boolean[];
     onMoveStart?: (cell: Cell) => void;
     onMoveGoal?: (cell: Cell) => void;
@@ -56,8 +54,7 @@ const Btn = ({onClick, label, children, active}: {
 
 const TracePlayer = ({
                          map, timeline, start, goal, startPose, goalPose, vehicle = false,
-                         carLength,
-                         panel = 340, showTree, overlayPath, truePath,
+                         panel = 640, showTree, overlayPath, truePath,
                          shadowCells, autoPlay = true,
                          onPaintCell, paintOccupied, onMoveStart, onMoveGoal, onReset, footer,
                      }: TracePlayerProps) => {
@@ -115,18 +112,25 @@ const TracePlayer = ({
     }, [timeline, step])
     const pathShown = visiblePath !== null
 
-    // 연속 planner: 탐색 재생이 끝나면 찾은 경로를 차량이 주행한다.
-    const sampler = useMemo(
-        () => vehicle && timeline.continuous && timeline.pathStates.length > 1
-            ? pathSampler(timeline.pathStates)
-            : null,
-        [timeline, vehicle],
-    )
+    // 탐색 재생이 끝나면 로봇이 찾은 경로를 주행한다. 주행하며 계획하는 planner(D* Lite 등)는 trace에 든
+    // 로봇의 움직임을 그대로 따른다.
+    const executed = timeline.robot.length > 0
+    const sampler = useMemo(() => {
+        if (executed) return null
+        const states = timeline.continuous
+            ? timeline.pathStates
+            : (truePath ?? timeline.path).map((c) => cellCenterWorld(map, c))
+        return states.length > 1 ? pathSampler(states) : null
+    }, [timeline, executed, truePath, map])
     const [drive, setDrive] = useState(0)
     useEffect(() => {
         setDrive(0)
         if (!sampler || !finished) return
         let raf = 0
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setDrive(1)
+            return
+        }
         const t0 = performance.now()
         const tick = (now: number) => {
             const p = Math.min(1, (now - t0) / DRIVE_MS)
@@ -137,14 +141,23 @@ const TracePlayer = ({
         return () => cancelAnimationFrame(raf)
     }, [sampler, finished])
 
-    const carPose = useMemo<[number, number, number] | undefined>(() => {
-        if (!vehicle || !timeline.continuous) return undefined
-        if (sampler && finished) return sampler.at(drive * sampler.length)
-        return startPose ?? (sampler ? sampler.at(0) : undefined)
-    }, [timeline, vehicle, sampler, finished, drive, startPose])
-    const goalCarPose = vehicle && timeline.continuous
-        ? goalPose ?? (sampler ? sampler.at(sampler.length) : undefined)
-        : undefined
+    const robotPose = useMemo<[number, number, number] | undefined>(() => {
+        const world = (c: Cell) => timeline.continuous ? c : cellCenterWorld(map, c)
+        if (executed) {
+            const trail = timeline.robot.filter((r) => r.step <= step).slice(-2).map((r) => world(r.cell))
+            const at = trail[trail.length - 1] ?? (start && world(start))
+            const ahead = trail.length > 1 ? Math.atan2(at[1] - trail[0][1], at[0] - trail[0][0]) : 0
+            return at && [at[0], at[1], ahead]
+        }
+        if (sampler) return finished || !startPose ? sampler.at(finished ? drive * sampler.length : 0) : startPose
+        if (startPose || !start) return startPose
+        const [x, y] = world(start)
+        return [x, y, 0]
+    }, [timeline, map, executed, sampler, finished, drive, step, start, startPose])
+    const wantedPose = useMemo(
+        () => vehicle ? goalPose ?? sampler?.at(sampler.length) : undefined,
+        [vehicle, goalPose, sampler],
+    )
 
     const replay = () => {
         setStep(0)
@@ -153,12 +166,13 @@ const TracePlayer = ({
 
     return (
         <div className="flex flex-col gap-2 items-center">
-            <GridCanvas map={map} panel={panel} timeline={timeline} step={step}
-                        start={start} goal={goal} showTree={showTree} overlayPath={overlayPath}
-                        truePath={truePath} shadowCells={shadowCells}
-                        carPose={carPose} goalPose={goalCarPose} carLength={carLength}
-                        onPaintCell={onPaintCell} paintOccupied={paintOccupied}
-                        onMoveStart={onMoveStart} onMoveGoal={onMoveGoal}/>
+            <GridField map={map} panel={panel} timeline={timeline} step={step}
+                       label={t("the robot on the map", "지도 위의 로봇")}
+                       start={start} goal={goal} showTree={showTree} overlayPath={overlayPath}
+                       truePath={truePath} shadowCells={shadowCells}
+                       robotPose={robotPose} goalPose={wantedPose}
+                       onPaintCell={onPaintCell} paintOccupied={paintOccupied}
+                       onMoveStart={onMoveStart} onMoveGoal={onMoveGoal}/>
 
             <div className="flex items-center gap-1.5 text-xs text-muted w-full" style={{maxWidth: panel}}>
                 {playing

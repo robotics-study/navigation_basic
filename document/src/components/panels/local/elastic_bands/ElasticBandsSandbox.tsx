@@ -90,7 +90,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const ElasticBandsScene = ({panel = 340}: {panel?: number}) => {
+const ElasticBandsScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("blocked_path")
     const preset = PRESETS[presetId]
@@ -187,9 +187,9 @@ const ElasticBandsSandbox = () => {
             "Elastic Bands 실시간 실행. 반투명한 bubble 사슬이 이번 tick에 변형된 밴드다. k_repulsion을 올리면 장애물에서 더 멀리 밀려나고, 재생 도중 밴드 위에 벽을 그리면 밴드가 옆으로 비켜난다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<ElasticBandsScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<ElasticBandsScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <ElasticBandsScene panel={340}/>
+        <ElasticBandsScene panel={640}/>
     </CanvasFigure>
 }
 

@@ -7,7 +7,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {SCURVE_GOAL, SCURVE_START, sCurveMap} from "./presets";
 
 
@@ -15,7 +15,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const RrtConnectScene = ({panel = 340}: {panel?: number}) => {
+const RrtConnectScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(sCurveMap)
     const [start, setStart] = useState<Point>(SCURVE_START)
@@ -108,9 +108,9 @@ const RrtConnectSandbox = () => {
             "S자 복도의 RRT-Connect. 두 트리가 양끝에서 자라 가운데에서 접합된다. readout은 같은 seed로 돌린 단일 트리 RRT와 반복 수를 비교한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<RrtConnectScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<RrtConnectScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <RrtConnectScene panel={340}/>
+        <RrtConnectScene panel={640}/>
     </CanvasFigure>
 }
 

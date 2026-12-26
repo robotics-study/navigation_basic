@@ -47,7 +47,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const NonconvexScene = ({panel = 340}: {panel?: number}) => {
+const NonconvexScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(buildClutter01)
     const [start, setStart] = useState<Pose>(START)
@@ -107,9 +107,9 @@ const MpcNonconvexDemo = () => {
             "goal이 장애물 페널티 구역 안의 코너에 있을 때의 MPC. goal의 인력과 벽의 반발이 goal에 닿기 전에 상쇄되어 로봇이 그 앞에서 정체한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<NonconvexScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<NonconvexScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <NonconvexScene panel={340}/>
+        <NonconvexScene panel={640}/>
     </CanvasFigure>
 }
 

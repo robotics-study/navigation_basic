@@ -1,8 +1,7 @@
 import {useState} from "react";
 import {Circle, Layer, Line, Rect, Stage, Text} from "react-konva";
 import CanvasFigure from "../../../CanvasFigure";
-import {useCanvasColors} from "../../../../libs/useTheme";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR, useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
 
 // "왜 goal에서 뒤로 탐색하는가"를 보여 주는 figure. g는 goal 까지의 비용장이라

@@ -2,7 +2,7 @@ import {useEffect, useMemo, useState} from "react";
 
 export type Theme = "light" | "dark";
 
-// 캔버스(Konva/Babylon)는 CSS 변수를 못 읽으므로 현재 테마를 JS로 직접 판정한다.
+// 캔버스(Konva, three.js)는 CSS 변수를 못 읽으므로 현재 테마를 JS로 직접 판정한다.
 // 우선순위: 명시적 data-theme 속성 > 시스템 prefers-color-scheme.
 function resolveTheme(): Theme {
     const attr = document.documentElement.getAttribute("data-theme");
@@ -36,6 +36,9 @@ export interface CanvasColors {
     accent: string;
     accent2: string;
 }
+
+// 경로/goal 강조색 — 라이트/다크 양쪽에서 accent(indigo)와 대비되는 warm red.
+export const PATH_COLOR = "#e0533d";
 
 // 캔버스에서 쓸 실제 색을 CSS 변수(단일 진실원본)에서 읽어온다. 테마가 바뀌면 재계산된다.
 export function useCanvasColors(): CanvasColors {

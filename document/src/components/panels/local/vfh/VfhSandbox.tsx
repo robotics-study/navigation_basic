@@ -81,7 +81,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const VfhScene = ({panel = 340}: {panel?: number}) => {
+const VfhScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [preset, setPreset] = useState<Preset>("clutter")
     const [map, setMap] = useState<GridMap>(() => presetMap("clutter"))
@@ -178,9 +178,9 @@ const VfhSandbox = () => {
             "라이브 VFH. 로봇 주변의 장미 모양이 스무딩된 폴라 히스토그램이고, 장애물이 몰린 방향일수록 크다. goal에 가장 가까운 열린 valley로 조향하고, 고른 방향의 밀도가 높으면 느려진다. 좁은 통로에서는 양쪽 벽이 valley를 고정해 곧게 따라간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<VfhScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<VfhScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <VfhScene panel={340}/>
+        <VfhScene panel={640}/>
     </CanvasFigure>
 }
 

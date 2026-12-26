@@ -42,7 +42,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const MpcScene = ({panel = 340}: {panel?: number}) => {
+const MpcScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(buildOpen01)
     const [start, setStart] = useState<Pose>(START)
@@ -124,9 +124,9 @@ const MpcSandbox = () => {
             "라이브 MPC. 파란 사슬은 이번 tick에 투영 경사하강으로 최적화한 H-스텝 horizon이다. 첫 제어만 실행하고 다음 tick에 다시 최적화한다. w_obstacle을 올리면 사슬이 블록에서 멀어진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<MpcScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<MpcScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <MpcScene panel={340}/>
+        <MpcScene panel={640}/>
     </CanvasFigure>
 }
 

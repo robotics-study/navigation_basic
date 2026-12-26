@@ -7,12 +7,12 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {cellCenterWorld, GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {LQR_GOAL, LQR_START, chevronMap} from "./presets";
 
 const BUDGET = 1200
 
-const LqrScene = ({panel = 340}: {panel?: number}) => {
+const LqrScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(chevronMap)
     const [start, setStart] = useState<Point>(LQR_START)
@@ -100,9 +100,9 @@ const LqrRrtStarSandbox = () => {
             "엇갈린 블록 세 개 사이를 지나는 LQR-RRT*. 모든 간선은 정지한 waypoint로 가는 LQR 피드백 궤적이다. 제어 비용 r이 작으면 크게 가속하고, r이 크면 천천히 움직이며 LQR 비용이 커진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<LqrScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<LqrScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <LqrScene panel={340}/>
+        <LqrScene panel={640}/>
     </CanvasFigure>
 }
 

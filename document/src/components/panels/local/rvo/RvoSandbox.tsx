@@ -31,7 +31,7 @@ const PRESET_BUILDERS: Record<PresetId, (radius: number) => ReturnType<typeof he
     circle_swap: circleSwapAgents,
 }
 
-const RvoScene = ({panel = 340}: {panel?: number}) => {
+const RvoScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("head_on")
     const [maxSpeed, setMaxSpeed] = useState(1.2)
@@ -103,9 +103,9 @@ const RvoSandbox = () => {
             "RVO 실시간 실행. head-on 프리셋에서 reciprocity를 0으로 내리면 VO의 진동이 다시 나타나고, 0.5로 올리면 사라진다. circle swap에서는 네 agent가 서로 어긋난 레인을 따라 교착 없이 교차한다",
         )}
         tight bodyClassName="w-fit max-w-full" className="w-full"
-        modal={<RvoScene panel={Math.min(modalCanvasSize(1).width, 520)}/>}
+        modal={<RvoScene panel={Math.min(modalCanvasSize(1).width, 720)}/>}
     >
-        <RvoScene panel={300}/>
+        <RvoScene panel={480}/>
     </CanvasFigure>
 }
 

@@ -7,7 +7,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {GATE_GOAL, GATE_START, gateMap} from "./presets";
 
 
@@ -15,7 +15,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const PrmScene = ({panel = 340}: {panel?: number}) => {
+const PrmScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(gateMap)
     const [start, setStart] = useState<Point>(GATE_START)
@@ -98,9 +98,9 @@ const PrmSandbox = () => {
             "좁은 문 앞의 PRM. 표본이 적으면 두 방이 문을 통해 이어지는 일이 드물다. 표본 수를 늘리거나 표본을 다시 뽑으면 roadmap이 이어진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<PrmScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<PrmScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <PrmScene panel={340}/>
+        <PrmScene panel={640}/>
     </CanvasFigure>
 }
 
