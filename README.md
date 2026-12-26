@@ -16,7 +16,7 @@
 in-browser demos, and a benchmark matrix. Multi-agent planning (MAPF) lives in the sibling MRMP repo.*
 
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)
 ![CMake](https://img.shields.io/badge/CMake-%E2%89%A53.20-064F8C.svg)
 ![Tests](https://img.shields.io/badge/tests-812%20py%20%2B%20218%20cpp-brightgreen.svg)
 
@@ -123,7 +123,7 @@ C++/Python 소스, 원 논문 링크가 있다. 아래는 global planning 페이
 ## 🚀 빠른 시작
 
 ```bash
-# Python (>= 3.10): navigation 패키지 + viz/dev extras
+# Python (>= 3.11): navigation 패키지 + viz/dev extras
 cd python && pip install -e ".[dev,viz]" && cd ..
 pytest python/tests            # 812 passed, 110 skipped
 
