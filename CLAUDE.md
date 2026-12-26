@@ -120,7 +120,7 @@ cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release
 cmake --build cpp/build -j
 ctest --test-dir cpp/build
 
-# Python (≥ 3.10)
+# Python (≥ 3.11)
 cd python && pip install -e ".[dev]"
 pytest python/tests
 
