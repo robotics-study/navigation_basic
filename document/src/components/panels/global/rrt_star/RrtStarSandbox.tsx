@@ -8,7 +8,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {BLOCK_GOAL, BLOCK_START, centerBlockMap} from "./presets";
 
@@ -17,7 +17,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const RrtStarScene = ({panel = 340}: {panel?: number}) => {
+const RrtStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(centerBlockMap)
     const [start, setStart] = useState<Point>(BLOCK_START)
@@ -122,9 +122,9 @@ const RrtStarSandbox = () => {
             "블록 하나를 도는 RRT*. 반복 예산을 올리면 빨간 경로는 하한에 가까워지고, 점선 RRT 경로는 처음 찾은 삐죽삐죽한 경로 그대로 남는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<RrtStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<RrtStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <RrtStarScene panel={340}/>
+        <RrtStarScene panel={640}/>
     </CanvasFigure>
 }
 

@@ -23,7 +23,7 @@ export function hallMap(): GridMap {
     return map
 }
 
-const JpsScene = ({panel = 340}: {panel?: number}) => {
+const JpsScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(hallMap)
     const [start, setStart] = useState<Cell>(HALL_START)
@@ -101,9 +101,9 @@ const JpsSandbox = () => {
             "넓은 홀에서 실행하는 라이브 JPS. 회색 그림자는 A*가 확장하는 셀이다. JPS는 스캔에서 찾은 몇 개의 jump point만 확장한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<JpsScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<JpsScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <JpsScene panel={340}/>
+        <JpsScene panel={640}/>
     </CanvasFigure>
 }
 

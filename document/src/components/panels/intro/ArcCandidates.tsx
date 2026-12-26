@@ -1,8 +1,7 @@
 import {useState} from "react";
 import {Circle, Layer, Line, Rect, Stage, Text} from "react-konva";
 import CanvasFigure from "../../CanvasFigure";
-import {useCanvasColors} from "../../../libs/useTheme";
-import {PATH_COLOR} from "../../2d/GridCanvas";
+import {PATH_COLOR, useCanvasColors} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
 
 // local planning의 핵심 그림: 로봇이 (v, ω) 후보 궤적(호)들을 전방 시뮬레이션하고

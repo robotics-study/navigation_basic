@@ -7,7 +7,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {SCATTER_GOAL, SCATTER_START, scatterMap} from "./presets";
 
@@ -17,7 +17,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const PrmStarScene = ({panel = 340}: {panel?: number}) => {
+const PrmStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(scatterMap)
     const [start, setStart] = useState<Point>(SCATTER_START)
@@ -127,9 +127,9 @@ const PrmStarSandbox = () => {
             "같은 표본 위의 PRM* vs 고정 반경 PRM. 표본 100개에서는 반경이 더 큰 PRM*만 이어지고 PRM은 끊긴다. n이 커지면 PRM*의 반경은 줄지만 비용은 직선 하한에 가까워진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<PrmStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<PrmStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <PrmStarScene panel={340}/>
+        <PrmStarScene panel={640}/>
     </CanvasFigure>
 }
 

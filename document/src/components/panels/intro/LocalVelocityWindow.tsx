@@ -2,8 +2,7 @@ import {useMemo, useState} from "react";
 import {Circle, Group, Layer, Line, Rect, Shape, Stage, Text} from "react-konva";
 import Konva from "konva";
 import CanvasFigure, {modalScale} from "../../CanvasFigure";
-import {useCanvasColors} from "../../../libs/useTheme";
-import {PATH_COLOR} from "../../2d/GridCanvas";
+import {PATH_COLOR, useCanvasColors} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
 import {wrapToPi} from "../../../libs/algorithms/local_sim";
 

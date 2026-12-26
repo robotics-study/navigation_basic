@@ -63,7 +63,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const HomotopyScene = ({panel = 340}: {panel?: number}) => {
+const HomotopyScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(homotopyMap)
     const [start, setStart] = useState<Pose>(START)
@@ -127,9 +127,9 @@ const TebHomotopyDemo = () => {
             "TEB의 약점. 밴드는 reference path의 homotopy 부류에서 벗어나지 못해, 반대편에 훨씬 짧은 통로가 있어도 블록을 크게 돌아간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<HomotopyScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<HomotopyScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <HomotopyScene panel={340}/>
+        <HomotopyScene panel={640}/>
     </CanvasFigure>
 }
 

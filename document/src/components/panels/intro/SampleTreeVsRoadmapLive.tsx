@@ -29,7 +29,7 @@ function twoBlockMap(): GridMap {
 const START: Point = [2.5, 2.5];
 const GOAL: Point = [21.5, 21.5];
 
-const Scene = ({panel = 236}: {panel?: number}) => {
+const Scene = ({panel = 340}: {panel?: number}) => {
     const map = useMemo(() => twoBlockMap(), [])
     const rrt = useMemo(
         () => buildGridTimeline(runRRT({
@@ -68,9 +68,9 @@ const SampleTreeVsRoadmapLive = () => {
             "같은 맵에서 무작위 표본을 잇는 두 방식. 트리는 시작점에서 목표에 닿을 때까지 자라고, roadmap은 모든 표본을 먼저 이웃과 잇는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<Scene panel={Math.min(modalCanvasSize(2).width / 2 - 12, 420)}/>}
+        modal={<Scene panel={Math.min(modalCanvasSize(2).width / 2 - 12, 560)}/>}
     >
-        <Scene panel={236}/>
+        <Scene panel={340}/>
     </CanvasFigure>
 }
 

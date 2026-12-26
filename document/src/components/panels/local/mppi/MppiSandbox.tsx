@@ -41,7 +41,7 @@ const GOAL_TOLERANCE = 0.3
 const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
-const MppiScene = ({panel = 340}: {panel?: number}) => {
+const MppiScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(buildOpen01)
     const [start, setStart] = useState<Pose>(START)
@@ -121,9 +121,9 @@ const MppiSandbox = () => {
             "라이브 MPPI. 옅은 부채꼴은 이번 tick에 뽑은 K개 rollout이고, 파란 사슬은 그 softmax 가중 평균으로 갱신한 제어열이다. λ가 크면 표본을 거의 균일하게 평균하고, 작으면 표본 하나를 따른다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<MppiScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<MppiScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <MppiScene panel={340}/>
+        <MppiScene panel={640}/>
     </CanvasFigure>
 }
 

@@ -13,7 +13,7 @@ const HeroSearch = () => {
     const vw = typeof window !== "undefined" ? window.innerWidth : 1024
     const wide = vw >= 720
     const panel = wide
-        ? Math.min(300, Math.floor((Math.min(vw, 940) - 150) / 2))
+        ? Math.min(410, Math.floor((Math.min(vw, 940) - 110) / 2))
         : Math.min(360, vw - 72)
 
     return (

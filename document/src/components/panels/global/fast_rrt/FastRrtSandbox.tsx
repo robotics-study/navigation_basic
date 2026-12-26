@@ -8,7 +8,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {GAP_GOAL, GAP_START, narrowPassageMap} from "./presets";
 
@@ -17,7 +17,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const FastRrtScene = ({panel = 340}: {panel?: number}) => {
+const FastRrtScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(narrowPassageMap)
     const [start, setStart] = useState<Point>(GAP_START)
@@ -123,9 +123,9 @@ const FastRrtSandbox = () => {
             "한 칸 gap을 통과하는 Fast-RRT. Fast-Sampling이 트리를 고르게 펴고 Random Steering이 통로 통과를 돕는다. 빨간 경로는 점선 RRT 경로보다 매끈하고 통로를 더 자주 통과한다. 다시 키우기 버튼으로 seed를 바꿔 보라",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<FastRrtScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<FastRrtScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <FastRrtScene panel={340}/>
+        <FastRrtScene panel={640}/>
     </CanvasFigure>
 }
 

@@ -98,7 +98,7 @@ const FIXED = {
     stallWindow: 20, stallDistance: 0.05,
 }
 
-const RegulatedPurePursuitScene = ({panel = 340}: {panel?: number}) => {
+const RegulatedPurePursuitScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("hairpin")
     const preset = PRESETS[presetId]
@@ -192,9 +192,9 @@ const RegulatedPurePursuitSandbox = () => {
             "라이브 Regulated Pure Pursuit. r_min이나 d_prox를 올리면 코너와 장애물 근처에서 더 크게 감속한다. 감속하는 구간은 궤적 색이 옅고, plain pursuit 프리셋은 비교를 위해 두 속도 규제를 껐다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<RegulatedPurePursuitScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<RegulatedPurePursuitScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <RegulatedPurePursuitScene panel={340}/>
+        <RegulatedPurePursuitScene panel={640}/>
     </CanvasFigure>
 }
 

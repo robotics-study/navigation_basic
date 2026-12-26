@@ -158,7 +158,7 @@ python tools/bench/run_matrix.py --maps maps/ --algos global_planning --out out/
 
 ## 문서 사이트 (document/)
 
-React 18 + Vite + TS + Tailwind SPA. 2D 는 Konva, 3D 는 Babylon(필요 시 도입), 수식은 KaTeX, 이중언어는 `<T en ko>`. 대분류(Global/Local Planning)는 저장소 최상위 카테고리와 1:1 미러. 빌드/검증: `cd document && yarn build`, dev 서버 `yarn dev`.
+React 18 + Vite + TS + Tailwind SPA. 개념 그림은 Konva(2D), planner 데모는 three.js(3D), 수식은 KaTeX, 이중언어는 `<T en ko>`. 대분류(Global/Local Planning)는 저장소 최상위 카테고리와 1:1 미러. 빌드/검증: `cd document && yarn build`, dev 서버 `yarn dev`.
 
 ### 알고리즘 페이지 규칙 (순서 고정)
 
@@ -173,6 +173,7 @@ React 18 + Vite + TS + Tailwind SPA. 2D 는 Konva, 3D 는 Babylon(필요 시 도
 - **Demo**: 간단한 알고리즘은 TS 라이브 엔진(trace 이벤트 계약 공유), 무거운 것은 기록 trace 재생. TraceReplay 는 py trace 한 벌만(`<map>.py.jsonl.gz`, C++/Python 은 동일 이벤트 열), 배속 버튼 없이 고정 2×.
 - **Implementation**: 실제 저장소 소스를 vite `?raw` 로 embed (사본 금지), python/c++ 탭 토글 + 파일별 GitHub 링크.
 - **References**: 실제 논문 링크(DOI) 필수.
+- **데모는 3D**: 지도 위에서 planner가 도는 데모는 모두 `components/3d/Field.tsx`에 층(`layers`)으로 그린다. 로봇은 Clearpath Husky이고 `tools/web_export/pack_robot.py`가 공개 mesh를 묶어 `document/public/robots/husky.bin`을 만든다. 라이선스는 `third_party/clearpath_husky/`에 있다. three.js는 lazy import로만 부른다. "위에서 보기" 버튼이 예전 2D 화면을 대신한다.
 - **시각 자료 적극 배치**: 페이지·소개마다 Konva figure (CanvasFigure 래핑, 테마 색은 useCanvasColors). 데이터 표는 가운데 정렬(전역 CSS 처리됨).
 
 ### 한국어 작문 규칙

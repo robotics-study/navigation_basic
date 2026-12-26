@@ -6,13 +6,13 @@ import {runAStar} from "../../../../libs/algorithms/astar";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {pillarsMap, PILLAR_GOAL, PILLAR_START} from "./presets";
 
 // 라이브 Theta* sandbox. 같은 문제의 A* 경로(점선)를 겹쳐 그려, 45°에 갇힌 grid 경로와
 // any-angle 직선 경로의 차이를 한 화면에서 비교한다.
-const ThetaScene = ({panel = 340}: {panel?: number}) => {
+const ThetaScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(pillarsMap)
     const [start, setStart] = useState<Cell>(PILLAR_START)
@@ -89,9 +89,9 @@ const ThetaStarSandbox = () => {
             "기둥 사이에서 실행하는 라이브 Theta*. 빨간 any-angle 경로는 긴 직선으로 기둥 모서리 옆을 지난다. 점선 A* 경로는 45° grid 이동만 한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<ThetaScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<ThetaScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <ThetaScene panel={340}/>
+        <ThetaScene panel={640}/>
     </CanvasFigure>
 }
 

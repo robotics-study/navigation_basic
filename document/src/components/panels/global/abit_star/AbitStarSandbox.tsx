@@ -7,7 +7,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {
     ABIT_BATCH_SIZE, ABIT_GAMMA, ABIT_GOAL, ABIT_INFLATION,
     ABIT_INFLATION_FINAL, ABIT_START, ABIT_TRUNCATION, wedgeMap,
@@ -21,7 +21,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const AbitStarScene = ({panel = 340}: {panel?: number}) => {
+const AbitStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(wedgeMap)
     const [start, setStart] = useState<Point>(ABIT_START)
@@ -135,9 +135,9 @@ const AbitStarSandbox = () => {
             "같은 seed로 돌린 ABIT* vs inflation이 없는 BIT*. 부풀린 heuristic은 goal 쪽을 먼저 탐색하고, truncation은 거의 개선되지 않는 간선을 건너뛴다. 그래서 ABIT*는 거의 같은 비용을 더 적은 간선으로 얻는다. 배치가 늘수록 격차가 벌어진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<AbitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<AbitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <AbitStarScene panel={340}/>
+        <AbitStarScene panel={640}/>
     </CanvasFigure>
 }
 

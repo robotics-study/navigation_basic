@@ -7,7 +7,7 @@ import {buildGridTimeline, Cell} from "../../../libs/trace/timeline";
 import {GridMap} from "../../../libs/grid";
 import {centerBlockMap} from "../global/rrt_star/presets";
 import {useTr} from "../../../libs/i18n";
-import {PATH_COLOR} from "../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../libs/useTheme";
 
 // 홈 히어로 — 같은 문제를 두 패러다임이 푸는 라이브 데모. 왼쪽은 격자 위 A*(정확한
 // 이산 탐색), 오른쪽은 같은 맵을 sampling으로 푸는 RRT*(점근 최적). 둘 다 브라우저에서

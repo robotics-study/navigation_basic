@@ -116,7 +116,7 @@ const potentialHeat = (
     return raw.map((v) => v === null ? null : Math.min(1, v / hi))
 }
 
-const PotentialFieldsScene = ({panel = 340}: {panel?: number}) => {
+const PotentialFieldsScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [preset, setPreset] = useState<Preset>("trap")
     const [map, setMap] = useState<GridMap>(() => presetMap("trap"))
@@ -228,9 +228,9 @@ const PotentialFieldsSandbox = () => {
             "라이브 Potential Fields. U-trap에서는 목표에 닿기 전에 합력이 거의 0이 되어 로봇이 멈춘다. k_rep를 많이 낮추면 멈추지 못하고 벽에 부딪힌다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<PotentialFieldsScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<PotentialFieldsScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <PotentialFieldsScene panel={340}/>
+        <PotentialFieldsScene panel={640}/>
     </CanvasFigure>
 }
 

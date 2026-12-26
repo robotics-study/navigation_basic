@@ -8,7 +8,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {OPEN_GOAL, OPEN_START, openEllipseMap} from "./presets";
 
@@ -17,7 +17,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const InformedRrtStarScene = ({panel = 340}: {panel?: number}) => {
+const InformedRrtStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(openEllipseMap)
     const [start, setStart] = useState<Point>(OPEN_START)
@@ -124,9 +124,9 @@ const InformedRrtStarSandbox = () => {
             "Informed RRT*. 첫 해가 나온 뒤에는 start–goal 타원 안에서만 표본을 뽑는다. 그래서 같은 seed·예산의 점선 RRT* 경로보다 빨간 경로의 비용이 낮다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<InformedRrtStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<InformedRrtStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <InformedRrtStarScene panel={340}/>
+        <InformedRrtStarScene panel={640}/>
     </CanvasFigure>
 }
 

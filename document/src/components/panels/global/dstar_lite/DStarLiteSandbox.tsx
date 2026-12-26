@@ -19,7 +19,7 @@ const PRESETS: Record<Preset, {map: () => GridMap; start: Cell; goal: Cell}> = {
     trap: {map: trapMap, start: TRAP_START, goal: TRAP_GOAL},
 };
 
-const DStarLiteScene = ({panel = 340}: {panel?: number}) => {
+const DStarLiteScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [preset, setPreset] = useState<Preset>("scattered")
     const [map, setMap] = useState<GridMap>(scatterMap)
@@ -127,9 +127,9 @@ const DStarLiteSandbox = () => {
             "라이브 D* Lite. 로봇은 지도를 모른 채 출발해 주행 중에 벽을 감지하고, 그 벽이 무효화한 부분만 수리한다. 흐린 벽은 아직 발견하지 못한 벽이다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<DStarLiteScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<DStarLiteScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <DStarLiteScene panel={340}/>
+        <DStarLiteScene panel={640}/>
     </CanvasFigure>
 }
 

@@ -50,7 +50,7 @@ const SIM_DEFAULTS = {
     goalTolerance: 0.3, footprintRadius: 0.35, stallWindow: 20, stallDistance: 0.05,
 }
 
-const StanleyScene = ({panel = 340}: {panel?: number}) => {
+const StanleyScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("weak_gain")
     const preset = PRESETS[presetId]
@@ -138,9 +138,9 @@ const StanleySandbox = () => {
             "라이브 Stanley. 경로에서 벗어난 위치에서 출발하면, k_gain이 약할 때는 천천히, 강할 때는 빨리 경로로 돌아온다. 급코너 프리셋에서는 heading 항과 crosstrack 항이 함께 작용해 직각 코너를 돈다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<StanleyScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<StanleyScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <StanleyScene panel={340}/>
+        <StanleyScene panel={640}/>
     </CanvasFigure>
 }
 

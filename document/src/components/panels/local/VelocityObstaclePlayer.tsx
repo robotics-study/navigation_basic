@@ -1,10 +1,12 @@
 import {ReactNode, useEffect, useMemo, useRef, useState} from "react";
-import {Circle, Group, Layer, Line, Rect, Shape, Stage} from "react-konva";
-import {GridMap, worldToCellUnits} from "../../../libs/grid";
+import {Circle, Layer, Line, Stage} from "react-konva";
+import Field, {circle, INSCRIBED, Layers, XY} from "../../3d/Field";
+import {GridMap} from "../../../libs/grid";
+import {groundOf, wallLayer} from "../../../libs/ground";
+import {speedTints} from "../../../libs/speedTrail";
 import {TraceEvent} from "../../../libs/trace/types";
-import {useCanvasColors} from "../../../libs/useTheme";
+import {PATH_COLOR, useCanvasColors} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
-import {PATH_COLOR} from "../../2d/GridCanvas";
 import cn from "../../../libs/cn";
 
 // VO/RVO/ORCA 데모 전용 다중 로봇 재생기. LocalTracePlayer(단일 로봇: force/histogram/
@@ -124,7 +126,7 @@ export interface VelocityObstaclePlayerProps {
 const agentColor = (i: number, accent2: string): string => (i === 0 ? accent2 : OTHER_AGENT_COLORS[(i - 1) % OTHER_AGENT_COLORS.length])
 
 const VelocityObstaclePlayer = ({
-                                    map, events, agents, maxSpeedScale, panel = 340,
+                                    map, events, agents, maxSpeedScale, panel = 480,
                                     autoPlay = true, onReset, footer,
                                 }: VelocityObstaclePlayerProps) => {
     const t = useTr()
@@ -162,16 +164,6 @@ const VelocityObstaclePlayer = ({
         setPlaying(true)
     }
 
-    // --- 좌표 변환: grid.ts의 worldToCellUnits만 재사용 --------------------------------
-    const cellPx = panel / Math.max(map.width, map.height)
-    const stageW = Math.round(cellPx * map.width)
-    const stageH = Math.round(cellPx * map.height)
-    const toPixel = (x: number, y: number): [number, number] => {
-        const [u, v] = worldToCellUnits(map, x, y)
-        return [u * cellPx, v * cellPx]
-    }
-    const pxPerWorld = cellPx / map.resolution
-
     // --- 재생 시점 이하로 잘라낸 agent별 trail / 최신 ego 제약 -----------------------
     const trails = useMemo(
         () => timeline.robot.map((ticks) => ticks.filter((r) => r.step <= step)),
@@ -191,56 +183,47 @@ const VelocityObstaclePlayer = ({
         [trails],
     )
 
-    // --- 렌더 헬퍼: 몸체(footprint + 내접 차체) + 속도 비례 옅어지는 trail -----------
-    const hexLerp = (a: string, b: string, f: number): string => {
-        const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16))
-        const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16))
-        const px = pa.map((v, i) => Math.round(v + (pb[i] - v) * f))
-        return `#${px.map((v) => v.toString(16).padStart(2, "0")).join("")}`
-    }
-    const speedTrail = (trail: RobotTick[], color: string) => {
-        const wBase = Math.max(1.6, cellPx * 0.16)
-        const canLerp = /^#[0-9a-fA-F]{6}$/.test(color) && /^#[0-9a-fA-F]{6}$/.test(colors.muted)
-        return <Shape listening={false} sceneFunc={(ctx, shape) => {
-            for (let i = 1; i < trail.length; i++) {
-                const [x0, y0] = toPixel(trail[i - 1].pose[0], trail[i - 1].pose[1])
-                const [x1, y1] = toPixel(trail[i].pose[0], trail[i].pose[1])
-                const v = trail[i].v
-                const f = vmax > 0 && v !== undefined ? Math.min(1, v / vmax) : 1
-                ctx.beginPath()
-                ctx.moveTo(x0, y0)
-                ctx.lineTo(x1, y1)
-                ctx.setAttr("lineWidth", wBase)
-                ctx.setAttr("lineCap", "round")
-                ctx.setAttr("strokeStyle", canLerp && f < 1 ? hexLerp(colors.muted, color, 0.25 + 0.75 * f) : color)
-                ctx.setAttr("globalAlpha", 0.85)
-                ctx.stroke()
+    // --- 장면의 층: agent마다 목표, trail, footprint, 로봇 하나 ---------------------------
+    const size = map.resolution
+    const ground = useMemo(() => groundOf(map), [map])
+    // 로봇들이 지나는 곳만 화면에 담는다. 빈 경기장까지 다 담으면 로봇이 작아져 회피가 보이지 않는다.
+    const view = useMemo<[XY, XY]>(() => {
+        const seen = [...agents.map((a) => a.goal), ...timeline.robot.flat().map((r) => r.pose)]
+        const [xs, ys] = [seen.map((p) => p[0]), seen.map((p) => p[1])]
+        const middle = [xs, ys].map((v) => (Math.min(...v) + Math.max(...v)) / 2)
+        const half = [xs, ys].map((v) => (Math.max(...v) - Math.min(...v)) / 2 + 1)
+        const [rx, ry] = [Math.max(half[0], half[1]), Math.max(half[1], 0.42 * half[0])]
+        return [[middle[0] - rx, middle[1] - ry], [middle[0] + rx, middle[1] + ry]]
+    }, [agents, timeline])
+    const still = useMemo<Layers>(() => {
+        const out: Layers = {walls: wallLayer(map, map.occupied, colors.muted)}
+        agents.forEach(({goal, radius}, i) => {
+            const color = agentColor(i, colors.accent2)
+            out[`goal${i}`] = {kind: "areas", polygons: [circle(goal, 0.5 * radius)], color, opacity: 0.35}
+            out[`rim${i}`] = {
+                kind: "line", points: circle(goal, 0.5 * radius), width: 0.1 * radius,
+                dash: [0.25 * radius, 0.15 * radius], color,
             }
-            ctx.setAttr("globalAlpha", 1)
-            ctx.fillStrokeShape(shape)
-        }}/>
-    }
-    const vehicle = (pose: Pose, radius: number, color: string) => {
-        const [px, py] = toPixel(pose[0], pose[1])
-        const rPx = radius * pxPerWorld
-        const len = rPx * 2 * 0.86
-        const wid = len * 0.58
-        const sw = Math.max(1.1, rPx * 0.14)
-        return <Group x={px} y={py} rotation={-pose[2] * 180 / Math.PI} listening={false}>
-            <Circle radius={rPx} stroke={color} strokeWidth={Math.max(1, rPx * 0.09)}
-                    dash={[rPx * 0.35, rPx * 0.3]} opacity={0.7}/>
-            <Rect x={-len / 2} y={-wid / 2} width={len} height={wid}
-                  cornerRadius={wid * 0.28} fill={colors.surface} stroke={color} strokeWidth={sw}/>
-            <Line points={[len * 0.14, -wid * 0.3, len * 0.14, wid * 0.3]}
-                  stroke={color} strokeWidth={sw} lineCap="round"/>
-        </Group>
-    }
-    const goalMarker = (goal: [number, number], color: string) => {
-        const [gx, gy] = toPixel(goal[0], goal[1])
-        return <Circle x={gx} y={gy} radius={cellPx * 0.18} stroke={color}
-                       strokeWidth={Math.max(1.2, cellPx * 0.07)} dash={[cellPx * 0.16, cellPx * 0.12]}
-                       fill={colors.bg} opacity={0.9}/>
-    }
+        })
+        return out
+    }, [map, agents, colors])
+    const moving = useMemo<Layers>(() => {
+        const out: Layers = {}
+        agents.forEach(({radius}, i) => {
+            const color = agentColor(i, colors.accent2)
+            const [x, y] = currentPoses[i]
+            out[`trail${i}`] = {
+                kind: "line", points: trails[i].map((r): XY => [r.pose[0], r.pose[1]]), width: 0.12 * size,
+                tints: speedTints(trails[i], color, colors.muted, vmax), color,
+            }
+            out[`footprint${i}`] = {
+                kind: "line", points: circle([x, y], radius), width: 0.09 * radius,
+                dash: [0.3 * radius, 0.2 * radius], color,
+            }
+            out[`robot${i}`] = {kind: "robot", pose: currentPoses[i], length: INSCRIBED * radius, color}
+        })
+        return out
+    }, [agents, currentPoses, trails, vmax, size, colors])
 
     // --- ego 속도공간 inset --------------------------------------------------------
     const insetSize = Math.min(160, Math.round(panel * 0.42))
@@ -304,26 +287,10 @@ const VelocityObstaclePlayer = ({
     }
 
     return (
-        <div className="flex flex-col gap-2 items-center">
-            <div className="flex items-start gap-3 flex-wrap justify-center">
-                <Stage width={stageW} height={stageH}
-                       className="bg-surface border border-border rounded-lg overflow-hidden w-fit">
-                    <Layer>
-                        {map.occupied.map((occ, i) => occ && (
-                            <Rect key={`w${i}`} x={(i % map.width) * cellPx} y={Math.floor(i / map.width) * cellPx}
-                                  width={cellPx} height={cellPx} fill={colors.text} opacity={0.78}/>
-                        ))}
-                        {agents.map((a, i) => (
-                            <Group key={`goal${i}`}>{goalMarker(a.goal, agentColor(i, colors.accent2))}</Group>
-                        ))}
-                        {trails.map((trail, i) => trail.length > 1 && (
-                            <Group key={`trail${i}`}>{speedTrail(trail, agentColor(i, colors.accent2))}</Group>
-                        ))}
-                        {agents.map((a, i) => (
-                            <Group key={`veh${i}`}>{vehicle(currentPoses[i], a.radius, agentColor(i, colors.accent2))}</Group>
-                        ))}
-                    </Layer>
-                </Stage>
+        <div className="flex flex-col gap-2 items-center max-w-full">
+            <div className="flex items-start gap-3 flex-wrap justify-center max-w-full">
+                <Field ground={ground} view={view} width={panel} layers={{...still, ...moving}}
+                       label={t("the robots on the map", "지도 위의 로봇들")}/>
 
                 <div className="flex flex-col items-center gap-1">
                     <Stage width={insetSize} height={insetSize}
@@ -337,7 +304,7 @@ const VelocityObstaclePlayer = ({
                 </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-muted w-full" style={{maxWidth: stageW + insetSize + 12}}>
+            <div className="flex items-center gap-1.5 text-xs text-muted w-full" style={{maxWidth: panel + insetSize + 12}}>
                 {playing
                     ? <Btn onClick={() => setPlaying(false)} label={t("pause", "일시정지")}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

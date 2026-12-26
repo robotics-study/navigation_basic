@@ -33,7 +33,7 @@ const cellToWorld = (c: Cell): Point => [c[1] + 0.5, N - c[0] - 0.5];
 const R_START = cellToWorld(A_START);
 const R_GOAL = cellToWorld(A_GOAL);
 
-const Scene = ({panel = 236}: {panel?: number}) => {
+const Scene = ({panel = 340}: {panel?: number}) => {
     const map = useMemo(() => compareMap(), [])
     const aStar = useMemo(
         () => buildGridTimeline(runAStar({
@@ -72,9 +72,9 @@ const SearchVsSampleLive = () => {
             "같은 문제를 푸는 A*와 RRT*를 나란히 재생한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<Scene panel={Math.min(modalCanvasSize(2).width / 2 - 12, 420)}/>}
+        modal={<Scene panel={Math.min(modalCanvasSize(2).width / 2 - 12, 560)}/>}
     >
-        <Scene panel={236}/>
+        <Scene panel={340}/>
     </CanvasFigure>
 }
 

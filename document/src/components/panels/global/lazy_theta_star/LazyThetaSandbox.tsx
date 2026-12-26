@@ -5,7 +5,7 @@ import {runLazyThetaStar, runThetaStar} from "../../../../libs/algorithms/theta_
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {rubbleMap, RUBBLE_GOAL, RUBBLE_START} from "../theta_star/presets";
 
@@ -13,7 +13,7 @@ import {rubbleMap, RUBBLE_GOAL, RUBBLE_START} from "../theta_star/presets";
 // 사실상 같은데 LOS 검사 횟수가 크게 줄어드는 것을 수치로 비교한다.
 type Mode = "theta" | "lazy";
 
-const LazyScene = ({panel = 340}: {panel?: number}) => {
+const LazyScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(rubbleMap)
     const [start, setStart] = useState<Cell>(RUBBLE_START)
@@ -93,9 +93,9 @@ const LazyThetaSandbox = () => {
             "잔해 지형에서 하는 라이브 비교. 경로 비용은 비슷하지만, Theta*가 LOS를 edge마다 검사하는 데 비해 Lazy Theta*는 확장마다 한 번만 검사한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<LazyScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<LazyScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <LazyScene panel={340}/>
+        <LazyScene panel={640}/>
     </CanvasFigure>
 }
 

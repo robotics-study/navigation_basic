@@ -8,7 +8,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {BIT_BATCH_SIZE, BIT_GAMMA, BIT_GOAL, BIT_START, pillarFieldMap} from "./presets";
 
 
@@ -16,7 +16,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const BitStarScene = ({panel = 340}: {panel?: number}) => {
+const BitStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(pillarFieldMap)
     const [start, setStart] = useState<Point>(BIT_START)
@@ -124,9 +124,9 @@ const BitStarSandbox = () => {
             "기둥 사이를 지나는 BIT*. 배치 수를 늘리면 경로가 기둥 모서리에 붙을 만큼 짧아진다. 같은 표본 예산의 Informed RRT*는 아직 경로를 못 찾은 경우가 많다. BIT*는 간선 큐 덕분에 훨씬 적은 표본으로 목표에 닿는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<BitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<BitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <BitStarScene panel={340}/>
+        <BitStarScene panel={640}/>
     </CanvasFigure>
 }
 

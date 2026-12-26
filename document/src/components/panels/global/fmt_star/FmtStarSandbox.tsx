@@ -8,7 +8,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {FMT_GOAL, FMT_START, zigMap} from "./presets";
 
 const GAMMA = 30;
@@ -17,7 +17,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const FmtStarScene = ({panel = 340}: {panel?: number}) => {
+const FmtStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(zigMap)
     const [start, setStart] = useState<Point>(FMT_START)
@@ -114,9 +114,9 @@ const FmtStarSandbox = () => {
             "같은 표본 위의 FMT* vs PRM*. 비용은 같지만 FMT*의 간선 수는 약 10분의 1이다. 실행 가능한 이웃 쌍을 모두 잇지 않고, 노드마다 근방에서 가장 싼 간선 하나만 만들기 때문이다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<FmtStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<FmtStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <FmtStarScene panel={340}/>
+        <FmtStarScene panel={640}/>
     </CanvasFigure>
 }
 

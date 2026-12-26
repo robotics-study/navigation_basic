@@ -7,7 +7,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {GATE_GOAL, GATE_START, gateMap} from "./presets";
 
 const BATCH_SIZE = 120;
@@ -17,7 +17,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const AitStarScene = ({panel = 340}: {panel?: number}) => {
+const AitStarScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(gateMap)
     const [start, setStart] = useState<Point>(GATE_START)
@@ -106,9 +106,9 @@ const AitStarSandbox = () => {
             "문이 난 벽 맵에서 돌리는 AIT*. 직선거리 heuristic은 벽을 관통해 비용을 낮게 잡고, AIT*의 역방향 그래프 heuristic은 문을 지나는 비용이라 실제 경로 비용에 가깝다. 벽을 지우면 두 추정이 거의 같아진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<AitStarScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<AitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <AitStarScene panel={340}/>
+        <AitStarScene panel={640}/>
     </CanvasFigure>
 }
 

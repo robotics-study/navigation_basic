@@ -1,9 +1,8 @@
 import {useMemo, useState} from "react";
 import {Arrow, Circle, Layer, Line, Stage, Text} from "react-konva";
 import CanvasFigure, {modalScale} from "../../../CanvasFigure";
-import {useCanvasColors} from "../../../../libs/useTheme";
+import {PATH_COLOR, useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
 
 // Khatib(1986)의 힘 합산을 맵 전체 위에 그린 벡터장 그림. 배경 quiver는 격자마다
 // F = F_att + F_rep 를 본문과 똑같은 식으로 계산해 방향 화살표로 깔고(밀도는 |F|에

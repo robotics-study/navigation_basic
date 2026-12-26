@@ -45,7 +45,7 @@ const SIM_DEFAULTS = {
     goalTolerance: 0.55, footprintRadius: 0.35, stallWindow: 20, stallDistance: 0.05,
 }
 
-const PurePursuitScene = ({panel = 340}: {panel?: number}) => {
+const PurePursuitScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [presetId, setPresetId] = useState<PresetId>("short")
     const [map, setMap] = useState<GridMap>(() => openHalfGrid("corners"))
@@ -128,9 +128,9 @@ const PurePursuitSandbox = () => {
             "라이브 Pure Pursuit. 두 프리셋은 같은 경로를 쓰고 L_d만 다르다. 짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 부드럽고 빠르지만 코너 안쪽을 자른다",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<PurePursuitScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<PurePursuitScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <PurePursuitScene panel={340}/>
+        <PurePursuitScene panel={640}/>
     </CanvasFigure>
 }
 

@@ -195,3 +195,7 @@ python tools/bench/run_matrix.py --out out/report.md
 → 6. bench 매트릭스 통과 → 7. `replay.py --gif/--snapshots` 렌더 확인 → 8. parity 표 + 문서 사이트 페이지 갱신.
 
 상세 체크리스트는 [CLAUDE.md](CLAUDE.md) 참고.
+
+## 📄 라이선스
+
+문서 사이트 데모의 Husky 모델(`document/public/robots/husky.bin`)은 Clearpath Robotics의 것으로, [BSD-3-Clause](third_party/clearpath_husky/LICENSE) 조건으로 쓴다.

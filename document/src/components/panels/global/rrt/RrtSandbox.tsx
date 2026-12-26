@@ -7,7 +7,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 import {buildGridTimeline, Cell} from "../../../../libs/trace/timeline";
 import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
-import {PATH_COLOR} from "../../../2d/GridCanvas";
+import {PATH_COLOR} from "../../../../libs/useTheme";
 import {TRAP_GOAL, TRAP_START, bugTrapMap} from "./presets";
 
 
@@ -15,7 +15,7 @@ const cellToWorld = (map: GridMap, c: Cell): Point =>
     [map.originX + (c[1] + 0.5) * map.resolution,
      map.originY + (map.height - 1 - c[0] + 0.5) * map.resolution]
 
-const RrtScene = ({panel = 340}: {panel?: number}) => {
+const RrtScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
     const [map, setMap] = useState<GridMap>(bugTrapMap)
     const [start, setStart] = useState<Point>(TRAP_START)
@@ -101,9 +101,9 @@ const RrtSandbox = () => {
             "bug trap을 빠져나오는 RRT. 트리가 왼쪽 출구를 찾아야 goal로 돌아갈 수 있다. bias 0(순수 탐사)과 0.05의 반복 수를 비교해 보라",
         )}
         tight bodyClassName="w-fit" className="w-full"
-        modal={<RrtScene panel={Math.min(modalCanvasSize(1).width, 640)}/>}
+        modal={<RrtScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}
     >
-        <RrtScene panel={340}/>
+        <RrtScene panel={640}/>
     </CanvasFigure>
 }
 
