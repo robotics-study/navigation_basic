@@ -8,7 +8,7 @@
 namespace navigation::global_planning {
 
 // Fast-RRT (Wu et al. 2021, Applied Sciences 11(24):11777). Improved-RRT plus
-// Fast-Optimal: Fast-Sampling only accepts samples in unreached space, Random
+// Fast-Optimal: Fast-Sampling only accepts samples in the unexplored area, Random
 // Steering retries blocked extensions in random directions, and the feasible
 // path is shortcut-pruned and improved anytime.
 // Divergence from the paper (deliberate): Wu et al. re-initialise a plain RRT per

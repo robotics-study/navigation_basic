@@ -133,7 +133,7 @@ const PotentialFields = () => {
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
-                    <li><strong>Reactive and memoryless</strong>: every tick recomputes{" "}
+                    <li><strong>Local information only</strong>: every tick recomputes{" "}
                         <InlineMath math="F"/> from the current pose, the visible obstacles and the
                         fixed goal. Nothing carries over between ticks.</li>
                     <li><strong>No completeness guarantee</strong>: unlike the search and
@@ -157,7 +157,7 @@ const PotentialFields = () => {
                         enter a corridor narrower than roughly <InlineMath math="2\rho_0"/>.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>reactive, memoryless</strong>: 매 tick 현재 pose, 보이는 장애물, 고정된
+                    <li><strong>국소 정보만 사용</strong>: 매 tick 현재 pose, 보이는 장애물, 고정된
                         목표만으로 <InlineMath math="F"/>를 처음부터 다시 계산한다. tick 사이에
                         넘어가는 상태는 없다.</li>
                     <li><strong>completeness 보장 없음</strong>: 앞 페이지들의 탐색·sampling

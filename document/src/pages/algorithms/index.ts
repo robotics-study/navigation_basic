@@ -519,7 +519,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Vo")),
         sections: [
-            {en: "A Forbidden Region in Velocity Space", ko: "속도 공간에 생기는 금지 영역"},
+            {en: "The Velocity Obstacle", ko: "Velocity obstacle의 정의"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Oscillation Between Reacting Agents", ko: "상호 회피의 oscillation"},

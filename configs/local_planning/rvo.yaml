@@ -55,12 +55,12 @@ params:
     min: 3
     max: 180
     description: 후보 속도 grid의 각도 방향 sample 수 (결정적 균등 sampling).
-  - name: reciprocity
+  - name: alpha
     type: float
     default: 0.5
     min: 0.0
     max: 1.0
-    description: cone 꼭짓점을 상대속도에서 자기속도 쪽으로 옮기는 비율. 0=순수 VO, 0.5=절반씩 분담(RVO), 1=자기속도. (van den Berg, Lin & Manocha 2008)
+    description: 이 agent가 맡는 share of the effort (α). apex = (1-α)·자기 속도 + α·상대 속도. 1=VO, 0.5=절반씩 분담(RVO), 0=상대에게 전부 맡김. (van den Berg, Lin & Manocha 2008)
   # --- shared closed-loop simulator block (identical across vo/rvo/orca.yaml) ---
   - name: control_dt
     type: float

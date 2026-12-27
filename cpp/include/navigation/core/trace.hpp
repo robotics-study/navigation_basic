@@ -79,7 +79,7 @@ class TraceRecorder {
     ev_robot_moved(to_trace(s), agent, ptr(data));
   }
   // VO/RVO/ORCA (Fiorini & Shiller 1998; van den Berg et al. 2008, 2011): this
-  // tick's ego forbidden region(s) in velocity space -- truncated cones (VO/RVO,
+  // tick's ego velocity obstacle(s) -- truncated cones (VO/RVO,
   // length-6 entries) or half-planes (ORCA, length-4), one per nearby obstacle.
   // `constraints` is a top-level array like `bins`/`band` because the numeric-only
   // `data` map cannot carry nested arrays; omitted when empty, which means either no

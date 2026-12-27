@@ -88,7 +88,7 @@ _BAND_COLOR = "#ca8a04"
 # index (index 0 shares the single-robot trail teal). Ego (agent 0) additionally
 # shows its velocity-space decision as two world-space arrows: the preferred
 # velocity (blue) and the collision-free velocity actually chosen (amber). The
-# forbidden cones/half-planes live in velocity space, so the docs site's inset
+# cones/half-planes live in velocity space, so the docs site's inset
 # draws those, not this world-space view.
 _AGENT_PALETTE = ("#0d9488", "#c2179b", "#2563eb", "#ca8a04", "#7c3aed", "#e5484d")
 _VPREF_COLOR = "#2563eb"

@@ -1,8 +1,8 @@
 """Fast-RRT (Wu et al. 2021, Applied Sciences 11(24):11777).
 
 Improved-RRT + Fast-Optimal on top of an RRT*-style tree:
-  * Fast-Sampling: reject a random sample within `reached_radius` of any existing
-    tree node, so sampling concentrates on unreached space (lower search-time
+  * Fast-Sampling: reject a random sample within `distance_threshold` of any existing
+    tree node, so sampling concentrates on the unexplored area (lower search-time
     variance).
   * Random Steering: when the straight extension toward the sample is blocked,
     retry up to `steering_attempts` random directions (one step_size each) and
@@ -60,7 +60,7 @@ class FastRRT(_SamplingPlanner["SamplingSpace[Point]"]):
         neighbor_radius = self.params.get_float("neighbor_radius")
         radius_mode = self.params.get_string("radius_mode")
         rgg_gamma = self.params.get_float("rgg_gamma")
-        reached_radius = self.params.get_float("reached_radius")
+        distance_threshold = self.params.get_float("distance_threshold")
         steering_attempts = self.params.get_int("steering_attempts")
         rng = np.random.default_rng(seed)
         tree = Tree(start)
@@ -70,7 +70,7 @@ class FastRRT(_SamplingPlanner["SamplingSpace[Point]"]):
         for _ in range(max_iter):
             iterations += 1
             q_rand = self._fast_sample(
-                space, tree, goal, goal_bias, reached_radius, steering_attempts, rng
+                space, tree, goal, goal_bias, distance_threshold, steering_attempts, rng
             )
             if recorder is not None:
                 recorder.sample_drawn(q_rand)
@@ -119,19 +119,19 @@ class FastRRT(_SamplingPlanner["SamplingSpace[Point]"]):
         tree: Tree,
         goal: Point,
         goal_bias: float,
-        reached_radius: float,
+        distance_threshold: float,
         steering_attempts: int,
         rng: np.random.Generator,
     ) -> Point:
         # Fast-Sampling (Wu et al. 2021): a goal-biased draw is always accepted so
         # the tree can still reach the goal; a free draw is rejected while inside any
-        # node's reached_radius (bounded by steering_attempts) to concentrate on
-        # unreached space and cut search-time variance.
+        # node's distance_threshold (bounded by steering_attempts) to concentrate on
+        # the unexplored area and cut search-time variance.
         if rng.random() < goal_bias:
             return goal
         q = space.sample()
         for _ in range(steering_attempts):
-            if all(space.distance(q, node) > reached_radius for node in tree.points):
+            if all(space.distance(q, node) > distance_threshold for node in tree.points):
                 break
             q = space.sample()
         return q

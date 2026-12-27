@@ -56,38 +56,38 @@ const Rvo = () => {
                     중점에 놓인다:
                 </p>}
             />
-            <BlockMath math="\text{apex} = (1 - \rho)\, v_{\text{other}} + \rho\, v_{\text{self}}"/>
+            <BlockMath math="\text{apex} = (1 - \alpha)\, v_{\text{self}} + \alpha\, v_{\text{other}}"/>
             <T
                 en={<Terms items={[
                     ["\\text{apex}", "the apex of the RVO cone. The axis, half-angle, and truncation are the same as in VO"],
                     ["v_{\\text{other}}", <>current velocity of the neighboring agent or static obstacle. This is VO's apex,
-                        recovered at <InlineMath math="\rho = 0"/></>],
+                        recovered at <InlineMath math="\alpha = 1"/></>],
                     ["v_{\\text{self}}", "this robot's current velocity, computed from its heading and speed (new in RVO)"],
-                    ["\\rho", <>reciprocity (new in RVO). At 0 the apex is <InlineMath math="v_{\text{other}}"/>, which is
-                        plain VO. At 1 the apex is <InlineMath math="v_{\text{self}}"/>, so the robot sees no need to
-                        change its current velocity. The basic formulation of van den Berg et al. corresponds to 0.5,
-                        which splits the avoidance evenly</>],
+                    ["\\alpha", <>share of the effort this robot takes to avoid the other agent (new in RVO). At 1 the apex is <InlineMath math="v_{\text{other}}"/>, which is
+                        plain VO. At 0 the apex is <InlineMath math="v_{\text{self}}"/>, so the robot sees no need to
+                        change its current velocity. The basic RVO of van den Berg et al. has 0.5,
+                        which splits the effort evenly. Other values give their generalized RVO</>],
                 ]}/>}
                 ko={<Terms items={[
                     ["\\text{apex}", "RVO cone의 apex. 축, half-angle, truncation은 VO와 같다"],
                     ["v_{\\text{other}}", <>이웃 agent 또는 정적 obstacle의 현재 속도. VO의 apex이며{" "}
-                        <InlineMath math="\rho = 0"/>일 때의 apex와 같다</>],
+                        <InlineMath math="\alpha = 1"/>일 때의 apex와 같다</>],
                     ["v_{\\text{self}}", "이 로봇의 현재 속도. heading과 속력으로 계산한다 (RVO에서 새로 추가된 항)"],
-                    ["\\rho", <>reciprocity (RVO에서 새로 추가된 항). 0이면 apex가{" "}
-                        <InlineMath math="v_{\text{other}}"/>가 되어 VO와 같다. 1이면 apex가{" "}
+                    ["\\alpha", <>share of the effort. 이 로봇이 상대를 피하려고 맡는 몫이다 (RVO에서 새로 추가된 항). 1이면 apex가{" "}
+                        <InlineMath math="v_{\text{other}}"/>가 되어 VO와 같다. 0이면 apex가{" "}
                         <InlineMath math="v_{\text{self}}"/>가 되어 로봇은 현재 속도를 바꿀 필요가 없다고 본다. van den
-                        Berg 등의 기본 정식화는 0.5에 해당하며 회피를 절반씩 나눈다</>],
+                        Berg 등의 기본 RVO는 0.5이며 회피를 절반씩 나눈다. 다른 값을 쓰면 generalized RVO가 된다</>],
                 ]}/>}
             />
             <T
                 en={<p>
-                    At <InlineMath math="\rho = 0.5"/> the apex is the average of the two velocities. Each
+                    At <InlineMath math="\alpha = 0.5"/> the apex is the average of the two velocities. Each
                     agent's cone then reflects that it will do part of the avoiding <em>itself</em> and that the
                     other agent will do the rest. The cone shape, candidate scan, and cost function are the same
                     as in VO.
                 </p>}
                 ko={<p>
-                    <InlineMath math="\rho = 0.5"/>이면 apex는 두 속도의 평균에 놓인다. 이때 각 agent의 cone에는{" "}
+                    <InlineMath math="\alpha = 0.5"/>이면 apex는 두 속도의 평균에 놓인다. 이때 각 agent의 cone에는{" "}
                     <em>자신이</em> 회피의 일부를 맡고 나머지는 상대가 맡는다는 전제가 들어간다. cone의 모양, 후보
                     스캔, 비용 함수는 VO와 같다.
                 </p>}
@@ -104,7 +104,7 @@ const Rvo = () => {
                         its velocity from forward speed and heading,{" "}
                         <InlineMath math="(v\cos\theta,\ v\sin\theta)"/>.</li>
                     <li><strong>Removes the oscillation in the symmetric two-agent case.</strong> The proof below
-                        shows that at <InlineMath math="\rho=0.5"/> the apex stays at the same point whichever pair
+                        shows that at <InlineMath math="\alpha=0.5"/> the apex stays at the same point whichever pair
                         of symmetric velocities the two agents take, so the head-on oscillation of VO does not
                         occur.</li>
                     <li><strong>Still heuristic beyond two agents.</strong> The argument for the reciprocal apex
@@ -124,7 +124,7 @@ const Rvo = () => {
                         수 없으므로, 이 구현은 전진 속력과 heading으로 속도{" "}
                         <InlineMath math="(v\cos\theta,\ v\sin\theta)"/>를 계산한다.</li>
                     <li><strong>대칭인 두 agent의 oscillation을 없앤다.</strong> 아래 증명에서 보듯{" "}
-                        <InlineMath math="\rho=0.5"/>이면 두 agent가 어떤 대칭 속도 쌍을 택하든 apex가 같은 점에
+                        <InlineMath math="\alpha=0.5"/>이면 두 agent가 어떤 대칭 속도 쌍을 택하든 apex가 같은 점에
                         머문다. 그래서 VO의 head-on oscillation이 일어나지 않는다.</li>
                     <li><strong>agent가 셋 이상이면 여전히 heuristic이다.</strong> reciprocal apex의 근거는 상대
                         agent 하나만 고려한 것이다. cone 여러 개가 동시에 걸릴 때 agent들이 서로 <em>어느 쪽으로</em>{" "}
@@ -150,7 +150,7 @@ v_pref ← toward(goal), capped at max_speed, tapered near goal              # 3
 v_self ← (v · cos(theta), v · sin(theta))                                  # 4
 cones ← [truncated_vo_cone(o.pos − pos, r_self + o.r,                      # 5
                             rvo_apex(v_self, o.velocity,
-                                     reciprocity if o is an agent else 0), tau)
+                                     alpha if o is an agent else 1), tau)
          for o in obstacles if dist(o.pos, pos) < neighbor_dist + o.r]
 candidates ← [v_pref] + polar_grid(max_speed, speed_samples, angle_samples) # 6
 best ← v_pref, best_cost ← ∞                                               # 7
@@ -163,14 +163,14 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                 en={<ol>
                     <li>Static obstacles become zero-velocity bodies, as in VO.</li>
                     <li>Neighbors and static obstacles are concatenated. The apex shift below applies to
-                        neighbors only. A wall does not avoid anyone, so it uses <InlineMath math="\rho = 0"/>{" "}
+                        neighbors only. A wall does not avoid anyone, so it uses <InlineMath math="\alpha = 1"/>{" "}
                         and its apex stays at zero velocity, as in VO.</li>
                     <li>The preferred velocity is the same as in VO. It points at the goal and decreases near
                         it.</li>
                     <li><strong>New in RVO.</strong> Compute the robot's own velocity from its forward speed and
                         heading. This is the nonholonomic approximation mentioned above.</li>
                     <li>The apex of each cone is <InlineMath math="\text{rvo\_apex}(v_{\text{self}},
-                        o.\text{velocity}, \rho)"/> instead of <InlineMath math="o.\text{velocity}"/>. The axis,
+                        o.\text{velocity}, \alpha)"/> instead of <InlineMath math="o.\text{velocity}"/>. The axis,
                         the half-angle, and the truncation at <InlineMath math="\tau"/> are the same as in VO.</li>
                     <li>The candidate grid is the same as in VO: <InlineMath math="v_{\text{pref}}"/>{" "}
                         first, then the fixed polar sweep.</li>
@@ -185,13 +185,13 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                 ko={<ol>
                     <li>정적 obstacle은 VO와 마찬가지로 속도가 0인 물체로 바꾼다.</li>
                     <li>이웃과 정적 obstacle을 이어 붙인다. 아래의 apex 이동은 이웃에만 적용된다. 벽은 피해 주지 않으므로{" "}
-                        <InlineMath math="\rho = 0"/>으로 두고, apex는 VO처럼 속도 0에 그대로 있다.</li>
+                        <InlineMath math="\alpha = 1"/>로 두고, apex는 VO처럼 속도 0에 그대로 있다.</li>
                     <li>preferred velocity는 VO와 같다. goal을 향하고 goal 근처에서 줄어든다.</li>
                     <li><strong>RVO에서 추가된 단계.</strong> 전진 속력과 heading으로 로봇 자신의 속도를 계산한다.
                         위에서 말한 nonholonomic 근사다.</li>
                     <li>각 cone의 apex로 <InlineMath math="o.\text{velocity}"/> 대신{" "}
                         <InlineMath math="\text{rvo\_apex}(v_{\text{self}},
-                        o.\text{velocity}, \rho)"/>를 쓴다. 축과 half-angle, <InlineMath math="\tau"/>에서 자르는 방식은
+                        o.\text{velocity}, \alpha)"/>를 쓴다. 축과 half-angle, <InlineMath math="\tau"/>에서 자르는 방식은
                         VO와 같다.</li>
                     <li>후보 grid는 VO와 같다. <InlineMath math="v_{\text{pref}}"/>가 맨 앞이고, 그다음이 고정된
                         극좌표 grid다.</li>
@@ -204,13 +204,13 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                     <li>고른 속도를 VO와 같은 방식으로 differential drive 명령으로 바꾼다.</li>
                 </ol>}
             />
-            <Proof title={t("Why reciprocity 0.5 breaks the two-body oscillation", "reciprocity 0.5가 2체 oscillation을 끊는 이유")}>
+            <Proof title={t("Why α = 0.5 removes the oscillation of two agents", "α = 0.5에서 두 agent의 oscillation이 없어지는 이유")}>
                 <T
                     en={<>
                         <p>
                             <strong>Setup.</strong> Take the symmetric two-agent course from the VO proof. A and B
                             are point-symmetric about the midpoint, and both use{" "}
-                            <InlineMath math="\rho = 0.5"/>. Suppose A moves at some
+                            <InlineMath math="\alpha = 0.5"/>. Suppose A moves at some
                             velocity <InlineMath math="v^*"/> and B, by symmetry, moves
                             at <InlineMath math="-v^*"/>.
                         </p>
@@ -222,7 +222,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                         ]}/>
                         <p>
                             The same computation gives <InlineMath math="\text{apex}_B = 0"/>.
-                            At <InlineMath math="\rho = 0.5"/> the two terms cancel, so both apexes are at the
+                            At <InlineMath math="\alpha = 0.5"/> the two terms cancel, so both apexes are at the
                             origin of velocity space whatever <InlineMath math="v^*"/> is. In VO, by
                             contrast, <InlineMath math="\text{apex}_A = v_B = -v^*"/> depends on the evasive velocity
                             B is currently using.
@@ -247,7 +247,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                     ko={<>
                         <p>
                             <strong>설정.</strong> VO 증명에서 쓴 대칭인 두 agent 코스를 그대로 쓴다. A와 B는 중점에
-                            대해 점대칭이고 둘 다 <InlineMath math="\rho = 0.5"/>를 쓴다. A가 어떤 속도{" "}
+                            대해 점대칭이고 둘 다 <InlineMath math="\alpha = 0.5"/>를 쓴다. A가 어떤 속도{" "}
                             <InlineMath math="v^*"/>로 움직이고, 대칭에 따라 B는 <InlineMath math="-v^*"/>로 움직인다고
                             하자.
                         </p>
@@ -259,7 +259,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                         ]}/>
                         <p>
                             같은 계산으로 <InlineMath math="\text{apex}_B = 0"/>이다.{" "}
-                            <InlineMath math="\rho = 0.5"/>이면 두 항이 상쇄되므로, <InlineMath math="v^*"/>가
+                            <InlineMath math="\alpha = 0.5"/>이면 두 항이 상쇄되므로, <InlineMath math="v^*"/>가
                             무엇이든 두 apex는 모두 속도 공간의 원점에 놓인다. 반면 VO에서는{" "}
                             <InlineMath math="\text{apex}_A = v_B = -v^*"/>라서 apex가 B의 현재 회피 속도에 따라
                             달라진다.
@@ -322,14 +322,14 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
             <h2>Demo</h2>
             <T
                 en={<p>
-                    Head-on is the same nearly symmetric course on which VO oscillated. Lower reciprocity toward 0
+                    Head-on is the same nearly symmetric course on which VO oscillated. Raise <InlineMath math="\alpha"/> toward 1
                     and the oscillation returns. At 0.5 both agents keep turning to one side and pass with a gap of
                     about 12 cm, compared with about 2 cm for VO. Circle swap sends four agents through a shared
                     crossing region on offset lanes. With the default settings the offsets alone are enough for all
                     four to pass without turning, and the deadlock described above does not occur.
                 </p>}
                 ko={<p>
-                    head-on은 VO가 oscillation했던 거의 대칭인 코스다. reciprocity를 0 쪽으로 내리면 oscillation이 다시 나타난다.
+                    head-on은 VO가 oscillation했던 거의 대칭인 코스다. <InlineMath math="\alpha"/>를 1 쪽으로 올리면 oscillation이 다시 나타난다.
                     0.5에서는 두 agent가 한 방향의 회피를 유지하며 약 12cm 간격으로 지나간다. VO에서는 약 2cm였다.
                     circle swap은 네 agent가 서로 어긋난 lane으로 같은 교차 영역을 지나가는 장면이다. 기본 설정에서는
                     이 offset만으로 충분해서 네 agent 모두 방향을 틀지 않고 지나가며, 위에서 설명한 deadlock은 생기지 않는다.
@@ -340,14 +340,14 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    <InlineMath math="\text{rvo.py}"/> and <InlineMath math="\text{rvo.cpp}"/> add the reciprocity
-                    parameter and the apex shift. The cone geometry, candidate grid, and penalized scan come from the
+                    <InlineMath math="\text{rvo.py}"/> and <InlineMath math="\text{rvo.cpp}"/> add the share of the effort{" "}
+                    <InlineMath math="\alpha"/> and the apex shift. The cone geometry, candidate grid, and penalized scan come from the
                     module shared with VO. As in VO, once two bodies overlap there is no tangent and no admissible
                     velocity, so the module commands v = 0.
                 </p>}
                 ko={<p>
-                    <InlineMath math="\text{rvo.py}"/>와 <InlineMath math="\text{rvo.cpp}"/>는 reciprocity
-                    파라미터와 apex 이동을 추가한다. cone 기하, 후보 grid, penalty 스캔은 VO와 공유하는 모듈의 것을 쓴다.
+                    <InlineMath math="\text{rvo.py}"/>와 <InlineMath math="\text{rvo.cpp}"/>는 share of the effort{" "}
+                    <InlineMath math="\alpha"/>와 apex 이동을 추가한다. cone 기하, 후보 grid, penalty 스캔은 VO와 공유하는 모듈의 것을 쓴다.
                     VO와 마찬가지로 두 물체가 이미 겹치면 접선도 admissible한 속도도 없으므로 v = 0을 명령한다.
                 </p>}
             />

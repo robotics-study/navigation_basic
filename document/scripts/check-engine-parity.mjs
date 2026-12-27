@@ -101,7 +101,7 @@ const RUNNERS = {
          goalTolerance: p.goal_tolerance ?? 0.3,
          neighborRadius: p.neighbor_radius ?? 1.5,
          radiusMode: p.radius_mode ?? "fixed", rggGamma: p.rgg_gamma ?? 2,
-         reachedRadius: p.reached_radius ?? 0.4, steeringAttempts: p.steering_attempts ?? 10,
+         distanceThreshold: p.distance_threshold ?? 0.4, steeringAttempts: p.steering_attempts ?? 10,
          seed: p.seed ?? 1}),
     fmt_star: (m, s, g, p) => engines.runFMTStar(
         {map: m, start: s, goal: g, numSamples: p.num_samples ?? 1500,
@@ -308,7 +308,7 @@ const RUNNERS = {
         maxSpeed: p.max_speed, maxOmega: p.max_omega, headingGain: p.heading_gain,
         agentRadius: p.agent_radius, neighborDist: p.neighbor_dist, timeHorizon: p.time_horizon,
         obstacleRadius: p.obstacle_radius, speedSamples: p.speed_samples, angleSamples: p.angle_samples,
-        reciprocity: p.reciprocity,
+        alpha: p.alpha,
         controlDt: p.control_dt, maxSteps: p.max_steps, goalTolerance: p.goal_tolerance,
         footprintRadius: p.footprint_radius, stallWindow: p.stall_window, stallDistance: p.stall_distance,
     }),

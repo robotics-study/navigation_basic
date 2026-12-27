@@ -55,15 +55,15 @@ const FastRrt = () => {
                     </p>
                     <p>
                         <strong>Fast-Sampling.</strong> A free draw is rejected while it
-                        lands inside any existing node's reached radius, so samples
-                        concentrate on unreached space:
+                        lands within a threshold distance of any existing node, so samples
+                        concentrate on the unexplored area:
                     </p>
-                    <BlockMath math="\text{accept } q \iff q = \text{goal (biased draw)} \;\;\text{or}\;\; \min_{v \in \text{tree}} \lVert q - v \rVert > r_{\text{reached}}"/>
+                    <BlockMath math="\text{accept } q \iff q = \text{goal (biased draw)} \;\;\text{or}\;\; \min_{v \in \text{tree}} \lVert q - v \rVert > r"/>
                     <Terms items={[
                         ["q", "the candidate random sample being tested for acceptance"],
                         ["v", "a node already in the search tree"],
                         ["\\lVert q - v \\rVert", "Euclidean distance from the sample to that node"],
-                        ["r_{\\text{reached}}", <><strong>the new term</strong>: the reached radius. A free sample within this distance of any node is deemed already explored and redrawn (up to a bounded number of retries)</>],
+                        ["r", <><strong>the new term</strong>: the threshold. A free sample within this distance of any node is deemed already explored and redrawn (up to a bounded number of retries)</>],
                         ["\\text{goal (biased draw)}", <>with probability <InlineMath math="p"/> the sample is the goal itself, and that draw is always accepted so the tree can still reach the goal</>],
                     ]}/>
                     <p>
@@ -73,7 +73,7 @@ const FastRrt = () => {
                     </p>
                     <BlockMath math="q_{\text{new}} = q_{\text{near}} + \eta\,(\cos\theta,\ \sin\theta), \qquad \theta \sim \mathrm{Uniform}(0, 2\pi)"/>
                     <Terms items={[
-                        ["q_{\\text{new}}", "the candidate new node produced by a random probe"],
+                        ["q_{\\text{new}}", "the candidate new node produced by a random direction"],
                         ["q_{\\text{near}}", <>the tree node nearest to the sample, from which the extension is attempted</>],
                         ["\\eta", "the step size: the fixed extension distance of one steer"],
                         ["\\theta", <><strong>the new term</strong>: a random heading drawn uniformly in <InlineMath math="[0, 2\pi)"/>, retried up to a bounded count until the step is collision-free</>],
@@ -94,15 +94,15 @@ const FastRrt = () => {
                     </p>
                     <p>
                         <strong>Fast-Sampling.</strong> goal bias로 뽑힌 것이 아닌 sample은
-                        기존 노드의 reached 반경 안에 떨어지면 거부하고 다시 뽑는다. 그래서
+                        기존 노드에서 threshold 거리 안에 떨어지면 거부하고 다시 뽑는다. 그래서
                         sample이 트리가 아직 닿지 않은 공간에 몰린다.
                     </p>
-                    <BlockMath math="\text{accept } q \iff q = \text{goal (biased draw)} \;\;\text{or}\;\; \min_{v \in \text{tree}} \lVert q - v \rVert > r_{\text{reached}}"/>
+                    <BlockMath math="\text{accept } q \iff q = \text{goal (biased draw)} \;\;\text{or}\;\; \min_{v \in \text{tree}} \lVert q - v \rVert > r"/>
                     <Terms items={[
                         ["q", "받아들일지 검사 중인 후보 무작위 sample"],
                         ["v", "이미 탐색 트리에 있는 노드"],
                         ["\\lVert q - v \\rVert", "sample에서 그 노드까지의 유클리드 거리"],
-                        ["r_{\\text{reached}}", <><strong>새로 추가된 항</strong>: reached 반경. 어느 노드로부터든 이 거리 안에 든 sample은 이미 탐사한 곳으로 보고 다시 뽑는다 (재시도 횟수에는 상한이 있다)</>],
+                        ["r", <><strong>새로 추가된 항</strong>: threshold 거리. 어느 노드로부터든 이 거리 안에 든 sample은 이미 탐사한 곳으로 보고 다시 뽑는다 (재시도 횟수에는 상한이 있다)</>],
                         ["\\text{goal (biased draw)}", <>확률 <InlineMath math="p"/>로 goal 자체를 sample로 쓴다. 트리가 goal에 닿을 수 있도록 이 sample은 항상 받아들인다</>],
                     ]}/>
                     <p>
@@ -196,7 +196,7 @@ const FastRrt = () => {
             />
             <Pseudocode code={`tree ← {start};  best ← ∞
 repeat max_iterations times:
-    q_rand ← goal w.p. p, else resample until outside every node's r_reached   # 1
+    q_rand ← goal w.p. p, else resample until farther than r from every node   # 1
     q_new  ← steer(nearest(q_rand), q_rand, η)                                 # 2
     if q_new blocked: q_new ← first collision-free random probe from q_near    # 3
     if still blocked: continue
@@ -209,7 +209,7 @@ repeat max_iterations times:
             <T
                 en={<ol>
                     <li>Fast-Sampling: the goal bias stays, but any other sample is redrawn
-                        while it lies within <InlineMath math="r_{\text{reached}}"/> of a
+                        while it lies within <InlineMath math="r"/> of a
                         node, up to a fixed number of retries. The tree spends less effort on
                         regions it already covers.</li>
                     <li>The ordinary steer toward the sample from the nearest node.</li>
@@ -230,7 +230,7 @@ repeat max_iterations times:
                 </ol>}
                 ko={<ol>
                     <li>Fast-Sampling: goal bias는 그대로 둔다. 나머지 sample은 어느 노드로부터든{" "}
-                        <InlineMath math="r_{\text{reached}}"/> 안에 있으면 정해진 횟수까지
+                        <InlineMath math="r"/> 안에 있으면 정해진 횟수까지
                         다시 뽑는다. 이미 덮은 영역을 다시 탐색하는 일이 줄어든다.</li>
                     <li>nearest 노드에서 sample 쪽으로 뻗는 평범한 steer다.</li>
                     <li>Random Steering은 직선 스텝이 막혔을 때만 한다. 충돌 없는 스텝이 나올
@@ -322,7 +322,7 @@ repeat max_iterations times:
             />
             <FastRrtSandbox/>
             <TraceReplay algo="fast_rrt" maps={["maze01", "open01"]} label={t(
-                "Traces from the repository's Fast-RRT demo. Fast-Sampling keeps the tree spreading into unreached space, and every path shown has already been shortened",
+                "Traces from the repository's Fast-RRT demo. Fast-Sampling keeps the tree spreading into the unexplored area, and every path shown has already been shortened",
                 "저장소 Fast-RRT demo의 trace. Fast-Sampling이 트리를 미탐사 공간으로 계속 펴 나간다. 표시되는 경로는 이미 shortcut으로 줄인 것이다",
             )}/>
 

@@ -10,7 +10,7 @@ Rvo::Rvo(core::ParamSet params)
     : VelocityObstaclePlanner(std::move(params)),
       speed_samples_(params_.get_int("speed_samples")),
       angle_samples_(params_.get_int("angle_samples")),
-      reciprocity_(params_.get_float("reciprocity")) {}
+      alpha_(params_.get_float("alpha")) {}
 
 VelocitySelection Rvo::select_velocity(const core::Point& v_pref,
                                        const std::vector<DynamicObstacle>& neighbors,
@@ -19,13 +19,13 @@ VelocitySelection Rvo::select_velocity(const core::Point& v_pref,
   double theta = state.pose.theta;
   core::Point pos{state.pose.x, state.pose.y};
   core::Point v_self{state.v * core::libm_cos(theta), state.v * core::libm_sin(theta)};
-  double reciprocity = reciprocity_;
+  double alpha = alpha_;
   std::vector<DynamicObstacle> obstacles = neighbors;
   obstacles.insert(obstacles.end(), statics.begin(), statics.end());
   return select_sampled_velocity(
       v_pref, obstacles, pos, agent_radius_, neighbor_dist_, time_horizon_, max_speed_,
-      speed_samples_, angle_samples_, [v_self, reciprocity](const DynamicObstacle& o) {
-        return rvo_apex(v_self, o.velocity, o.reciprocates ? reciprocity : 0.0);
+      speed_samples_, angle_samples_, [v_self, alpha](const DynamicObstacle& o) {
+        return rvo_apex(v_self, o.velocity, o.reciprocates ? alpha : 1.0);
       });
 }
 

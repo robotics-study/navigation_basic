@@ -168,9 +168,9 @@ std::vector<double> halfplane_to_constraint(const HalfPlane& plane) {
   return {point.x, point.y, normal.x, normal.y};
 }
 
-core::Point rvo_apex(const core::Point& v_self, const core::Point& v_other, double reciprocity) {
-  return core::Point{(1.0 - reciprocity) * v_other.x + reciprocity * v_self.x,
-                     (1.0 - reciprocity) * v_other.y + reciprocity * v_self.y};
+core::Point rvo_apex(const core::Point& v_self, const core::Point& v_other, double alpha) {
+  return core::Point{(1.0 - alpha) * v_self.x + alpha * v_other.x,
+                     (1.0 - alpha) * v_self.y + alpha * v_other.y};
 }
 
 std::vector<core::Point> sample_reachable_velocities(const core::Point& v_pref, double max_speed,

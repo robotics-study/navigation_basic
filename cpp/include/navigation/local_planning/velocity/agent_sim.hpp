@@ -20,7 +20,7 @@
 // -- order-independent and reproducible, which reciprocal avoidance (van den
 // Berg et al. 2008) depends on (a sequential update would make agent 0 react
 // to agent 1's *old* position while agent 1 reacts to agent 0's *new* one,
-// breaking the reciprocity the algorithm assumes).
+// breaking RVO's assumption that both agents start from the same current velocities).
 //
 // Reuses simulation.hpp's integrate_unicycle/SimConfig/SimStatus rather than
 // re-deriving single-body integration or status enums here.

@@ -44,7 +44,7 @@ params:
     min: 0.01
     max: 100.0
     description: shrinking 반경의 γ 계수. radius_mode=shrinking 일 때만 사용. (Solovey et al. 2020)
-  - name: reached_radius
+  - name: distance_threshold
     type: float
     default: 0.4
     min: 0.0

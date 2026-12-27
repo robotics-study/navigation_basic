@@ -7,7 +7,7 @@ import {EmitFn, headingCommand, RobotState3, VelocityCommand, wrapToPi} from "./
 // Lin & Manocha 2011, DOI 10.1007/978-3-642-19457-3_1)이 공유하는 기하/LP
 // 계산 — 저장소 velocity/_velocity_obstacle.py를 그대로 미러한다. DWA의 명령
 // 공간 rollout 채점과 달리, 이 계열은 로봇의 *다음 절대 속도*를 속도 공간에서
-// 바로 고른다: 이웃/장애물마다 금지 영역(cone 또는 half-plane)을 하나씩 만들고,
+// 바로 고른다: 이웃/장애물마다 제약(cone 또는 half-plane)을 하나씩 만들고,
 // 목표를 향하는 preferred velocity에 가장 가까운 admissible 속도를 고른다.
 
 export type Point = [number, number];
@@ -119,12 +119,12 @@ export function halfplaneToConstraint(plane: HalfPlane): number[] {
 
 // RVO apex(van den Berg et al. 2008): cone의 apex를 상대 obstacle의 속도에서
 // 두 속도의 중점 쪽으로 옮겨, 대칭적인 마주침에서 양쪽이 회피 부담을 절반씩
-// 진다. reciprocity=0은 순수 VO(자신이 전부 피한다), 1은 apex가 자기
-// 속도에 놓인다(상대에게 전부 맡긴다).
-export function rvoApex(vSelf: Point, vOther: Point, reciprocity: number): Point {
+// 진다. alpha는 이 agent가 맡는 share of the effort다. 1은 VO와 같고(자신이 전부
+// 피한다), 0은 apex가 자기 속도에 놓인다(상대에게 전부 맡긴다).
+export function rvoApex(vSelf: Point, vOther: Point, alpha: number): Point {
     return [
-        (1 - reciprocity) * vOther[0] + reciprocity * vSelf[0],
-        (1 - reciprocity) * vOther[1] + reciprocity * vSelf[1],
+        (1 - alpha) * vSelf[0] + alpha * vOther[0],
+        (1 - alpha) * vSelf[1] + alpha * vOther[1],
     ]
 }
 

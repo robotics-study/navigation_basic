@@ -14,7 +14,7 @@ namespace navigation::global_planning {
 namespace {
 
 // True if some tree node lies within `radius` of q (Fast-Sampling reject test).
-bool within_reached(const Tree& tree, const SamplingSpace<Point>& space, const Point& q,
+bool within_threshold(const Tree& tree, const SamplingSpace<Point>& space, const Point& q,
                     double radius) {
   for (const Point& n : tree.nodes) {
     if (space.distance(n, q) <= radius) return true;
@@ -55,7 +55,7 @@ core::PlanResult<Point> FastRrtPlanner::plan(SamplingSpace<Point>& space, const 
   const double neighbor_radius = params_.get_float("neighbor_radius");
   const std::string radius_mode = params_.get_string("radius_mode");
   const double rgg_gamma = params_.get_float("rgg_gamma");
-  const double reached_radius = params_.get_float("reached_radius");
+  const double distance_threshold = params_.get_float("distance_threshold");
   const int steering_attempts = params_.get_int("steering_attempts");
   std::mt19937 rng(static_cast<unsigned>(params_.get_int("seed")));
   std::uniform_real_distribution<double> unit(0.0, 1.0);
@@ -72,12 +72,12 @@ core::PlanResult<Point> FastRrtPlanner::plan(SamplingSpace<Point>& space, const 
   for (int it = 0; it < max_iterations; ++it) {
     ++iterations;
 
-    // Fast-Sampling: only accept a sample in unreached space; the bounded retry
+    // Fast-Sampling: only accept a sample in the unexplored area; the bounded retry
     // count reuses steering_attempts. Goal-biased samples are always accepted.
     bool goal_sample = unit(rng) < goal_bias;
     Point q_rand = goal_sample ? goal : space.sample();
     if (!goal_sample) {
-      for (int a = 0; a < steering_attempts && within_reached(tree, space, q_rand, reached_radius);
+      for (int a = 0; a < steering_attempts && within_threshold(tree, space, q_rand, distance_threshold);
            ++a) {
         q_rand = space.sample();
       }

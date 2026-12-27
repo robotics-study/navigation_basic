@@ -144,7 +144,7 @@ def test_rerun_is_deterministic(tmp_path: Path) -> None:
 # --- an already-penetrated obstacle leaves nothing to select -------------------
 def test_penetrated_obstacle_commands_standstill(tmp_path: Path) -> None:
     """A wall cell directly under the robot satisfies d <= agent_radius +
-    obstacle_radius. ORCA's forbidden region degenerates there (no tangent line
+    obstacle_radius. ORCA's velocity obstacle degenerates there (no tangent line
     left to build), so no admissible velocity exists at all. The correct command is
     a standstill -- before this branch existed every candidate violated and the
     tie-break fell through to v_pref, i.e. full speed straight into the wall the
