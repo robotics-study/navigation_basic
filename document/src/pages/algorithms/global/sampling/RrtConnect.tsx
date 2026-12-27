@@ -43,7 +43,7 @@ const RrtConnect = () => {
                 </p>}
             />
 
-            <h2>{t("Extend Meets Connect", "EXTEND와 CONNECT")}</h2>
+            <h2>{t("EXTEND and CONNECT", "EXTEND와 CONNECT")}</h2>
             <T
                 en={<>
                     <p>
@@ -74,11 +74,11 @@ const RrtConnect = () => {
                 </>}
                 ko={<>
                     <p>
-                        두 트리의 역할은 서로 다르다. EXTEND는 RRT의 스텝과 같다. 균일 표본
+                        두 트리의 역할은 서로 다르다. EXTEND는 RRT의 스텝과 같다. 균일 sample
                         쪽으로 <InlineMath math="\eta"/>만큼 한 번 뻗으며 Voronoi bias 탐사를
                         유지한다. CONNECT는 greedy하다. <em>고정된</em> 목표를 향해 Reached
                         또는 Trapped가 될 때까지 EXTEND를 반복한다. 목표가 상대 트리의 실제
-                        노드라서 greedy해도 괜찮다. 충돌이 없고 상대 트리의 뿌리까지 이어져
+                        노드라서 greedy해도 괜찮다. 충돌이 없고 상대 트리의 root까지 이어져
                         있음이 이미 확인된 상태이기 때문이다. 각 트리가 이미 상대를 향해
                         자라므로 goal bias도 필요 없다.
                     </p>
@@ -90,11 +90,11 @@ const RrtConnect = () => {
                     <BlockMath math="\text{work}(L) \;\sim\; c \cdot L^{2} \quad\Rightarrow\quad 2 \cdot \text{work}(L/2) \;=\; \tfrac{1}{2}\, \text{work}(L)"/>
                     <Terms items={[
                         ["L", "탐색이 가로질러야 하는 시작→goal 거리"],
-                        ["\\text{work}(L)", <>거리 <InlineMath math="L"/>에 닿는 데 필요한 트리 크기. 트리가 뻗으면서 공간을 채우므로 초선형(2D에서는 넓이에 비례)으로 자란다</>],
+                        ["\\text{work}(L)", <>거리 <InlineMath math="L"/>에 닿는 데 필요한 트리 크기. 트리가 뻗으면서 공간을 채우므로 superlinear(2D에서는 넓이에 비례)으로 자란다</>],
                         ["c", "맵의 복잡도와 스텝 크기를 흡수하는 상수"],
                     ]}/>
                     <p>
-                        두 트리는 각자 절반 거리만 맡는다. 트리 크기가 초선형으로 자라므로
+                        두 트리는 각자 절반 거리만 맡는다. 트리 크기가 superlinear로 자라므로
                         절반짜리 문제 둘이 전체 문제 하나보다 싸다. sandbox readout에서 현재
                         맵의 비율을 볼 수 있다.
                     </p>
@@ -118,7 +118,7 @@ const RrtConnect = () => {
                         pass through a thin wall.</li>
                 </ul>}
                 ko={<ul>
-                    <li>RRT처럼 <strong>확률적 완전</strong>이고, 첫 경로는 보통 훨씬 빨리
+                    <li>RRT처럼 <strong>probabilistically complete</strong>고, 첫 경로는 보통 훨씬 빨리
                         찾는다 (sandbox 복도에서 약 2배).</li>
                     <li><strong>최적이 아니다</strong>: 접합된 경로에는 두 트리의 삐죽삐죽한
                         모양과 만난 자리의 이음매가 그대로 남는다. 다음에 나오는 RRT* 계열이
@@ -128,7 +128,7 @@ const RrtConnect = () => {
                         당기는 문제도 없다.</li>
                     <li><strong>bridge는 검사해야 한다</strong>: CONNECT는 목표의{" "}
                         <InlineMath math="\text{goal\_tol}"/> 안에서 멈추므로 마지막 접합
-                        구간은 따로 충돌 검사를 해야 한다. 건너뛰면 얇은 벽을 관통하는 경로가
+                        구간은 따로 collision checking을 해야 한다. 건너뛰면 얇은 벽을 관통하는 경로가
                         나올 수 있다.</li>
                 </ul>}
             />
@@ -140,7 +140,7 @@ const RrtConnect = () => {
                     and the other connects to it:
                 </p>}
                 ko={<p>
-                    두 트리는 매 반복 역할을 바꾼다. 한쪽이 표본을 향해 뻗고, 다른 쪽이 거기에
+                    두 트리는 매 반복 역할을 바꾼다. 한쪽이 sample을 향해 뻗고, 다른 쪽이 거기에
                     이으려 한다.
                 </p>}
             />
@@ -171,9 +171,9 @@ repeat up to max_iterations:
                         longer hold.</li>
                 </ol>}
                 ko={<ol>
-                    <li>균일 표본만 쓴다. 각 트리가 이미 상대를 향해 자라므로 goal bias는
+                    <li>균일 sample만 쓴다. 각 트리가 이미 상대를 향해 자라므로 goal bias는
                         없다.</li>
-                    <li>EXTEND는 RRT의 스텝과 같다. nearest 노드에서 표본 쪽으로{" "}
+                    <li>EXTEND는 RRT의 스텝과 같다. nearest 노드에서 sample 쪽으로{" "}
                         <InlineMath math="\eta"/>만큼 뻗고 충돌을 검사한다 (막히면
                         Trapped).</li>
                     <li>CONNECT는 <em>고정된</em> <InlineMath math="q_{\text{new}}"/>를
@@ -181,7 +181,7 @@ repeat up to max_iterations:
                         반복한다. steer가 목표를 넘어가지 않으므로 거리가 매 스텝 줄고, 루프는
                         반드시 끝난다.</li>
                     <li>만난 두 노드는 허용 오차만큼 떨어져 있을 수 있다. 그래서 접합하기
-                        전에 둘 사이의 bridge를 충돌 검사한다.</li>
+                        전에 둘 사이의 bridge를 collision checking한다.</li>
                     <li>swap 덕분에 두 트리가 모두 자란다. swap이 없으면 탐사를 한 트리가
                         도맡게 되어, 비용이 절반이 된다는 위의 논증이 성립하지 않는다.</li>
                 </ol>}
@@ -235,8 +235,8 @@ repeat up to max_iterations:
             <T
                 en={<p>
                     The sandbox is an S-corridor. A single tree must get through two turns,
-                    while each RRT-Connect tree handles one turn and they splice in the
-                    middle. The readout compares the iteration count with single-tree RRT on
+                    while each RRT-Connect tree handles one turn and they connect
+                    in the middle. The readout compares the iteration count with single-tree RRT on
                     the same seed (about 2× on average). The replay below is the repository
                     demo. On the open map the trees meet almost immediately.
                 </p>}

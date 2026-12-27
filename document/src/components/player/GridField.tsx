@@ -99,8 +99,8 @@ const GridField = ({
 
     const tree = useMemo<Layers>(() => {
         if (!showTree) return {}
-        // rewire는 같은 자식의 새 간선을 덧붙이므로, 자식별로 마지막 간선만 남겨
-        // 현재 트리를 그린다 (낡은 부모 간선이 화면에 남지 않게).
+        // rewire는 같은 자식의 새 edge를 덧붙이므로, 자식별로 마지막 edge만 남겨
+        // 현재 트리를 그린다 (낡은 부모 edge가 화면에 남지 않게).
         const latest = new Map<string, [XY, XY]>()
         for (const e of timeline.edges) {
             if (e.step > step) break

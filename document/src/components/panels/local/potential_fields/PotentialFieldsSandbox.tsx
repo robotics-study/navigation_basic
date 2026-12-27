@@ -10,12 +10,12 @@ import {useTr} from "../../../../libs/i18n";
 import cn from "../../../../libs/cn";
 
 // 저장소 실제 demo 맵을 그대로 재사용한다(좌표는 maps/grid/{pf_trap01,clutter01}.pgm +
-// maps/scenarios/{pf_trap01_s1,clutter01_s1}.yaml 그대로) — 손으로 새 지형을 지어 균형을
-// 잘못 잡을 위험 없이, 알고리즘의 알려진 함정과 성공 사례를 검증된 형태로 보여준다.
+// maps/scenarios/{pf_trap01_s1,clutter01_s1}.yaml 그대로) — 손으로 새 맵을 지어 균형을
+// 잘못 잡을 위험 없이, 알고리즘의 알려진 trap과 성공 사례를 검증된 형태로 보여준다.
 type Rows = string[];   // 각 행: 공백 구분 pixel 값(0=occupied, 255=free), pgm 그대로.
 
 
-// ㄷ자 함정: 입구가 서쪽(start), 동쪽이 막힌 back wall — 직선 인력이 벽에서 stall된다.
+// ㄷ자 trap: 입구가 서쪽(start), 동쪽이 막힌 back wall — 직선 attractive force가 벽에서 stall된다.
 const PF_TRAP_ROWS: Rows = [
     "255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255",
     "255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255",
@@ -41,11 +41,11 @@ const PF_TRAP_ROWS: Rows = [
 const PF_TRAP_START: Pose = [1.25, 4.75, 0]
 const PF_TRAP_GOAL: [number, number] = [8.75, 4.75]
 
-// 산개 블록 지형: 벽을 완전히 두르지 않아, 벽이 미는 힘으로 회피해 목표에 닿는다. footprint
+// 산개 블록 맵: 벽을 완전히 두르지 않아, 벽이 미는 힘으로 회피해 목표에 닿는다. footprint
 // 0.35에 통로 폭이 넉넉하도록 6개 블록(페이지 산문의 "six scattered blocks"와 일치)을
 // 2x2(1m)로 성기게 흩는다. 저장소 clutter01.pgm은 yaml 기본 footprint 0.2용이라 0.35에서는
-// 통로가 좁아 벽에 스치므로, 0.3+ 규칙에 맞춰 새로 구성했다. 인력이 goal로 곧장 당기는
-// 사이 벽 반발이 로봇을 블록마다 우회시키는 모습을 보여준다.
+// 통로가 좁아 벽에 스치므로, 0.3+ 규칙에 맞춰 새로 구성했다. attractive force가 goal로 곧장 당기는
+// 사이 벽 repulsive force가 로봇을 블록마다 우회시키는 모습을 보여준다.
 const CLUTTER_BLOCKS: [number, number][] = [
     [6, 4], [4, 9], [11, 8], [14, 12], [8, 13], [15, 7],
 ]
@@ -84,10 +84,10 @@ const STALL_WINDOW = 20
 const STALL_DISTANCE = 0.05
 
 // costmap풍 배경: 각 자유 셀 중심에서 potential U = ½k_att·‖p−g‖² + Σ ½k_rep(1/d − 1/ρ₀)²
-// 를 표본화해 0..1로 정규화한다. 힘 벡터가 아니라 U 자체를 칠해, 로봇이 "파란 저지대
-// (goal)로 굴러 내려가고 빨간 벽 앞에서 밀리는" 지형이 그대로 보이게 한다. 반발항의
-// 거리·클램프는 엔진과 같은 규약(셀 중심 합산, d_min = footprint)을 쓴다. 벽 바로 옆은
-// U가 발산하므로 상위 5% 값에 클램프해 나머지 그라데이션이 뭉개지지 않게 한다.
+// 를 sample화해 0..1로 정규화한다. 힘 벡터가 아니라 U 자체를 칠해, 로봇이 "파란 저지대
+// (goal)로 굴러 내려가고 빨간 벽 앞에서 밀리는" 맵이 그대로 보이게 한다. repulsive force항의
+// 거리·clamp는 엔진과 같은 규약(셀 중심 합산, d_min = footprint)을 쓴다. 벽 바로 옆은
+// U가 발산하므로 상위 5% 값에 clamp해 나머지 그라데이션이 뭉개지지 않게 한다.
 const potentialHeat = (
     map: GridMap, goal: [number, number], kAtt: number, kRep: number, rho0: number,
 ): (number | null)[] => {
@@ -124,8 +124,8 @@ const PotentialFieldsScene = ({panel = 640}: {panel?: number}) => {
     const [goal, setGoal] = useState<[number, number]>(PF_TRAP_GOAL)
     const [kAtt, setKAtt] = useState(0.5)
     const [kRep, setKRep] = useState(3.0)
-    // 영향 반경 밖 장애물은 반발력에 잡히지 않는다. 기본값을 키워 벽을 그렸을 때 힘이
-    // 곧바로 반응하는 것이 보이게 하고, bypass 프리셋이 산개 블록을 스치지 않고 돌게 한다.
+    // 영향 반경 밖 장애물은 repulsive force에 잡히지 않는다. 기본값을 키워 벽을 그렸을 때 힘이
+    // 곧바로 반응하는 것이 보이게 하고, bypass preset이 산개 블록을 스치지 않고 돌게 한다.
     const [influenceRadius, setInfluenceRadius] = useState(1.0)
 
     const events = useMemo(() => runPotentialFields({
@@ -190,28 +190,28 @@ const PotentialFieldsScene = ({panel = 640}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "k_att — pull toward the goal. Raise it and the robot heads for the goal more directly, with smaller detours",
-                            "k_att: goal로 당기는 인력의 게인. 올리면 goal로 더 곧장 향하고 덜 우회한다",
+                            "k_att — gain of the attractive force. Raise it and the robot heads for the goal more directly, with smaller detours",
+                            "k_att: goal로 당기는 attractive force의 gain. 올리면 goal로 더 곧장 향하고 덜 우회한다",
                         )}</span>
                         <span>{t(
-                            "k_rep — push from walls. Raise it and the robot swings wider; too high, and it can no longer enter narrow gaps",
-                            "k_rep: 벽이 미는 반발력의 게인. 올리면 더 크게 돌고, 과하면 좁은 틈에 들어가지 못한다",
+                            "k_rep — gain of the repulsive force. Raise it and the robot swings wider; too high, and it can no longer enter narrow gaps",
+                            "k_rep: 벽이 미는 repulsive force의 gain. 올리면 더 크게 돌고, 과하면 좁은 틈에 들어가지 못한다",
                         )}</span>
                         <span>{t(
                             "ρ₀ — radius of the dashed circle where repulsion acts. Walls outside it exert no force, so raising it makes the robot react sooner",
-                            "ρ₀: 반발이 작용하는 점선 원의 반경. 원 밖의 장애물은 힘을 내지 않으므로, 올리면 더 일찍 반응한다",
+                            "ρ₀: repulsive force가 작용하는 점선 원의 반경. 원 밖의 장애물은 힘을 내지 않으므로, 올리면 더 일찍 반응한다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
-                            "background heatmap = the potential U: blue = low (the basin around the goal), red = high (near walls). The robot moves downhill on this terrain. In the U-trap it stalls because the pocket enclosed by red walls has a lowest point that is not the goal",
-                            "배경 히트맵 = potential U. 파랑 = 낮음(goal 주변의 분지), 빨강 = 높음(벽 근처). 로봇은 이 지형의 내리막을 따라 움직인다. U-trap에서 멈추는 것은 빨간 벽에 둘러싸인 저지대의 가장 낮은 곳이 goal이 아니기 때문이다",
+                            "background heatmap = the potential U: blue = low (around the goal), red = high (near walls). The robot follows the negative gradient of U. In the U-trap it stalls because the region enclosed by red walls has a local minimum that is not the goal",
+                            "배경 히트맵 = potential U. 파랑 = 낮음(goal 주변), 빨강 = 높음(벽 근처). 로봇은 U의 negative gradient 방향으로 움직인다. U-trap에서 멈추는 것은 빨간 벽에 둘러싸인 영역의 local minimum이 goal이 아니기 때문이다",
                         )}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
                             "drag start/goal or paint walls and the heatmap updates live. Compare the U-trap with the bypass preset",
-                            "start/goal을 끌거나 벽을 그리면 히트맵이 실시간으로 다시 그려진다. U-trap과 우회 프리셋을 비교해 보라",
+                            "start/goal을 끌거나 벽을 그리면 히트맵이 실시간으로 다시 그려진다. U-trap과 우회 preset을 비교할 수 있다",
                         )}
                     </div>
                 </div>
@@ -225,7 +225,7 @@ const PotentialFieldsSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live Potential Fields. In the U-trap the resultant force drops to almost zero before the robot reaches the goal, so it stops there. Lower k_rep far enough and it runs into the wall instead",
-            "라이브 Potential Fields. U-trap에서는 목표에 닿기 전에 합력이 거의 0이 되어 로봇이 멈춘다. k_rep를 많이 낮추면 멈추지 못하고 벽에 부딪힌다",
+            "live Potential Fields. U-trap에서는 목표에 닿기 전에 합력이 거의 0이 되어 로봇이 멈춘다. k_rep를 많이 낮추면 멈추지 못하고 벽에 부딪힌다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<PotentialFieldsScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

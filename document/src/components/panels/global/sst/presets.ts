@@ -2,7 +2,7 @@ import {emptyGrid, GridMap} from "../../../../libs/grid";
 import {Point} from "../../../../libs/algorithms/sampling_space";
 
 // SST 전용: 가운데 큰 섬을 두고 왼쪽 아래에서 오른쪽 중앙까지 섬을 반 바퀴 돌아야
-// 하는 순환 지형. unicycle이 긴 곡선을 그리며 달리는 것이 잘 보이고, 대부분 열려
+// 하는 순환 맵. unicycle이 긴 곡선을 그리며 달리는 것이 잘 보이고, 대부분 열려
 // 있어 여러 witness 반경 δ_s에서 안정적으로 goal에 닿는다.
 // (sandbox 파라미터(seed 1, 4000 반복, goal_tol 0.8, footprint 0.4) 실측: δ_s
 // 0.3 → active 733, 0.4 → 485, 0.5 → 324로 트리가 희소해진다. 같은 예산·같은 맵의

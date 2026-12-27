@@ -30,22 +30,22 @@ const ElasticBands = () => {
                     The local planners on the previous pages either track a fixed reference path or react to
                     obstacles moment by moment. Neither kind both keeps a path and bends it around obstacles
                     the path did not anticipate. Elastic Bands, introduced by Sean Quinlan and Oussama Khatib
-                    in 1993, represents the free corridor around the path directly. It is a chain of discs
+                    in 1993, represents the free corridor around the path directly. It is a series of discs
                     strung along the path, each sized to the free space around its center. Every control tick,
-                    two simple forces reshape the chain so that it stays taut and clear of obstacles while
+                    two simple forces reshape the band so that it stays taut and clear of obstacles while
                     still following the original path.
                 </p>}
                 ko={<p>
                     앞선 페이지의 local planner는 고정된 참조 경로를 그대로 따라가거나, 매 순간 장애물에
                     반응한다. 경로를 유지하면서 예상하지 못한 장애물에 맞춰 그 경로를 휘게 하는 방법은
                     아직 없었다. Sean Quinlan과 Oussama Khatib가 1993년에 발표한 Elastic Bands는 경로
-                    주변의 빈 통로를 직접 표현한다. 경로를 따라 원반을 사슬처럼 늘어놓고, 각 원반의 크기를
-                    그 중심 주변의 여유 공간에 맞춘다. 매 제어 tick마다 두 가지 힘이 이 사슬을 변형한다.
-                    그 결과 사슬은 팽팽함을 유지하고 장애물을 피하면서도 원래 경로를 따라간다.
+                    주변의 빈 통로를 직접 표현한다. 경로를 따라 원반(bubble)을 연달아 늘어놓고, 각 원반의 크기를
+                    그 중심 주변의 여유 공간에 맞춘다. 매 제어 tick마다 두 가지 힘이 이 band를 변형한다.
+                    그 결과 band는 팽팽함을 유지하고 장애물을 피하면서도 원래 경로를 따라간다.
                 </p>}
             />
 
-            <h2>{t("Bubbles and the Band", "Bubble과 밴드")}</h2>
+            <h2>{t("Bubbles and the Band", "Bubble과 band")}</h2>
             <T
                 en={<p>
                     A band is a sequence of <strong>bubbles</strong> <InlineMath math="(c_0, \rho_0), \ldots,
@@ -54,7 +54,7 @@ const ElasticBands = () => {
                     the map:
                 </p>}
                 ko={<p>
-                    밴드는 <strong>bubble</strong>의 열 <InlineMath math="(c_0, \rho_0), \ldots, (c_{N-1},
+                    band는 <strong>bubble</strong>의 열 <InlineMath math="(c_0, \rho_0), \ldots, (c_{N-1},
                     \rho_{N-1})"/>이다. bubble 하나는 world 좌표의 중심점과 반경으로 이루어진다. 반경은
                     튜닝하는 값이 아니라 그 지점의 clearance를 지도에서 읽은 값이다:
                 </p>}
@@ -68,8 +68,8 @@ const ElasticBands = () => {
                 ]}/>}
                 ko={<Terms items={[
                     ["\\rho(c)", "점 c의 clearance. 그 자리에 놓인 bubble의 반경"],
-                    ["\\text{distance\\_to\\_nearest}(c)", "c에서 지도 위 가장 가까운 점유 셀까지의 거리"],
-                    ["\\rho_{\\max}", "bubble 반경의 고정 상한. 넓은 공간에서 bubble 하나가 밴드 전체를 덮지 않게 한다"],
+                    ["\\text{distance\\_to\\_nearest}(c)", "c에서 지도 위 가장 가까운 occupied cell까지의 거리"],
+                    ["\\rho_{\\max}", "bubble 반경의 고정 상한. 넓은 공간에서 bubble 하나가 band 전체를 덮지 않게 한다"],
                 ]}/>}
             />
             <T
@@ -85,8 +85,8 @@ const ElasticBands = () => {
                 ko={<p>
                     양 끝점은 고정점이다. <InlineMath math="c_0"/>는 매 tick 로봇이 실제로 도달한 pose에,{" "}
                     <InlineMath math="c_{N-1}"/>은 goal에 고정된다. 내부 bubble은 자유롭게 움직인다. 인접한
-                    bubble끼리 겹쳐 있으면 밴드가 어떤 모양으로 휘든 중심을 이은 선은 로봇에서 goal까지
-                    충돌이 없다. 이 보장은 점 로봇에 대한 것이다. 크기가 있는 로봇이라면 밴드 위의 반경이
+                    bubble끼리 겹쳐 있으면 band가 어떤 모양으로 휘든 중심을 이은 선은 로봇에서 goal까지
+                    충돌이 없다. 이 보장은 점 로봇에 대한 것이다. 크기가 있는 로봇이라면 band 위의 반경이
                     footprint 반경보다도 커야 하고, 아래 유효성 검사의 최소 반경{" "}
                     <InlineMath math="\rho_{\min}"/>이 그 역할을 한다.
                 </p>}
@@ -224,10 +224,10 @@ const ElasticBands = () => {
                             선분의 어떤 점도 두 원반을 동시에 벗어나지 못한다. 모든 점이{" "}
                             <InlineMath math="B_i \cup B_{i+1}"/> 안에 있고, 그 합집합에는 장애물이 없다. 이를
                             인접한 모든 쌍 <InlineMath math="c_0 \to c_1 \to \cdots \to c_{N-1}"/>에 적용하면
-                            폴리라인 전체가 덮이므로, 처음부터 끝까지 충돌이 없다.
+                            polyline 전체가 덮이므로, 처음부터 끝까지 충돌이 없다.
                         </p>
                         <p>
-                            <strong>여유.</strong> 위 증명은 거리가 정확하다고 가정한다. 격자에서{" "}
+                            <strong>여유.</strong> 위 증명은 거리가 정확하다고 가정한다. grid에서{" "}
                             <InlineMath math="\text{distance\_to\_nearest}"/>는 셀 중심 사이의 거리라서 실제
                             clearance보다 최대 셀 대각선 길이만큼 클 수 있다. 그래서 maintenance 단계는 더 엄격한
                             겹침을 요구한다:
@@ -241,7 +241,7 @@ const ElasticBands = () => {
                 />
             </Proof>
 
-            <h2>{t("Forces on the Band", "밴드에 작용하는 힘")}</h2>
+            <h2>{t("Forces on the Band", "band에 작용하는 힘")}</h2>
             <T
                 en={<p>
                     Two forces act on the interior bubbles in every deformation pass. The first is purely
@@ -250,7 +250,7 @@ const ElasticBands = () => {
                 </p>}
                 ko={<p>
                     변형 반복마다 두 힘이 내부 bubble에 작용한다. 첫 번째는 순전히 기하적인 힘이고 장애물은
-                    고려하지 않는다. 양 이웃을 향한 단위 벡터를 더한 것으로, 밴드가 꺾인 안쪽으로 bubble을
+                    고려하지 않는다. 양 이웃을 향한 단위 벡터를 더한 것으로, band가 꺾인 안쪽으로 bubble을
                     당긴다:
                 </p>}
             />
@@ -258,13 +258,13 @@ const ElasticBands = () => {
             <T
                 en={<Terms items={[
                     ["f_{c,i}", "internal contraction force on interior bubble i, keeping the band taut between its neighbors"],
-                    ["c_{i-1},\\ c_i,\\ c_{i+1}", "centers of bubble i and its two immediate neighbors along the chain"],
+                    ["c_{i-1},\\ c_i,\\ c_{i+1}", "centers of bubble i and its two immediate neighbors along the band"],
                     ["k_{\\text{contraction}}", "contraction gain. Larger values tighten the band more strongly"],
                 ]}/>}
                 ko={<Terms items={[
-                    ["f_{c,i}", "내부 bubble i에 작용하는 수축력. 양 이웃 쪽으로 당겨 팽팽하게 만든다"],
-                    ["c_{i-1},\\ c_i,\\ c_{i+1}", "bubble i와 사슬에서 바로 앞뒤에 있는 두 이웃의 중심"],
-                    ["k_{\\text{contraction}}", "수축력 게인. 클수록 밴드를 세게 당긴다"],
+                    ["f_{c,i}", "내부 bubble i에 작용하는 contraction force. 양 이웃 쪽으로 당겨 팽팽하게 만든다"],
+                    ["c_{i-1},\\ c_i,\\ c_{i+1}", "bubble i와 band에서 바로 앞뒤에 있는 두 이웃의 중심"],
+                    ["k_{\\text{contraction}}", "contraction force gain. 클수록 band를 세게 당긴다"],
                 ]}/>}
             />
             <T
@@ -276,10 +276,10 @@ const ElasticBands = () => {
                     the pushes are summed:
                 </p>}
                 ko={<p>
-                    두 번째 힘은 지도를 반영한다. clearance를 유한차분해서 얻은 gradient는 여기서 거의 쓸모가
-                    없다. <InlineMath math="\text{distance\_to\_nearest}"/>가 격자 단위로 양자화돼 있어, 조금
+                    두 번째 힘은 지도를 반영한다. clearance를 finite difference해서 얻은 gradient는 여기서 거의 쓸모가
+                    없다. <InlineMath math="\text{distance\_to\_nearest}"/>가 grid 단위로 양자화돼 있어, 조금
                     움직여서는 값이 거의 바뀌지 않고 gradient가 대부분의 위치에서 0이 되기 때문이다. 대신 영향
-                    반경 안의 점유 셀이 각각 bubble을 밀어내게 하고 그 힘을 모두 더한다:
+                    반경 안의 occupied cell이 각각 bubble을 밀어내게 하고 그 힘을 모두 더한다:
                 </p>}
             />
             <BlockMath math="f_{r,i} = k_{\text{repulsion}} \sum_{o \,\in\, \mathcal{O}(c_i,\, \rho_{\text{influence}})} \big(\rho_{\text{influence}} - d_o\big) \frac{c_i - o}{d_o}, \qquad d_o = \lVert c_i - o \rVert"/>
@@ -295,13 +295,13 @@ const ElasticBands = () => {
                     ["\\rho_{\\text{influence}}", "influence radius. Obstacles farther than this contribute nothing"],
                 ]}/>}
                 ko={<Terms items={[
-                    ["f_{r,i}", "내부 bubble i에 작용하는 외부 반발력. 접선 제거 전 값"],
+                    ["f_{r,i}", "내부 bubble i에 작용하는 외부 repulsive force. 접선 제거 전 값"],
                     ["\\mathcal{O}(c_i,\\ \\rho_{\\text{influence}})", <><InlineMath math="c_i"/>에서 반경{" "}
-                        <InlineMath math="\rho_{\text{influence}}"/> 안에 있는 모든 점유 셀의 중심</>],
-                    ["o", "그 안의 점유 셀 중심 하나"],
+                        <InlineMath math="\rho_{\text{influence}}"/> 안에 있는 모든 occupied cell의 중심</>],
+                    ["o", "그 안의 occupied cell 중심 하나"],
                     ["d_o", <><InlineMath math="c_i"/>에서 <InlineMath math="o"/>까지의 거리. 0으로 나누지 않도록{" "}
                         <InlineMath math="d_o \approx 0"/>인 항은 건너뛴다</>],
-                    ["k_{\\text{repulsion}}", "반발력 게인"],
+                    ["k_{\\text{repulsion}}", "repulsive force gain"],
                     ["\\rho_{\\text{influence}}", "영향 반경. 이보다 먼 장애물은 아무 기여도 하지 않는다"],
                 ]}/>}
             />
@@ -311,15 +311,15 @@ const ElasticBands = () => {
                     several cells wide, because the raw reference path cut through it. The nearest cell alone
                     could push the bubble further inward, whereas the sum over the surrounding cells generally
                     points out of the obstacle. A perfectly symmetric placement is the exception. The opposing
-                    pushes cancel and the bubble does not move, as the Symmetry Stall section below shows. The
+                    pushes cancel and the bubble does not move, as the section on symmetric obstacles below shows. The
                     last step is <strong>tangent removal</strong>, a new term applied to the repulsion only:
                 </p>}
                 ko={<p>
-                    주변의 점유 셀을 모두 합산하는 이유는 bubble이 장애물 내부에서 시작할 수 있기 때문이다.
+                    주변의 occupied cell을 모두 합산하는 이유는 bubble이 장애물 내부에서 시작할 수 있기 때문이다.
                     원본 참조 경로가 여러 셀 크기의 장애물을 관통하면 이런 일이 생긴다. 이때 가장 가까운 셀
                     하나만 보면 힘이 오히려 안쪽을 가리킬 수 있지만, 주변 셀의 힘을 모두 합치면 대체로 장애물
                     바깥을 향한다. 완벽하게 대칭인 배치는 예외다. 반대편에서 오는 힘이 서로 상쇄되어 bubble이
-                    움직이지 않는다. 아래 대칭 정체 절에서 이 경우를 다룬다. 마지막 단계는 반발력에만 적용하는{" "}
+                    움직이지 않는다. 아래 대칭 장애물 절에서 이 경우를 다룬다. 마지막 단계는 repulsive force에만 적용하는{" "}
                     <strong>접선 제거</strong>이며, 여기서 새로 도입하는 항이다:
                 </p>}
             />
@@ -331,9 +331,9 @@ const ElasticBands = () => {
                     ["f_{c,i},\\ f_{r,i}", "contraction and raw repulsion, as defined above"],
                 ]}/>}
                 ko={<Terms items={[
-                    ["\\hat t_i", "bubble i에서 밴드의 단위 접선 벡터. 이전 이웃에서 다음 이웃을 향한다 (새로 도입된 항)"],
-                    ["\\tilde f_i", "이번 반복에서 bubble i에 적용하는 알짜 힘. 수축력에 접선 성분을 뺀 반발력을 더한 값 (새로 도입된 항)"],
-                    ["f_{c,i},\\ f_{r,i}", "위에서 정의한 수축력과 접선 제거 전 반발력"],
+                    ["\\hat t_i", "bubble i에서 band의 단위 접선 벡터. 이전 이웃에서 다음 이웃을 향한다 (새로 도입된 항)"],
+                    ["\\tilde f_i", "이번 반복에서 bubble i에 적용하는 알짜 힘. contraction force에 접선 성분을 뺀 repulsive force를 더한 값 (새로 도입된 항)"],
+                    ["f_{c,i},\\ f_{r,i}", "위에서 정의한 contraction force와 접선 제거 전 repulsive force"],
                 ]}/>}
             />
             <T
@@ -350,13 +350,13 @@ const ElasticBands = () => {
                     spacing is restored by the insert/delete maintenance step of The Algorithm section.
                 </p>}
                 ko={<p>
-                    Quinlan과 Khatib의 원 논문은 수축력과 반발력을 합친 <em>총 힘</em>에서 접선 성분을
-                    제거한다. 그래서 변형 한 번에 bubble은 밴드에 수직인 방향으로만 움직인다. 이 구현은{" "}
-                    <em>반발력에서만</em> 접선 성분을 제거하고 수축력은 그대로 둔다. 반발력의 밴드 방향 성분은
-                    밴드를 장애물에서 떼어 놓지 못하고 bubble들을 서로 가까워지게 할 뿐이다. 반면 수축력의 밴드
-                    방향 성분은 밴드를 짧게 만드는 데 기여한다. 아래 유도에서 보듯 수축력은 밴드 길이에 대한
+                    Quinlan과 Khatib의 원 논문은 contraction force와 repulsive force를 합친 <em>총 힘</em>에서 접선 성분을
+                    제거한다. 그래서 변형 한 번에 bubble은 band에 수직인 방향으로만 움직인다. 이 구현은{" "}
+                    <em>repulsive force에서만</em> 접선 성분을 제거하고 contraction force는 그대로 둔다. repulsive force의 band 방향 성분은
+                    band를 장애물에서 떼어 놓지 못하고 bubble들을 서로 가까워지게 할 뿐이다. 반면 contraction force의 band
+                    방향 성분은 band를 짧게 만드는 데 기여한다. 아래 유도에서 보듯 contraction force는 band 길이에 대한
                     gradient descent이므로, 이 성분을 없애면 효과가 약해진다. 두 힘 모두 bubble 간격을 고르게
-                    만들지는 않는다. 여기서 쓰는 정규화된 수축력은 일직선으로 놓인 bubble들에 대해 간격과
+                    만들지는 않는다. 여기서 쓰는 정규화된 contraction force는 일직선으로 놓인 bubble들에 대해 간격과
                     무관하게 0이다. 간격은 뒤의 알고리즘 절에 나오는 삽입·삭제 maintenance 단계가 맞춘다.
                 </p>}
             />
@@ -388,15 +388,15 @@ const ElasticBands = () => {
                     <ul>
                         <li><strong>비용: tick당 <InlineMath math="O(N \cdot \text{deform\_iterations})"/>.</strong>{" "}
                             고정된 <InlineMath math="\text{deform\_iterations}"/>회의 반복마다 모든 내부 bubble을
-                            한 번씩 방문하고, 영향 반경 안의 점유 셀을 지도에 질의한다. 밴드는 goal까지 이어지므로
+                            한 번씩 방문하고, 영향 반경 안의 occupied cell을 지도에 query한다. band는 goal까지 이어지므로
                             bubble 수 <InlineMath math="N"/>은 남은 거리에 따라 늘어나며, 고정된 상한이 있다.</li>
-                        <li><strong>최적성도 완전성도 보장하지 않는다.</strong> 밴드는 팽팽함과 clearance가 국소적으로
+                        <li><strong>최적성도 completeness도 보장하지 않는다.</strong> band는 팽팽함과 clearance가 국소적으로
                             균형을 이루는 <em>어떤</em> 상태에 머문다. 그 통로가 가장 짧거나 안전하다는 보장은 없다.
-                            힘 기반 반응형 방법에 공통된 local minimum 한계다.</li>
-                        <li><strong>통로를 국소적으로 수리할 뿐 planner는 아니다.</strong> 밴드는 이미 가진 통로만
-                            변형한다. 힘으로 밀어서 장애물을 벗어나지 못하면 다음 절의 유효성 검사가 밴드를 broken으로
+                            힘 기반 reactive 방법에 공통된 local minimum 한계다.</li>
+                        <li><strong>통로를 국소적으로 repair할 뿐 planner는 아니다.</strong> band는 이미 가진 통로만
+                            변형한다. 힘으로 밀어서 장애물을 벗어나지 못하면 다음 절의 유효성 검사가 band를 broken으로
                             선언한다.</li>
-                        <li><strong>재계획 트리거 없이 지도 변화에 반응한다.</strong> 매 tick 처음부터 다시 풀지 않고
+                        <li><strong>replanning 트리거 없이 지도 변화에 반응한다.</strong> 매 tick 처음부터 다시 풀지 않고
                             현재 모양에서 이어서 변형한다. 에피소드 중간에 벽을 그리거나 지우면 다음 변형 반복의 힘에
                             그대로 반영된다.</li>
                     </ul>
@@ -411,8 +411,8 @@ const ElasticBands = () => {
                     spacing, and then extracts a command from the resulting band.
                 </p>}
                 ko={<p>
-                    tick 사이에 유지되는 상태는 bubble 목록인 밴드뿐이다. 매 tick 양 끝점을 다시 고정하고,
-                    내부를 고정 횟수만큼 변형하고, bubble 간격을 수리한 뒤, 그 밴드에서 명령을 뽑는다.
+                    tick 사이에 유지되는 상태는 bubble 목록인 band뿐이다. 매 tick 양 끝점을 다시 고정하고,
+                    내부를 고정 횟수만큼 변형하고, bubble 간격을 repair한 뒤, 그 band에서 명령을 뽑는다.
                 </p>}
             />
             <Pseudocode code={`if band is empty:                                                    # 1
@@ -468,39 +468,39 @@ return (v, omega)`}/>
                         not needed.</li>
                 </ol>}
                 ko={<ol>
-                    <li>지난 tick에서 넘어온 밴드가 없는 경우다. 첫 tick이거나, <code>reset()</code> 직후이거나,
-                        직전 tick에서 밴드가 broken된 때다. 이때는 밴드를 처음부터 새로 만든다.</li>
-                    <li>참조 경로를 균등한 arc-length 간격으로 재샘플하고, 앞에는 로봇의 현재 위치를, 뒤에는
+                    <li>지난 tick에서 넘어온 band가 없는 경우다. 첫 tick이거나, <code>reset()</code> 직후이거나,
+                        직전 tick에서 band가 broken된 때다. 이때는 band를 처음부터 새로 만든다.</li>
+                    <li>참조 경로를 균등한 arc-length 간격으로 resample하고, 앞에는 로봇의 현재 위치를, 뒤에는
                         goal을 붙인다.</li>
-                    <li><strong>함정.</strong> 원본 참조 경로가 장애물을 관통하면 새 밴드에 clearance가 0인 bubble이
+                    <li><strong>주의할 점.</strong> 원본 참조 경로가 장애물을 관통하면 새 band에 clearance가 0인 bubble이
                         생긴다. 곧바로 유효성 검사를 하면 움직여 보기도 전에 broken이 된다. 그래서 정해진 횟수의
-                        repair 반복을 먼저 돌려 반발력이 그 bubble을 밀어내게 한다. 한 번에 움직이는 거리의 한도는
+                        repair 반복을 먼저 돌려 repulsive force가 그 bubble을 밀어내게 한다. 한 번에 움직이는 거리의 한도는
                         bubble 반경의 절반이지만 고정된 최솟값보다 작아지지는 않는다. 그래서 반경이 0인 bubble도
                         움직일 수 있다.</li>
-                    <li>이제 유효성을 검사한다. repair 뒤에도 최소 반경에 못 미치는 bubble이 있으면 밴드를 broken으로
+                    <li>이제 유효성을 검사한다. repair 뒤에도 최소 반경에 못 미치는 bubble이 있으면 band를 broken으로
                         선언하고 이번 tick은 정지한다.</li>
                     <li>front-pruning. 로봇이 이미 지나친 bubble을 버린다. 로봇이 다음 bubble의 원반 안에 있으면 맨
                         앞 bubble을 지우고 다음 bubble을 새 앞머리로 삼는다. 6단계에서 그 앞머리를 로봇 위치에
                         고정한다.</li>
                     <li>맨 앞 bubble을 로봇이 실제로 도달한 pose에 다시 고정한다. 명령했던 pose가 아니다.</li>
-                    <li>고정된 횟수만큼 변형한다. 한 번 만에 안정된 것처럼 보여도 조기 종료하지 않는다. 그래서 같은
+                    <li>고정된 횟수만큼 변형한다. 한 번 만에 안정된 것처럼 보여도 early termination하지 않는다. 그래서 같은
                         입력은 항상 같은 계산을 거친다.</li>
-                    <li>매 반복은 시작 시점의 밴드 스냅샷으로 모든 힘을 계산한 뒤 변위를 한꺼번에 적용한다. 그래서
+                    <li>매 반복은 시작 시점의 band 스냅샷으로 모든 힘을 계산한 뒤 변위를 한꺼번에 적용한다. 그래서
                         bubble을 방문하는 순서가 결과에 영향을 주지 않는다.</li>
-                    <li><strong>또 다른 함정.</strong> 변형하고 나면 bubble 사이가 겹치지 않을 만큼 벌어지거나, 어떤
-                        bubble이 최소 반경 아래로 줄어들 수 있다. 에피소드 중간에 밴드 위로 벽을 그린 경우가 그렇다.
-                        maintenance가 bubble을 삽입·삭제하고 유효성을 다시 검사한 뒤에야 밴드를 사용한다.</li>
-                    <li>유효한 밴드를 trace에 기록한다. broken된 밴드도 broken 표시와 함께 기록한 뒤 버린다.</li>
-                    <li>목표점은 밴드의 폴리라인 위에서 로봇보다 고정 arc-length만큼 앞선 점이다. 원본 참조 경로에서
+                    <li><strong>또 하나 주의할 점.</strong> 변형하고 나면 bubble 사이가 겹치지 않을 만큼 벌어지거나, 어떤
+                        bubble이 최소 반경 아래로 줄어들 수 있다. 에피소드 중간에 band 위로 벽을 그린 경우가 그렇다.
+                        maintenance가 bubble을 삽입·삭제하고 유효성을 다시 검사한 뒤에야 band를 사용한다.</li>
+                    <li>유효한 band를 trace에 기록한다. broken된 band도 broken 표시와 함께 기록한 뒤 버린다.</li>
+                    <li>목표점은 band의 polyline 위에서 로봇보다 고정 arc-length만큼 앞선 점이다. 원본 참조 경로에서
                         뽑지 않는다.</li>
-                    <li>비례 heading 제어로 그 점을 향해 조향한다. 밴드는 매 tick 통째로 다시 변형되고 항상 로봇
+                    <li>비례 heading 제어로 그 점을 향해 조향한다. band는 매 tick 통째로 다시 변형되고 항상 로봇
                         위치에서 시작하므로, Pure Pursuit이 쓰는 lookahead 원 교차 계산은 필요 없다.</li>
                 </ol>}
             />
 
             <Proof title={t(
                 "Derivation (contraction is gradient descent on band length)",
-                "유도 (수축력은 밴드 길이의 gradient descent다)",
+                "유도 (contraction force는 band 길이의 gradient descent다)",
             )}>
                 <T
                     en={<>
@@ -548,12 +548,12 @@ return (v, omega)`}/>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 밴드의 전체 폴리라인 길이를 모든 bubble 중심의 함수로
+                            <strong>가정.</strong> band의 전체 polyline 길이를 모든 bubble 중심의 함수로
                             정의한다:
                         </p>
                         <BlockMath math="L(c_0, \ldots, c_{N-1}) = \sum_{k=0}^{N-2} \lVert c_{k+1} - c_k \rVert"/>
                         <Terms items={[
-                            ["L", "밴드 중심 폴리라인의 전체 arc length"],
+                            ["L", "band 중심 polyline의 전체 arc length"],
                             ["c_0, \\ldots, c_{N-1}", "끝점을 포함한 모든 bubble 중심"],
                         ]}/>
                         <p>
@@ -564,7 +564,7 @@ return (v, omega)`}/>
                         </p>
                         <BlockMath math="\frac{\partial L}{\partial c_i} = \frac{c_i - c_{i-1}}{\lVert c_i - c_{i-1} \rVert} + \frac{c_i - c_{i+1}}{\lVert c_{i+1} - c_i \rVert}"/>
                         <Terms items={[
-                            ["\\partial L / \\partial c_i", "bubble i 중심에 대한 밴드 전체 길이의 gradient"],
+                            ["\\partial L / \\partial c_i", "bubble i 중심에 대한 band 전체 길이의 gradient"],
                             ["c_{i-1},\\ c_i,\\ c_{i+1}", "위와 동일. bubble i와 양 이웃의 중심"],
                         ]}/>
                         <p>
@@ -572,26 +572,26 @@ return (v, omega)`}/>
                         </p>
                         <BlockMath math="-\frac{\partial L}{\partial c_i} = \frac{c_{i-1} - c_i}{\lVert c_{i-1} - c_i \rVert} + \frac{c_{i+1} - c_i}{\lVert c_{i+1} - c_i \rVert}"/>
                         <Terms items={[
-                            ["-\\partial L / \\partial c_i", "밴드 길이의 음의 gradient. 길이를 가장 빨리 줄이는 방향"],
+                            ["-\\partial L / \\partial c_i", "band 길이의 음의 gradient. 길이를 가장 빨리 줄이는 방향"],
                         ]}/>
                         <p>
-                            우변은 수축력 정의의 괄호 안 합과 같다. 따라서:
+                            우변은 contraction force 정의의 괄호 안 합과 같다. 따라서:
                         </p>
                         <BlockMath math="f_{c,i} = k_{\text{contraction}} \left( -\frac{\partial L}{\partial c_i} \right)"/>
                         <Terms items={[
-                            ["f_{c,i}", "위에서 정의한 수축력"],
-                            ["k_{\\text{contraction}}", "수축력 게인. 변형 step 크기와 곱해져 gradient descent의 step 크기가 된다"],
+                            ["f_{c,i}", "위에서 정의한 contraction force"],
+                            ["k_{\\text{contraction}}", "contraction force gain. 변형 step 크기와 곱해져 gradient descent의 step 크기가 된다"],
                         ]}/>
                         <p>
                             모든 내부 bubble을 <InlineMath math="f_{c,i}"/> 방향으로 옮기는 것은, 양 끝점을 경계
-                            조건으로 고정하고 밴드 전체 길이에 대해 gradient descent를 한 step 수행하는 것과 같다.
-                            수축력이 밴드를 팽팽하게 유지한다는 말은 이런 뜻이다.
+                            조건으로 고정하고 band 전체 길이에 대해 gradient descent를 한 step 수행하는 것과 같다.
+                            contraction force가 band를 팽팽하게 유지한다는 말은 이런 뜻이다.
                         </p>
                     </>}
                 />
             </Proof>
 
-            <h2>{t("The Symmetry Stall", "대칭 정체")}</h2>
+            <h2>{t("Force Cancellation on Symmetric Obstacles", "대칭 장애물에서의 힘 상쇄")}</h2>
             <T
                 en={<p>
                     The band moves only by a sum of pushes, and the pushes can cancel. When an obstacle straddles
@@ -601,17 +601,17 @@ return (v, omega)`}/>
                     inside the block and the robot stalls at the start. The demo below reproduces this with the
                     parameters of the main demo. Only the geometry differs, and the block is aligned to cell
                     boundaries so that the symmetry is exact. The main demo places its obstacle asymmetrically for
-                    this reason. The local-minimum trap on the Potential Fields page has the same cause, a sum of
+                    this reason. The local minimum on the Potential Fields page has the same cause, a sum of
                     forces that cancels.
                 </p>}
                 ko={<p>
-                    밴드는 미는 힘들의 합으로만 움직이고, 이 합은 상쇄될 수 있다. 장애물이 밴드를 중심으로
-                    대칭이면 중심선 위쪽의 모든 점유 셀에 대응하는 셀이 아래쪽에 있다. 중심선 위의 bubble이 받는
-                    반발력에서 밴드에 수직인 성분은 서로 상쇄되고, 남은 밴드 방향 성분은 접선 제거로 사라진다.
-                    옆으로 밀어낼 힘이 없으므로 밴드는 블록 안에 머물고 로봇은 출발점에서 정체된다. 아래 데모는
+                    band는 미는 힘들의 합으로만 움직이고, 이 합은 상쇄될 수 있다. 장애물이 band를 중심으로
+                    대칭이면 중심선 위쪽의 모든 occupied cell에 대응하는 셀이 아래쪽에 있다. 중심선 위의 bubble이 받는
+                    repulsive force에서 band에 수직인 성분은 서로 상쇄되고, 남은 band 방향 성분은 접선 제거로 사라진다.
+                    옆으로 밀어낼 힘이 없으므로 band는 블록 안에 머물고 로봇은 출발점에서 멈춘다. 아래 데모는
                     메인 데모와 같은 파라미터로 이 상황을 재현한다. 다른 것은 기하뿐이며, 블록을 셀 경계에 맞춰
                     대칭이 정확히 성립하게 했다. 메인 데모에서 장애물을 비대칭으로 놓은 것도 이 때문이다.
-                    Potential Fields 페이지의 local minimum 함정도 힘의 합이 상쇄되어 생긴다는 점에서 원인이 같다.
+                    Potential Fields 페이지의 local minimum도 힘의 합이 상쇄되어 생긴다는 점에서 원인이 같다.
                 </p>}
             />
             <EbSymmetryStallDemo/>
@@ -619,15 +619,15 @@ return (v, omega)`}/>
             <h2>Demo</h2>
             <T
                 en={<p>
-                    The sandbox below runs Elastic Bands live in your browser. The translucent chain of bubbles is
+                    The sandbox below runs Elastic Bands live in your browser. The translucent series of bubbles is
                     the band at the end of this tick's deformation. Bubbles grow in open space and shrink near
                     obstacles and inside gaps. Paint a wall across the band mid-replay and it reacts on the next
                     tick. Erase the wall and the band recovers.
                 </p>}
                 ko={<p>
-                    아래 sandbox는 브라우저에서 Elastic Bands를 직접 실행한다. 반투명한 bubble 사슬이 이번 tick의
-                    변형이 끝난 밴드다. bubble은 넓은 곳에서 커지고 장애물 근처나 좁은 틈에서 작아진다. 재생 도중
-                    밴드 위에 벽을 그리면 다음 tick부터 반응하고, 지우면 다시 회복한다.
+                    아래 sandbox는 브라우저에서 Elastic Bands를 직접 실행한다. 반투명한 bubble 열이 이번 tick의
+                    변형이 끝난 band다. bubble은 넓은 곳에서 커지고 장애물 근처나 좁은 틈에서 작아진다. 재생 도중
+                    band 위에 벽을 그리면 다음 tick부터 반응하고, 지우면 다시 회복한다.
                 </p>}
             />
             <ElasticBandsSandbox/>

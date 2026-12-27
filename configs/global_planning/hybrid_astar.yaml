@@ -44,7 +44,7 @@ params:
     min: 0.01
     max: 20.0
     description: >-
-      로봇 inscribed disc footprint 반경 (단위 meter, world). arc 충돌 샘플 밀도도 이 값에서 파생.
+      로봇 inscribed disc footprint 반경 (단위 meter, world). arc 충돌 sample 밀도도 이 값에서 파생.
   - name: allow_reverse
     type: bool
     default: false
@@ -63,18 +63,18 @@ params:
     min: 0.0
     max: 100.0
     description: >-
-      곡률 사용 페널티 계수 (cost += steer_penalty*|kappa|*|L|, 무차원). 급조향 억제.
+      곡률 사용 penalty 계수 (cost += steer_penalty*|kappa|*|L|, 무차원). 급조향 억제.
   - name: goal_pos_tolerance
     type: float
     default: 0.5
     min: 0.01
     max: 20.0
     description: >-
-      goal 도달 위치 허용오차 (단위 meter, world).
+      goal 도달 위치 tolerance (단위 meter, world).
   - name: goal_heading_tolerance
     type: float
     default: 0.26
     min: 0.01
     max: 3.1416
     description: >-
-      goal 도달 heading 허용오차 (단위 radian).
+      goal 도달 heading tolerance (단위 radian).

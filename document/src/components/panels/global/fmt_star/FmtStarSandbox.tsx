@@ -66,7 +66,7 @@ const FmtStarScene = ({panel = 640}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5">
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
-                        <ParamSlider label={t("samples", "표본")} value={numSamples} min={50} max={800} step={25} onCommit={setNumSamples}/>
+                        <ParamSlider label={t("samples", "sample")} value={numSamples} min={50} max={800} step={25} onCommit={setNumSamples}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
                             {t("resample", "다시 뽑기")}
@@ -91,7 +91,7 @@ const InfoRow = ({success, cost, fmtEdges, prm, t}: {
             ? <>
                 FMT*{" "}
                 <span className="font-semibold">{fmtEdges}</span>
-                {" " + t("edges", "간선") + " · "}
+                {" " + t("edges", "edge") + " · "}
                 <span className="font-semibold" style={{color: PATH_COLOR}}>
                     {cost?.toFixed(2)}
                 </span>
@@ -99,7 +99,7 @@ const InfoRow = ({success, cost, fmtEdges, prm, t}: {
             : <span className="font-semibold">{t("no path", "경로 없음")}</span>}
         {" vs PRM* "}
         <span className="font-semibold">{prm.edges}</span>
-        {" " + t("edges", "간선") + " · "}
+        {" " + t("edges", "edge") + " · "}
         <span className="font-semibold">
             {prm.success ? prm.cost?.toFixed(2) : t("disconnected", "끊김")}
         </span>
@@ -111,7 +111,7 @@ const FmtStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "FMT* vs PRM* on the same samples. Both reach the same cost, but FMT* builds about a tenth of the edges, because it adds one locally cheapest edge per node instead of every feasible neighbor pair",
-            "같은 표본 위의 FMT* vs PRM*. 비용은 같지만 FMT*의 간선 수는 약 10분의 1이다. 실행 가능한 이웃 쌍을 모두 잇지 않고, 노드마다 근방에서 가장 싼 간선 하나만 만들기 때문이다",
+            "같은 sample 위의 FMT* vs PRM*. 비용은 같지만 FMT*의 edge 수는 약 10분의 1이다. 실행 가능한 이웃 쌍을 모두 잇지 않고, 노드마다 neighborhood에서 가장 싼 edge 하나만 만들기 때문이다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<FmtStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

@@ -49,7 +49,7 @@
     },
     "cost": {
       "type": "number",
-      "description": "이벤트 시점의 관련 비용 (g-value, edge cost, candidate score 등; local candidate_evaluated 에서는 Pure Pursuit/Regulated Pure Pursuit 곡률 κ, VFH 후보의 목표각 편차, DWA 목적함수 G, Stanley 조향각 δ, MPPI 표본 rollout 의 총 비용 S_k)."
+      "description": "이벤트 시점의 관련 비용 (g-value, edge cost, candidate score 등; local candidate_evaluated 에서는 Pure Pursuit/Regulated Pure Pursuit 곡률 κ, VFH 후보의 목표각 편차, DWA 목적함수 G, Stanley 조향각 δ, MPPI sample rollout 의 총 비용 S_k)."
     },
     "path": {
       "type": "array",
@@ -91,12 +91,12 @@
     "bins": {
       "type": "array",
       "items": { "type": "number" },
-      "description": "histogram_updated 전용: 폴라 히스토그램 sector 값 (index 0 = world +x, 반시계)."
+      "description": "histogram_updated 전용: polar histogram sector 값 (index 0 = world +x, 반시계)."
     },
     "rollout": {
       "type": "array",
       "items": { "$ref": "#/$defs/state" },
-      "description": "candidate_evaluated 선택 필드: 후보 명령을 짧은 horizon 동안 적분한 예측 궤적 폴리라인 (DWA 등 롤아웃 채점 계열, MPPI 표본 제어열의 rollout 궤적 포함). data 는 스칼라 맵이라 배열을 담을 수 없으므로 bins 와 같은 top-level 배열로 둔다."
+      "description": "candidate_evaluated 선택 필드: 후보 명령을 짧은 horizon 동안 적분한 예측 trajectory polyline (DWA 등 rollout 채점 계열, MPPI sample control sequence의 rollout trajectory 포함). data 는 스칼라 맵이라 배열을 담을 수 없으므로 bins 와 같은 top-level 배열로 둔다."
     },
     "band": {
       "type": "array",
@@ -106,7 +106,7 @@
     "constraints": {
       "type": "array",
       "items": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 6 },
-      "description": "velocity_obstacle 전용: 속도공간 금지영역. 길이 6 = [apex_x,apex_y,left_x,left_y,right_x,right_y] (VO/RVO 절단 원뿔: apex=속도공간 꼭짓점, left/right=경계 단위벡터). 길이 4 = [point_x,point_y,normal_x,normal_y] (ORCA half-plane: feasible 는 dot(v-point,normal)>=0). 빈 배열은 planner가 어떤 금지 영역도 참조하지 않고 정지를 명령한 tick이다: 쌍이 이미 겹치면 (d <= r_self + r_other) VO/RVO는 만들 접선이 없고 ORCA 유도는 퇴화하므로 선택지가 없다. data 는 스칼라 맵이라 배열을 담을 수 없으므로 bins/rollout/band 와 같은 top-level 배열로 둔다."
+      "description": "velocity_obstacle 전용: 속도공간 금지영역. 길이 6 = [apex_x,apex_y,left_x,left_y,right_x,right_y] (VO/RVO 절단 cone: apex=속도공간 꼭짓점, left/right=경계 단위벡터). 길이 4 = [point_x,point_y,normal_x,normal_y] (ORCA half-plane: feasible 는 dot(v-point,normal)>=0). 빈 배열은 planner가 어떤 금지 영역도 참조하지 않고 정지를 명령한 tick이다: 쌍이 이미 겹치면 (d <= r_self + r_other) VO/RVO는 만들 접선이 없고 ORCA 유도는 퇴화하므로 선택지가 없다. data 는 스칼라 맵이라 배열을 담을 수 없으므로 bins/rollout/band 와 같은 top-level 배열로 둔다."
     }
   },
   "$defs": {

@@ -6,13 +6,13 @@ params:
     default: 1.0
     min: 0.0
     max: 10.0
-    description: 내부 수축력 게인. (Quinlan & Khatib 1993)
+    description: 내부 contraction force gain. (Quinlan & Khatib 1993)
   - name: k_repulsion
     type: float
     default: 2.0
     min: 0.0
     max: 10.0
-    description: 외부 반발력 게인.
+    description: 외부 repulsive force gain.
   - name: rho_max
     type: float
     default: 1.5
@@ -24,13 +24,13 @@ params:
     default: 1.0
     min: 0.1
     max: 5.0
-    description: 반발력이 활성화되는 clearance 반경 (meters).
+    description: repulsive force가 활성화되는 clearance 반경 (meters).
   - name: rho_min
     type: float
     default: 0.35
     min: 0.05
     max: 2.0
-    description: 단절 판정 최소 반경 (meters). 폐루프 sim footprint_radius 0.2에 여유를 더한 값.
+    description: 단절 판정 최소 반경 (meters). closed loop sim footprint_radius 0.2에 여유를 더한 값.
   - name: step_size
     type: float
     default: 0.2
@@ -84,7 +84,7 @@ params:
     default: 2.0
     min: 0.1
     max: 10.0
-    description: heading 비례 제어 게인.
+    description: heading 비례 제어 gain.
   - name: v_max
     type: float
     default: 0.8
@@ -96,7 +96,7 @@ params:
     default: 1.5
     min: 0.1
     max: 5.0
-    description: 최대 각속도 (rad/s).
+    description: 최대 angular velocity (rad/s).
   # --- shared closed-loop simulator block (identical defaults across every
   # local_planning algo; param_schema.json has no separate "sim" section, so
   # these live as ordinary params entries like the algorithm params above) ---

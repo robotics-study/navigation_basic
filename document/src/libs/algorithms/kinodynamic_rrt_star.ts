@@ -3,11 +3,11 @@ import {TraceEvent} from "../trace/types";
 import {NumpyRandom} from "./numpy_rng";
 import {discCollides, Point, SamplingGrid} from "./sampling_space";
 
-// 브라우저 라이브 데모용 Kinodynamic RRT* (Webb & van den Berg 2013). 저장소 구현을
-// 그대로 미러한다: 상태는 double integrator (x, y, vx, vy)이고, 간선은 직선이 아니라
-// 고정 최종상태·자유 최종시간 최적 제어기의 궤적이다. 그 최적 도달 비용
+// 브라우저 live demo용 Kinodynamic RRT* (Webb & van den Berg 2013). 저장소 구현을
+// 그대로 미러한다: 상태는 double integrator (x, y, vx, vy)이고, edge는 직선이 아니라
+// 고정 최종상태·자유 최종시간 최적 제어기의 trajectory다. 그 최적 도달 비용
 // J = ∫(1 + r·uᵀu)dt이 nearest 척도이자 choose-parent/rewire 비용이 되어, 트리가
-// 유클리드가 아니라 동역학이 유도하는 비용 기하에서 자란다. planner RNG와 map RNG가
+// 유클리드가 아니라 dynamics가 유도하는 비용 기하에서 자란다. planner RNG와 map RNG가
 // 같은 seed의 독립 numpy 스트림이고 draw 순서(goal 동전 → sample x,y → vx → vy)까지
 // 미러하므로, 같은 seed면 python demo와 확장 수·비용까지 일치한다.
 export interface KinodynamicRRTStarOptions {
@@ -26,7 +26,7 @@ export interface KinodynamicRRTStarOptions {
 }
 
 // double integrator 계획 상태: world 위치 + 속도. planner만 이 4D 공간을 알고,
-// SamplingSpace 맵에는 (x, y) 투영만 넘어간다.
+// SamplingSpace 맵에는 (x, y) projection만 넘어간다.
 type State4 = [number, number, number, number];
 
 const EPS = 1e-9;
@@ -34,10 +34,10 @@ const EPS = 1e-9;
 // 브라우저에서 비싸다. double-integrator 비용이 위치 격차에 지배되므로 유클리드로 K개를
 // 선별한 뒤 그 안에서 exact 비용 최소를 택한다 (K-nearest RRT*, Karaman & Frazzoli 2011).
 const NEAREST_CANDIDATES = 16;
-// choose-parent/rewire 근방을 neighbor_radius 안 K개로 제한해 밀집 트리에서 반복당
+// choose-parent/rewire neighborhood를 neighbor_radius 안 K개로 제한해 밀집 트리에서 반복당
 // 작업량을 유계로 둔다.
 const MAX_NEIGHBORS = 16;
-// 궤적 충돌 표본: 직선 격차 이만큼(m)마다 waypoint 하나 (is_motion_valid supercover가
+// trajectory 충돌 sample: 직선 격차 이만큼(m)마다 waypoint 하나 (is_motion_valid supercover가
 // 각 소구간을 채운다), 하한·상한 clamp.
 const COLLISION_SPACING = 0.3;
 const MIN_WAYPOINTS = 4;
@@ -64,7 +64,7 @@ function steerCoeffs(x0: State4, x1: State4): [number, number, number] {
 const costAt = (t: number, r: number, c1: number, c2: number, c3: number): number =>
     t + r * (c3 / (t * t * t) + c2 / (t * t) + c1 / t);
 
-// 뿌리 하나에 Durand-Kerner를 돌리는 대신, 계수 실수 quartic의 모든 근을 한 번에
+// root 하나에 Durand-Kerner를 돌리는 대신, 계수 실수 quartic의 모든 근을 한 번에
 // 구한다. numpy.roots(companion 고유값)와 같은 근 집합에 수렴하므로, 아래 필터(양의
 // 실근 중 c(t) 최소)가 python과 같은 τ*를 고른다.
 type Complex = {re: number; im: number};
@@ -160,7 +160,7 @@ function hermiteXY(x0: State4, x1: State4, tau: number, s: number): Point {
     return [x, y];
 }
 
-// 최적 궤적의 (x, y) waypoint, 부모 제외 (s>0..1).
+// 최적 trajectory의 (x, y) waypoint, 부모 제외 (s>0..1).
 function trajectoryXY(x0: State4, x1: State4, tau: number): Point[] {
     const gap = Math.hypot(x1[0] - x0[0], x1[1] - x0[1]);
     let n = Math.max(MIN_WAYPOINTS, Math.ceil(gap / COLLISION_SPACING));
@@ -171,9 +171,9 @@ function trajectoryXY(x0: State4, x1: State4, tau: number): Point[] {
 }
 
 // double-integrator 상태 위 탐색 트리 (병렬 배열). 기하 RRT* 트리를 미러하되 유클리드
-// 거리 대신 최적제어 비용으로 키운다. 각 노드는 들어오는 간선 비용 + dense 궤적을 들어,
-// rewire가 궤적 재계산 없이 부분 트리의 누적 비용을 밀어내리고 경로 복원이 실제 곡선
-// 궤적을 낼 수 있다.
+// 거리 대신 최적제어 비용으로 키운다. 각 노드는 들어오는 edge 비용 + dense trajectory를 들어,
+// rewire가 trajectory 재계산 없이 부분 트리의 누적 비용을 밀어내리고 경로 복원이 실제 곡선
+// trajectory를 낼 수 있다.
 class KinoTree {
     states: State4[];
     parent: number[];
@@ -222,7 +222,7 @@ class KinoTree {
         this.incoming[child] = traj;
         this.cost[child] = this.cost[newParent] + edgeCost;
         this.children[newParent].push(child);
-        // 간선 비용은 조상 rewire로 바뀌지 않으므로 누적 합만 부분 트리로 밀어내린다.
+        // edge 비용은 조상 rewire로 바뀌지 않으므로 누적 합만 부분 트리로 밀어내린다.
         const stack = [child];
         while (stack.length > 0) {
             const u = stack.pop()!;
@@ -250,7 +250,7 @@ class KinoTree {
 
 type Emit = (ev: Omit<TraceEvent, "seq">) => void;
 
-// 최적 간선 x0→x1: 충돌 없으면 (edge_cost, dense 궤적), 아니면 null.
+// 최적 edge x0→x1: 충돌 없으면 (edge_cost, dense trajectory), 아니면 null.
 function connect(
     space: SamplingGrid, map: GridMap, footprintRadius: number,
     x0: State4, x1: State4, r: number,
@@ -261,7 +261,7 @@ function connect(
     let prev: Point = [x0[0], x0[1]];
     for (const pt of traj) {
         // disc는 방향 불변이라 theta는 형식상 0. 웨이포인트 간격(≤0.3 m)과 반경이
-        // 같은 자릿수라 disc 사슬이 몸체 여유를 근사한다.
+        // 같은 자릿수라 disc chain이 몸체 여유를 근사한다.
         if (discCollides(map, footprintRadius, pt[0], pt[1])) return null;
         if (!space.isMotionValid(prev, pt)) return null;
         prev = pt;
@@ -291,8 +291,8 @@ export function runKinodynamicRRTStar(opts: KinodynamicRRTStarOptions): TraceEve
     const xGoal: State4 = [goal[0], goal[1], 0.0, 0.0];
     const tree = new KinoTree(xStart);
 
-    // goal-bias 표본은 goal 정지 상태를 직접 뽑고, 아니면 자유 위치 + [-v_max, v_max]²
-    // 속도 (완전 4D 표본) (LaValle 1998).
+    // goal-bias sample은 goal 정지 상태를 직접 뽑고, 아니면 자유 위치 + [-v_max, v_max]²
+    // 속도 (완전 4D sample) (LaValle 1998).
     const sample = (): State4 => {
         if (rng.random() < goalBias) return [xGoal[0], xGoal[1], xGoal[2], xGoal[3]];
         const [px, py] = space.sample();
@@ -341,7 +341,7 @@ export function runKinodynamicRRTStar(opts: KinodynamicRRTStarOptions): TraceEve
         return within;
     };
 
-    // choose-parent: x_new을 근방 최소 비용의 실행 가능 부모에 붙인다 (Webb & van den
+    // choose-parent: x_new을 neighborhood 최소 비용의 실행 가능 부모에 붙인다 (Webb & van den
     // Berg 2013의 kinodynamic 형태, Karaman & Frazzoli 2011).
     const chooseParent = (
         xNew: State4, nearIdx: number, neighbors: number[],
@@ -370,7 +370,7 @@ export function runKinodynamicRRTStar(opts: KinodynamicRRTStarOptions): TraceEve
         if (bestParent < 0) return -1;
         const edgeCost = bestTotal - tree.cost[bestParent];
         const newIdx = tree.add(xNew, bestParent, edgeCost, bestEdge);
-        // 곡선 간선을 chord 열로 방출해 궤적이 그려지게 한다 (SamplingSpace viz는 직선
+        // 곡선 edge를 chord 열로 방출해 trajectory가 그려지게 한다 (SamplingSpace viz는 직선
         // edge_added만 그린다).
         let prev: Point = [tree.states[bestParent][0], tree.states[bestParent][1]];
         for (const pt of bestEdge) {
@@ -394,9 +394,9 @@ export function runKinodynamicRRTStar(opts: KinodynamicRRTStarOptions): TraceEve
         }
     };
 
-    // x_new에서 goal 정지 상태에 닿는 비용 + 궤적. goal-bias 표본이 x_new을 goal 위에
-    // 놓으면 자기연결이 퇴화(τ*=0)라 노드 자체가 도착이다 (궤적 비고, 비용은 누적 트리
-    // 비용). 아니면 goal 정지 상태로 최적 간선을 날리고 충돌 없음을 요구한다.
+    // x_new에서 goal 정지 상태에 닿는 비용 + trajectory. goal-bias sample이 x_new을 goal 위에
+    // 놓으면 자기연결이 퇴화(τ*=0)라 노드 자체가 도착이다 (trajectory 비고, 비용은 누적 트리
+    // 비용). 아니면 goal 정지 상태로 최적 edge를 날리고 충돌 없음을 요구한다.
     const goalArrival = (newIdx: number, xNew: State4): {cost: number; traj: Point[]} | null => {
         if (Math.abs(xNew[0] - xGoal[0]) <= EPS && Math.abs(xNew[1] - xGoal[1]) <= EPS
             && Math.abs(xNew[2]) <= EPS && Math.abs(xNew[3]) <= EPS) {
@@ -407,7 +407,7 @@ export function runKinodynamicRRTStar(opts: KinodynamicRRTStarOptions): TraceEve
         return {cost: tree.cost[newIdx] + conn.edgeCost, traj: conn.traj};
     };
 
-    // goal은 성장/rewire 노드가 아니다 (Karaman & Frazzoli 2011); 최선 부모 + 궤적만 든다.
+    // goal은 성장/rewire 노드가 아니다 (Karaman & Frazzoli 2011); 최선 부모 + trajectory만 든다.
     let bestGoalParent = -1;
     let bestGoalCost = Infinity;
     let iterations = 0;
@@ -418,8 +418,8 @@ export function runKinodynamicRRTStar(opts: KinodynamicRRTStarOptions): TraceEve
         emit({event: "sample_drawn", state: [qRand[0], qRand[1]]});
         const positions = tree.positions();
         const nearIdx = nearest(positions, qRand);
-        // 최적 steering이 표본 상태에 정확히 도달하므로 (제어 가능 선형계라 절단 불필요)
-        // x_new은 표본 자체다.
+        // 최적 steering이 sample 상태에 정확히 도달하므로 (제어 가능 선형계라 절단 불필요)
+        // x_new은 sample 자체다.
         const xNew = qRand;
         const neighbors = neighborhood(positions, xNew);
         const newIdx = chooseParent(xNew, nearIdx, neighbors);

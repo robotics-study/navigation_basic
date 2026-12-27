@@ -18,7 +18,7 @@ params:
     default: 1.5
     min: 0.01
     max: 20.0
-    description: 최대 각속도 (rad/s). 곡률 명령 클램프 한계.
+    description: 최대 angular velocity (rad/s). 곡률 명령 clamp 한계.
   - name: slow_radius
     type: float
     default: 0.5

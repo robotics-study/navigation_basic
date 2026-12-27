@@ -111,7 +111,7 @@ const DStarLiteScene = ({panel = 640}: {panel?: number}) => {
                         <span className="font-semibold">{naiveExpanded}</span>
                         {" · "}
                         {t("draw true walls the robot cannot see yet",
-                            "로봇이 아직 못 본 실제 벽을 그려 보라")}
+                            "로봇이 아직 못 본 실제 벽을 그릴 수 있다")}
                     </div>
                 </div>
             }
@@ -124,7 +124,7 @@ const DStarLiteSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live D* Lite. The robot starts without a map, senses walls as it drives, and repairs only the part of the search each wall invalidates. Faint walls have not been found yet",
-            "라이브 D* Lite. 로봇은 지도를 모른 채 출발해 주행 중에 벽을 감지하고, 그 벽이 무효화한 부분만 수리한다. 흐린 벽은 아직 발견하지 못한 벽이다",
+            "live D* Lite. 로봇은 지도를 모른 채 출발해 주행 중에 벽을 감지하고, 그 벽이 무효화한 부분만 repair한다. 흐린 벽은 아직 발견하지 못한 벽이다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<DStarLiteScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

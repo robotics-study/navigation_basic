@@ -2,6 +2,6 @@ map: ../grid/open01.yaml   # scenario 파일 기준 상대 경로
 start: [1.5, 1.5]          # world 좌표, 내부 자유공간 (벽에서 충분히 이격)
 goal: [8.0, 8.0]           # world 좌표, 벽 penalty zone 밖(clearance > min_obstacle_dist)
 # goal-seeking 예측 planner(MPC/MPPI)용 reach 시나리오. MPC/MPPI는 min_obstacle_dist 안쪽
-# clearance를 페널티로 밀어내므로, 벽 코너에 붙은 goal(예: clutter01_s1의 (9.25,9.25))에서는
+# clearance를 penalty로 밀어내므로, 벽 코너에 붙은 goal(예: clutter01_s1의 (9.25,9.25))에서는
 # 비용이 가장 낮은 지점이 goal에서 떨어져 있어 그 앞에서 멈춘다. 그래서 reach 검증에는
-# 페널티 zone 밖의 내부 goal을 쓴다. reference_path 없음(goal-seeking).
+# penalty zone 밖의 내부 goal을 쓴다. reference_path 없음(goal-seeking).

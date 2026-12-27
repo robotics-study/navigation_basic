@@ -31,7 +31,7 @@ const FamilyMap = () => {
                         {t("time to deliberate", "시간 여유 있음")}
                     </div>
                     <Quad name="A*" desc={t("one optimal search", "한 번의 최적 탐색")}/>
-                    <Quad name="D* Lite" desc={t("incremental repair", "incremental 수리")}/>
+                    <Quad name="D* Lite" desc={t("incremental repair", "incremental repair")}/>
                     <div className="flex items-center justify-center text-xs font-semibold text-muted uppercase tracking-wide"
                          style={{writingMode: "vertical-rl"}}>
                         {t("answer needed now", "답이 지금 필요")}

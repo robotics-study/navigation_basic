@@ -12,7 +12,7 @@ export interface GridTimeline {
     expanded: Array<{step: number; cell: Cell; cost?: number}>;
     edges: Array<{step: number; from: Cell; to: Cell}>;
     candidates: Array<{step: number; cell: Cell}>;
-    // sampling planner 의 표본 (world 좌표) — roadmap/tree 정점 후보.
+    // sampling planner 의 sample (world 좌표) — roadmap/tree vertex 후보.
     samples: Array<{step: number; cell: Cell}>;
     // 실행형 planner(D* Lite 등)의 주행·감지 이벤트. 비어 있으면 일반 one-shot 탐색.
     robot: Array<{step: number; cell: Cell}>;
@@ -36,9 +36,9 @@ export interface GridTimeline {
 const asCell = (state?: number[]): Cell | null =>
     state && state.length >= 2 ? [state[0], state[1]] : null
 
-// 8-connected 격자 경로의 기하 비용 (unit/√2 스텝 합). cost 없는 path_found의 대체값.
+// 8-connected grid 경로의 기하 비용 (unit/√2 스텝 합). cost 없는 path_found의 대체값.
 const geometricCost = (path: Cell[]): number => {
-    // 폴리라인 유클리드 길이 — grid 경로에서는 unit/√2 스텝 합과 일치하고,
+    // polyline 유클리드 길이 — grid 경로에서는 unit/√2 스텝 합과 일치하고,
     // 연속(SE(2)) 경로에서도 그대로 성립한다.
     let total = 0
     for (let i = 1; i < path.length; i++) {

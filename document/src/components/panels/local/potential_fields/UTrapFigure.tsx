@@ -5,7 +5,7 @@ import {useTr} from "../../../../libs/i18n";
 
 // 증명에서 다루는 대칭 배치를 그대로 그린다: 목표 축 위에 로봇이 있고, 축에 대해
 // 대칭인 두 장애물이 옆에서 밀며, 정면(목표 쪽)의 벽이 반대로 민다. 옆 성분은
-// 상쇄되고(점선 회색), 정면 성분만 인력과 맞서 합력이 0이 되는 지점이 균형점이다.
+// 상쇄되고(점선 회색), 정면 성분만 attractive force와 맞서 합력이 0이 되는 지점이 균형점이다.
 const W = 340;
 const H = 260;
 const AXIS_X = 170;
@@ -36,15 +36,15 @@ const UTrapFigure = ({scale = 1}: {scale?: number}) => {
                     <Rect x={AXIS_X + 58} y={SIDE_Y0} width={12} height={SIDE_Y1 - SIDE_Y0}
                           fill={colors.text} opacity={0.78}/>
 
-                    {/* 인력: 로봇 -> 목표 (벽을 관통하는 방향) */}
+                    {/* attractive force: 로봇 -> 목표 (벽을 관통하는 방향) */}
                     <Arrow points={[ROBOT[0], ROBOT[1], ROBOT[0], ROBOT[1] - 78]}
                            pointerLength={9} pointerWidth={8} stroke="#2563eb" fill="#2563eb"
                            strokeWidth={2.4}/>
-                    {/* 반발: 정면 벽 -> 로봇 (인력과 반대) */}
+                    {/* repulsive force: 정면 벽 -> 로봇 (attractive force와 반대) */}
                     <Arrow points={[ROBOT[0], ROBOT[1], ROBOT[0], ROBOT[1] + 60]}
                            pointerLength={9} pointerWidth={8} stroke="#dc2626" fill="#dc2626"
                            strokeWidth={2.4}/>
-                    {/* 반발: 좌/우 벽 -> 로봇, 대칭이라 상쇄(점선 회색으로 표시) */}
+                    {/* repulsive force: 좌/우 벽 -> 로봇, 대칭이라 상쇄(점선 회색으로 표시) */}
                     <Arrow points={[ROBOT[0], ROBOT[1], ROBOT[0] - 46, ROBOT[1] - 6]}
                            pointerLength={7} pointerWidth={6} stroke={colors.muted} fill={colors.muted}
                            strokeWidth={1.6} opacity={0.75} dash={[5, 3]}/>
@@ -68,8 +68,8 @@ const UTrapFigure = ({scale = 1}: {scale?: number}) => {
             </Stage>
             <div className="text-xs text-muted text-center" style={{maxWidth: W * scale}}>
                 {t(
-                    "repulsion from the front wall cancels the goal's pull, and the lateral pushes from the two sides cancel each other by symmetry. The robot stops on the axis, short of the goal",
-                    "정면 벽의 반발이 목표로 당기는 인력과 상쇄되고, 양옆에서 미는 힘은 대칭이라 서로 상쇄된다. 로봇은 축 위, 목표에 못 미친 지점에서 멈춘다",
+                    "repulsion from the front wall cancels the attraction of the goal, and the lateral repulsions from the two sides cancel each other by symmetry. The robot stops on the axis, short of the goal",
+                    "정면 벽의 repulsive force가 목표로 당기는 attractive force와 상쇄되고, 양옆에서 미는 힘은 대칭이라 서로 상쇄된다. 로봇은 축 위, 목표에 못 미친 지점에서 멈춘다",
                 )}
             </div>
         </div>
@@ -80,8 +80,8 @@ const UTrapEquilibrium = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The U-trap seen along its axis of symmetry. Lateral repulsion cancels by symmetry, and the resultant force is zero where the front-wall repulsion balances the goal's pull",
-            "대칭축을 따라 본 U-trap. 좌우 반발은 대칭으로 상쇄되고, 정면 벽의 반발이 목표 인력과 같아지는 지점에서 합력이 0이 된다",
+            "The U-trap seen along its axis of symmetry. Lateral repulsion cancels by symmetry, and the resultant force is zero where the front-wall repulsion balances the attraction of the goal",
+            "대칭축을 따라 본 U-trap. 좌우 repulsive force는 대칭으로 상쇄되고, 정면 벽의 repulsive force가 목표 attractive force와 같아지는 지점에서 합력이 0이 된다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<UTrapFigure scale={modalScale(W, H)}/>}

@@ -38,10 +38,10 @@ const LpaStar = () => {
                     A*는 지도를 알고 있고 그 지도가 변하지 않는다고 가정한다. LPA*(Koenig &amp;
                     Likhachev 2001 논문 <em>Incremental A*</em>, 저널 버전은 Koenig, Likhachev &amp;
                     Furcy 2004)는 앞의 가정만 유지한다. planner는 round 0부터 지도 전체를 알지만,
-                    계획과 계획 사이에 간선 비용이 바뀔 수 있다. 문이 닫히거나 통로가 열리면 그
+                    계획과 계획 사이에 edge 비용이 바뀔 수 있다. 문이 닫히거나 통로가 열리면 그
                     사실이 planner에게 전달된다. 이때마다 A*를 다시 돌리면 대부분 여전히 유효한 탐색
                     결과를 버리게 된다. LPA*는 g/rhs 추정치를 다음 계획까지 남겨 두고, 변경의 영향을
-                    받은 vertex만 수리한다.
+                    받은 vertex만 repair한다.
                 </p>}
             />
 
@@ -68,13 +68,13 @@ const LpaStar = () => {
                 ko={<>
                     <p>
                         이미 지도를 만들어 둔 시설을 생각하자. 로봇은 첫 라운드부터 모든 벽을 알고
-                        있어 새로 감지할 것이 없다. 바뀌는 것은 점유 상태이고, 그 변경은 외부에서
+                        있어 새로 감지할 것이 없다. 바뀌는 것은 occupancy이고, 그 변경은 외부에서
                         전달된다. 정비 때문에 창고 통로가 막히거나 문이 열리는 식이다. 바뀐 지도에서
                         A*를 다시 돌려도 옳은 답이 나온다. 하지만 셀 하나가 바뀌면 그 셀에 의존하던
                         추정치만 무효가 되고, 이전 탐색의 나머지는 다시 쓸 수 있다.
                     </p>
                     <p>
-                        셀 하나가 바뀌면 그 셀에 붙은 간선의 비용만 달라진다. 따라서 처음에는 주변
+                        셀 하나가 바뀌면 그 셀에 붙은 edge의 비용만 달라진다. 따라서 처음에는 주변
                         vertex의 lookahead만 바뀔 수 있다. LPA*는 그중 inconsistent해진 vertex를 큐에
                         넣고 거기서부터 변경을 전파한다. start와 goal은 고정되어 있고, 탐색은
                         start에서 goal 방향으로 진행한다. 로봇이 이동해 경로의 출발점이 계속 바뀌는
@@ -83,7 +83,7 @@ const LpaStar = () => {
                 </>}
             />
 
-            <h2>{t("Forward Search and the g/rhs Pair", "Forward 탐색과 g/rhs")}</h2>
+            <h2>{t("Forward Search and the g/rhs Pair", "Forward search와 g/rhs")}</h2>
             <T
                 en={<p>
                     LPA* searches forward from the fixed start. <InlineMath math="g(s)"/> estimates
@@ -106,15 +106,15 @@ const LpaStar = () => {
                 />],
                 ["rhs(s)", <T
                     en={<><strong>new term</strong>: one-step lookahead, the best cost through any predecessor. It is recomputed as soon as an edge into <InlineMath math="s"/> or a predecessor's <InlineMath math="g"/> changes</>}
-                    ko={<><strong>새로 추가된 항</strong>: one-step lookahead. predecessor를 거치는 비용 중 최솟값이다. <InlineMath math="s"/>로 들어오는 간선이나 predecessor의 <InlineMath math="g"/>가 바뀌면 바로 다시 계산한다</>}
+                    ko={<><strong>새로 추가된 항</strong>: one-step lookahead. predecessor를 거치는 비용 중 최솟값이다. <InlineMath math="s"/>로 들어오는 edge나 predecessor의 <InlineMath math="g"/>가 바뀌면 바로 다시 계산한다</>}
                 />],
                 ["pred(s)", <T
                     en={<>predecessors of <InlineMath math="s"/>. On the undirected grid these are its passable neighbors, the same set as its successors</>}
-                    ko={<><InlineMath math="s"/>의 predecessor. 격자는 무향이므로 통과 가능한 이웃이며 successor와 같은 집합이다</>}
+                    ko={<><InlineMath math="s"/>의 predecessor. grid는 무향이므로 통과 가능한 이웃이며 successor와 같은 집합이다</>}
                 />],
                 ["c(p, s)", <T
                     en={<>cost of the edge from <InlineMath math="p"/> to <InlineMath math="s"/> (∞ if either cell is blocked)</>}
-                    ko={<><InlineMath math="p"/>에서 <InlineMath math="s"/>로 가는 간선의 비용 (어느 한쪽 셀이 막히면 ∞)</>}
+                    ko={<><InlineMath math="p"/>에서 <InlineMath math="s"/>로 가는 edge의 비용 (어느 한쪽 셀이 막히면 ∞)</>}
                 />],
             ]}/>
             <T
@@ -137,13 +137,13 @@ const LpaStar = () => {
                     <p>
                         <InlineMath math="g(s) = rhs(s)"/>인 vertex를 <em>consistent</em>하다고 한다.
                         셀이 바뀌면 영향받는 vertex의 <InlineMath math="rhs"/>를 다시 계산한다. 그
-                        결과 <InlineMath math="g"/>와 값이 달라진 vertex는 inconsistent해지고, 수리
+                        결과 <InlineMath math="g"/>와 값이 달라진 vertex는 inconsistent해지고, repair
                         큐에는 inconsistent한 vertex만 들어간다.
                     </p>
                     <p>
                         heuristic은 고정된 goal까지의 거리로 계산한다. 그래서 서로 다른 라운드에서
                         계산한 key도 그대로 비교할 수 있다. D* Lite는 goal에서 backward로 탐색하고
-                        heuristic을 움직이는 로봇까지의 거리로 계산한다. 그래서 key 오프셋{" "}
+                        heuristic을 움직이는 로봇까지의 거리로 계산한다. 그래서 key offset{" "}
                         <InlineMath math="k_m"/>이 필요하지만 LPA*에는 필요 없다.
                     </p>
                 </>}
@@ -167,11 +167,11 @@ const LpaStar = () => {
                         and <InlineMath math="rhs"/>. The queue holds only inconsistent vertices.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>매 라운드 최적</strong>: 수리가 끝나면{" "}
+                    <li><strong>매 라운드 최적</strong>: repair가 끝나면{" "}
                         <InlineMath math="g(\text{goal})"/>은 현재 지도에서의 최단 거리와 같다. A*를
                         처음부터 다시 돌려 얻는 비용과 같은 값이다.</li>
-                    <li><strong>Incremental</strong>: 수리에 드는 계산량은 변경이 영향을 준 추정치의
-                        수에 달려 있다. 수리 한 번에 각 vertex는 최대 두 번 확장된다(Koenig, Likhachev
+                    <li><strong>Incremental</strong>: repair에 드는 계산량은 변경이 영향을 준 추정치의
+                        수에 달려 있다. repair 한 번에 각 vertex는 최대 두 번 확장된다(Koenig, Likhachev
                         &amp; Furcy 2004). 변경이 탐색 대부분에 영향을 주면 A*를 처음부터 돌릴 때보다
                         더 많이 확장할 수도 있다.</li>
                     <li><strong>알려진 지도</strong>: 비용 변경이 planner에게 전달되므로 매 라운드의
@@ -198,7 +198,7 @@ const LpaStar = () => {
                     담는 우선순위 큐 <InlineMath math="U"/>, 고정된 start와 goal로 이루어진다. 루틴은
                     세 개다. 하나는 큐의 순서를 정하는 key를 계산하고, 하나는 vertex와 큐를 갱신하며,
                     하나는 goal의 값이 확정될 때까지 vertex를 확장한다. 메인 루프는 비용 변경을
-                    기다렸다가 영향받는 vertex를 갱신하고 탐색을 수리한다.
+                    기다렸다가 영향받는 vertex를 갱신하고 탐색을 repair한다.
                 </p>}
             />
             <Pseudocode code={`key(s) = [min(g[s], rhs[s]) + h(s, goal),  min(g[s], rhs[s])]      # 1
@@ -249,7 +249,7 @@ main:                                                               # 4
                 ko={<ol>
                     <li>첫 성분은 A*의 <InlineMath math="f"/>에 해당한다. <InlineMath math="s"/>를
                         지나는 경로의 총 비용 추정치이고, heuristic은 goal까지의 거리로 계산한다. 첫
-                        성분이 같으면 둘째 성분으로 순서를 정한다. 즉 key는 사전식으로 비교한다.</li>
+                        성분이 같으면 둘째 성분으로 순서를 정한다. 즉 key는 lexicographic order로 비교한다.</li>
                     <li>통과 가능한 predecessor에 대해 one-step lookahead를 다시 계산한다.{" "}
                         <InlineMath math="g"/>와 다르면 큐에 넣고, 같으면 큐에서 뺀다.</li>
                     <li>goal이 consistent하고 큐에 <InlineMath math="\text{key}(\text{goal})"/>보다
@@ -283,7 +283,7 @@ main:                                                               # 4
                 </p>}
             />
 
-            <h2>{t("Why the Repaired g Is Optimal", "수리된 g가 최적인 이유")}</h2>
+            <h2>{t("Why the Repaired g Is Optimal", "repair된 g가 최적인 이유")}</h2>
             <Proof title={t("Invariant (queue = inconsistent set)", "불변식 (큐 = inconsistent 집합)")}>
                 <T
                     en={<>
@@ -359,7 +359,7 @@ main:                                                               # 4
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 모든 간선 비용은 양수이고 heuristic은 consistent하다.
+                            <strong>가정.</strong> 모든 edge 비용은 양수이고 heuristic은 consistent하다.
                             통과 가능한 vertex의 <InlineMath math="g"/>나 <InlineMath math="rhs"/>가 바뀔
                             때마다 큐를 갱신해 다음 관계를 유지한다.
                         </p>
@@ -389,7 +389,7 @@ main:                                                               # 4
                         <BlockMath math="rhs(v_i) \;\le\; c(v_{i-1}, v_i) + g(v_{i-1}) \;\le\; c(v_{i-1}, v_i) + d(v_{i-1}) \;=\; d(v_i) \;<\; g(v_i)"/>
                         <Terms items={[
                             ["d(v)", <>start에서 <InlineMath math="v"/>까지의 실제 최단 거리. <InlineMath math="d(\text{goal}) = d^{*}"/>이다</>],
-                            ["c(v_{i-1}, v_i)", <><InlineMath math="P"/>에서 이웃한 두 vertex 사이 간선의 비용</>],
+                            ["c(v_{i-1}, v_i)", <><InlineMath math="P"/>에서 이웃한 두 vertex 사이 edge의 비용</>],
                         ]}/>
                         <p>
                             두 경우 모두 <InlineMath math="v_i"/>는 inconsistent하므로{" "}
@@ -423,7 +423,7 @@ main:                                                               # 4
                             이는 종료 조건에 모순이므로 <InlineMath math="p"/>는 consistent하고, 같은
                             과정을 계속할 수 있다. <InlineMath math="g"/>가 매번 줄어들어 같은 vertex를
                             다시 지나지 않으므로, <InlineMath math="g = rhs = 0"/>인 start에서 끝난다.
-                            지나온 간선 비용을 더하면 비용이 <InlineMath math="g(\text{goal})"/>인 경로가
+                            지나온 edge 비용을 더하면 비용이 <InlineMath math="g(\text{goal})"/>인 경로가
                             되고, 이 값은 <InlineMath math="d^{*}"/>보다 작을 수 없다. 따라서{" "}
                             <InlineMath math="g(\text{goal}) = d^{*}"/>이고, 같은 방법으로 최단 경로를
                             추출할 수 있다. <InlineMath math="\blacksquare"/>
@@ -445,13 +445,13 @@ main:                                                               # 4
                     repair costs slightly more than A* (114 against 109).
                 </p>}
                 ko={<p>
-                    sandbox의 지도는 round 0부터 전부 알려져 있다. 셀을 클릭하면 점유 상태가 바뀌었다는
-                    사실이 planner에게 전달된다. 재생에서는 그 시점에 변경이 나타나고 이어서 수리가
+                    sandbox의 지도는 round 0부터 전부 알려져 있다. 셀을 클릭하면 occupancy가 바뀌었다는
+                    사실이 planner에게 전달된다. 재생에서는 그 시점에 변경이 나타나고 이어서 repair가
                     진행된다. 첫 탐색은 A*와 똑같이 vertex 13개를 확장한다. 경로에서 먼 셀을 막으면
                     LPA*는 하나도 확장하지 않지만, A*를 다시 돌리면 13개를 확장한다. 아래쪽 통로에서
                     경로가 지나는 셀을 막으면 LPA*는 17개, A*는 14개를 확장하고, 그 셀을 다시 열면
                     6개와 13개다. 카운터는 모든 라운드의 합계를 보여 준다. 그 아래 trace에서는 아래쪽
-                    통로 전체가 한꺼번에 막혀 탐색을 대부분 다시 해야 하고, 수리 비용이 A*보다 조금
+                    통로 전체가 한꺼번에 막혀 탐색을 대부분 다시 해야 하고, repair 비용이 A*보다 조금
                     크다(114개 대 109개).
                 </p>}
             />

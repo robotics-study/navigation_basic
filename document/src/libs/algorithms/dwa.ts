@@ -5,9 +5,9 @@ import {distanceToNearest} from "./obstacle_grid";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
 
 // Dynamic Window Approach (Fox, Burgard & Thrun 1997, DOI 10.1109/100.580977) 브라우저
-// 라이브 엔진. 저장소 reactive/dwa.py를 그대로 미러한다 — 매 tick 현재 (v, omega)를
+// live 엔진. 저장소 reactive/dwa.py를 그대로 미러한다 — 매 tick 현재 (v, omega)를
 // 중심으로 한 가감속 한계 상자를 goal 근접 감속 상한과 교차해 dynamic window를 만들고,
-// 그 안을 결정적 격자로 채점해 admissible 후보 중 최선을 고른다. 폐루프 적분·종료
+// 그 안을 결정적 grid로 채점해 admissible 후보 중 최선을 고른다. closed loop 적분·종료
 // 판정은 local_sim.ts의 runClosedLoop 한 곳이 맡는다(3개 local 엔진 공유 — DRY).
 export interface DwaOptions {
     map: GridMap;
@@ -35,7 +35,7 @@ export interface DwaOptions {
     stallDistance: number;
 }
 
-// 이 아래로 |omega|가 작으면 원호 닫힌형(division by omega)이 수치적으로 불안정해
+// 이 아래로 |omega|가 작으면 arc 닫힌형(division by omega)이 수치적으로 불안정해
 // 직선 극한으로 대체한다 — local_sim.ts의 OMEGA_EPS와 같은 값이지만, 알고리즘 모듈은
 // 시뮬레이터를 import하지 않는다는 저장소 원칙에 따라 별도로 둔다(python/C++ 미러).
 const OMEGA_EPS = 1e-9;
@@ -56,7 +56,7 @@ interface Score {
 
 function rolloutArc(pose: Pose, v: number, omega: number, simTime: number, simSteps: number): Pose[] {
     // 후보 (v, omega)를 simTime 동안 상수로 유지한다고 보고, simSteps개 등간격 시각에서
-    // closed-form 원호 적분으로 pose를 계산한다(Fox 1997의 원호 예측). 각 점은 시작
+    // closed-form arc 적분으로 pose를 계산한다(Fox 1997의 arc 예측). 각 점은 시작
     // pose에서 직접 계산되며(step-to-step 연쇄가 아님) 상수 명령에 대해 정확하다.
     const [x, y, theta] = pose
     const poses: Pose[] = []
@@ -78,19 +78,19 @@ function scoreCandidate(
     map: GridMap, footprintRadius: number, rollout: Pose[], v: number, omega: number,
     goalX: number, goalY: number, opts: DwaOptions,
 ): Score {
-    // 충돌하는 롤아웃은 채점하지 않고 즉시 기각한다(Fox 1997의 hard obstacle constraint).
+    // 충돌하는 rollout은 채점하지 않고 즉시 기각한다(Fox 1997의 hard obstacle constraint).
     if (rollout.some(([px, py]) => discCollides(map, footprintRadius, px, py))) {
         return {cost: 0, heading: 0, clearance: 0, velocity: 0, admissible: false}
     }
 
     // Fox 1997 eq. 14는 곡률 상 최근접 장애물까지의 참거리를 쓰지만, 여기서는 유한
-    // 롤아웃을 따라 표본화한 최소 clearance로 보수적으로 근사한다.
+    // rollout을 따라 sample화한 최소 clearance로 보수적으로 근사한다.
     let nearest = Infinity
     for (const [px, py] of rollout) nearest = Math.min(nearest, distanceToNearest(map, [px, py] as Point))
     const clearance = Math.max(0, nearest - footprintRadius)
     const [xEnd, yEnd, thetaEnd] = rollout[rollout.length - 1]
     // Fox 1997 eq. 15의 target-heading 항. 원 논문은 "명령 후 최대 감속 정지 위치"에서
-    // 평가하지만, 이 구현은 롤아웃 종점에서 평가한다(단순화).
+    // 평가하지만, 이 구현은 rollout 종점에서 평가한다(단순화).
     const goalBearing = Math.atan2(goalY - yEnd, goalX - xEnd)
     const heading = 1 - Math.abs(wrapToPi(goalBearing - thetaEnd)) / Math.PI
     const velocity = v / opts.maxSpeed
@@ -99,7 +99,7 @@ function scoreCandidate(
     // 후보 집합 전체에 대한 배치 정규화 대신 고정 정규화를 쓴다 — 한 후보의 채점이
     // 나머지 후보 집합에 의존하지 않아야 py/cpp/TS 채점이 결정적으로 일치한다.
     const cost = opts.headingWeight * heading + opts.clearanceWeight * clearanceTerm + opts.velocityWeight * velocity
-    // Fox 1997 eq. 14: 정지 가능 거리 부등식의 유한-롤아웃 근사.
+    // Fox 1997 eq. 14: 정지 가능 거리 부등식의 유한-rollout 근사.
     const admissible = v <= Math.sqrt(2 * clearance * opts.accel)
         && Math.abs(omega) <= Math.sqrt(2 * clearance * opts.accelOmega)
     return {cost, heading, clearance, velocity, admissible}
@@ -143,7 +143,7 @@ export function runDwa(opts: DwaOptions): TraceEvent[] {
 
         const remaining = Math.hypot(goalX - x, goalY - y)
         // goal 근접 감속 상한: Fox 1997에는 없는 실용적 확장으로, 에피소드가 goal 주변
-        // 진동/오버슈트 대신 REACHED로 마감되게 한다.
+        // oscillation/오버슈트 대신 REACHED로 마감되게 한다.
         const vMaxEff = maxSpeed * Math.min(1, remaining / slowRadius)
 
         const vLo = Math.max(minSpeed, vA - accel * dt)
@@ -161,7 +161,7 @@ export function runDwa(opts: DwaOptions): TraceEvent[] {
             const vStep = vSamples > 1 ? (vHi - vLo) / (vSamples - 1) : 0
             const omegaStep = omegaSamples > 1 ? (omegaHi - omegaLo) / (omegaSamples - 1) : 0
             let candidateIndex = 0
-            // 결정적 균등 격자(난수 아님): v 외측 → omega 내측 순회 고정이 py/cpp/TS
+            // 결정적 균등 grid(난수 아님): v 외측 → omega 내측 순회 고정이 py/cpp/TS
             // 채점·동률 처리를 bit-identical하게 유지한다.
             for (let i = 0; i < vSamples; i++) {
                 const v = vLo + vStep * i

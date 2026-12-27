@@ -32,7 +32,7 @@ const HybridAstar = () => {
                 </p>}
             />
 
-            <h2>{t("Leaving the Grid", "격자를 떠나며")}</h2>
+            <h2>{t("Continuous States and Motion Primitives", "연속 상태와 motion primitive")}</h2>
             <T
                 en={<>
                     <p>
@@ -66,7 +66,7 @@ const HybridAstar = () => {
                         상태가 연속 pose <InlineMath math="(x, y, \theta) \in SE(2)"/>가 되고,
                         successor는 <strong>motion primitive</strong>다. 조향각마다 하나씩 있는 고정
                         길이의 일정 곡률 arc이고, 곡률은 최소 회전 반경으로 제한된다. 후진 arc를
-                        추가할 수도 있다. arc의 끝 pose는 닫힌 식으로 구한다:
+                        추가할 수도 있다. arc의 끝 pose는 closed form으로 구한다:
                     </p>
                     <BlockMath math="\theta' = \theta + \kappa \ell, \qquad x' = x + \tfrac{\sin\theta' - \sin\theta}{\kappa}, \qquad y' = y - \tfrac{\cos\theta' - \cos\theta}{\kappa}"/>
                     <Terms items={[
@@ -106,7 +106,7 @@ const HybridAstar = () => {
                         nodes than a 2D grid search on the same map.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>기구학적으로 주행 가능하다</strong>: 모든 경로 구간이 회전 반경을
+                    <li><strong>kinematics적으로 주행 가능하다</strong>: 모든 경로 구간이 회전 반경을
                         지킨다. goal에는 heading이 있고, 위치와 heading의 허용 오차 안에 들어오면
                         도달한 것으로 본다.</li>
                     <li><strong>해상도에 제한된다</strong>: bin마다 pose를 하나만 남기므로 연속
@@ -130,7 +130,7 @@ const HybridAstar = () => {
                     discs overlap:
                 </p>}
                 ko={<p>
-                    bin 위에서 A*를 돌리되 bin마다 연속 pose를 함께 저장한다. 충돌 검사는
+                    bin 위에서 A*를 돌리되 bin마다 연속 pose를 함께 저장한다. collision checking은
                     footprint disc가 서로 겹칠 만큼 arc를 촘촘히 나눠서 한다:
                 </p>}
             />
@@ -168,7 +168,7 @@ while OPEN is not empty:
                     <li>goal 검사에는 허용 오차를 둔다. 유한한 개수의 arc가 특정한 연속 pose에 꼭
                         맞게 닿는 일은 거의 없으므로, 위치와 heading이 충분히 가까우면 도달한 것으로
                         본다.</li>
-                    <li>표본 간격을 footprint 반지름 이하로 잡아 이웃한 disc가 겹치게 한다. 표본
+                    <li>sample 간격을 footprint 반지름 이하로 잡아 이웃한 disc가 겹치게 한다. sample
                         사이에 있는 얇은 벽을 놓치지 않기 위해서다.</li>
                     <li>후진과 조향에는 비용이 더 든다. 그래서 planner는 가능하면 곧게 전진하는
                         경로를 고른다.</li>
@@ -191,7 +191,7 @@ while OPEN is not empty:
                     첫 번째 그림은 pose 하나의 successor 집합이다. 최소 회전 반경을 키우면 부채꼴이
                     좁아진다. 그 아래 주차 sandbox에서는 차가 <em>위를 향한 채</em> 베이에
                     들어가야 한다. (x, y) 셀만 다루는 planner로는 표현할 수 없는 조건이다. 회전
-                    반경을 바꾸면 진입 궤적이 달라지고, 진입로를 막으면 다른 길로 돌아간다. 기본
+                    반경을 바꾸면 진입 trajectory가 달라지고, 진입로를 막으면 다른 길로 돌아간다. 기본
                     배치에서는 후진을 켜든 끄든 경로가 같다. 시작점을 주차장 오른쪽 끝으로 옮기면
                     후진을 허용해야만 경로가 나온다.
                 </p>}
@@ -211,7 +211,7 @@ while OPEN is not empty:
                 </p>}
                 ko={<p>
                     planner가 차량 모델(primitive)을 직접 갖고 있고, 테이블은 pose bin을 key로
-                    쓴다. 맵은 footprint 충돌 질의에만 답한다.
+                    쓴다. 맵은 footprint 충돌 query에만 답한다.
                 </p>}
             />
             <CodeTabs

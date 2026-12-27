@@ -10,7 +10,7 @@ import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {pillarsMap, PILLAR_GOAL, PILLAR_START} from "./presets";
 
-// 라이브 Theta* sandbox. 같은 문제의 A* 경로(점선)를 겹쳐 그려, 45°에 갇힌 grid 경로와
+// live Theta* sandbox. 같은 문제의 A* 경로(점선)를 겹쳐 그려, 45°에 갇힌 grid 경로와
 // any-angle 직선 경로의 차이를 한 화면에서 비교한다.
 const ThetaScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
@@ -60,7 +60,7 @@ const ThetaScene = ({panel = 640}: {panel?: number}) => {
                                         ? "border-[var(--accent)] text-[var(--accent)] font-semibold"
                                         : "border-border hover:bg-surface",
                                 )}>
-                            {t("A* path overlay", "A* 경로 겹치기")}
+                            {t("A* path overlay", "A* 경로 overlay")}
                         </button>
                         <span>
                             Theta*{" "}
@@ -73,7 +73,7 @@ const ThetaScene = ({panel = 640}: {panel?: number}) => {
                     </div>
                     <div className="text-xs text-muted text-center">
                         {t("drag cells to draw walls · drag the endpoints",
-                            "셀을 드래그해 벽을 그리고, 끝점을 끌어 보라")}
+                            "셀을 드래그해 벽을 그리고, 끝점을 끌 수 있다")}
                     </div>
                 </div>
             }
@@ -86,7 +86,7 @@ const ThetaStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live Theta* among pillars. The red any-angle path runs in long straight segments past the pillar corners. The dashed A* path is limited to 45° grid moves",
-            "기둥 사이에서 실행하는 라이브 Theta*. 빨간 any-angle 경로는 긴 직선으로 기둥 모서리 옆을 지난다. 점선 A* 경로는 45° grid 이동만 한다",
+            "기둥 사이에서 실행하는 live Theta*. 빨간 any-angle 경로는 긴 직선으로 기둥 모서리 옆을 지난다. 점선 A* 경로는 45° grid 이동만 한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<ThetaScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

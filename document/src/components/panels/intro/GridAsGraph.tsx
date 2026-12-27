@@ -5,8 +5,8 @@ import {useCanvasColors} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
 import cn from "../../../libs/cn";
 
-// "격자는 그래프다"를 그대로 그린다: 자유 셀 중심 = vertex, 이웃 관계 = edge.
-// 4/8-connected 토글로 간선 집합이 어떻게 달라지는지 보여 준다.
+// "grid는 그래프다"를 그대로 그린다: 자유 셀 중심 = vertex, 이웃 관계 = edge.
+// 4/8-connected 토글로 edge 집합이 어떻게 달라지는지 보여 준다.
 const N = 7;
 const PANEL = 300;
 const WALLS = new Set([10, 17, 24, 31, 16, 37, 38])   // row*N+col

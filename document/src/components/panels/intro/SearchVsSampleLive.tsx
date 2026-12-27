@@ -9,8 +9,8 @@ import {Point} from "../../../libs/algorithms/sampling_space";
 import {useTr} from "../../../libs/i18n";
 
 // 같은 맵·같은 시작/목표를 두 계열이 나란히 푼다: A*는 시작점을 중심으로 비용
-// 등고선을 넓혀 128칸을 확장하고, RRT*는 무작위 표본으로 트리를 뻗는다. 8-connected
-// 격자는 A*를 45° 이동에 묶어 그 경로(29.80)가 RRT*의 any-angle 경로(28.84)보다
+// 등고선을 넓혀 128칸을 확장하고, RRT*는 무작위 sample로 트리를 뻗는다. 8-connected
+// grid는 A*를 45° 이동에 묶어 그 경로(29.80)가 RRT*의 any-angle 경로(28.84)보다
 // 오히려 길다 — any-angle planner가 존재하는 이유의 예고편이다.
 // seed 1 실측(24×24, 아래 블록 배치): A* expanded=128 cost=29.80,
 // RRT* 900 iters edges≈1677 cost=28.84, 직선 하한 26.87.
@@ -58,7 +58,7 @@ const Scene = ({panel = 340}: {panel?: number}) => {
                     start: [R_START[0], R_START[1]], goal: [R_GOAL[0], R_GOAL[1]], showTree: true}}
             caption={t(
                 "Same map, same start and goal. A* expands cells outward from the start in order of cost, and RRT* grows a tree through random samples. On the 8-connected grid A* can move only in 45° steps, so its path (29.80) is slightly longer than the any-angle path of RRT* (28.84).",
-                "맵과 시작·목표가 같다. A*는 시작점에서부터 비용 순으로 셀을 확장하고, RRT*는 무작위 표본으로 트리를 키운다. 8-connected 격자에서 A*는 45° 단위로만 움직이므로, 경로(29.80)가 RRT*의 any-angle 경로(28.84)보다 조금 길다.",
+                "맵과 시작·목표가 같다. A*는 시작점에서부터 비용 순으로 셀을 확장하고, RRT*는 무작위 sample로 트리를 키운다. 8-connected grid에서 A*는 45° 단위로만 움직이므로, 경로(29.80)가 RRT*의 any-angle 경로(28.84)보다 조금 길다.",
             )}
         />
     )

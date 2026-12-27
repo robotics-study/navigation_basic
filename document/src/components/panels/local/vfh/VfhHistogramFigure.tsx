@@ -9,7 +9,7 @@ import {useTr} from "../../../../libs/i18n";
 // 열리고 닫히는 것을 보여준다(로봇의 실제 tick과 무관한 정적 예시라 vfh.ts를
 // 재사용하지 않는다 — LocalVelocityWindow가 DWA 엔진과 분리된 예시를 쓰는 것과 같은 관례).
 const N = 36;
-const GOAL_SECTOR = 27;   // 히스토그램 위쪽 근처 — 로봇이 도달하려는 방향
+const GOAL_SECTOR = 27;   // histogram 위쪽 근처 — 로봇이 도달하려는 방향
 const SIZE = 260;
 const CENTER = SIZE / 2;
 const BASE_R = SIZE * 0.16;
@@ -91,7 +91,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
         <div className="flex flex-col items-center gap-2">
             <Stage width={SIZE * scale} height={SIZE * scale} className="bg-surface border border-border rounded-lg overflow-hidden">
                 <Layer scaleX={scale} scaleY={scale}>
-                    {/* 히스토그램 wedge — threshold 이상(막힘)은 경고색, 미만(valley)은 회색 */}
+                    {/* histogram wedge — threshold 이상(막힘)은 경고색, 미만(valley)은 회색 */}
                     {[false, true].map((blocked) => (
                         <Shape key={`w${blocked}`} listening={false} sceneFunc={(ctx, shape) => {
                             ctx.beginPath()
@@ -179,7 +179,7 @@ const VfhHistogramFigure = () => {
     return <CanvasFigure
         label={t(
             "Two obstacle clusters make two peaks in the polar histogram. Sectors whose density stays below the threshold (dashed ring) form open valleys. VFH steers into the valley nearest the goal bearing: straight at the goal when its sector is open, otherwise near the goal side of the selected valley. Lower the threshold and the valleys narrow and close.",
-            "장애물 뭉치 둘이 폴라 히스토그램에 봉우리 두 개를 만든다. 밀도가 threshold(점선 원) 미만인 sector들이 열린 valley다. VFH는 goal 방향에 가장 가까운 valley로 조향한다. goal sector가 열려 있으면 goal을 직접 겨누고, 아니면 선택된 valley에서 goal에 가까운 쪽을 겨눈다. threshold를 내리면 valley가 좁아지다 닫힌다.",
+            "장애물 뭉치 둘이 polar histogram에 봉우리 두 개를 만든다. 밀도가 threshold(점선 원) 미만인 sector들이 열린 valley다. VFH는 goal 방향에 가장 가까운 valley로 조향한다. goal sector가 열려 있으면 goal을 직접 겨누고, 아니면 선택된 valley에서 goal에 가까운 쪽을 겨눈다. threshold를 내리면 valley가 좁아지다 닫힌다.",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(SIZE, SIZE)}/>}

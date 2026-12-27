@@ -2,11 +2,11 @@ import {GridMap} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Point, SamplingGrid} from "./sampling_space";
 
-// 브라우저 라이브 데모용 PRM / PRM* (Kavraki et al. 1996; Karaman & Frazzoli
-// 2011). 저장소 구현을 그대로 미러한다: free 표본 → 반경 연결 → roadmap 위
+// 브라우저 live demo용 PRM / PRM* (Kavraki et al. 1996; Karaman & Frazzoli
+// 2011). 저장소 구현을 그대로 미러한다: free sample → 반경 연결 → roadmap 위
 // Dijkstra. 두 알고리즘은 연결 반경 정책만 다르다 (고정 r vs r_n = γ·√(log n/n)).
-// 표본은 map RNG(numpy PCG64 미러)에서 나오므로 같은 seed 면 python demo와
-// 표본·간선·확장 수까지 일치한다.
+// sample은 map RNG(numpy PCG64 미러)에서 나오므로 같은 seed 면 python demo와
+// sample·edge·확장 수까지 일치한다.
 export interface PRMOptions {
     map: GridMap;
     start: Point;
@@ -67,7 +67,7 @@ function runRoadmap(
         return nodes.length - 1
     }
 
-    // free 표본 수집 (거의 가득 찬 맵에서 무한 루프를 막는 시도 상한 포함).
+    // free sample 수집 (거의 가득 찬 맵에서 무한 루프를 막는 시도 상한 포함).
     let drawn = 0
     for (let attempt = 0; attempt < numSamples * 20; attempt++) {
         if (drawn >= numSamples) break
@@ -78,7 +78,7 @@ function runRoadmap(
         emit({event: "sample_drawn", state: [q[0], q[1]]})
     }
 
-    // 반경 연결 — 각 노드를 앞선 노드들과만 이어 무향 간선을 한 번씩 만든다.
+    // 반경 연결 — 각 노드를 앞선 노드들과만 이어 무향 edge를 한 번씩 만든다.
     const radius = run.radiusOf(nodes.length)
     for (let idx = 1; idx < nodes.length; idx++) {
         const node = nodes[idx]

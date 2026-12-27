@@ -24,14 +24,14 @@ const AdStar = () => {
                 </p>}
                 ko={<p>
                     앞의 두 페이지는 서로 다른 문제를 풀었다. D* Lite는 지도가 틀렸을 때 계획을
-                    수리하고, ARA*는 쓸 만한 경로를 먼저 내놓고 개선한다. 모르는 건물을 주행하는
+                    repair하고, ARA*는 쓸 만한 경로를 먼저 내놓고 개선한다. 모르는 건물을 주행하는
                     로봇에게는 둘 다 필요할 때가 많다. 제어 루프가 매 주기마다 따라갈 계획을
                     요구하기 때문이다. AD*(Likhachev, Ferguson, Gordon, Stentz &amp; Thrun,
                     2005)는 이 둘을 결합한 알고리즘이다.
                 </p>}
             />
 
-            <h2>{t("Two Axes, One Planner", "두 축, 하나의 planner")}</h2>
+            <h2>{t("Anytime and Incremental Search Combined", "anytime 탐색과 incremental 탐색의 결합")}</h2>
             <FamilyMap/>
             <T
                 en={<>
@@ -61,13 +61,13 @@ const AdStar = () => {
                 </>}
                 ko={<>
                     <p>
-                        AD*는 D* Lite의 backward 수리 탐색에 ARA*의 장치 두 개를 더한 것이다:
+                        AD*는 D* Lite의 backward repair 탐색에 ARA*의 장치 두 개를 더한 것이다:
                     </p>
                     <ul>
-                        <li><strong>ε으로 팽창한 key를 over-consistent vertex에만 쓴다.</strong> 비용
-                            추정이 <em>좋아진</em> vertex(<InlineMath math="g > rhs"/>)는 부풀린
+                        <li><strong>ε으로 inflated key를 over-consistent vertex에만 쓴다.</strong> 비용
+                            추정이 <em>좋아진</em> vertex(<InlineMath math="g > rhs"/>)는 inflated
                             heuristic을 써서 계획을 빨리 얻는다. 비용이 <em>오른</em>{" "}
-                            vertex(under-consistent, 보통 새로 발견된 벽 옆)는 팽창하지 않은 key를
+                            vertex(under-consistent, 보통 새로 발견된 벽 옆)는 inflate하지 않은 key를
                             쓴다. 비용 증가가 제때 전파되어야 <InlineMath math="\varepsilon"/>-한계가
                             유지되기 때문이다.</li>
                         <li><strong>패스 사이에 INCONS를 둔다.</strong> ARA*처럼, 확장된 뒤에 다시
@@ -101,7 +101,7 @@ const AdStar = () => {
                     <li><strong>Anytime</strong>: 발표되는 모든 계획의 비용은 현재 belief에서의
                         최적 비용의 <InlineMath math="\varepsilon"/>배 이내다.</li>
                     <li><strong>Incremental</strong>: 벽을 발견하면 탐색을 다시 시작하지 않고 g/rhs
-                        값을 국소적으로 수리한다. D* Lite와 같다.</li>
+                        값을 국소적으로 repair한다. D* Lite와 같다.</li>
                     <li><strong>Belief-최적 이동</strong>: 여기 구현에서 로봇은{" "}
                         <InlineMath math="\varepsilon = 1"/>일 때만 움직이므로, D* Lite처럼 매
                         걸음이 현재 belief에 대해 최적이다. 차이는 ε이 1에 이르기 전에도 쓸 만한
@@ -159,13 +159,13 @@ main:
                         provisional plan quickly. The schedule then lowers ε again.</li>
                 </ol>}
                 ko={<ol>
-                    <li>key가 비대칭이다. 비용이 좋아진 over-consistent vertex에만 부풀린
+                    <li>key가 비대칭이다. 비용이 좋아진 over-consistent vertex에만 inflated
                         heuristic을 쓰고, 비용이 오른 vertex에는 원래 heuristic을 쓴다.</li>
                     <li>D* Lite의 vertex 갱신에 ARA*의 방식을 하나 더했다. 이미 확장된 상태가 다시
                         inconsistent해지면 OPEN 대신 INCONS에 넣는다.</li>
-                    <li>ε이 1보다 큰 동안은 ARA*처럼 동작한다. ε을 줄이고, reopen하고, 수리하고,
+                    <li>ε이 1보다 큰 동안은 ARA*처럼 동작한다. ε을 줄이고, reopen하고, repair하고,
                         한계가 더 좁아진 계획을 발표한다.</li>
-                    <li>계획이 belief에 대해 최적이면 D* Lite처럼 비용장을 따라 greedy로 한 걸음
+                    <li>계획이 belief에 대해 최적이면 D* Lite처럼 비용 g를 따라 greedy로 한 걸음
                         움직인다.</li>
                     <li>벽을 발견하면 <InlineMath math="k_m"/>을 늘리고, 벽에 인접한 vertex를
                         갱신하고, ε을 <InlineMath math="\varepsilon_0"/>로 되돌려 임시 계획을 빨리
@@ -198,7 +198,7 @@ main:
             <AdStarSandbox/>
             <TraceReplay algo="ad_star" maps={["dstar_trap01", "maze01"]} label={t(
                 "Traces recorded from the repository's AD* demo on the benchmark maps. Repairs and new plans appear between robot steps",
-                "저장소의 AD* demo를 벤치마크 맵에서 실행해 기록한 trace. 로봇이 한 걸음씩 가는 사이에 수리와 새 계획이 나타난다",
+                "저장소의 AD* demo를 벤치마크 맵에서 실행해 기록한 trace. 로봇이 한 걸음씩 가는 사이에 repair와 새 계획이 나타난다",
             )}/>
 
             <h2>Implementation</h2>

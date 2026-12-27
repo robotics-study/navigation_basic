@@ -2,14 +2,14 @@ import {emptyGrid, GridMap} from "../../../../libs/grid";
 import {Point} from "../../../../libs/algorithms/sampling_space";
 
 // ABIT* 전용: 대각선을 엇갈리게 자르는 계단형 쐐기 벽 둘이 만드는 협곡. 경로가
-// 계단 사이 좁은 협곡을 비스듬히 통과해야 해서 후보 간선이 많고, truncation이
-// 현직 해를 거의 못 줄이는 간선 처리를 건너뛸 여지가 크다. 같은 표본 위에서
+// 계단 사이 좁은 협곡을 비스듬히 통과해야 해서 후보 edge가 많고, truncation이
+// 현직 해를 거의 못 줄이는 edge 처리를 건너뛸 여지가 크다. 같은 sample 위에서
 // ABIT*(inflation 10→1, truncation 2→1)와 un-inflated 기준선(inflation 1,
 // truncation 1, 곧 BIT*)을 나란히 돌린 seed 2 실측(engine):
-//   4배치  ABIT* 143간선 37.67  vs  BIT* 180간선 37.87   (-21% 간선)
-//   6배치  ABIT* 216간선 37.62  vs  BIT* 280간선 37.83   (-23% 간선)
-//   8배치  ABIT* 274간선 37.67  vs  BIT* 390간선 37.82   (-30% 간선)
-// 비용은 사실상 같은데(오히려 근소 우위) ABIT*가 세우는 간선(= 통과한 충돌 검사)이
+//   4배치  ABIT* 143edge 37.67  vs  BIT* 180edge 37.87   (-21% edge)
+//   6배치  ABIT* 216edge 37.62  vs  BIT* 280edge 37.83   (-23% edge)
+//   8배치  ABIT* 274edge 37.67  vs  BIT* 390edge 37.82   (-30% edge)
+// 비용은 사실상 같은데(오히려 근소 우위) ABIT*가 세우는 edge(= 통과한 collision checking)이
 // 두드러지게 적고, 배치가 늘수록 격차가 벌어진다 (Strub & Gammell 2020).
 export const ABIT_N = 26;
 export const ABIT_START: Point = [2.5, 2.5];

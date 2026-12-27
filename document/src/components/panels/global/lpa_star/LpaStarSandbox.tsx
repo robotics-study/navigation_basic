@@ -114,7 +114,7 @@ const LpaStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live LPA*. The map is known from round 0. Clicking a cell communicates a cost change, and the planner repairs only the affected part of its search",
-            "라이브 LPA*. 지도는 round 0부터 알려져 있다. 셀을 클릭하면 cost 변경이 전달되고, planner는 영향을 받은 부분만 수리한다",
+            "live LPA*. 지도는 round 0부터 알려져 있다. 셀을 클릭하면 cost 변경이 전달되고, planner는 영향을 받은 부분만 repair한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<LpaStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

@@ -13,7 +13,7 @@ import cn from "../../../../libs/cn";
 const openHalfGrid = (name: string): GridMap => ({...emptyGrid(name, 20, 20), resolution: 0.5})
 
 // S-curve 경로(maps/scenarios/open01_s3.yaml이 참조하는 grid의 reference_path 미러).
-// start만 경로 첫 점에서 측방 1.5m 오프셋을 둬 crosstrack 수렴을 시연한다.
+// start만 경로 첫 점에서 측방 1.5m offset을 둬 crosstrack 수렴을 시연한다.
 const OFFSET_PATH: Point[] = [
     [1.0, 1.0], [2.0, 1.0], [3.5, 1.2], [5.0, 1.5], [5.0, 3.5],
     [5.0, 6.0], [5.0, 8.5], [7.0, 8.8], [8.7, 9.0], [9.0, 9.0],
@@ -21,7 +21,7 @@ const OFFSET_PATH: Point[] = [
 const OFFSET_START: Pose = [1.0, 2.5, 0]
 const OFFSET_GOAL: [number, number] = [9.0, 9.0]
 
-// 급코너 프리셋: 벽이 없는 빈 맵 위에 연속된 직각 코너를 둔 경로 -- heading 오차가
+// 급코너 preset: 벽이 없는 빈 맵 위에 연속된 직각 코너를 둔 경로 -- heading 오차가
 // 코너마다 크게 튀는 상황에서 psi(heading)/e(crosstrack) 두 항이 함께 조향을 정정하는
 // 모습을 보여준다.
 const SHARP_PATH: Point[] = [[1, 1], [1, 7], [4, 7], [4, 2], [7, 2], [7, 8], [9, 8]]
@@ -32,17 +32,17 @@ type PresetId = "weak_gain" | "strong_gain" | "sharp_corner";
 
 interface Preset { map: () => GridMap; path: Point[]; start: Pose; goal: [number, number]; kGain: number }
 
-// weak/strong 프리셋은 같은 오프셋 시작에서 k_gain만 바꿔 crosstrack 보정 세기를 대비시킨다.
+// weak/strong preset은 같은 offset 시작에서 k_gain만 바꿔 crosstrack 보정 세기를 대비시킨다.
 // 엔진 스윕 결과 약한 gain(0.8)은 경로에 x=4.3 부근에서야 느슨하게 붙고, 강한 gain(8)은
-// x=1.6 부근에서 곧바로 되돌아 붙는다. clamp-recompute 폐루프라 gain을 크게 올려도
-// 오버슈트로 진동하지 않고 수렴 속도만 빨라진다. 급코너 프리셋은 기본 gain(2.5).
+// x=1.6 부근에서 곧바로 되돌아 붙는다. clamp-recompute closed loop라 gain을 크게 올려도
+// 오버슈트로 oscillation하지 않고 수렴 속도만 빨라진다. 급코너 preset은 기본 gain(2.5).
 const PRESETS: Record<PresetId, Preset> = {
     weak_gain: {map: () => openHalfGrid("s_curve"), path: OFFSET_PATH, start: OFFSET_START, goal: OFFSET_GOAL, kGain: 0.8},
     strong_gain: {map: () => openHalfGrid("s_curve"), path: OFFSET_PATH, start: OFFSET_START, goal: OFFSET_GOAL, kGain: 8},
     sharp_corner: {map: () => openHalfGrid("sharp_turn"), path: SHARP_PATH, start: SHARP_START, goal: SHARP_GOAL, kGain: 2.5},
 }
 
-// configs/local_planning/stanley.yaml의 공유 폐루프 시뮬레이터 블록 기본값
+// configs/local_planning/stanley.yaml의 공유 closed loop 시뮬레이터 블록 기본값
 // (k_gain/k_soft/wheelbase만 sandbox에서 조절한다). max_steps는 yaml 기본(1000)보다
 // 낮춰 sandbox 재생 성능을 지킨다.
 const SIM_DEFAULTS = {
@@ -103,7 +103,7 @@ const StanleyScene = ({panel = 640}: {panel?: number}) => {
                         <li>{t("k_soft — softens the steering law at low speed so that steering does not spike as speed approaches zero.",
                             "k_soft: 저속에서 조향 법칙을 완화해, 속도가 0에 가까워져도 조향이 튀지 않게 한다.")}</li>
                         <li>{t("L — virtual wheelbase used to convert the steering angle into a turn rate. A larger L turns more gently.",
-                            "L: 조향각을 회전율로 바꿀 때 쓰는 가상 축간거리. 클수록 더 완만하게 돈다.")}</li>
+                            "L: 조향각을 angular velocity로 바꿀 때 쓰는 가상 wheelbase. 클수록 더 완만하게 돈다.")}</li>
                     </ul>
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
                         {(["weak_gain", "strong_gain", "sharp_corner"] as const).map((id) => (
@@ -135,7 +135,7 @@ const StanleySandbox = () => {
     return <CanvasFigure
         label={t(
             "Live Stanley. Starting off the path, the robot returns slowly with a weak k_gain and quickly with a strong one. In the sharp-corner preset the heading and crosstrack terms together steer it through right angles",
-            "라이브 Stanley. 경로에서 벗어난 위치에서 출발하면, k_gain이 약할 때는 천천히, 강할 때는 빨리 경로로 돌아온다. 급코너 프리셋에서는 heading 항과 crosstrack 항이 함께 작용해 직각 코너를 돈다",
+            "live Stanley. 경로에서 벗어난 위치에서 출발하면, k_gain이 약할 때는 천천히, 강할 때는 빨리 경로로 돌아온다. 급코너 preset에서는 heading 항과 crosstrack 항이 함께 작용해 직각 코너를 돈다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<StanleyScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

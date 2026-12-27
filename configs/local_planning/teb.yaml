@@ -12,7 +12,7 @@ params:
     default: 15.0
     min: 0.0
     max: 200.0
-    description: 장애물 페널티 가중치.
+    description: 장애물 penalty 가중치.
   - name: w_velocity
     type: float
     default: 10.0
@@ -36,7 +36,7 @@ params:
     default: 50.0
     min: 0.0
     max: 1000.0
-    description: 비홀로노믹(two-pose arc) 제약 가중치.
+    description: nonholonomic(two-pose arc) 제약 가중치.
   - name: v_max
     type: float
     default: 0.8
@@ -48,7 +48,7 @@ params:
     default: 1.5
     min: 0.1
     max: 5.0
-    description: 최대 각속도 (rad/s).
+    description: 최대 angular velocity (rad/s).
   - name: a_max
     type: float
     default: 1.5
@@ -61,7 +61,7 @@ params:
     min: 0.1
     max: 3.0
     description: >-
-      장애물 페널티가 활성화되는 거리 (meters). 최근접 occupied cell까지의 거리는 cell
+      장애물 penalty가 활성화되는 거리 (meters). 최근접 occupied cell까지의 거리는 cell
       center 기준이라 실제 clearance를 최대 반 cell 대각(res 0.5 기준 약 0.35 m) 과대평가한다.
   - name: dt_ref
     type: float
@@ -73,7 +73,7 @@ params:
       의해 절반으로 쪼개지므로(초기 ΔT_i = ell_i/(0.5*v_max) = 2*dt_ref는 언제나
       1.5*dt_ref를 넘는다), dt_ref가 너무 작으면(예: 0.3) 첫 구간이 지나치게 짧아져
       로봇의 초기 heading과 경로 방향이 크게 어긋난 clutter01_s2 시작점에서 전후진
-      부호(σ) 판정이 매 tick 진동한다. 0.85는 실측 폐루프 테스트로 검증된 안정 구간
+      부호(σ) 판정이 매 tick 바뀐다. 0.85는 실측 closed loop 테스트로 검증된 안정 구간
       [0.8, 0.95] 안의 값.
 
   - name: dt_min

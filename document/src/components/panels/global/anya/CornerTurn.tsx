@@ -3,7 +3,7 @@ import CanvasFigure from "../../../CanvasFigure";
 import {PATH_COLOR, useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
 
-// 확대해 본 turning point 하나: 참 최단 경로는 블록 모서리(격자 꼭짓점)를 정확히
+// 확대해 본 turning point 하나: 참 최단 경로는 블록 모서리(grid 꼭짓점)를 정확히
 // 스치고, 셀 중심에 묶인 planner는 반 셀 비껴간 중심에서 꺾어 그만큼 손해 본다.
 const CELL = 62;
 const N = 5;
@@ -53,7 +53,7 @@ const Scene = () => {
                             fill={PATH_COLOR} stroke={colors.bg} strokeWidth={1.5}/>
                     <Text x={px(CORNER)[0] - 150} y={px(CORNER)[1] + 2}
                           width={140} align="right"
-                          text={t("grid corner", "격자 꼭짓점")}
+                          text={t("grid corner", "grid 꼭짓점")}
                           fontSize={13} fill={colors.accent2} fontStyle="bold"/>
                     <Text x={px(CENTRE)[0] + 12} y={px(CENTRE)[1] + 8}
                           text={t("cell centre", "셀 중심")}
@@ -69,7 +69,7 @@ const CornerTurn = () => {
     return <CanvasFigure
         label={t(
             "One turning point, zoomed in. The true shortest path (red) touches the block's corner, which is a grid vertex. A cell-centre path (dashed) has to turn at the nearest cell centre and is longer",
-            "turning point 하나를 확대한 그림. 실제 최단 경로(빨강)는 블록 모서리, 즉 격자 꼭짓점에 닿으며 꺾인다. 셀 중심 경로(점선)는 옆 셀의 중심에서 꺾어야 해서 더 길다",
+            "turning point 하나를 확대한 그림. 실제 최단 경로(빨강)는 블록 모서리, 즉 grid 꼭짓점에 닿으며 꺾인다. 셀 중심 경로(점선)는 옆 셀의 중심에서 꺾어야 해서 더 길다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

@@ -28,11 +28,11 @@ const SiteHighlights = () => {
             title: t("Properties with proofs", "성질과 증명"),
             desc: t(
                 "Optimality, completeness, and complexity claims come with step-by-step proofs.",
-                "최적성, 완전성, 복잡도를 단계별로 증명한다.",
+                "최적성, completeness, 복잡도를 단계별로 증명한다.",
             ),
         },
         {
-            kicker: t("live demos", "라이브 데모"),
+            kicker: t("live demos", "live demo"),
             title: t("Experiment on every page", "모든 페이지에서 직접 실험"),
             desc: t(
                 "Draw walls, drag start and goal, or move the parameter sliders, and the planner runs again.",

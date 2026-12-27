@@ -29,7 +29,7 @@ const LazyThetaStar = () => {
                 </p>}
             />
 
-            <h2>{t("Assume First, Verify at Expansion", "일단 가정하고, 확장할 때 확인한다")}</h2>
+            <h2>{t("Delayed Line-of-Sight Checks", "line-of-sight 검사를 확장 시점으로 미룬다")}</h2>
             <T
                 en={<>
                     <p>
@@ -57,7 +57,7 @@ const LazyThetaStar = () => {
                     </p>
                     <p>
                         검사는 vertex를 확장하려고 꺼낼 때 한다. 이 단계(<code>set_vertex</code>)에서
-                        line-of-sight 질의 한 번으로 가정했던 부모를 확인한다. 시야가 막혀 있으면
+                        line-of-sight query 한 번으로 가정했던 부모를 확인한다. 시야가 막혀 있으면
                         vertex를 수정한다. 이미 확장된 grid 이웃 중 비용이 가장 작아지는 것을 부모로
                         바꾼다. 이런 이웃은 항상 있다. 그 vertex를 생성한 노드가 바로 옆에 있고 이미
                         확장되었기 때문이다. 생성만 되고 확장되지 않은 노드는 검사하지 않는다.
@@ -126,7 +126,7 @@ const LazyThetaStar = () => {
                         node is never checked.</li>
                 </ol>}
                 ko={<ol>
-                    <li>미뤄 둔 검사. 확장되는 vertex마다 line-of-sight 질의를 한 번 해서, 생성할 때
+                    <li>미뤄 둔 검사. 확장되는 vertex마다 line-of-sight query를 한 번 해서, 생성할 때
                         가정했던 부모를 확인한다.</li>
                     <li>검사에 실패하면 수정한다. 이미 확장된 grid 이웃 중 비용이 가장 작아지는 것을
                         부모로 삼는다. vertex의 비용이 확장 전에 올바른 값으로 올라가므로, 잘못된
@@ -145,8 +145,8 @@ const LazyThetaStar = () => {
                     check.
                 </p>}
                 ko={<p>
-                    잔해 지형에서 두 planner를 번갈아 켜 보라. 경로 비용은 비슷하지만 LOS 검사 횟수는
-                    몇 분의 일로 줄어든다. 잔해를 지우고 다시 비교해 보라. 트인 맵일수록 Theta*가
+                    장애물이 흩어진 맵에서 두 planner를 번갈아 켤 수 있다. 경로 비용은 비슷하지만 LOS 검사 횟수는
+                    몇 분의 일로 줄어든다. 잔해를 지우고 다시 비교할 수 있다. 트인 맵일수록 Theta*가
                     확장마다 검사할 이웃이 많아서 차이가 더 커진다.
                 </p>}
             />

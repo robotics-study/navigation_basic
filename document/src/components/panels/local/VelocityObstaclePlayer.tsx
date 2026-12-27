@@ -114,7 +114,7 @@ export interface VelocityObstaclePlayerProps {
     map: GridMap;
     events: TraceEvent[];
     agents: AgentInfo[];
-    // ego 속도공간 inset의 축 스케일(대략 max_speed) -- 원뿔/half-plane을 그릴 만큼
+    // ego 속도공간 inset의 축 스케일(대략 max_speed) -- cone/half-plane을 그릴 만큼
     // 충분히 넓게 잡는 기준값.
     maxSpeedScale: number;
     panel?: number;
@@ -343,7 +343,7 @@ const VelocityObstaclePlayer = ({
                 {finished && status
                     ? `${{
                         reached: t("reached", "도달"), collision: t("collision", "충돌"),
-                        stalled: t("stalled", "정체"), timeout: t("timeout", "시간 초과"),
+                        stalled: t("stalled", "stall"), timeout: t("timeout", "시간 초과"),
                     }[status]} · ${timeline.steps} ticks`
                     : `${t("step", "step")} ${step}/${timeline.steps}`}
             </div>

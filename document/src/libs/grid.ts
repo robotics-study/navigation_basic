@@ -52,7 +52,7 @@ export function emptyGrid(name: string, width: number, height: number): GridMap 
 }
 
 // PGM 밝기 행(공백 구분 토큰)에서 GridMap 을 만든다 — 255(흰색)만 자유, 나머지는 점유.
-// local 데모 sandbox 들이 저장소 pgm 맵을 인라인 프리셋으로 쓸 때 공유한다.
+// local 데모 sandbox 들이 저장소 pgm 맵을 인라인 preset으로 쓸 때 공유한다.
 export function gridFromPgmRows(name: string, rows: string[], resolution: number): GridMap {
     const width = rows[0].trim().split(/\s+/).length
     const height = rows.length
@@ -70,7 +70,7 @@ export const cellCenterWorld = (map: GridMap, c: [number, number]): [number, num
 ]
 
 // world (x, y) → 정수 셀 인덱스 (row, col) — 저장소 OccupancyGrid2D.world_to_cell 미러.
-// 충돌/거리 질의가 요구하는 정확한 floor 셀 인덱스를 낸다. occupancy 질의(충돌 검사, EDT, 근방 열거)가 전부 공유한다.
+// 충돌/거리 query가 요구하는 정확한 floor 셀 인덱스를 낸다. occupancy query(collision checking, EDT, neighborhood 열거)가 전부 공유한다.
 export const worldToCellIndex = (map: GridMap, x: number, y: number): [number, number] => [
     map.height - 1 - Math.floor((y - map.originY) / map.resolution),
     Math.floor((x - map.originX) / map.resolution),

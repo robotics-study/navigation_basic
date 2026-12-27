@@ -7,14 +7,14 @@ import {pathLength} from "./rrt";
 import {rggRadius} from "./prm";
 import {LexHeap} from "./lex_heap";
 
-// 브라우저 라이브 데모용 BIT* — Batch Informed Trees (Gammell, Srinivasa &
+// 브라우저 live demo용 BIT* — Batch Informed Trees (Gammell, Srinivasa &
 // Barfoot 2015). 저장소 python 구현을 연산 순서·힙 tie-break·RNG draw 순서·이벤트
-// 순서까지 그대로 미러한다. 한 배치마다 informed 표본을 뿌리고, 표본 위 암묵적
-// RGG를 간선 큐로 best-first 확장하되(LPA*/A* 스타일), 충돌 검사는 간선을 큐에서
+// 순서까지 그대로 미러한다. 한 배치마다 informed sample을 뿌리고, sample 위 implicit
+// RGG를 edge 큐로 best-first 확장하되(LPA*/A* 스타일), collision checking은 edge를 큐에서
 // 꺼내는 순간으로 미룬다(lazy). 해가 하나 생기면 이후 배치는 informed 타원에서만
-// 표본을 뽑아 현직 해를 개선할 수 있는 영역에 집중한다(anytime). 표본은 두 개의
-// numpy PCG64 스트림에서 나온다: 해가 없을 때의 균일 표본은 map RNG(space.sample),
-// 타원 표본의 각도·반지름은 planner RNG. 같은 seed면 python demo와 표본·간선·확장
+// sample을 뽑아 현직 해를 개선할 수 있는 영역에 집중한다(anytime). sample은 두 개의
+// numpy PCG64 스트림에서 나온다: 해가 없을 때의 균일 sample은 map RNG(space.sample),
+// 타원 sample의 각도·반지름은 planner RNG. 같은 seed면 python demo와 sample·edge·확장
 // 수까지 일치한다.
 export interface BITStarOptions {
     map: GridMap;
@@ -33,7 +33,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
     const space = new SamplingGrid(map, seed)
     // planner RNG는 map RNG(space.sample이 쓰는 스트림)와 분리된다: 저장소는
     // np.random.default_rng(seed)를 planner 전용으로 따로 만들고, informed 타원
-    // 표본만 그 스트림에서 뽑는다 (해가 없을 때의 균일 표본은 space RNG).
+    // sample만 그 스트림에서 뽑는다 (해가 없을 때의 균일 sample은 space RNG).
     const plannerRng = new NumpyRandom(seed)
     const events: TraceEvent[] = []
     let seq = 0
@@ -42,8 +42,8 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
           params: {batch_size: batchSize, max_batches: maxBatches, gamma, seed}})
 
     // 배치를 넘나드는 트리 상태 (병렬 배열). index 0 = start(root), 1 = goal(영구
-    // 표본). g_t[i]는 cost-to-come(트리 밖이면 inf), samples는 아직 트리에 없는
-    // 표본 index 집합.
+    // sample). g_t[i]는 cost-to-come(트리 밖이면 inf), samples는 아직 트리에 없는
+    // sample index 집합.
     const points: Point[] = [start, goal]
     const gt: number[] = [0, INF]
     const parent: number[] = [-1, -1]
@@ -81,7 +81,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
     }
 
     for (let batch = 0; batch < maxBatches; batch++) {
-        // --- 현직 해를 더는 개선할 수 없는 표본을 쳐낸다 -------------------------
+        // --- 현직 해를 더는 개선할 수 없는 sample을 쳐낸다 -------------------------
         if (cBest < INF) {
             const prune: number[] = []
             for (const x of samples) if (gHat(x) + hHat(x) >= cBest) prune.push(x)
@@ -101,7 +101,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
 
         const n = points.length
         const radius = rggRadius(gamma, n)
-        // 배치마다 전체 표본 위 반경 그래프를 한 번 다시 계산한다 (핫 루프가 near-set
+        // 배치마다 전체 sample 위 반경 그래프를 한 번 다시 계산한다 (핫 루프가 near-set
         // 을 여러 번 훑으므로). 오름차순 index로 채워져 tie-break가 python과 같다.
         const nbr: number[][] = Array.from({length: n}, () => [])
         for (let i = 0; i < n; i++) {
@@ -114,7 +114,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
             }
         }
 
-        // --- 큐: 확장할 정점 + 후보 간선 --------------------------------------
+        // --- 큐: 확장할 vertex + 후보 edge --------------------------------------
         // q_v는 (key, v), q_e는 (key, v, x). key가 같으면 index 순으로 꺼낸다.
         const qv = new LexHeap<[number, number]>()
         const qe = new LexHeap<[number, number, number]>()
@@ -126,13 +126,13 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
         const expandVertex = (v: number): void => {
             for (const x of nbr[v]) {
                 if (samples.has(x)) {
-                    // 아직 연결되지 않은 표본으로의 후보 간선.
+                    // 아직 연결되지 않은 sample로의 후보 edge.
                     if (gHat(v) + space.distance(points[v], points[x]) + hHat(x) < cBest) {
                         const key = gt[v] + space.distance(points[v], points[x]) + hHat(x)
                         qe.push([key, v, x])
                     }
                 } else if (inTree[x] && x !== parent[v]) {
-                    // v를 거치는 기존 정점의 후보 rewiring.
+                    // v를 거치는 기존 vertex의 후보 rewiring.
                     const cvw = space.distance(points[v], points[x])
                     if (gHat(v) + cvw + hHat(x) < cBest && gt[v] + cvw < gt[x]) {
                         qe.push([gt[v] + cvw + hHat(x), v, x])
@@ -158,7 +158,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
         const bestE = (): number => (qe.size > 0 ? qe.peek()[0] : INF)
 
         for (;;) {
-            // 최상단 간선을 이길 수 있는 정점을 모두 확장한다.
+            // 최상단 edge를 이길 수 있는 vertex를 모두 확장한다.
             while (qv.size > 0 && bestV() <= bestE()) {
                 const [, v] = qv.pop()
                 if (expandedV.has(v)) continue
@@ -167,15 +167,15 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
             }
             if (qe.size === 0) break
             const [edgeKey, vm, xm] = qe.pop()
-            // 남은 최선 간선이 현직 해를 못 이기면 배치 종료.
+            // 남은 최선 edge가 현직 해를 못 이기면 배치 종료.
             if (edgeKey >= cBest) break
-            // 이 간선이 x_m의 트리 cost-to-come을 조금이라도 낮출 수 있는가?
+            // 이 edge가 x_m의 트리 cost-to-come을 조금이라도 낮출 수 있는가?
             if (gt[vm] + space.distance(points[vm], points[xm]) >= gt[xm]) continue
             if (!space.isMotionValid(points[vm], points[xm])) continue
             const edgeCost = space.distance(points[vm], points[xm])
             const newG = gt[vm] + edgeCost
             if (newG + hHat(xm) >= cBest || newG >= gt[xm]) continue
-            // 간선 채택: 표본을 연결하거나 v_m 아래로 정점을 rewire 한다.
+            // edge 채택: sample을 연결하거나 v_m 아래로 vertex를 rewire 한다.
             if (inTree[xm]) {
                 children[parent[xm]].delete(xm)
             } else {
@@ -187,7 +187,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
             children[vm].add(xm)
             propagate(xm)
             expanded += 1
-            expandedV.delete(xm)  // 개선됨: 이번 배치에서 재확장 허용
+            expandedV.delete(xm)  // 개선됨: 이번 batch에서 재확장 허용
             qv.push([gt[xm] + hHat(xm), xm])
             emit({event: "edge_added", state: [points[xm][0], points[xm][1]],
                   parent: [points[vm][0], points[vm][1]], cost: edgeCost})

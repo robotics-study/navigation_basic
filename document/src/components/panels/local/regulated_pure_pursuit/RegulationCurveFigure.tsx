@@ -5,8 +5,8 @@ import {useTr} from "../../../../libs/i18n";
 
 // 두 규제(곡률/근접)를 하나의 v축 위에 겹쳐 그린 정적 램프 도해 —
 // configs/local_planning/regulated_pure_pursuit.yaml 기본값(r_min=0.9, d_prox=0.6,
-// v_max=0.8)을 그대로 쓴다. 둘 다 "0에서 선형으로 올라가 임계값에서 v_max에
-// 닿고 그 뒤로는 평평"이라는 같은 모양이지만, 서로 다른 임계값에서 v_max에
+// v_max=0.8)을 그대로 쓴다. 둘 다 "0에서 선형으로 올라가 threshold에서 v_max에
+// 닿고 그 뒤로는 평평"이라는 같은 모양이지만, 서로 다른 threshold에서 v_max에
 // 닿아 두 규제가 독립적으로 작동함을 한눈에 보여준다.
 const PANEL_W = 380;
 const PANEL_H = 260;
@@ -51,7 +51,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                       stroke={colors.muted} strokeWidth={1} dash={[3, 4]} opacity={0.55}/>
                 <Text x={4} y={mapY(MAX_SPEED) - 6} text="v_max" fontSize={11} fill={colors.muted}/>
 
-                {/* 임계값 세로 보조선 */}
+                {/* threshold 세로 보조선 */}
                 <Line points={[mapX(R_MIN), axisY0, mapX(R_MIN), mapY(MAX_SPEED)]}
                       stroke={colors.accent} strokeWidth={1} dash={[3, 4]} opacity={0.55}/>
                 <Line points={[mapX(D_PROX), axisY0, mapX(D_PROX), mapY(MAX_SPEED)]}
@@ -89,7 +89,7 @@ const RegulationCurveFigure = () => {
     return <CanvasFigure
         label={t(
             "Both regulations are linear ramps of the same shape. The speed cap falls to zero as the radius or the clearance goes to zero, and reaches v_max once the radius exceeds r_min (curvature) or the clearance exceeds d_prox (proximity)",
-            "두 규제 모두 같은 모양의 선형 램프다. 회전 반경이나 장애물과의 여유 거리가 0에 가까워지면 속도 상한도 0에 가까워지고, 반경이 r_min(곡률)을 넘거나 거리가 d_prox(근접)를 넘으면 v_max가 된다",
+            "두 heuristic 모두 같은 모양의 선형 램프다. 회전 반경이나 장애물과의 clearance가 0에 가까워지면 속도 상한도 0에 가까워지고, 반경이 r_min(곡률)을 넘거나 거리가 d_prox(proximity)를 넘으면 v_max가 된다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(PANEL_W, PANEL_H)}/>}

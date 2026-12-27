@@ -37,7 +37,7 @@ const DstarLite = () => {
                     로봇은 지도를 일부만 아는 경우가 많고, 주행하다가 지도가 틀렸다는 것을 알게
                     된다. D* Lite(Koenig &amp; Likhachev, 2002)는 이런 상황에 널리 쓰이는
                     planner다. LPA*를 바탕으로 하며, 탐색을 처음부터 다시 하지 않고 이전 결과를
-                    수리한다. 로봇이 move, sense, replan을 반복하는 동안 이 수리가 이어진다.
+                    repair한다. 로봇이 move, sense, replan을 반복하는 동안 이 repair가 이어진다.
                 </p>}
             />
 
@@ -59,8 +59,8 @@ const DstarLite = () => {
                 </>}
                 ko={<>
                     <p>
-                        로봇은 격자 크기만 알고 모든 셀이 비어 있다고 가정하며, 작은 반경 안의 실제
-                        점유를 알려 주는 센서를 갖고 있다. 이 조건으로 goal에 도착해야 한다. 가장
+                        로봇은 grid 크기만 알고 모든 셀이 비어 있다고 가정하며, 작은 반경 안의 실제
+                        occupancy를 알려 주는 센서를 갖고 있다. 이 조건으로 goal에 도착해야 한다. 가장
                         단순한 방법은 현재 belief 지도로 A*를 돌려 주행하다가, 센서 값이 belief와
                         어긋날 때마다 A*를 다시 돌리는 것이다. 동작은 하지만 벽을 발견할 때마다
                         전체 탐색 비용이 든다.
@@ -73,7 +73,7 @@ const DstarLite = () => {
                 </>}
             />
 
-            <h2>{t("Backward Search and the g/rhs Pair", "Backward 탐색과 g/rhs")}</h2>
+            <h2>{t("Backward Search and the g/rhs Pair", "Backward search와 g/rhs")}</h2>
             <T
                 en={<>
                     <p>
@@ -94,8 +94,8 @@ const DstarLite = () => {
                     <p>
                         <strong>goal에서 backward로 탐색한다.</strong> <InlineMath math="g(s)"/>는{" "}
                         <InlineMath math="s"/>에서 <em>goal까지</em>의 비용 추정치다. 로봇은
-                        움직이지만 goal은 고정되어 있으므로, goal까지의 비용장은 로봇이 움직여도
-                        그대로 유효하다. 새로 발견된 벽만 이 비용장을 무효로 만든다:
+                        움직이지만 goal은 고정되어 있으므로, goal까지의 비용 g는 로봇이 움직여도
+                        그대로 유효하다. 새로 발견된 벽만 이 값을 무효로 만든다:
                     </p>
                 </>}
             />
@@ -137,19 +137,19 @@ const DstarLite = () => {
                     <BlockMath math="rhs(s) \;=\; \min_{s' \in succ(s)}\bigl(c(s, s') + g(s')\bigr), \qquad rhs(\text{goal}) = 0"/>
                     <Terms items={[
                         ["g(s)", <><InlineMath math="s"/>에서 <em>goal까지</em> 비용의 확정 추정치 (탐색이 backward라 g는 시작부터가 아니라 goal까지의 비용이다)</>],
-                        ["rhs(s)", <>one-step lookahead. successor를 거치는 최선 비용으로, 간선이 바뀌면 즉시 다시 계산된다. LPA*의 rhs를 goal 방향으로 잰 것이다</>],
+                        ["rhs(s)", <>one-step lookahead. successor를 거치는 최선 비용으로, edge가 바뀌면 즉시 다시 계산된다. LPA*의 rhs를 goal 방향으로 잰 것이다</>],
                         ["succ(s)", <><InlineMath math="s"/>의 grid 이웃들</>],
-                        ["c(s, s')", "이웃 간 간선 비용 (벽이 발견되면 ∞)"],
+                        ["c(s, s')", "이웃 간 edge 비용 (벽이 발견되면 ∞)"],
                     ]}/>
                     <p>
                         <InlineMath math="g(s) = rhs(s)"/>인 vertex를 <em>consistent</em>하다고
                         한다. 벽이 나타나면 영향을 받은 vertex의 <InlineMath math="rhs"/>가 즉시
-                        바뀐다. rhs가 이웃에 대한 국소 최솟값이기 때문이다. 그 vertex들은
+                        바뀐다. rhs가 이웃에 대한 local minimum이기 때문이다. 그 vertex들은
                         inconsistent가 되고, 큐에는 inconsistent한 vertex만 들어간다. 벽의 영향을
                         받지 않은 곳은 <InlineMath math="g = rhs"/>가 유지되므로 건드리지 않는다.
                     </p>
                     <p>
-                        LPA*와 비교해 <strong>새로 추가된 항</strong>은 스칼라 오프셋{" "}
+                        LPA*와 비교해 <strong>새로 추가된 항</strong>은 스칼라 offset{" "}
                         <InlineMath math="k_m"/>이다. 로봇의 이동량을 누적해 두면 이동 전에 계산한
                         key를 이동 후에도 비교할 수 있어, 큐 전체의 key를 다시 계산하지 않아도 된다.
                     </p>
@@ -174,15 +174,15 @@ const DstarLite = () => {
                         <InlineMath math="g/rhs"/>; the queue holds only inconsistent vertices.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>현재 belief 기준으로 완전하고 정확하다</strong>: 수리가 끝난 뒤의
+                    <li><strong>현재 belief 기준으로 complete하고 정확하다</strong>: repair가 끝난 뒤의
                         greedy 한 걸음은 로봇이 지금까지 아는 정보에 대해 최적인 경로를 따른다.</li>
-                    <li><strong>Incremental</strong>: 수리 비용은 지도 크기가 아니라 영향을 받은
+                    <li><strong>Incremental</strong>: repair 비용은 지도 크기가 아니라 영향을 받은
                         영역의 크기를 따라간다. 탐색 결과 대부분을 무효화하는 발견이면 A*를 다시
                         돌리는 것과 비슷하거나 조금 더 든다. 대부분의 발견은 주변 일부에만 영향을
                         준다.</li>
-                    <li><strong>사후적으로 전역 최적은 아니다</strong>: 매 걸음은 그 시점의 belief에
-                        대해 최적이지만, 전체 궤적은 실제 지도의 최단 경로보다 길 수 있다. 지도를
-                        모르면 함정을 피한다고 보장할 수 없다.</li>
+                    <li><strong>사후적으로 global optimum은 아니다</strong>: 매 걸음은 그 시점의 belief에
+                        대해 최적이지만, 전체 trajectory는 실제 지도의 최단 경로보다 길 수 있다. 지도를
+                        모르면 막다른 곳을 피한다고 보장할 수 없다.</li>
                     <li><strong>메모리</strong>: <InlineMath math="g/rhs"/>에{" "}
                         <InlineMath math="O(V)"/>가 든다. 큐에는 inconsistent한 vertex만 들어간다.</li>
                 </ul>}
@@ -199,8 +199,8 @@ const DstarLite = () => {
                 </p>}
                 ko={<p>
                     상태는 <InlineMath math="g/rhs"/> 쌍, inconsistent vertex를 담는 우선순위 큐{" "}
-                    <InlineMath math="U"/>, 그리고 오프셋 <InlineMath math="k_m"/>이다. 루틴은 세
-                    개다. key가 수리 순서를 정하고, vertex 갱신이 inconsistency를 감지하고,
+                    <InlineMath math="U"/>, 그리고 offset <InlineMath math="k_m"/>이다. 루틴은 세
+                    개다. key가 repair 순서를 정하고, vertex 갱신이 inconsistency를 감지하고,
                     best-first 패스가 로봇의 값을 확정하는 데 필요한 만큼 consistency를 복원한다:
                 </p>}
             />
@@ -249,25 +249,25 @@ main:
                 </ol>}
                 ko={<ol>
                     <li>key는 A*의 <InlineMath math="f"/>와 같은 꼴이다. <InlineMath math="s"/>를
-                        지나는 총 비용 추정치이고, heuristic은 backward 탐색의 목적지인{" "}
+                        지나는 총 비용 추정치이고, heuristic은 backward search의 목적지인{" "}
                         <em>로봇</em>까지 잰다. 이동 전에 계산한 key와 비교할 수 있도록{" "}
                         <InlineMath math="k_m"/>을 더한다.</li>
                     <li>one-step lookahead를 다시 계산한다. <InlineMath math="g"/>와 다르면
-                        inconsistent이므로 수리 대기열에 넣고, 같으면 큐에서 뺀다.</li>
+                        inconsistent이므로 repair 대기열에 넣고, 같으면 큐에서 뺀다.</li>
                     <li>로봇 자신의 값이 consistent하고 그보다 작은 key가 큐에 남지 않을 때까지
                         inconsistent vertex를 key 순서로 고친다. 로봇에게 필요 없는 vertex는
-                        수리하지 않은 채로 둔다. 로봇이 움직여서 꺼낸 key가 낡았으면 현재 key로 큐에
+                        repair하지 않은 채로 둔다. 로봇이 움직여서 꺼낸 key가 낡았으면 현재 key로 큐에
                         다시 넣는다. over-consistent
                         (<InlineMath math="g > rhs"/>)면 더 나은 값을 받아들이고,
                         under-consistent면 먼저 <InlineMath math="\infty"/>로 올려서 비용 증가가
                         전파되게 한다.</li>
-                    <li>수리된 비용장을 따라 greedy로 한 걸음 내려간다.</li>
+                    <li>repair된 비용 g를 따라 greedy로 한 걸음 내려간다.</li>
                     <li>감지한다. belief가 바뀌었으면 <InlineMath math="k_m"/>을 늘리고, 새 벽에
-                        인접한 vertex를 갱신하고, 수리한다.</li>
+                        인접한 vertex를 갱신하고, repair한다.</li>
                 </ol>}
             />
 
-            <h2>{t("Why Repair Is Cheap", "수리가 싼 이유")}</h2>
+            <h2>{t("Why Repair Is Cheap", "repair가 싼 이유")}</h2>
             <T
                 en={<p>
                     Repair is cheap because of one invariant: <strong>the queue contains the
@@ -278,10 +278,10 @@ main:
                     early once the robot's own value is settled.
                 </p>}
                 ko={<p>
-                    수리가 싼 것은 <strong>큐에 inconsistent vertex만 들어 있다</strong>는 불변식
+                    repair가 싼 것은 <strong>큐에 inconsistent vertex만 들어 있다</strong>는 불변식
                     덕분이다. consistency는 국소 성질이라 새 벽이 직접 영향을 주는 것은 그
                     이웃뿐이다. 그다음부터 best-first 패스는 어떤 vertex를 고친 결과로 lookahead가
-                    바뀐 vertex만 건드린다. 따라서 수리량은 발견이 영향을 준 영역을 따라가고, 로봇
+                    바뀐 vertex만 건드린다. 따라서 repair 계산량은 발견이 영향을 준 영역을 따라가고, 로봇
                     자신의 값이 확정되면 패스가 일찍 끝난다.
                 </p>}
             />
@@ -346,7 +346,7 @@ main:
                     sandbox에서 그리는 벽은 로봇이 볼 수 없는 실제 지도다. 센서가 찾아내기
                     전까지는 흐릿하게 그려진다. 카운터는 D* Lite의 총 확장 수를, 벽을 발견할
                     때마다 A*를 처음부터 다시 돌렸을 때와 비교한다. <em>scattered</em>{" "}
-                    프리셋에서는 대부분의 발견이 로봇의 경로에 영향을 주지 않아 D* Lite가 59개, A*
+                    preset에서는 대부분의 발견이 로봇의 경로에 영향을 주지 않아 D* Lite가 59개, A*
                     재실행이 128개를 확장한다. <em>trap</em>에서는 C자 벽이 탐색 결과의 상당
                     부분을 무효화해서 D* Lite가 284개로 A* 재실행의 272개보다 조금 많다. 센서 반경을
                     넓히면 벽을 더 일찍 발견한다.
@@ -355,7 +355,7 @@ main:
             <DStarLiteSandbox/>
             <TraceReplay algo="dstar_lite" maps={["dstar_trap01", "maze01"]} label={t(
                 "Traces recorded from the repository's D* Lite demo on the benchmark maps. Walls appear when the sensor finds them, and repairs run between robot steps",
-                "저장소의 D* Lite demo를 벤치마크 맵에서 실행해 기록한 trace. 센서가 찾은 벽이 나타나고, 로봇이 한 걸음씩 가는 사이에 수리가 일어난다",
+                "저장소의 D* Lite demo를 벤치마크 맵에서 실행해 기록한 trace. 센서가 찾은 벽이 나타나고, 로봇이 한 걸음씩 가는 사이에 repair가 일어난다",
             )}/>
 
             <h2>Implementation</h2>
@@ -366,7 +366,7 @@ main:
                 </p>}
                 ko={<p>
                     Dijkstra, A*와 달리 D* Lite는 공유 best-first 코어를 쓰지 않는다.
-                    move→sense→repair 루프, backward 탐색, g/rhs 관리를 따로 구현한다.
+                    move→sense→repair 루프, backward search, g/rhs 관리를 따로 구현한다.
                 </p>}
             />
             <CodeTabs

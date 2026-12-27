@@ -3,9 +3,9 @@ import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 import {Key, keyLess, neighbors8, octile} from "./grid_moves";
 
-// 브라우저 라이브 데모용 D* Lite. 저장소 구현과 같은 move → sense → repair 루프를 돌고
+// 브라우저 live demo용 D* Lite. 저장소 구현과 같은 move → sense → repair 루프를 돌고
 // 같은 trace 이벤트를 방출한다 (Koenig & Likhachev 2002). 로봇은 지도를 모르는 채
-// 출발하고, 센서 반경 안에서 발견한 벽만 belief에 쌓으며 backward g/rhs를 수리한다.
+// 출발하고, 센서 반경 안에서 발견한 벽만 belief에 쌓으며 backward g/rhs를 repair한다.
 export interface DStarLiteOptions {
     map: GridMap;          // 실제 지도 (로봇은 모름)
     start: Cell;
@@ -13,7 +13,7 @@ export interface DStarLiteOptions {
     sensorRadius: number;
 }
 
-// 재계획 시점의 belief 스냅샷 — sandbox가 "매번 A* 재실행" 비용과 비교할 때 쓴다.
+// replanning 시점의 belief 스냅샷 — sandbox가 "매번 A* 재실행" 비용과 비교할 때 쓴다.
 export interface ReplanSnapshot {
     blocked: Set<number>;  // belief (cell index)
     robot: Cell;
@@ -155,7 +155,7 @@ export function runDStarLite({map, start, goal, sensorRadius}: DStarLiteOptions)
         return toUpdate
     }
 
-    // Initialize: goal이 backward 탐색의 뿌리다.
+    // Initialize: goal이 backward 탐색의 root다.
     rhs.set(idx(goal), 0)
     queueInsert(goal, calcKey(goal))
     for (const v of sense(sStart)) updateVertex(v)

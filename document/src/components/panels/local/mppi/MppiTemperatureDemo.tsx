@@ -8,8 +8,8 @@ import {GridMap, parseGridMap} from "../../../../libs/grid";
 import {TraceEvent} from "../../../../libs/trace/types";
 import {T, useTr} from "../../../../libs/i18n";
 
-// 온도 knife-edge 전용 데모: open01 reach 위에서 λ만 움직여 유효 표본수 N_eff =
-// (Σw)²/Σw²의 붕괴를 보인다. 실행 검증: λ=0.1 → 평균 N_eff ≈ 1.3(한 표본에 붕괴), λ=1.0
+// 온도 knife-edge 전용 데모: open01 reach 위에서 λ만 움직여 effective sample size N_eff =
+// (Σw)²/Σw²의 붕괴를 보인다. 실행 검증: λ=0.1 → 평균 N_eff ≈ 1.3(한 sample에 붕괴), λ=1.0
 // → ≈ 5.9(도달), λ=5.0 → ≈ 18.5(가중치가 균일해 비용을 무시, 표류하다 미도달). 가중치는
 // 정규화돼 있어 N_eff = 1/Σw²로 계산한다.
 const OPEN01_ROWS = [
@@ -109,7 +109,7 @@ const TemperatureScene = ({panel = 640}: {panel?: number}) => {
                             en={<>mean effective samples{" "}
                                 <span className="font-semibold text-[var(--accent2)]">
                                     N_eff = {neff.toFixed(1)}</span> of {K}</>}
-                            ko={<>평균 유효 표본수{" "}
+                            ko={<>평균 effective sample size{" "}
                                 <span className="font-semibold text-[var(--accent2)]">
                                     N_eff = {neff.toFixed(1)}</span> / {K}</>}
                         />
@@ -117,7 +117,7 @@ const TemperatureScene = ({panel = 640}: {panel?: number}) => {
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
                             "N_eff = (Σw)² / Σw² measures how many samples carry meaningful weight. Lower λ toward zero and it approaches 1, so the update depends on a single sample. Raise λ and it grows toward K, but the weights stop reflecting the cost. At λ = 5 the robot slows down and stalls before the goal",
-                            "N_eff = (Σw)² / Σw²는 의미 있는 가중치를 가진 표본이 몇 개인지 나타낸다. λ를 0에 가깝게 낮추면 1에 가까워져 갱신이 표본 하나에 좌우된다. λ를 올리면 K 쪽으로 커지지만 가중치에 비용이 반영되지 않는다. λ = 5에서는 로봇이 느려지다가 goal 앞에서 정체한다",
+                            "N_eff = (Σw)² / Σw²는 의미 있는 가중치를 가진 sample이 몇 개인지 나타낸다. λ를 0에 가깝게 낮추면 1에 가까워져 갱신이 sample 하나에 좌우된다. λ를 올리면 K 쪽으로 커지지만 가중치에 비용이 반영되지 않는다. λ = 5에서는 로봇이 느려지다가 goal 앞에서 멈춘다",
                         )}
                     </div>
                 </div>
@@ -131,7 +131,7 @@ const MppiTemperatureDemo = () => {
     return <CanvasFigure
         label={t(
             "Effect of MPPI's temperature. As λ→0, N_eff approaches 1 and the update follows one noisy sample. As λ grows, N_eff rises toward K, the weights ignore the cost, and the robot may not reach the goal",
-            "MPPI 온도의 영향. λ→0이면 N_eff가 1에 가까워져 갱신이 표본 하나를 따른다. λ가 커지면 N_eff가 K 쪽으로 커지고, 가중치가 비용을 무시해 goal에 도달하지 못할 수 있다",
+            "MPPI temperature의 영향. λ→0이면 N_eff가 1에 가까워져 갱신이 sample 하나를 따른다. λ가 커지면 N_eff가 K 쪽으로 커지고, 가중치가 비용을 무시해 goal에 도달하지 못할 수 있다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<TemperatureScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

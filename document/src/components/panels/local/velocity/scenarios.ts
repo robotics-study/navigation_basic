@@ -2,7 +2,7 @@ import {AgentSpec} from "../../../../libs/algorithms/agent_sim";
 import {GridMap} from "../../../../libs/grid";
 
 // VO/RVO/ORCA sandbox 3개가 공유하는 시나리오 빌더 -- "head_on/circle_swap을
-// 페이지 간 재사용해 독자가 VO의 진동 -> RVO/ORCA의 해소를 보게 한다"는 요구를
+// 페이지 간 재사용해 독자가 VO의 oscillation -> RVO/ORCA의 해소를 보게 한다"는 요구를
 // 세 파일에 각각 복제하는 대신 여기 한 곳에 둔다. 좌표는 저장소
 // maps/scenarios/velocity/*.yaml 및 maps/grid/open_arena.yaml을 그대로 따른다
 // (15m x 15m 오픈 아레나, resolution 0.5m).
@@ -37,13 +37,13 @@ export function crossingAgents(radius = 0.3): AgentSpec[] {
     ]
 }
 
-// head_on: 거의 대칭인 두 몸체 정면 마주침. 저장소 head_on.yaml은 좌우 대칭을 0.9m
-// 오프셋으로 깨서 pass/avoid 테스트로 쓰지만(그 파일 주석 참고), 그 오프셋은 VO조차
+// head_on: 거의 대칭인 두 몸체 head-on encounter. 저장소 head_on.yaml은 좌우 대칭을 0.9m
+// offset으로 깨서 pass/avoid 테스트로 쓰지만(그 파일 주석 참고), 그 offset은 VO조차
 // 눈에 띄는 회피 동작 없이 그냥 지나치게 할 만큼 크다 -- 이 sandbox는 "상호 회피
-// 진동"을 보여줘야 하므로 훨씬 작은 0.2m 오프셋만 둔다. 정확히 0(완전 대칭)이면
+// oscillation"을 보여줘야 하므로 훨씬 작은 0.2m offset만 둔다. 정확히 0(완전 대칭)이면
 // ORCA의 선형계획이 정확한 수치적 동률에 빠져 STALLED로 굳는 실제 퇴화 케이스를
-// 실측으로 확인했다(오프셋이 조금이라도 있으면 사라진다) -- VO/RVO는 이 작은
-// 오프셋에서도 여전히 아슬아슬한 근접(진동/타이트한 회피)을 보인다.
+// 실측으로 확인했다(offset이 조금이라도 있으면 사라진다) -- VO/RVO는 이 작은
+// offset에서도 여전히 아슬아슬한 근접(oscillation/타이트한 회피)을 보인다.
 export function headOnAgents(radius = 0.3): AgentSpec[] {
     return [
         spec(2.5, 7.3, 0, [12.5, 7.3], radius),
@@ -52,9 +52,9 @@ export function headOnAgents(radius = 0.3): AgentSpec[] {
 }
 
 // circle_swap: maps/scenarios/velocity/circle_swap.yaml과 동일한 좌표 -- 수평/수직
-// 두 쌍이 0.9m 레인 오프셋을 두고 직교로 교차한다. 완전한 원형 대칭 스왑은 VO/RVO/
-// ORCA 전부에게 진짜 교착(모든 후보 속도가 똑같이 막히는 상황)이라, 그 대칭을
-// 오프셋으로 깨 네 몸체 모두 여유 있게 회피하고 도달하게 한다(그 yaml의 주석 그대로).
+// 두 쌍이 0.9m lane offset을 두고 직교로 교차한다. 완전한 원형 대칭 스왑은 VO/RVO/
+// ORCA 전부에게 진짜 deadlock(모든 후보 속도가 똑같이 막히는 상황)이라, 그 대칭을
+// offset으로 깨 네 몸체 모두 여유 있게 회피하고 도달하게 한다(그 yaml의 주석 그대로).
 export function circleSwapAgents(radius = 0.3): AgentSpec[] {
     return [
         spec(1.5, 6.6, 0, [13.5, 6.6], radius),

@@ -5,8 +5,8 @@ import {EmitFn} from "./local_sim";
 import {commandWithNeighbors, Point, rvoApex, selectSampledVelocity} from "./velocity_obstacle";
 
 // Reciprocal Velocity Obstacle(van den Berg, Lin & Manocha 2008,
-// DOI 10.1109/ROBOT.2008.4543489) 브라우저 라이브 엔진. 저장소 velocity/rvo.py를
-// 그대로 미러한다 -- VO와 동일하되 각 원뿔의 apex를 상대 obstacle의 속도에서
+// DOI 10.1109/ROBOT.2008.4543489) 브라우저 live 엔진. 저장소 velocity/rvo.py를
+// 그대로 미러한다 -- VO와 동일하되 각 cone의 apex를 상대 obstacle의 속도에서
 // 두 agent 속도의 중점(reciprocity, 기본 0.5) 쪽으로 옮겨, 대칭적인 마주침에서
 // 양쪽이 회피 부담을 절반씩 진다. 정적 장애물은 피해 주지 않으므로 VO의 apex를
 // 그대로 쓴다.

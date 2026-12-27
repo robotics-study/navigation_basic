@@ -65,7 +65,7 @@ const EitStarScene = ({panel = 640}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5">
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
-                        <ParamSlider label={t("batches", "배치")} value={maxBatches} min={1} max={8} step={1} onCommit={setMaxBatches}/>
+                        <ParamSlider label={t("batches", "batch")} value={maxBatches} min={1} max={8} step={1} onCommit={setMaxBatches}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
                             {t("resample", "다시 뽑기")}
@@ -109,7 +109,7 @@ const EitStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "EIT* around a shelf. Two reverse heuristics are shown for the start: cost-to-go ĥ in metres, the same estimate as AIT*, and effort-to-go ê in collision-check segments, which EIT* adds. Both go around the open end of the shelf, so both are larger than their straight-line values",
-            "가로 선반을 돌아가는 EIT*. 시작점의 역방향 heuristic 두 개를 표시한다. cost-to-go ĥ(미터)는 AIT*의 추정과 같고, effort-to-go ê(충돌 검사 segment 수)는 EIT*가 추가한 것이다. 둘 다 선반 오른쪽 끝을 도는 값이라 직선으로 잰 값보다 크다",
+            "가로 선반을 돌아가는 EIT*. 시작점의 reverse heuristic 두 개를 표시한다. cost-to-go ĥ(미터)는 AIT*의 추정과 같고, effort-to-go ê(collision checking segment 수)는 EIT*가 추가한 것이다. 둘 다 선반 오른쪽 끝을 도는 값이라 직선으로 잰 값보다 크다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<EitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

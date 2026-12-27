@@ -9,24 +9,24 @@ import {LexHeap} from "./lex_heap";
 import {pyRound} from "./py_math";
 import {edgeKey, radiusNeighbors} from "./radius_graph";
 
-// 브라우저 라이브 데모용 EIT* — Effort Informed Trees (Strub & Gammell 2022, IJRR).
+// 브라우저 live demo용 EIT* — Effort Informed Trees (Strub & Gammell 2022, IJRR).
 // 저장소 python 구현을 연산 순서·RNG draw 순서·tie-break·이벤트 순서까지 그대로
-// 미러한다. EIT*는 AIT*를 확장한다: AIT*처럼 표본 그래프(RGG) 위 goal로부터의 역방향
-// 탐색으로 cost-to-go heuristic ĥ을 만들되, 여기에 두 번째 역방향 탐색을 더해 남은
-// 경로의 **검증 노력**(effort, 충돌 검사 sub-segment 수) ê까지 추정한다. 이 구현의
+// 미러한다. EIT*는 AIT*를 확장한다: AIT*처럼 sample 그래프(RGG) 위 goal로부터의 reverse
+// 탐색으로 cost-to-go heuristic ĥ을 만들되, 여기에 두 번째 reverse search를 더해 남은
+// 경로의 **검증 노력**(effort, collision checking sub-segment 수) ê까지 추정한다. 이 구현의
 // 전방 best-first는 사전순 (g+ĥ, effort_g+ê)로 정렬해 비용이 같은 후보들 사이에서 더
-// 싸게 충돌 검사되는 쪽을 먼저 본다. 고차원·검사 비용이 큰 공간에서는 그래프 탐색이 아니라
-// 충돌 검사가 런타임을 지배한다는 관찰이 동기다 (Strub & Gammell 2022).
+// 싸게 collision checking되는 쪽을 먼저 본다. 고차원·검사 비용이 큰 공간에서는 그래프 탐색이 아니라
+// collision checking이 런타임을 지배한다는 관찰이 동기다 (Strub & Gammell 2022).
 //
-// 저장소 단순화: 역방향 탐색은 배치마다 누적 표본 위에서 처음부터 다시 계산한다 (원
-// 논문의 LPA* 증분 수리가 아니다). ĥ과 ê는 각각 독립적인 단일 기준 Dijkstra 두 번에서
-// 나온다 (논문의 통합 처리가 아니다). 논문의 전방 탐색은 첫 해를 찾을 때까지 남은
-// effort가 가장 작은 간선부터 보지만, 여기서는 항상 비용 순이고 effort는 tie-break로만
-// 쓴다. effort는 dist/step_size 이산화 proxy다. 배치를 넘어 남는 것은 표본, 최선 해,
-// 영구 무효 간선 집합이다.
+// 저장소 단순화: reverse search는 배치마다 누적 sample 위에서 처음부터 다시 계산한다 (원
+// 논문의 LPA* incremental repair가 아니다). ĥ과 ê는 각각 독립적인 단일 기준 Dijkstra 두 번에서
+// 나온다 (논문의 통합 처리가 아니다). 논문의 forward search는 첫 해를 찾을 때까지 남은
+// effort가 가장 작은 edge부터 보지만, 여기서는 항상 비용 순이고 effort는 tie-break로만
+// 쓴다. effort는 dist/step_size 이산화 proxy다. 배치를 넘어 남는 것은 sample, 최선 해,
+// 영구 무효 edge 집합이다.
 //
-// 표본은 두 numpy PCG64 스트림에서 나온다: 아직 해가 없으면 map RNG(space.sample()),
-// 해가 생기면 planner RNG로 informed 타원 안. 같은 seed면 python demo와 표본·간선·확장
+// sample은 두 numpy PCG64 스트림에서 나온다: 아직 해가 없으면 map RNG(space.sample()),
+// 해가 생기면 planner RNG로 informed 타원 안. 같은 seed면 python demo와 sample·edge·확장
 // 수까지 일치한다.
 export interface EITStarOptions {
     map: GridMap;
@@ -40,8 +40,8 @@ export interface EITStarOptions {
 }
 
 // 알고리즘 한 번 실행의 산출물. 이벤트열은 재생·parity용이고, readout 스칼라는 sandbox가
-// EIT*의 정체(두 역방향 heuristic)를 읽는 값이다: 시작점에서 본 cost-to-go ĥ(meters)과
-// effort-to-go ê(충돌 검사 segment 수), 장애물을 못 보는 직선거리 effort 추정, 그리고
+// EIT*의 정체(두 reverse heuristic)를 읽는 값이다: 시작점에서 본 cost-to-go ĥ(meters)과
+// effort-to-go ê(collision checking segment 수), 장애물을 못 보는 직선거리 effort 추정, 그리고
 // 찾은 최선 경로의 비용·effort.
 interface EITStarResult {
     events: TraceEvent[];
@@ -55,13 +55,13 @@ interface EITStarResult {
 
 const INF = Infinity
 
-// 간선 (a,b)의 effort: step_size 크기 sub-segment 몇 개를 이산화 검증기가 검사하는가.
+// edge (a,b)의 effort: step_size 크기 sub-segment 몇 개를 이산화 검증기가 검사하는가.
 // SamplingSpace의 distance만 읽는 capability-free proxy다 (Strub & Gammell 2022).
 const edgeEffort = (space: SamplingGrid, a: Point, b: Point, step: number): number =>
     Math.max(1, pyRound(space.distance(a, b) / step))
 
 // goal로부터 고정 무향 그래프 위 단일 기준 Dijkstra. EIT*는 이것을 goal에서 두 번 부른다
-// (거리 가중치로 ĥ, effort 가중치로 ê) — 두 역방향 heuristic을 독립적으로 세운다.
+// (거리 가중치로 ĥ, effort 가중치로 ê) — 두 reverse heuristic을 독립적으로 세운다.
 function dijkstraFrom(adjacency: number[][], weight: number[][], source: number): number[] {
     const n = adjacency.length
     const dist = new Array<number>(n).fill(INF)
@@ -102,15 +102,15 @@ function eitStar(opts: EITStarOptions): EITStarResult {
     const startIdx = 0
     const goalIdx = 1
     const points: Point[] = [start, goal]     // 0 = start (root), 1 = goal
-    const invalidEdges = new Set<string>()    // 배치를 넘어 자라는 적응형 피드백
+    const invalidEdges = new Set<string>()    // batch를 넘어 자라는 적응형 feedback
     let cBest = INF
-    // 최선 해의 비용·effort와 경로. 줄어드는 RGG 반경이 최선 경로의 간선을 뺄 수 있어,
+    // 최선 해의 비용·effort와 경로. 줄어드는 RGG 반경이 최선 경로의 edge를 뺄 수 있어,
     // 뒤 배치의 트리에는 더 나쁜 경로만 남을 수 있으므로 경로도 보관한다.
     let bestCost = INF
     let bestEffort = INF
     let bestPath: number[][] = []
     let expanded = 0
-    // 마지막 배치의 역방향 heuristic이 시작점에서 본 값 (sandbox readout).
+    // 마지막 배치의 reverse heuristic이 시작점에서 본 값 (sandbox readout).
     let costToGoStart = space.distance(start, goal)
     let effortToGoStart = edgeEffort(space, start, goal, stepSize)
 
@@ -141,7 +141,7 @@ function eitStar(opts: EITStarOptions): EITStarResult {
         const radius = rggRadius(gamma, n)
         const nbr = radiusNeighbors(space, points, radius)
 
-        // --- 2. 무효 간선을 뺀 필터 그래프 + 거리/effort 병렬 가중치 ------------
+        // --- 2. 무효 edge를 뺀 필터 그래프 + 거리/effort 병렬 가중치 ------------
         const adjacency: number[][] = Array.from({length: n}, () => [])
         const distW: number[][] = Array.from({length: n}, () => [])
         const effW: number[][] = Array.from({length: n}, () => [])
@@ -154,13 +154,13 @@ function eitStar(opts: EITStarOptions): EITStarResult {
             }
         }
 
-        // --- 3. 역방향 탐색: goal로부터 독립 Dijkstra 두 번 (ĥ, ê) -------------
+        // --- 3. reverse search: goal로부터 독립 Dijkstra 두 번 (ĥ, ê) -------------
         const hHat = dijkstraFrom(adjacency, distW, goalIdx)
         const eHat = dijkstraFrom(adjacency, effW, goalIdx)
         if (hHat[startIdx] < INF) costToGoStart = hHat[startIdx]
         if (eHat[startIdx] < INF) effortToGoStart = eHat[startIdx]
 
-        // --- 4. 전방 탐색: (비용, effort) 사전순 lazy-deletion best-first ------
+        // --- 4. forward search: (비용, effort) 사전순 lazy-deletion best-first ------
         const g = new Array<number>(n).fill(INF)
         const effortG = new Array<number>(n).fill(INF)
         const parent = new Array<number>(n).fill(-1)
@@ -180,7 +180,7 @@ function eitStar(opts: EITStarOptions): EITStarResult {
             for (const x of adjacency[v]) {
                 const d = space.distance(points[v], points[x])
                 if (!space.isMotionValid(points[v], points[x])) {
-                    // 무효 발견: 이후 모든 배치의 역방향 탐색에서 제외한다 — 적응형 피드백.
+                    // 무효 발견: 이후 모든 배치의 reverse search에서 제외한다 — 적응형 feedback.
                     invalidEdges.add(edgeKey(v, x))
                     continue
                 }
@@ -192,9 +192,9 @@ function eitStar(opts: EITStarOptions): EITStarResult {
                     g[x] = newG
                     effortG[x] = newEffort
                     parent[x] = v
-                    closed[x] = false  // 개선됨: 이번 배치에서 재확장 허용
+                    closed[x] = false  // 개선됨: 이번 batch에서 재확장 허용
                     heap.push([newG + hHat[x], newEffort + eHat[x], x])
-                    // candidate_evaluated는 실행 가능하고 개선되는 간선에만 방출한다
+                    // candidate_evaluated는 실행 가능하고 개선되는 edge에만 방출한다
                     // (이완한 이웃 전부가 아니라). 배치마다 그래프를 다시 세우는 이
                     // 구현에서 trace가 replay 가능한 규모를 유지하게 한다.
                     emit({event: "candidate_evaluated", state: [points[x][0], points[x][1]],
@@ -257,8 +257,8 @@ export function runEITStar(opts: EITStarOptions): TraceEvent[] {
     return eitStar(opts).events
 }
 
-// sandbox 전용: EIT*의 두 역방향 heuristic readout. 시작점에서 본 cost-to-go ĥ과
-// effort-to-go ê(장애물을 우회한 충돌 검사 segment 수)를, 장애물을 못 보는 직선거리
+// sandbox 전용: EIT*의 두 reverse heuristic readout. 시작점에서 본 cost-to-go ĥ과
+// effort-to-go ê(장애물을 우회한 collision checking segment 수)를, 장애물을 못 보는 직선거리
 // effort 추정 및 실제 현직 해의 비용·effort와 나란히 재려고 스칼라만 뽑는다.
 export function eitStarReadout(opts: EITStarOptions): {
     costToGo: number; effortToGo: number; straightEffort: number;

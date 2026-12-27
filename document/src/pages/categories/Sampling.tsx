@@ -30,11 +30,11 @@ const Sampling = () => {
                     samples the problem needs rather than on the number of cells.
                 </p>}
                 ko={<p>
-                    격자는 차원이 늘면 감당하기 어렵다. 적당한 해상도의 2D 격자는 수천 셀이지만, 7-DOF 팔은
-                    관절마다 100칸만 나눠도 <InlineMath math="10^{14}"/>개가 된다. 격자를 만들려면 모든 셀의
+                    grid는 차원이 늘면 감당하기 어렵다. 적당한 해상도의 2D grid는 수천 셀이지만, 7-DOF 팔은
+                    관절마다 100칸만 나눠도 <InlineMath math="10^{14}"/>개가 된다. grid를 만들려면 모든 셀의
                     충돌을 검사해야 하는데, 그 대부분은 탐색이 쓰지 않는다. sampling은 공간을 열거하지 않는다.
-                    뽑은 상태와 그 사이의 짧은 이동만 충돌 검사한다. 그래서 비용은 셀 수가 아니라 문제를 푸는 데
-                    필요한 샘플 수에 따라 정해진다.
+                    뽑은 상태와 그 사이의 짧은 이동만 collision checking한다. 그래서 비용은 셀 수가 아니라 문제를 푸는 데
+                    필요한 sample 수에 따라 정해진다.
                 </p>}
             />
 
@@ -97,14 +97,14 @@ const Sampling = () => {
                 </ul>}
                 ko={<ul>
                     <li>
-                        <strong>Tree (RRT 계열)</strong>는 시작점에서 자란다. 샘플을 뽑고, 가장
-                        가까운 트리 노드를 찾고, 샘플 쪽으로 steer하고, 유효하면 간선을 더한다.
-                        트리는 자연스럽게 미탐험 공간으로 퍼진다(Voronoi bias). 단일 질의에 적합하고,
-                        동역학이 있는 시스템으로도 확장된다.
+                        <strong>Tree (RRT 계열)</strong>는 시작점에서 자란다. sample을 뽑고, 가장
+                        가까운 트리 노드를 찾고, sample 쪽으로 steer하고, 유효하면 edge를 더한다.
+                        트리는 자연스럽게 아직 탐색하지 않은 공간으로 퍼진다(Voronoi bias). 단일 query에 적합하고,
+                        dynamics가 있는 시스템으로도 확장된다.
                     </li>
                     <li>
-                        <strong>Roadmap (PRM 계열)</strong>은 공간 전체를 미리 샘플링해 이웃을
-                        그래프로 잇고, 질의는 graph search로 답한다. 구축 비용을 여러 질의가 나눠 가지므로,
+                        <strong>Roadmap (PRM 계열)</strong>은 공간 전체를 미리 sampling해 이웃을
+                        그래프로 잇고, query는 graph search로 답한다. 구축 비용을 여러 query가 나눠 가지므로,
                         한 환경에서 계속 일하는 로봇에 적합하다.
                     </li>
                 </ul>}
@@ -125,10 +125,10 @@ const Sampling = () => {
                 </p>}
                 ko={<p>
                     보장은 graph search보다 약하고, 이후 연구의 상당수가 이를 강화하려 했다. 기본 RRT와 PRM은{" "}
-                    <em>확률적으로 완전</em>하다. 해가 존재하면 샘플이 늘수록 찾을 확률이 1에 가까워진다.
-                    RRT*(Karaman &amp; Frazzoli, 2011)는 <em>점근 최적성</em>을 더했다. 샘플이 늘수록 반환 경로가
-                    최적으로 수렴하지만, 샘플마다 rewiring 계산이 추가된다. informed·batch 변형(Informed RRT*,
-                    BIT*와 후속 알고리즘)은 개선 가능성이 있는 영역에 샘플을 집중해 수렴을 앞당긴다.
+                    <em>probabilistically complete</em>하다. 해가 존재하면 sample이 늘수록 찾을 확률이 1에 가까워진다.
+                    RRT*(Karaman &amp; Frazzoli, 2011)는 <em>asymptotic optimality</em>를 더했다. sample이 늘수록 반환 경로가
+                    최적으로 수렴하지만, sample마다 rewiring 계산이 추가된다. informed·batch 변형(Informed RRT*,
+                    BIT*와 후속 알고리즘)은 개선 가능성이 있는 영역에 sample을 집중해 수렴을 앞당긴다.
                 </p>}
             />
 
@@ -149,13 +149,13 @@ const Sampling = () => {
                 ko={<ul>
                     <li><strong>Feasibility 우선</strong>: RRT(트리 하나), RRT-Connect(양끝에서
                         둘), PRM(roadmap 구축).</li>
-                    <li><strong>최적성</strong>: RRT*와 PRM*(점근 최적성이 보존되는 반경으로
+                    <li><strong>최적성</strong>: RRT*와 PRM*(asymptotic optimality가 보존되는 반경으로
                         rewire/연결), 그리고 rewire를 유지한 채 탐색을 가속하는 Fast-RRT.</li>
                     <li><strong>Informed &amp; batch</strong>: Informed RRT*(해를 개선할 수 있는
-                        타원체만 샘플링), FMT*(batch 단위 전파), BIT*, ABIT*, AIT*, EIT*,
-                        FCIT*(batch와 heuristic 순서의 간선 처리).</li>
+                        타원체만 sampling), FMT*(batch 단위 전파), BIT*, ABIT*, AIT*, EIT*,
+                        FCIT*(batch와 heuristic 순서의 edge 처리).</li>
                     <li><strong>Kinodynamic</strong>: SST, Kinodynamic RRT*, LQR-RRT*(정확한 steer가
-                        어렵거나 불가능한 동역학 위에서 직접 계획).</li>
+                        어렵거나 불가능한 dynamics 위에서 직접 계획).</li>
                 </ul>}
             />
         </>

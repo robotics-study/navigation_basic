@@ -82,7 +82,7 @@ const RrtStarScene = ({panel = 640}: {panel?: number}) => {
                                         ? "border-[var(--accent)] text-[var(--accent)] font-semibold"
                                         : "border-border hover:bg-surface",
                                 )}>
-                            {t("RRT overlay", "RRT 겹치기")}
+                            {t("RRT overlay", "RRT overlay")}
                         </button>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">

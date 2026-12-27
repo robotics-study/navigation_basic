@@ -3,10 +3,10 @@ import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 import {euclid, mapNeighbors8} from "./grid_moves";
 
-// 브라우저 라이브 데모용 Anya (Harabor, Grastien, Öz & Aksakalli 2016). 저장소
-// 구현을 그대로 미러한다: 턴 지점을 셀 중심이 아니라 grid corner(격자 꼭짓점)에
+// 브라우저 live demo용 Anya (Harabor, Grastien, Öz & Aksakalli 2016). 저장소
+// 구현을 그대로 미러한다: 턴 지점을 셀 중심이 아니라 grid corner(grid 꼭짓점)에
 // 두고, corner root의 가시 영역을 행별 interval로 sweep 해 successor를 만든다.
-// 평면 최단 경로는 볼록 장애물 모서리에서만 꺾이는 taut string 이므로 결과는 참
+// 평면 최단 경로는 convex 장애물 모서리에서만 꺾이는 taut string 이므로 결과는 참
 // 유클리드 최적이다. 같은 연산(sqrt, 동일 split/merge 순서, FIFO tie-break)을
 // 쓰므로 확장 수까지 python demo와 일치한다.
 export interface AnyaOptions {
@@ -17,7 +17,7 @@ export interface AnyaOptions {
 }
 
 // 기하 좌표계 (x = col + 0.5, y = row + 0.5). 셀 (r, c)는 x∈[c, c+1], y∈[r, r+1]의
-// 단위 정사각형이고, grid corner는 정수 (x, y) 격자점이다.
+// 단위 정사각형이고, grid corner는 정수 (x, y) grid point다.
 type Point = [number, number];
 
 export interface AnyaResult {
@@ -70,7 +70,7 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
         if (c > c1) c1 = c
     })
 
-    // 격자 꼭짓점이 free/blocked를 섞어 접하면 turning point 후보다. 모든 모서리를
+    // grid 꼭짓점이 free/blocked를 섞어 접하면 turning point 후보다. 모든 모서리를
     // 포함하지만 평평한 벽면 위의 점도 들어간다. 이런 점은 root만 늘리고 최적성에는
     // 영향을 주지 않는다.
     const isCorner = (x: number, y: number): boolean => {
@@ -160,7 +160,7 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
     }
 
     // 행 yn 위 [lo, hi] 중 root에서 온전히 보이는 최대 x-부분구간들. split 후보가
-    // 가시성이 바뀔 수 있는 모든 지점을 표시하고, 균질한 조각마다 표본 하나로 검증한다.
+    // 가시성이 바뀔 수 있는 모든 지점을 표시하고, 균질한 조각마다 sample 하나로 검증한다.
     const clearPieces = (
         root: Point, yn: number, lo: number, hi: number, splits: number[],
     ): Array<[number, number]> => {
@@ -208,7 +208,7 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
         }
     }
 
-    // successor 생성: cone(행별 interval 투영) + flat(자기 행 위 corner 걷기).
+    // successor 생성: cone(행별 interval projection) + flat(자기 행 위 corner 걷기).
     const successors = (root: Point): Array<{pt: Point; interval: [number, number, number]}> => {
         const [rx, ry] = root
         const found: Found = new Map()
@@ -223,7 +223,7 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
             emitCorners(root, y, beams, found)
             let steps = 0
             // steps 상한은 성분 높이 유도 안전망 — y-범위 검사가 먼저 물므로 어떤
-            // 크기의 맵에서도 sweep을 조기 종료시키지 않는다 (최적성 유지).
+            // 크기의 맵에서도 sweep을 early termination시키지 않는다 (최적성 유지).
             while (beams.length > 0 && r0 - 2 <= y && y <= r1 + 2 && steps < (r1 - r0 + 8)) {
                 const yn = y + direction
                 const child: Array<[number, number]> = []

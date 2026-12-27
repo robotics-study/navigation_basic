@@ -10,7 +10,7 @@ import {useTr} from "../../../../libs/i18n";
 import cn from "../../../../libs/cn";
 import {hopcostMap, HOPCOST_GOAL, HOPCOST_START} from "../astar/presets";
 
-// 라이브 Dijkstra sandbox — 같은 문제를 BFS(FIFO)와 Dijkstra(priority queue)로 풀어
+// live Dijkstra sandbox — 같은 문제를 BFS(FIFO)와 Dijkstra(priority queue)로 풀어
 // 비교한다. 8-connected에서 hop-최단과 비용-최단이 갈라지는 것이 핵심 볼거리다.
 type Mode = "bfs" | "dijkstra";
 
@@ -73,7 +73,7 @@ const DijkstraScene = ({panel = 640}: {panel?: number}) => {
                             {cost("dijkstra")?.toFixed(2) ?? "—"}
                         </span>
                         {" · "}
-                        {t("drag walls and endpoints", "벽과 끝점을 끌어 보라")}
+                        {t("drag walls and endpoints", "벽과 끝점을 끌 수 있다")}
                     </div>
                 </div>
             }
@@ -86,7 +86,7 @@ const DijkstraSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live comparison on the same problem. Replacing the FIFO queue with a priority queue changes the result from a fewest-edge path to the cheapest path",
-            "같은 문제를 푸는 라이브 비교. FIFO 큐를 priority queue로 바꾸면 최소 edge 경로 대신 최소 비용 경로가 나온다",
+            "같은 문제를 푸는 live 비교. FIFO 큐를 priority queue로 바꾸면 최소 edge 경로 대신 최소 비용 경로가 나온다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<DijkstraScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

@@ -6,7 +6,7 @@ params:
     default: 1500
     min: 1
     max: 200000
-    description: 단일 배치로 뿌리는 free 샘플 수 (start/goal 제외).
+    description: 단일 batch로 뿌리는 free sample 수 (start/goal 제외).
   - name: gamma
     type: float
     default: 30.0

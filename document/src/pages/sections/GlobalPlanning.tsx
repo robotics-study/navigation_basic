@@ -31,7 +31,7 @@ const StackDiagram = ({children}: {children?: ReactNode}) => {
                 <Arrow label="path"/>
                 <StackBox label="Local Planner" sub={t("follow + avoid", "추종 + 회피")}/>
                 <Arrow label="cmd"/>
-                <StackBox label={t("Robot", "로봇")} sub={t("sensors feed back", "센서 피드백")}/>
+                <StackBox label={t("Robot", "로봇")} sub={t("sensors feed back", "센서 feedback")}/>
             </div>
             {children}
         </div>
@@ -82,7 +82,7 @@ const GlobalPlanning = () => {
                         환경 지도와 시작 상태 <InlineMath math="s"/>, 목표 상태{" "}
                         <InlineMath math="g"/>가 주어졌을 때, <InlineMath math="s"/>에서{" "}
                         <InlineMath math="g"/>로 가는 충돌 없는 경로를 찾는다. 가능하면 길이 같은
-                        비용을 최소화하고, 최적성이나 준최적 한계를 보장하면 더 좋다. 스택의
+                        비용을 최소화하고, 최적성이나 suboptimality bound를 보장하면 더 좋다. 스택의
                         뒷단과 구분되는 가정이 세 가지 있다:
                     </p>
                     <ul>
@@ -91,7 +91,7 @@ const GlobalPlanning = () => {
                             예외다.</li>
                         <li><strong>움직이기 전에</strong> 계획한다. 그래서 밀리초에서 초 단위의
                             시간을 쓸 수 있다.</li>
-                        <li>로봇을 단순화한다. 보통 점이나 원판으로 취급하고, 기구학과 동역학은 대개
+                        <li>로봇을 단순화한다. 보통 점이나 원판으로 취급하고, kinematics와 dynamics는 대개
                             다른 단계에서 다룬다. Hybrid A*와 kinodynamic 계열은 예외다.</li>
                     </ul>
                 </>}
@@ -114,7 +114,7 @@ const GlobalPlanning = () => {
                     명령을 만들고, 지도에 없던 장애물에 반응한다. global planner는 가끔 실행되므로
                     시간을 들여 지도 전체를 살펴도 된다. local planner는 매 제어 주기마다 실행되므로
                     빨라야 하고, 로봇 주변만 본다. 환경이 변해 경로를 쓸 수 없게 되면 global
-                    planner가 다시 계획한다. incremental 계열(LPA*, D* Lite, AD*)은 이 재계획의
+                    planner가 다시 계획한다. incremental 계열(LPA*, D* Lite, AD*)은 이 replanning의
                     비용을 줄이는 알고리즘이다.
                 </p>}
             />
@@ -149,15 +149,15 @@ const GlobalPlanning = () => {
                     </p>
                     <ul>
                         <li>
-                            <strong>Graph search</strong>는 공간을 먼저 격자나 그래프로 이산화한 뒤
-                            체계적으로 탐색한다. 그 그래프 위에서는 완전하고, 최적성도 보장할 수
-                            있다. 대신 답의 품질이 해상도에 좌우되고, 격자의 크기는 차원에 따라
+                            <strong>Graph search</strong>는 공간을 먼저 grid나 그래프로 이산화한 뒤
+                            체계적으로 탐색한다. 그 그래프 위에서는 complete하고, 최적성도 보장할 수
+                            있다. 대신 답의 품질이 해상도에 좌우되고, grid의 크기는 차원에 따라
                             지수적으로 커진다.
                         </li>
                         <li>
-                            <strong>Sampling</strong>은 공간을 연속인 채로 두고 무작위 표본을 뽑아
+                            <strong>Sampling</strong>은 공간을 연속인 채로 두고 무작위 sample을 뽑아
                             트리(RRT 계열)나 roadmap(PRM 계열)으로 잇는다. 보장은{" "}
-                            <em>확률적</em> 완전성과 <em>점근적</em> 최적성으로 약해지지만, 격자로는
+                            <em>probabilistic</em> completeness와 <em>asymptotic</em> optimality로 약해지지만, grid로는
                             감당할 수 없는 고차원 공간과 복잡한 제약에도 쓸 수 있다.
                         </li>
                     </ul>
@@ -179,14 +179,14 @@ const GlobalPlanning = () => {
                     <td>{t("continuous", "연속")}</td>
                 </tr>
                 <tr>
-                    <td>{t("completeness", "완전성")}</td>
-                    <td>{t("complete (on the graph)", "완전 (그래프 위에서)")}</td>
-                    <td>{t("probabilistically complete", "확률적 완전")}</td>
+                    <td>{t("completeness", "completeness")}</td>
+                    <td>{t("complete (on the graph)", "complete (그래프 위에서)")}</td>
+                    <td>{t("probabilistically complete", "probabilistically complete")}</td>
                 </tr>
                 <tr>
                     <td>{t("optimality", "최적성")}</td>
                     <td>{t("optimal (A*, admissible h)", "최적 (A*, admissible h)")}</td>
-                    <td>{t("asymptotically optimal (RRT*, BIT*)", "점근 최적 (RRT*, BIT*)")}</td>
+                    <td>{t("asymptotically optimal (RRT*, BIT*)", "asymptotically optimal (RRT*, BIT*)")}</td>
                 </tr>
                 <tr>
                     <td>{t("hard cases", "어려운 경우")}</td>
@@ -211,9 +211,9 @@ const GlobalPlanning = () => {
                 </p>}
                 ko={<p>
                     아래 demo에서는 A*와 RRT*가 같은 맵에서 같은 시작점과 목표로 경로를 찾는다. A*는
-                    시작점에서부터 추정 비용이 작은 순서로 셀을 확장하고, 격자 위의 최적 경로를
-                    찾는다. RRT*는 격자를 쓰지 않는다. 무작위 표본으로 트리를 키우고, 가지가 목표에
-                    닿은 뒤에도 경로를 계속 개선한다. 각각 공간의 어느 부분을 탐색하는지 비교해 보라.
+                    시작점에서부터 추정 비용이 작은 순서로 셀을 확장하고, grid 위의 최적 경로를
+                    찾는다. RRT*는 grid를 쓰지 않는다. 무작위 sample로 트리를 키우고, 가지가 목표에
+                    닿은 뒤에도 경로를 계속 개선한다. 각각 공간의 어느 부분을 탐색하는지 비교할 수 있다.
                 </p>}
             />
             <SearchVsSampleLive/>
@@ -248,19 +248,19 @@ const GlobalPlanning = () => {
                     </p>
                     <p>
                         graph search에서는 <strong>BFS → Dijkstra → A*</strong>로 비용과 heuristic을
-                        익힌다. <strong>JPS</strong>는 격자의 대칭성을 이용해 속도를 높인다. any-angle
-                        계열(<strong>Theta* → Lazy Theta* → Visibility A* → Anya</strong>)은 격자
+                        익힌다. <strong>JPS</strong>는 grid의 대칭성을 이용해 속도를 높인다. any-angle
+                        계열(<strong>Theta* → Lazy Theta* → Visibility A* → Anya</strong>)은 grid
                         때문에 생기는 45° 꺾임을 없앤다. incremental·anytime 계열(<strong>LPA* → D*
                         Lite → ARA* → AD*</strong>)은 지도가 바뀌거나 계획 시간이 부족한 상황을
-                        다룬다. <strong>Hybrid A*</strong>는 차량 기구학을 더한다.
+                        다룬다. <strong>Hybrid A*</strong>는 차량 kinematics를 더한다.
                     </p>
                     <p>
                         sampling에서는 <strong>PRM → PRM*</strong>가 roadmap을 만들고, <strong>RRT →
                         RRT-Connect</strong>가 트리를 키운다. <strong>RRT* → Informed RRT* →
                         Fast-RRT</strong>는 경로 품질과 수렴 속도를 개선한다. batch
-                        계열(<strong>FMT* → BIT* → ABIT* → AIT* → EIT* → FCIT*</strong>)은 표본을
+                        계열(<strong>FMT* → BIT* → ABIT* → AIT* → EIT* → FCIT*</strong>)은 sample을
                         묶음으로 뽑아 놓고 탐색 순서를 정한다. kinodynamic 계열(<strong>SST →
-                        Kinodynamic RRT* → LQR-RRT*</strong>)은 로봇의 동역학을 고려한다.
+                        Kinodynamic RRT* → LQR-RRT*</strong>)은 로봇의 dynamics를 고려한다.
                     </p>
                 </>}
             />

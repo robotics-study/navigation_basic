@@ -37,18 +37,18 @@ const KinodynamicRrtStar = () => {
                     trajectory.
                 </p>}
                 ko={<p>
-                    앞에서 본 기하 RRT*는 두 상태를 <em>직선</em> 간선으로 잇고 유클리드 길이를 비용으로
+                    앞에서 본 기하 RRT*는 두 상태를 <em>직선</em> edge로 잇고 유클리드 길이를 비용으로
                     쓴다. 언제든 아무 방향으로나 움직일 수 있는 로봇이라면 이것으로 충분하다. 관성이 있는
                     물체는 그렇게 움직이지 못한다. 가속도로 제어하는 질점은 속도가 이어지므로 목표 상태까지의
-                    궤적이 대개 곡선이고, 비용도 거리가 아니라 시간과 제어 입력의 크기로 정해진다.
+                    trajectory가 대개 곡선이고, 비용도 거리가 아니라 시간과 제어 입력의 크기로 정해진다.
                     Kinodynamic RRT*(Webb &amp; van den Berg, 2013)는 RRT*의 구조를 유지하고 두 가지를
-                    바꾼다. 직선 간선 대신, 제어 가능한 선형 시스템에서 최종 상태는 고정하고 최종 시간은
-                    자유롭게 둔 최적 제어 궤적을 쓴다. 거리 metric으로는 유클리드 거리 대신 그 궤적의 비용을
+                    바꾼다. 직선 edge 대신, 제어 가능한 선형 시스템에서 최종 상태는 고정하고 최종 시간은
+                    자유롭게 둔 최적 제어 trajectory를 쓴다. 거리 metric으로는 유클리드 거리 대신 그 trajectory의 비용을
                     쓴다.
                 </p>}
             />
 
-            <h2>{t("From Straight Edges to Optimal Trajectories", "직선 간선에서 최적 궤적으로")}</h2>
+            <h2>{t("From Straight Edges to Optimal Trajectories", "직선 edge에서 최적 trajectory로")}</h2>
             <T
                 en={<>
                     <p>
@@ -103,8 +103,8 @@ const KinodynamicRrtStar = () => {
                         저장소는 2D double integrator를 쓴다. 상태는 위치와 속도{" "}
                         <InlineMath math="(x, y, v_x, v_y)"/>, control은 가속도이고, 비용{" "}
                         <InlineMath math="J = \int_0^\tau \bigl(1 + r\,u^\top u\bigr)\,dt"/>는 시간과 제어
-                        입력의 크기를 함께 센다. 맵은 속도를 모른다. 궤적을{" "}
-                        <InlineMath math="(x, y)"/>로 투영한 뒤 원판 footprint로 충돌만 검사한다. 두 상태를
+                        입력의 크기를 함께 센다. 맵은 속도를 모른다. trajectory를{" "}
+                        <InlineMath math="(x, y)"/>로 projection한 뒤 원판 footprint로 충돌만 검사한다. 두 상태를
                         이으려면 도달 시간을 구해야 한다. 최종 시간 <InlineMath math="t"/>를 고정하면 제어
                         입력을 최소로 쓰는 비용은 두 축의 합으로 나뉜다.
                     </p>
@@ -112,7 +112,7 @@ const KinodynamicRrtStar = () => {
                     <Terms items={[
                         ["c(t)", "시간 t에 목표 상태에 도달하도록 제어 입력을 최소로 쓸 때의 비용"],
                         ["t", "도달 시간. 최적화할 변수로 이것 하나만 남는다"],
-                        ["r", <>제어 페널티(config의 <code>control_weight</code>). <InlineMath math="r"/>이 클수록 제어 입력의 비용이 커져 궤적이 완만하고 느려진다</>],
+                        ["r", <>제어 penalty(config의 <code>control_weight</code>). <InlineMath math="r"/>이 클수록 제어 입력의 비용이 커져 trajectory가 완만하고 느려진다</>],
                         ["C_1", <><strong>새로 추가된 항</strong>: <InlineMath math="\sum_{\text{axes}} 4\,(v_0^2 + v_0 v_1 + v_1^2)"/>, 양 끝 속도로만 정해지는 계수</>],
                         ["C_2", <><strong>새로 추가된 항</strong>: <InlineMath math="\sum_{\text{axes}} -12\,a\,(v_0 + v_1)"/>, 위치와 속도가 함께 들어가는 계수</>],
                         ["C_3", <><strong>새로 추가된 항</strong>: <InlineMath math="\sum_{\text{axes}} 12\,a^2"/>, 위치 차이로 정해지는 계수</>],
@@ -129,15 +129,15 @@ const KinodynamicRrtStar = () => {
                     <BlockMath math="t^4 - r\,C_1\,t^2 - 2r\,C_2\,t - 3r\,C_3 = 0 \qquad\Longrightarrow\qquad \tau^\ast = \arg\min_{t > 0} c(t)"/>
                     <Terms items={[
                         ["t", "구하려는 도달 시간. quartic은 c'(t) = 0에 t⁴을 곱한 것이다"],
-                        ["r", "시간에 대한 제어 비용의 비중을 정하는 제어 페널티"],
+                        ["r", "시간에 대한 제어 비용의 비중을 정하는 제어 penalty"],
                         ["C_1, C_2, C_3", <>위 <InlineMath math="c(t)"/>에 나온 세 계수와 같다</>],
                         ["\\tau^\\ast", <><strong>새로 추가된 항</strong>: 최적 도달 시간. quartic의 양의 실근 중 <InlineMath math="c(t)"/>를 최소로 만드는 것</>],
                     ]}/>
                     <p>
                         연결 비용 <InlineMath math="c(\tau^\ast)"/>는 기하 RRT*의 유클리드 거리를 대신한다.
                         nearest를 고르는 metric으로도, choose-parent와 rewire의 비용으로도 쓴다. 이 비용을
-                        갖는 궤적은 양 끝의 위치와 속도를 모두 맞추는 유일한 3차식이다. 곧{" "}
-                        <InlineMath math="\int\lVert u\rVert^2"/>를 최소화하는 Hermite 보간이며, 충돌 검사는
+                        갖는 trajectory는 양 끝의 위치와 속도를 모두 맞추는 유일한 3차식이다. 곧{" "}
+                        <InlineMath math="\int\lVert u\rVert^2"/>를 최소화하는 Hermite 보간이며, collision checking은
                         이 곡선을 따라 한다.
                     </p>
                 </>}
@@ -170,25 +170,25 @@ const KinodynamicRrtStar = () => {
                         not steer.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>닫힌 형태의 정확한 steering</strong>: 제어 가능한 선형 시스템에서는 최종
+                    <li><strong>closed form의 정확한 steering</strong>: 제어 가능한 선형 시스템에서는 최종
                         상태를 고정한 제어기가 어떤 목표 상태에도 도달한다. 그래서{" "}
-                        <InlineMath math="x_{\text{new}}"/>는 표본 자체이고, <InlineMath math="\eta"/>{" "}
+                        <InlineMath math="x_{\text{new}}"/>는 sample 자체이고, <InlineMath math="\eta"/>{" "}
                         길이로 자르지 않는다. SST는 steering을 쓰지 않지만 Kinodynamic RRT*는 steering을
                         유지하고, 그 대신 연결마다 quartic을 푼다.</li>
-                    <li><strong>동역학적으로 실행 가능한 간선</strong>: 모든 간선이 double integrator의
-                        궤적이고 노드에서 속도도 이어진다. 직선을 이은 경로와 달리 관성이 있는 물체가 따라갈 수
+                    <li><strong>dynamics적으로 실행 가능한 edge</strong>: 모든 edge가 double integrator의
+                        trajectory고 노드에서 속도도 이어진다. 직선을 이은 경로와 달리 관성이 있는 물체가 따라갈 수
                         있다.</li>
-                    <li><strong>점근 최적</strong>: Webb &amp; van den Berg(2013)는 근방이 필요한 속도로
+                    <li><strong>asymptotically optimal</strong>: Webb &amp; van den Berg(2013)는 neighborhood가 필요한 속도로
                         줄어들 때 RRT*의 결과(Karaman &amp; Frazzoli, 2011)가 이 비용에서도 성립함을
-                        보였다. 이 구현은 위치 반경을 고정하고 근방을 <InlineMath math="K"/>개로 제한하므로
+                        보였다. 이 구현은 위치 반경을 고정하고 neighborhood를 <InlineMath math="K"/>개로 제한하므로
                         이 정리가 그대로 적용되지는 않는다.</li>
                     <li><strong>반복당 비용</strong>: 후보 연결마다 quartic을 한 번 푼다. 최적 비용을 비교하기
-                        전에 유클리드 거리로 가까운 <InlineMath math="K"/>개를 추리고, 근방도{" "}
+                        전에 유클리드 거리로 가까운 <InlineMath math="K"/>개를 추리고, neighborhood도{" "}
                         <InlineMath math="K"/>개로 제한한다. 그래서 트리가 빽빽해져도 푸는 횟수에 상한이
                         있다.</li>
-                    <li><strong>선형 동역학에만 적용</strong>: 닫힌 형태를 쓰려면{" "}
-                        <InlineMath math="x' = Ax + Bu"/>여야 한다. 비선형 동역학에서는 선형화하거나
-                        two-point 경계값 문제를 수치적으로 풀어야 한다. SST는 steering을 하지 않으므로 이
+                    <li><strong>선형 dynamics에만 적용</strong>: closed form을 쓰려면{" "}
+                        <InlineMath math="x' = Ax + Bu"/>여야 한다. 비선형 dynamics에서는 선형화하거나
+                        two-point boundary value problem을 수치적으로 풀어야 한다. SST는 steering을 하지 않으므로 이
                         비용이 없다.</li>
                 </ul>}
             />
@@ -201,7 +201,7 @@ const KinodynamicRrtStar = () => {
                     connect to the goal:
                 </p>}
                 ko={<p>
-                    루프는 RRT*와 같고 비용만 다르다. 위치와 속도를 함께 표본으로 뽑고, 비용이 가장 작은
+                    루프는 RRT*와 같고 비용만 다르다. 위치와 속도를 함께 sample로 뽑고, 비용이 가장 작은
                     부모를 찾아 붙이고, rewire한 뒤 goal 연결을 시도한다.
                 </p>}
             />
@@ -240,18 +240,18 @@ repeat max_iterations times:
                         loop uses the full iteration budget to improve the solution (anytime).</li>
                 </ol>}
                 ko={<ol>
-                    <li>4D 상태 전체를 표본으로 뽑는다. 위치와 함께{" "}
-                        <InlineMath math="[-v_{\max}, v_{\max}]^2"/>에서 뽑은 랜덤 속도를 갖는다. goal을
+                    <li>4D 상태 전체를 sample로 뽑는다. 위치와 함께{" "}
+                        <InlineMath math="[-v_{\max}, v_{\max}]^2"/>에서 뽑은 random 속도를 갖는다. goal을
                         뽑을 때는 정지 상태(속도 0)로 둔다.</li>
                     <li>nearest는 거리가 아니라 연결 비용 <InlineMath math="c^\ast"/>로 고른다. 반복마다 모든
                         노드에 대해 이 비용을 풀면 너무 느리므로, 유클리드 거리로 가까운{" "}
                         <InlineMath math="K"/>개를 먼저 추리고 그 안에서 비용이 가장 작은 노드를
                         고른다.</li>
-                    <li>근방은 계산이 싼 위치 반경으로 정하고, 반복당 작업량을 제한하려고 가까운{" "}
+                    <li>neighborhood는 계산이 싼 위치 반경으로 정하고, 반복당 작업량을 제한하려고 가까운{" "}
                         <InlineMath math="K"/>개까지만 쓴다.</li>
-                    <li>부모를 고른다. 후보 간선은 모두 최적 궤적이다. 곡선을 waypoint로 나눠 전 구간에 충돌이
-                        없어야 간선으로 쓸 수 있다.</li>
-                    <li>RRT*처럼 rewire하고, 간선으로는 최적 궤적을 쓴다. 노드의 부모가 바뀌면 그 아래의 누적
+                    <li>부모를 고른다. 후보 edge는 모두 최적 trajectory다. 곡선을 waypoint로 나눠 전 구간에 충돌이
+                        없어야 edge로 쓸 수 있다.</li>
+                    <li>RRT*처럼 rewire하고, edge로는 최적 trajectory를 쓴다. 노드의 부모가 바뀌면 그 아래의 누적
                         비용만 달라진다. 그래서 steering을 다시 풀지 않고 바뀐 비용을 부분 트리로
                         전달한다.</li>
                     <li>goal까지의 최선 도착은 트리와 따로 기록한다. 새 노드가 goal에서{" "}
@@ -321,7 +321,7 @@ repeat max_iterations times:
                         <BlockMath math="c(t) \;\ge\; \frac{r\,C_3}{t^3} - \frac{r\,\lvert C_2\rvert}{t^2} - \frac{r\,C_1}{t} \;\xrightarrow[t \to 0^+]{}\; +\infty"/>
                         <Terms items={[
                             ["c(t)", "최종 시간을 t로 고정했을 때의 도달 비용"],
-                            ["r", "제어 페널티, r > 0"],
+                            ["r", "제어 penalty, r > 0"],
                             ["C_1", <>속도 계수, <InlineMath math="\ge 0"/></>],
                             ["C_2", "위치와 속도가 함께 들어가는 계수. 부호는 정해져 있지 않다"],
                             ["C_3", <>위치 차이 계수. 여기서는 <InlineMath math="> 0"/></>],
@@ -335,12 +335,12 @@ repeat max_iterations times:
                             ["c(t)", "최종 시간을 t로 고정했을 때의 도달 비용"],
                             ["t", "시간에 대한 선형 항. t가 커지면 이 항이 비용을 정한다"],
                             ["o(1)", <>괄호 안의 항들. <InlineMath math="t \to \infty"/>에서 각각 0으로 간다</>],
-                            ["r, C_1, C_2, C_3", "위와 같은 제어 페널티와 세 계수"],
+                            ["r, C_1, C_2, C_3", "위와 같은 제어 penalty와 세 계수"],
                         ]}/>
                         <p>
                                 <InlineMath math="c"/>는 <InlineMath math="(0, \infty)"/>에서 연속이고 양
                                 끝에서 무한대로 간다. 따라서 내부의 어떤{" "}
-                                <InlineMath math="\tau^\ast > 0"/>에서 전역 최솟값을 갖고, 그 점에서{" "}
+                                <InlineMath math="\tau^\ast > 0"/>에서 global minimum을 갖고, 그 점에서{" "}
                                 <InlineMath math="c'(\tau^\ast) = 0"/>이다.{" "}
                                 <InlineMath math="c'(t) = 0"/>에 <InlineMath math="t^4"/>을 곱하면 quartic이
                                 되므로 <InlineMath math="\tau^\ast"/>는 그 양의 실근 중 하나다. planner는 그중{" "}
@@ -366,16 +366,16 @@ repeat max_iterations times:
                 ko={<p>
                     sandbox는 왼쪽 위 모서리에 붙은 대각선 벽을 돌아가는 트리를 키운다. 지나갈 수 있는 곳은
                     맵 가운데 있는 벽의 끝뿐이다. double integrator에는 관성이 있어서, 차가 벽 끝을 급하게
-                    꺾지 않고 넓은 호를 그리며 돈다. 제어 페널티 <InlineMath math="r"/>을 0.3에서 3.0으로
-                    올리면 궤적이 완만하고 느려지며 비용은 약 30에서 56으로 오른다(seed 1). 아래 replay는
-                    벤치마크 grid에서 저장소 demo를 실행한 기록이다. 모든 간선이 double integrator의 최적
-                    궤적이고, rewire는 노드를 비용이 더 작은 부모로 옮긴다.
+                    꺾지 않고 넓은 arc를 그리며 돈다. 제어 penalty <InlineMath math="r"/>을 0.3에서 3.0으로
+                    올리면 trajectory가 완만하고 느려지며 비용은 약 30에서 56으로 오른다(seed 1). 아래 replay는
+                    벤치마크 grid에서 저장소 demo를 실행한 기록이다. 모든 edge가 double integrator의 최적
+                    trajectory고, rewire는 노드를 비용이 더 작은 부모로 옮긴다.
                 </p>}
             />
             <KinodynamicSandbox/>
             <TraceReplay vehicle algo="kinodynamic_rrt_star" maps={["maze01", "open01"]} label={t(
                 "Traces from the repository's Kinodynamic RRT* demo. Every edge is an optimal double-integrator trajectory, and the car follows the returned path",
-                "저장소 Kinodynamic RRT* demo의 trace. 모든 간선이 double integrator의 최적 궤적이고, 차는 반환된 경로를 따라간다",
+                "저장소 Kinodynamic RRT* demo의 trace. 모든 edge가 double integrator의 최적 trajectory고, 차는 반환된 경로를 따라간다",
             )}/>
 
             <h2>Implementation</h2>
@@ -388,10 +388,10 @@ repeat max_iterations times:
                     <InlineMath math="(x, y)"/> projection. The full source in both languages follows.
                 </p>}
                 ko={<p>
-                    planner는 double integrator 동역학과 닫힌 형태의 steering(
-                    <InlineMath math="\tau^\ast"/>를 구하는 quartic 풀이와 궤적을 만드는 3차 Hermite)을
-                    자체 노드 배열로 구현한다. 공용 sampling 트리는 유클리드 간선만 지원하기 때문이다. 맵에는{" "}
-                    <InlineMath math="(x, y)"/> 투영만 넘긴다. 두 언어의 전체 코드는 아래에 있다.
+                    planner는 double integrator dynamics와 closed form의 steering(
+                    <InlineMath math="\tau^\ast"/>를 구하는 quartic 풀이와 trajectory를 만드는 3차 Hermite)을
+                    자체 노드 배열로 구현한다. 공용 sampling 트리는 유클리드 edge만 지원하기 때문이다. 맵에는{" "}
+                    <InlineMath math="(x, y)"/> projection만 넘긴다. 두 언어의 전체 코드는 아래에 있다.
                 </p>}
             />
             <CodeTabs

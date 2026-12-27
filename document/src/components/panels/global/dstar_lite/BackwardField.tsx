@@ -4,8 +4,8 @@ import CanvasFigure from "../../../CanvasFigure";
 import {PATH_COLOR, useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
 
-// "왜 goal에서 뒤로 탐색하는가"를 보여 주는 figure. g는 goal 까지의 비용장이라
-// 로봇이 어디로 움직여도 그대로 유효하다. 로봇(청록 원)을 끌어 보면 비용장은 변하지
+// "왜 goal에서 뒤로 탐색하는가"를 보여 주는 figure. g는 goal 까지의 cost-to-goal g라
+// 로봇이 어디로 움직여도 그대로 유효하다. 로봇(청록 원)을 끌어 보면 cost-to-goal g는 변하지
 // 않고, 로봇은 어느 위치에서든 내리막(gradient)을 따라가면 된다.
 const N = 13;
 const PANEL = 300;
@@ -24,7 +24,7 @@ const Scene = () => {
     const cell = PANEL / N
     const maxD = octile(N - 1, 0, GOAL[0], GOAL[1])
 
-    // 로봇 위치에서 goal까지 내리막을 따라가는 경로 (비용장 위의 greedy descent).
+    // 로봇 위치에서 goal까지 내리막을 따라가는 경로 (cost-to-goal g 위의 greedy descent).
     const descent: Array<[number, number]> = []
     let cur = robot
     let guard = 0
@@ -51,7 +51,7 @@ const Scene = () => {
             <Stage width={PANEL} height={PANEL}
                    className="bg-surface border border-border rounded-lg overflow-hidden">
                 <Layer>
-                    {/* goal 기준 비용장 g — 어두울수록 goal에서 멀다 */}
+                    {/* goal 기준 cost-to-goal g g — 어두울수록 goal에서 멀다 */}
                     {Array.from({length: N * N}, (_, i) => {
                         const r = Math.floor(i / N)
                         const c = i % N
@@ -79,7 +79,7 @@ const Scene = () => {
             </Stage>
             <div className="text-xs text-muted text-center">
                 {t("Drag the robot. The cost-to-goal field g stays valid wherever it moves",
-                    "로봇을 끌어 보라. goal까지의 비용장 g는 로봇이 어디로 가든 그대로 유효하다")}
+                    "로봇을 끌 수 있다. goal까지의 비용 g는 로봇이 어디로 가든 그대로 유효하다")}
             </div>
         </div>
     )

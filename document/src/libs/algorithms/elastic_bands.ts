@@ -6,11 +6,11 @@ import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} fro
 import {pointAtArcLength, resamplePolyline, sqDist} from "./polyline";
 
 // Elastic Bands (Quinlan & Khatib, "Elastic bands: connecting path planning and
-// control," ICRA 1993, DOI 10.1109/ROBOT.1993.291936) 브라우저 라이브 엔진. 저장소
+// control," ICRA 1993, DOI 10.1109/ROBOT.1993.291936) 브라우저 live 엔진. 저장소
 // local_planning/band/elastic_bands.py를 연산 순서까지 그대로 미러한다 -- 참조 경로를
-// 등간격 bubble(중심 + clearance 반경) 열로 초기화한 뒤, 매 tick 내부 수축력과 외부
-// 반발력으로 변형하고 overlap 유지 후 폴리라인 위 lookahead 점을 비례 heading 제어로
-// 추종한다. 폐루프 적분·종료 판정은 local_sim.ts의 runClosedLoop이 맡는다.
+// 등간격 bubble(중심 + clearance 반경) 열로 초기화한 뒤, 매 tick 내부 contraction force와 외부
+// repulsive force로 변형하고 overlap 유지 후 polyline 위 lookahead 점을 비례 heading 제어로
+// 추종한다. closed loop 적분·종료 판정은 local_sim.ts의 runClosedLoop이 맡는다.
 export interface ElasticBandsOptions {
     map: GridMap;
     startPose: Pose;
@@ -68,7 +68,7 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
         },
     })
 
-    // 밴드 상태: 중심/반경 병렬 배열. 비어 있으면 "밴드 없음"(첫 tick / 직전 tick broken)
+    // band 상태: 중심/반경 병렬 배열. 비어 있으면 "band 없음"(첫 tick / 직전 tick broken)
     // -- 다음 tick이 task.referencePath로부터 재초기화한다 (py _centers/_radii 미러).
     let centers: Point[] = []
     let radii: number[] = []
@@ -83,7 +83,7 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
         for (let i = 1; i < n - 1; i++) {
             const [cx, cy] = centers[i]
 
-            // 내부 수축력: 양 이웃 방향 단위벡터의 합. 두 힘의 크기가 같아서 밴드가 꺾인
+            // 내부 contraction force: 양 이웃 방향 단위벡터의 합. 두 힘의 크기가 같아서 band가 꺾인
             // 곳에서만 작용하고, bubble 간격이 고르지 않은 것에는 반응하지 않는다.
             let fcx = 0.0, fcy = 0.0
             for (const j of [i - 1, i + 1]) {
@@ -98,9 +98,9 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
             fcx *= kContraction
             fcy *= kContraction
 
-            // 외부 반발력: rho_influence 내 occupied cell 전체에 대한 합산
+            // 외부 repulsive force: rho_influence 내 occupied cell 전체에 대한 합산
             // (occupied_within의 row/col 오름차순 순서 그대로 누적) -- 다중 cell
-            // 장애물 내부에 갇힌 bubble도 최근접 경계 방향의 순 반발력을 느끼게 한다.
+            // 장애물 내부에 갇힌 bubble도 최근접 경계 방향의 순 repulsive force를 느끼게 한다.
             let frx = 0.0, fry = 0.0
             for (const [ox, oy] of occupiedWithin(map, [cx, cy], rhoInfluence)) {
                 const dx = cx - ox, dy = cy - oy
@@ -113,8 +113,8 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
             frx *= kRepulsion
             fry *= kRepulsion
 
-            // 반발력의 접선 성분은 bubble을 밴드 방향으로 미끄러뜨려 뭉치게 하므로 제거한다.
-            // Quinlan & Khatib 1993은 전체 힘에서 제거하지만, 여기서는 수축력을 그대로 둔다.
+            // repulsive force의 접선 성분은 bubble을 band 방향으로 미끄러뜨려 뭉치게 하므로 제거한다.
+            // Quinlan & Khatib 1993은 전체 힘에서 제거하지만, 여기서는 contraction force를 그대로 둔다.
             let tx = centers[i + 1][0] - centers[i - 1][0]
             let ty = centers[i + 1][1] - centers[i - 1][1]
             const tSq = tx * tx + ty * ty
@@ -195,7 +195,7 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
         })
     }
 
-    // 밴드는 방출 시점 상태를 그대로 직렬화한 뒤(마지막 유효 밴드로 되돌리지 않음)
+    // band는 방출 시점 상태를 그대로 직렬화한 뒤(마지막 유효 band로 되돌리지 않음)
     // 폐기한다 -- 다음 tick이 재초기화+repair로 회복을 시도한다 (py _on_broken 미러).
     const onBroken = (tickEmit: EmitFn): VelocityCommand => {
         emitBand(tickEmit, 1)
@@ -235,8 +235,8 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
 
         emitBand(tickEmit, 0)
 
-        // 명령 추출: 변형된 밴드 자신의 폴리라인 위 lookahead 점을 비례 heading
-        // 제어로 추종한다 (밴드가 매 tick 통째로 재변형되므로 progress-indexed 경로
+        // 명령 추출: 변형된 band 자신의 polyline 위 lookahead 점을 비례 heading
+        // 제어로 추종한다 (band가 매 tick 통째로 재변형되므로 progress-indexed 경로
         // 추종은 적용하지 않는다).
         const target = pointAtArcLength(centers, lookaheadDistance)
         const alpha = wrapToPi(Math.atan2(target[1] - y, target[0] - x) - theta)

@@ -5,16 +5,16 @@ import {useTr} from "../../../../libs/i18n";
 
 // Stanley의 두 오차(psi, e)와 front-axle→unicycle 변환을 고정 예시 각도로 그린 정적
 // figure -- "From Bicycle to Unicycle" 절의 서술(가상 축간거리 L, 전륜축 오차 기준,
-// delta 조향)을 눈으로 따라가게 한다. sandbox와 달리 라이브 데이터가 아니라 기하 관계
+// delta 조향)을 눈으로 따라가게 한다. sandbox와 달리 live 데이터가 아니라 기하 관계
 // 자체를 보여주는 고정 다이어그램이라 world 좌표 변환 없이 canvas 픽셀 좌표로 그린다.
 const PANEL = 320;
 const HEADING_DEG = -8;     // 로봇 heading (canvas 기준, 살짝 위쪽을 향함)
 const PSI_DEG = -16;        // psi = theta_path - theta: 경로 접선이 heading보다 더 위로 꺾여 있다
 const DELTA_DEG = -24;      // 조향각 delta: 전륜이 heading보다 더 꺾여 경로 쪽으로 향한다
-const L_PX = 118;           // 가상 축간거리 L의 시각적 길이
+const L_PX = 118;           // 가상 wheelbase L의 시각적 길이
 const E_PX = 42;            // crosstrack error e의 시각적 길이
 
-// psi/delta 각 표시 호와 heading↔tangent 사이 짧은 원호 모두 이 헬퍼 하나를 공유한다.
+// psi/delta 각 표시 호와 heading↔tangent 사이 짧은 arc 모두 이 헬퍼 하나를 공유한다.
 // 프로젝트에 공용 arc 헬퍼가 없고(LookaheadGeometryFigure에도 같은 이름의 파일 전용
 // 사본이 있다) 각 figure가 고정 다이어그램마다 조금씩 다른 각도 조합을 쓰므로, 이
 // 10줄 남짓한 헬퍼는 캔버스마다 자체 보유하는 기존 관례를 따른다.
@@ -143,7 +143,7 @@ const StanleyGeometryFigure = () => {
     return <CanvasFigure
         label={t(
             "Both errors are measured at the front axle. ψ is the heading error against the path tangent, and e is the lateral offset from the foot point (crosstrack error). The steering angle δ corrects both, and ω = v·tanδ/L converts it to the unicycle command",
-            "두 오차 모두 전륜축에서 잰다. ψ는 경로 접선에 대한 heading 오차이고, e는 foot point에서 옆으로 벗어난 거리(crosstrack 오차)다. 조향각 δ가 둘을 함께 보정하고, ω = v·tanδ/L로 unicycle 명령이 된다",
+            "두 오차 모두 front axle에서 잰다. ψ는 경로 접선에 대한 heading 오차이고, e는 foot point에서 옆으로 벗어난 거리(crosstrack 오차)다. 조향각 δ가 둘을 함께 보정하고, ω = v·tanδ/L로 unicycle 명령이 된다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(PANEL, PANEL)}/>}

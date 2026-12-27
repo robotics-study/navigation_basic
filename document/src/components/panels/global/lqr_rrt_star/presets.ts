@@ -2,8 +2,8 @@ import {emptyGrid, GridMap} from "../../../../libs/grid";
 import {Point} from "../../../../libs/algorithms/sampling_space";
 
 // LQR-RRT* 전용: start→goal 대각선을 가로질러 위/아래로 번갈아 놓인 자립 블록 셋(chevron
-// gauntlet). 차량이 세 블록을 지그재그로 감아 돌며, LQR 피드백으로 적분한 rest→rest
-// 간선이 이어진다. 벽에 붙은 선반이나 기둥 격자가 아니라, 대각
+// gauntlet). 차량이 세 블록을 지그재그로 감아 돌며, LQR feedback으로 적분한 rest→rest
+// edge가 이어진다. 벽에 붙은 선반이나 기둥 grid가 아니라, 대각
 // 진행을 막는 어긋난 블록이라 매 확장이 각도를 틀며 접근한다.
 // (sandbox 파라미터(seed 1, 1200 반복, goal_tol 1.0) 엔진 실측: r_ctrl 0.2 → LQR cost
 // 34.5 / 1008 노드, 1.0 → 42.2 / 1000, 5.0 → 56.8 / 998. 비용 J에 r_ctrl이 곱해지므로

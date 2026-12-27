@@ -90,7 +90,7 @@ const AraStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live ARA*. Each ε iteration produces a red path, and the counters show how many nodes each iteration expanded and what the path costs",
-            "라이브 ARA*. ε 반복마다 빨간 경로가 나오고, 카운터가 반복별 확장 수와 경로 비용을 보여 준다",
+            "live ARA*. ε 반복마다 빨간 경로가 나오고, 카운터가 반복별 확장 수와 경로 비용을 보여 준다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<AraScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

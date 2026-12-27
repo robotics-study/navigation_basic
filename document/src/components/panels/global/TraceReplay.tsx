@@ -22,7 +22,7 @@ interface TraceReplayProps {
     label: string;
     // 참 기하 경로 재계산 (Anya처럼 turning point가 셀 중심이 아닌 planner용).
     // trace의 path는 셀로 스냅되어 스냅 꼭짓점 사이 직선이 장애물을 시각적으로
-    // 가로지를 수 있다 — 동일 입력으로 라이브 엔진을 돌려 실제 기하를 그린다.
+    // 가로지를 수 있다 — 동일 입력으로 live 엔진을 돌려 실제 기하를 그린다.
     truePathOf?: (map: GridMap, start: Cell, goal: Cell,
                   params: Record<string, unknown> | undefined) => Cell[];
     // SE(2) 차량 planner 재생: 목표 자세도 함께 그린다.
@@ -55,8 +55,8 @@ const ReplayScene = ({algo, maps, truePathOf, vehicle, panel = 640}: {
     }, [algo, mapName])
 
     // trace에는 시작/목표가 명시 이벤트로 없다 — 첫 확장 노드가 시작, 경로 끝이 목표다.
-    // 확장 이벤트가 없는 trace(RRT 계열)는 경로 양끝, 그것도 없으면 첫 간선의
-    // 부모(트리 뿌리)로 유도한다.
+    // 확장 이벤트가 없는 trace(RRT 계열)는 경로 양끝, 그것도 없으면 첫 edge의
+    // 부모(트리 root)로 유도한다.
     const start = useMemo<Cell | undefined>(
         () => loaded?.timeline.expanded[0]?.cell
             ?? (loaded && loaded.timeline.path.length > 0

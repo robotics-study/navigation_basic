@@ -71,7 +71,7 @@ export function lookaheadPoint(path: Point[], startIndex: number, robotXy: Point
     return path[path.length - 1]
 }
 
-// 폴리라인 위 arc-length s 지점(끝에 도달하면 마지막 점으로 clamp).
+// polyline 위 arc-length s 지점(끝에 도달하면 마지막 점으로 clamp).
 export function pointAtArcLength(points: Point[], s: number): Point {
     if (points.length === 1 || s <= 0.0) return points[0]
     let remaining = s
@@ -88,7 +88,7 @@ export function pointAtArcLength(points: Point[], s: number): Point {
     return points[points.length - 1]
 }
 
-// 폴리라인을 균등 arc-length 간격으로 재샘플 (시작/끝점 보존). 구간 수는
+// polyline을 균등 arc-length 간격으로 resampling (시작/끝점 보존). 구간 수는
 // max(1, round(total/spacing))이다.
 export function resamplePolyline(points: Point[], spacing: number): Point[] {
     if (points.length < 2) return points.slice()

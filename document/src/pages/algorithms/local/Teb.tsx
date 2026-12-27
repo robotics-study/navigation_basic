@@ -27,46 +27,46 @@ const Teb = () => {
         <>
             <T
                 en={<p>
-                    An Elastic Band describes only a shape. It is a chain of bubbles reshaped by a balance of
-                    forces, and it does not say when the robot should be where along the chain. The Timed Elastic
+                    An Elastic Band describes only a shape. It is a series of bubbles reshaped by a balance of
+                    forces, and it does not say when the robot should be where along the band. The Timed Elastic
                     Band (TEB), introduced by Christoph Rösmann and collaborators in 2012 and extended through
-                    2017, keeps the deformable chain but makes it a chain of poses and assigns a time interval to
+                    2017, keeps the deformable band but makes it a sequence of poses and assigns a time interval to
                     every consecutive pair. A single optimization adjusts the poses and the intervals together. Its
                     cost function covers path tracking, clearance, speed, acceleration, and arrival time. TEB is
                     the method behind the widely used <code>teb_local_planner</code> ROS package.
                 </p>}
                 ko={<p>
-                    Elastic Band가 나타내는 것은 모양뿐이다. 힘의 균형으로 변형되는 bubble 사슬이고, 로봇이 언제
+                    Elastic Band가 나타내는 것은 모양뿐이다. 힘의 균형으로 변형되는 bubble 열이고, 로봇이 언제
                     어디에 있어야 하는지는 담고 있지 않다. Christoph Rösmann과 동료들이 2012년에 발표하고
-                    2017년까지 확장한 Timed Elastic Band(TEB)는 변형 가능한 사슬이라는 발상을 유지하되, 이를 pose의
-                    사슬로 바꾸고 연속한 pose 쌍마다 시간 구간을 둔다. 하나의 최적화가 pose와 시간 구간을 함께
+                    2017년까지 확장한 Timed Elastic Band(TEB)는 변형 가능한 band라는 발상을 유지하되,
+                    이를 pose sequence로 바꾸고 연속한 pose 쌍마다 시간 구간을 둔다. 하나의 최적화가 pose와 시간 구간을 함께
                     조정한다. 비용함수는 경로 추종, clearance, 속도, 가속도, 도착 시간을 모두 고려한다. 널리 쓰이는
                     ROS 패키지 <code>teb_local_planner</code>가 이 방법을 구현한 것이다.
                 </p>}
             />
 
-            <h2>{t("Adding Time to the Band", "밴드에 시간을 더하다")}</h2>
+            <h2>{t("Adding Time to the Band", "band에 시간 간격을 추가한다")}</h2>
             <T
                 en={<p>
-                    The state is a pose chain paired with per-segment durations:
+                    The state is a pose sequence paired with per-segment durations:
                 </p>}
                 ko={<p>
-                    상태는 pose 사슬과 구간별 소요 시간을 짝지은 것이다:
+                    상태는 pose sequence와 구간별 소요 시간을 짝지은 것이다:
                 </p>}
             />
             <BlockMath math="\text{poses} = [s_0, \ldots, s_{n-1}],\quad s_i = (x_i, y_i, \theta_i); \qquad \text{dts} = [\Delta T_0, \ldots, \Delta T_{n-2}]"/>
             <T
                 en={<Terms items={[
-                    ["n", "number of poses currently in the chain"],
-                    ["s_i", "pose i in the chain: 2D position plus heading"],
+                    ["n", "number of poses currently in the sequence"],
+                    ["s_i", "pose i in the sequence: 2D position plus heading"],
                     ["\\Delta T_i", <>time allotted for travel from <InlineMath math="s_i"/> to{" "}
                         <InlineMath math="s_{i+1}"/>, always at least <InlineMath math="\Delta T_{\min}"/></>],
                     ["s_0,\\ s_{n-1}", <>the two fixed endpoints. <InlineMath math="s_0"/> is the robot's executed
                         pose and <InlineMath math="s_{n-1}"/> is the local goal</>],
                 ]}/>}
                 ko={<Terms items={[
-                    ["n", "현재 사슬에 있는 pose의 개수"],
-                    ["s_i", "사슬의 i번째 pose. 2D 위치와 heading으로 이루어진다"],
+                    ["n", "현재 sequence에 있는 pose의 개수"],
+                    ["s_i", "sequence의 i번째 pose. 2D 위치와 heading으로 이루어진다"],
                     ["\\Delta T_i", <><InlineMath math="s_i"/>에서 <InlineMath math="s_{i+1}"/>로 이동하는 데 배정된
                         시간. 항상 <InlineMath math="\Delta T_{\min}"/> 이상</>],
                     ["s_0,\\ s_{n-1}", <>고정된 양 끝점. <InlineMath math="s_0"/>는 로봇이 실제로 도달한 pose,{" "}
@@ -93,13 +93,13 @@ const Teb = () => {
             <T
                 en={<p>
                     The cost is a weighted sum of six soft-constraint terms, minimized by gradient descent every
-                    tick. The first term pulls the chain toward the reference path. The point each pose is pulled
+                    tick. The first term pulls the band toward the reference path. The point each pose is pulled
                     to is chosen from the pose's position at the start of the tick and stays fixed during the
                     optimization. If it were allowed to move, the term would never settle:
                 </p>}
                 ko={<p>
                     비용은 여섯 개의 soft-constraint 항을 각자의 가중치로 더한 값이고, 매 tick gradient descent로
-                    최소화한다. 첫 항은 사슬을 참조 경로 쪽으로 당긴다. 각 pose를 당기는 기준점은 tick 시작 시점의
+                    최소화한다. 첫 항은 band를 참조 경로 쪽으로 당긴다. 각 pose를 당기는 기준점은 tick 시작 시점의
                     pose 위치로 정하고 최적화 동안 고정한다. 기준점이 함께 움직이면 이 항은 안정되지 않는다:
                 </p>}
             />
@@ -112,7 +112,7 @@ const Teb = () => {
                     terms with plain gradient descent instead, which is simpler and easy to visualize step by step.
                 </p>}
                 ko={<p>
-                    <strong>솔버에 대해.</strong> 원래 TEB는 이 목적함수를 sparse factor graph로 구성하고
+                    <strong>solver에 대해.</strong> 원래 TEB는 이 목적함수를 sparse factor graph로 구성하고
                     Levenberg-Marquardt 알고리즘으로 푼다. g2o에서는 이를 hyper-graph라고 부른다. 항 하나가 변수를 셋
                     이상 연결할 수 있기 때문이다. 예를 들어 가속도 항에는 pose 세 개와 시간 구간 두 개가 들어간다. 이
                     페이지의 엔진은 같은 종류의 항들을 단순한 gradient descent로 최소화한다. 구현이 간단하고 단계별로
@@ -145,8 +145,8 @@ const Teb = () => {
                 </p>}
                 ko={<p>
                     두 번째 항은 장애물과 거리를 두게 한다. gradient를 구하려면 <InlineMath math="p_i"/>가 움직일 때
-                    함께 변하는 거리가 필요한데, Elastic Bands의 bubble 반경에 쓴 clearance는 격자로 양자화돼 있어
-                    그렇지 않다. 그래서 가장 가까운 점유 셀의 <em>중심</em>까지 거리를 쓴다:
+                    함께 변하는 거리가 필요한데, Elastic Bands의 bubble 반경에 쓴 clearance는 grid로 양자화돼 있어
+                    그렇지 않다. 그래서 가장 가까운 occupied cell의 <em>중심</em>까지 거리를 쓴다:
                 </p>}
             />
             <BlockMath math="g_i = \max\big(0,\ d_{\min} - \tilde d_i\big), \qquad f_{\text{obs}} = w_{\text{obstacle}} \sum_{i=1}^{n-2} g_i^2"/>
@@ -162,8 +162,8 @@ const Teb = () => {
                     ["w_{\\text{obstacle}}", "obstacle-clearance weight"],
                 ]}/>}
                 ko={<Terms items={[
-                    ["\\tilde d_i", <><InlineMath math="p_i"/>에서 가장 가까운 점유 셀 중심까지의 연속 거리.{" "}
-                        <InlineMath math="d_{\min}"/> 안에 점유 셀이 없으면 <InlineMath math="g_i = 0"/></>],
+                    ["\\tilde d_i", <><InlineMath math="p_i"/>에서 가장 가까운 occupied cell 중심까지의 연속 거리.{" "}
+                        <InlineMath math="d_{\min}"/> 안에 occupied cell이 없으면 <InlineMath math="g_i = 0"/></>],
                     ["d_{\\min}", "활성화 거리. 이 거리 이상 떨어진 장애물은 비용에 기여하지 않는다"],
                     ["g_i", <>pose i의 clearance 위반량. <InlineMath math="p_i"/>가 장애물에{" "}
                         <InlineMath math="d_{\min}"/>보다 가까울 때만 양수</>],
@@ -180,7 +180,7 @@ const Teb = () => {
                 </p>}
                 ko={<p>
                     세 번째와 네 번째 항은 각 구간의 속도와 가속도에 대한 soft 한계다. 상태에는 속도가 직접 들어 있지
-                    않으므로 거리를 시간으로 나눠 계산한다. 논문의 페널티는 한계보다 여유{" "}
+                    않으므로 거리를 시간으로 나눠 계산한다. 논문의 penalty는 한계보다 여유{" "}
                     <InlineMath math="\epsilon"/>만큼 앞에서부터 걸리지만, 이 구현은 한계를 넘는 순간부터{" "}
                     <InlineMath math="\max(0, \cdot)^2"/>을 적용한다:
                 </p>}
@@ -198,9 +198,9 @@ const Teb = () => {
                 ]}/>}
                 ko={<Terms items={[
                     ["\\ell_i", <>구간 i의 chord 길이 <InlineMath math="\lVert p_{i+1} - p_i \rVert"/></>],
-                    ["v_i,\\ \\omega_i", <>구간 i의 선속도와 각속도. 두 pose와 <InlineMath math="\Delta T_i"/>로
+                    ["v_i,\\ \\omega_i", <>구간 i의 translational velocity와 angular velocity. 두 pose와 <InlineMath math="\Delta T_i"/>로
                         계산한다</>],
-                    ["v_{\\max},\\ \\omega_{\\max}", "로봇의 최고 속도와 최대 회전율"],
+                    ["v_{\\max},\\ \\omega_{\\max}", "로봇의 최고 속도와 최대 angular velocity"],
                     ["f_{\\text{vel}}", <>속도 한계 비용. <InlineMath math="v_i"/>와{" "}
                         <InlineMath math="\omega_i"/>가 모두 한계 안이면 0</>],
                     ["w_{\\text{velocity}}", "속도 한계 가중치"],
@@ -215,9 +215,9 @@ const Teb = () => {
                     ["w_{\\text{acceleration}}", "acceleration-limit weight"],
                 ]}/>}
                 ko={<Terms items={[
-                    ["a_i", "구간 i와 i+1 사이의 병진 가속도"],
+                    ["a_i", "구간 i와 i+1 사이의 translational 가속도"],
                     ["a_{\\max}", "로봇의 가속 한계"],
-                    ["f_{\\text{acc}}", "가속 한계 비용. 이 구현은 병진 가속도만 다루고 회전 가속도 항은 뺐다"],
+                    ["f_{\\text{acc}}", "가속 한계 비용. 이 구현은 translational 가속도만 다루고 회전 가속도 항은 뺐다"],
                     ["w_{\\text{acceleration}}", "가속 한계 가중치"],
                 ]}/>}
             />
@@ -227,7 +227,7 @@ const Teb = () => {
                     directly, so the optimizer shortens them wherever no other term prevents it:
                 </p>}
                 ko={<p>
-                    다섯 번째 항 때문에 이 방법을 <em>시간이 있는</em> 밴드라고 부른다. 시간 구간 자체에 비용을 매겨,
+                    다섯 번째 항 때문에 이 방법을 <em>시간이 있는</em> band라고 부른다. 시간 구간 자체에 비용을 매겨,
                     다른 항이 막지 않는 한 더 빨리 움직이게 한다:
                 </p>}
             />
@@ -268,8 +268,8 @@ const Teb = () => {
                     여섯 번째 항은 Elastic Bands에 없던 것으로, 옆으로 미끄러질 수 없는 로봇을 위한 항이다. 지금까지의
                     항만으로는 최적화가 <InlineMath math="p_i"/>를 그 pose의 heading{" "}
                     <InlineMath math="\theta_i"/>와 어긋나는 방향으로 옮겨도 막을 수 없다. Rösmann과 동료들이 2012년
-                    TEB 논문에서 도입한 <strong>비홀로노믹 kinematics</strong> 항이 이런 이동에 페널티를 준다. 아래에서
-                    two-pose 원호 모델로 유도한다:
+                    TEB 논문에서 도입한 <strong>nonholonomic kinematics</strong> 항이 이런 이동에 penalty를 준다. 아래에서
+                    two-pose arc 모델로 유도한다:
                 </p>}
             />
             <BlockMath math="h_i = (\cos\theta_i + \cos\theta_{i+1})\, \Delta y_i - (\sin\theta_i + \sin\theta_{i+1})\, \Delta x_i, \qquad f_{\text{kin}} = w_{\text{kinematics}} \sum_{i=0}^{n-2} h_i^2"/>
@@ -279,14 +279,14 @@ const Teb = () => {
                     ["h_i", <>two-pose arc residual. It is zero when <InlineMath math="s_i"/> and{" "}
                         <InlineMath math="s_{i+1}"/> lie on a common constant-curvature arc (Rösmann et al. 2012)</>],
                     ["f_{\\text{kin}}", "nonholonomic kinematics cost (Rösmann et al. 2012)"],
-                    ["w_{\\text{kinematics}}", "kinematics weight. Usually the largest of the six, because a pose chain the robot cannot follow makes the other terms meaningless"],
+                    ["w_{\\text{kinematics}}", "kinematics weight. Usually the largest of the six, because a pose sequence the robot cannot follow makes the other terms meaningless"],
                 ]}/>}
                 ko={<Terms items={[
                     ["\\Delta x_i,\\ \\Delta y_i", <>chord <InlineMath math="d_i = p_{i+1} - p_i"/>의 성분</>],
-                    ["h_i", <>two-pose 원호 잔차. <InlineMath math="s_i"/>와 <InlineMath math="s_{i+1}"/>이 곡률이 일정한
-                        같은 원호 위에 있으면 0이 된다 (Rösmann et al. 2012)</>],
-                    ["f_{\\text{kin}}", "비홀로노믹 kinematics 비용 (Rösmann et al. 2012)"],
-                    ["w_{\\text{kinematics}}", "kinematics 가중치. 보통 여섯 항 중 가장 크다. 로봇이 따라갈 수 없는 pose 사슬이라면 나머지 항을 줄여도 의미가 없기 때문이다"],
+                    ["h_i", <>two-pose arc 잔차. <InlineMath math="s_i"/>와 <InlineMath math="s_{i+1}"/>이 곡률이 일정한
+                        같은 arc 위에 있으면 0이 된다 (Rösmann et al. 2012)</>],
+                    ["f_{\\text{kin}}", "nonholonomic kinematics 비용 (Rösmann et al. 2012)"],
+                    ["w_{\\text{kinematics}}", "kinematics 가중치. 보통 여섯 항 중 가장 크다. 로봇이 따라갈 수 없는 pose sequence라면 나머지 항을 줄여도 의미가 없기 때문이다"],
                 ]}/>}
             />
             <TebOptimizationFigure/>
@@ -306,7 +306,7 @@ const Teb = () => {
                             respects the speed and turn-rate limits. Clearance has no such final check and rests on
                             the penalty alone.</li>
                         <li><strong>No global optimality and no completeness.</strong> Gradient descent from a
-                            warm-started chain finds a nearby local optimum. The limitation is the same as in Elastic
+                            warm-started band finds a nearby local optimum. The limitation is the same as in Elastic
                             Bands, over a larger space of position, heading, and time.</li>
                         <li><strong>Time-optimal only relative to the other five terms.</strong> Raising{" "}
                             <InlineMath math="w_{\text{time}}"/> shrinks <InlineMath math="\Delta T"/> as far as the
@@ -317,15 +317,15 @@ const Teb = () => {
                     <ul>
                         <li><strong>비용: gradient 반복 1회당 <InlineMath math="O(n)"/>, tick당 반복 횟수는
                             고정.</strong> 각 항의 gradient는 이웃한 pose 몇 개에만 걸리므로 한 번의 계산은 pose 수에
-                            선형이다. 이 계산을 조기 종료 없이 고정된 <InlineMath math="\text{iterations}"/>회
+                            선형이다. 이 계산을 early termination 없이 고정된 <InlineMath math="\text{iterations}"/>회
                             반복한다.</li>
-                        <li><strong>모든 제약이 soft constraint다.</strong> 위의 한계는 모두 페널티일 뿐 반드시 지켜야
+                        <li><strong>모든 제약이 soft constraint다.</strong> 위의 한계는 모두 penalty일 뿐 반드시 지켜야
                             하는 제약은 아니다. 다른 항이 더 세게 당기면 어떤 구간이 <InlineMath math="v_{\max}"/>를
                             조금 넘긴 채 tick이 끝날 수 있다. 명령을 뽑을 때 최종 <InlineMath math="v"/>와{" "}
-                            <InlineMath math="\omega"/>를 클램프하므로, 실행되는 명령은 속도와 회전율 한계를 항상
-                            지킨다. 하지만 clearance는 이런 최종 검사 없이 페널티에만 의존한다.</li>
-                        <li><strong>전역 최적성도 완전성도 없다.</strong> warm start한 사슬에서 출발하는 gradient
-                            descent는 근처의 국소 최적해를 찾는다. Elastic Bands와 같은 한계이며, 탐색 공간만 위치,
+                            <InlineMath math="\omega"/>를 clamp하므로, 실행되는 명령은 속도와 angular velocity 한계를 항상
+                            지킨다. 하지만 clearance는 이런 최종 검사 없이 penalty에만 의존한다.</li>
+                        <li><strong>global optimality도 completeness도 없다.</strong> warm start한 band에서 출발하는 gradient
+                            descent는 근처의 local optimum해를 찾는다. Elastic Bands와 같은 한계이며, 탐색 공간만 위치,
                             heading, 시간을 합친 공간으로 커졌다.</li>
                         <li><strong>시간 최적성은 나머지 다섯 항에 상대적이다.</strong>{" "}
                             <InlineMath math="w_{\text{time}}"/>을 올리면 다른 항이 허용하는 범위에서{" "}
@@ -343,7 +343,7 @@ const Teb = () => {
                     fixed number of gradient steps and extracts a command from the first segment.
                 </p>}
                 ko={<p>
-                    매 tick 로봇을 참조 경로에 사영하고, 밴드를 새로 만들지 지난 tick의 밴드를 이어 쓸지 정한 다음,
+                    매 tick 로봇을 참조 경로에 사영하고, band를 새로 만들지 지난 tick의 band를 이어 쓸지 정한 다음,
                     구간 수가 적당하도록 resize한다. 이어서 고정된 횟수만큼 gradient step을 수행하고 첫 구간에서
                     명령을 뽑는다.
                 </p>}
@@ -409,53 +409,53 @@ return (v, omega)`}/>
                     <li><strong>Another pitfall:</strong> the <InlineMath math="\Delta T"/> update is bounded below
                         by <InlineMath math="\Delta T_{\min}"/>. Without this bound a large gradient step could
                         push <InlineMath math="\Delta T"/> to zero or below. The next iteration would then divide by
-                        zero or flip the sign of a velocity, and the chain would diverge.</li>
-                    <li>Only the first segment produces a command. The rest of the chain determines where that segment
+                        zero or flip the sign of a velocity, and the solution would diverge.</li>
+                    <li>Only the first segment produces a command. The rest of the band determines where that segment
                         points and how much time it gets. If the optimized first step lies behind the robot's current
                         heading, the sign makes the robot reverse briefly.</li>
                 </ol>}
                 ko={<ol>
-                    <li>로봇을 참조 경로에 사영한다. 세그먼트 index는 앞으로만 움직인다. 4단계에서 밴드를 warm start할
+                    <li>로봇을 참조 경로에 사영한다. 세그먼트 index는 앞으로만 움직인다. 4단계에서 band를 warm start할
                         때 쓰는 기준과는 별개다.</li>
                     <li>그 사영점부터 고정 horizon까지 참조 경로를 잘라낸다. 잘라낸 조각의 끝점이 이번 tick의 local
                         goal이다.</li>
-                    <li>밴드가 아직 없거나, 지난 tick 밴드의 끝점이 지금의 local goal에서 너무 멀면 처음부터 다시
-                        만든다. local goal은 로봇과 함께 앞으로 나아가며, 경로가 꺾이는 곳에서는 밴드 끝점과 금세 벌어질
+                    <li>band가 아직 없거나, 지난 tick band의 끝점이 지금의 local goal에서 너무 멀면 처음부터 다시
+                        만든다. local goal은 로봇과 함께 앞으로 나아가며, 경로가 꺾이는 곳에서는 band 끝점과 금세 벌어질
                         수 있다.</li>
-                    <li>그렇지 않으면 warm start한다. 로봇이 이미 지나친 pose를 버리되, 밴드 <em>자신의</em> 첫 구간을
+                    <li>그렇지 않으면 warm start한다. 로봇이 이미 지나친 pose를 버리되, band <em>자신의</em> 첫 구간을
                         기준으로 판단한다. 1단계의 진행 index는 변형되지 않은 참조 경로에 대한 값이라 여기에는 맞지
                         않는다.</li>
                     <li>양 끝점을 다시 고정한다. 앞쪽 끝은 로봇이 실제로 도달한 pose에, 뒤쪽 끝은 local goal에
                         고정한다.</li>
                     <li><strong>퇴화 케이스.</strong> pose가 셋 미만이면 최적화할 내부 pose가 없다. 로봇이 사실상 local
-                        goal에 도달한 상태다. 솔버를 건너뛰고 비례 heading 제어로 local goal을 향해 간다. Elastic Bands가
+                        goal에 도달한 상태다. solver를 건너뛰고 비례 heading 제어로 local goal을 향해 간다. Elastic Bands가
                         명령을 뽑을 때 쓰는 방식과 같다.</li>
                     <li>Resize. <InlineMath math="\Delta T"/>가{" "}
                         <InlineMath math="1.5 \cdot \Delta T_{\text{ref}}"/>보다 큰 구간은 중간 pose를 넣어 둘로 나눈다.
                         중간 pose의 heading은 각도 wrap을 고려해 평균 낸다.{" "}
-                        <InlineMath math="0.5 \cdot \Delta T_{\text{ref}}"/>보다 작은 구간은 이웃과 합친다. 밴드가 tick마다
+                        <InlineMath math="0.5 \cdot \Delta T_{\text{ref}}"/>보다 작은 구간은 이웃과 합친다. band가 tick마다
                         변형돼도 pose 수가 지나치게 늘거나 줄지 않게 한다.</li>
                     <li>최적화를 시작하기 전에 모든 내부 pose의 경로 추종 anchor를 한 번만 정한다. pose의{" "}
                         <em>현재</em> 위치에서 가장 가까운, 잘라낸 참조 경로 위의 점이다. 최적화 도중에 anchor를 다시
                         계산하면 이 항은 움직이는 목표를 계속 쫓게 된다.</li>
-                    <li>고정된 횟수만큼 gradient step을 수행한다. 수렴 검사도 조기 종료도 없다.</li>
-                    <li><strong>함정.</strong> 결과를 재현하려면 gradient를 항상 같은 순서로 누적해야 한다. path,
+                    <li>고정된 횟수만큼 gradient step을 수행한다. 수렴 검사도 early termination도 없다.</li>
+                    <li><strong>주의할 점.</strong> 결과를 재현하려면 gradient를 항상 같은 순서로 누적해야 한다. path,
                         obstacle, velocity, acceleration, kinematics, time 순서이고, 각 항 안에서는 pose index
                         오름차순이다. 부동소수점 덧셈은 결합법칙이 성립하지 않아 순서가 다르면 마지막 비트가 달라질 수
                         있다. 반복이 쌓이면 이 차이가 resize에서 어느 구간을 나눌지 같은 이산적인 결정을 바꿔 다른
-                        궤적으로 이어질 수 있다.</li>
-                    <li><strong>또 다른 함정.</strong> <InlineMath math="\Delta T"/>를 갱신할 때{" "}
+                        trajectory로 이어질 수 있다.</li>
+                    <li><strong>또 하나 주의할 점.</strong> <InlineMath math="\Delta T"/>를 갱신할 때{" "}
                         <InlineMath math="\Delta T_{\min}"/>을 하한으로 둔다. 하한이 없으면 큰 gradient step이{" "}
                         <InlineMath math="\Delta T"/>를 0이나 음수로 만들 수 있다. 그러면 다음 반복에서 속도를 계산할 때
-                        0으로 나누거나 부호가 뒤집혀 사슬이 발산한다.</li>
-                    <li>명령은 첫 구간에서만 나온다. 나머지 사슬은 첫 구간의 방향과 시간을 정하는 역할을 한다. 최적화된 첫
+                        0으로 나누거나 부호가 뒤집혀 해가 발산한다.</li>
+                    <li>명령은 첫 구간에서만 나온다. 나머지 band는 첫 구간의 방향과 시간을 정하는 역할을 한다. 최적화된 첫
                         step이 로봇의 현재 heading 뒤쪽에 있으면 부호에 따라 짧게 후진한다.</li>
                 </ol>}
             />
 
             <Proof title={t(
                 "Derivation (the two-pose arc constraint)",
-                "유도 (two-pose 원호 제약)",
+                "유도 (two-pose arc 제약)",
             )}>
                 <T
                     en={<>
@@ -504,8 +504,8 @@ return (v, omega)`}/>
                     ko={<>
                         <p>
                             <strong>가정.</strong> pose <InlineMath math="s_i = (p_i, \theta_i)"/>와{" "}
-                            <InlineMath math="s_{i+1} = (p_{i+1}, \theta_{i+1})"/>이 곡률이 일정한 같은 원호 위에
-                            있다고 하자. 이것이 two-pose 원호 모델이다. 접선과 현이 이루는 각에 관한 정리에 따르면 원
+                            <InlineMath math="s_{i+1} = (p_{i+1}, \theta_{i+1})"/>이 곡률이 일정한 같은 arc 위에
+                            있다고 하자. 이것이 two-pose arc 모델이다. 접선과 현이 이루는 각에 관한 정리에 따르면 원
                             위의 두 점을 잇는 현은 각 점의 접선과 같은 각을 이룬다. 따라서 현의 방향은 두 접선 방향{" "}
                             <InlineMath math="\theta_i"/>와 <InlineMath math="\theta_{i+1}"/>을 이등분한다.
                         </p>
@@ -519,7 +519,7 @@ return (v, omega)`}/>
                             ["\\theta_i,\\ \\theta_{i+1}", "두 pose에서의 heading"],
                         ]}/>
                         <p>
-                            two-pose 원호 가정이 성립하려면 이 이등분선이 현 <InlineMath math="d_i = p_{i+1} -
+                            two-pose arc 가정이 성립하려면 이 이등분선이 현 <InlineMath math="d_i = p_{i+1} -
                             p_i"/>와 평행해야 한다. 2D 벡터 <InlineMath math="u = (u_x, u_y)"/>와{" "}
                             <InlineMath math="w = (w_x, w_y)"/>가 평행할 필요충분조건은 외적이 0인 것이다:
                         </p>
@@ -536,8 +536,8 @@ return (v, omega)`}/>
                             ["\\Delta x_i,\\ \\Delta y_i", <>현 <InlineMath math="d_i = p_{i+1} - p_i"/>의 성분</>],
                         ]}/>
                         <p>
-                            좌변은 위 비용 항의 <InlineMath math="h_i"/>다. 따라서 two-pose 원호 가정을 만족하는 pose
-                            쌍에서는 <InlineMath math="h_i = 0"/>이다. 이를 제곱해 가중치를 곱하면 제약이 soft 페널티로
+                            좌변은 위 비용 항의 <InlineMath math="h_i"/>다. 따라서 two-pose arc 가정을 만족하는 pose
+                            쌍에서는 <InlineMath math="h_i = 0"/>이다. 이를 제곱해 가중치를 곱하면 제약이 soft penalty로
                             바뀐다. 가정을 만족하는 pose 쌍은 비용이 0이고, 현이 이등분선 방향에서 벗어날수록 비용이
                             커진다.
                         </p>
@@ -545,7 +545,7 @@ return (v, omega)`}/>
                 />
             </Proof>
 
-            <h2>{t("The Homotopy Trap", "Homotopy 함정")}</h2>
+            <h2>{t("Restriction to One Homotopy Class", "homotopy class를 벗어나지 못하는 한계")}</h2>
             <T
                 en={<p>
                     Every optimization step moves each pose a small distance, so the band can slide along an
@@ -558,11 +558,11 @@ return (v, omega)`}/>
                     (Rösmann et al. 2017, in the references).
                 </p>}
                 ko={<p>
-                    최적화 한 step은 각 pose를 조금씩만 옮긴다. 그래서 밴드는 장애물을 따라 미끄러질 수는 있어도
+                    최적화 한 step은 각 pose를 조금씩만 옮긴다. 그래서 band는 장애물을 따라 미끄러질 수는 있어도
                     장애물을 <em>건너뛰지는</em> 못한다. reference path가 장애물의 어느 쪽을 지나든 최적화는 그 homotopy
-                    부류에 머물면서 우회로를 다듬을 뿐이다. 아래 데모에서는 블록 아래로 폭 2m의 직선 통로가 열려 있지만
-                    reference path는 블록 위로 돌아간다. 밴드는 이 우회로를 최적화하고, 직선으로 가면 약 7.5m인 길을
-                    로봇은 약 19m 이동한다. 후속 연구는 서로 다른 homotopy 부류마다 TEB를 하나씩 병렬로 최적화하고 비용이
+                    class에 머물면서 우회로를 다듬을 뿐이다. 아래 데모에서는 블록 아래로 폭 2m의 직선 통로가 열려 있지만
+                    reference path는 블록 위로 돌아간다. band는 이 우회로를 최적화하고, 직선으로 가면 약 7.5m인 길을
+                    로봇은 약 19m 이동한다. 후속 연구는 서로 다른 homotopy class마다 TEB를 하나씩 병렬로 최적화하고 비용이
                     가장 낮은 것으로 전환해 이 문제를 해결한다(참고문헌의 Rösmann 외, 2017).
                 </p>}
             />
@@ -571,16 +571,16 @@ return (v, omega)`}/>
             <h2>Demo</h2>
             <T
                 en={<p>
-                    The sandbox below runs TEB live in your browser. The pose chain is drawn with segment thickness
+                    The sandbox below runs TEB live in your browser. The pose sequence is drawn with segment thickness
                     proportional to its <InlineMath math="\Delta T"/>, so a thicker segment takes longer to cross.
-                    Raise <InlineMath math="w_{\text{time}}"/> and the chain cuts each corner more tightly. In the
+                    Raise <InlineMath math="w_{\text{time}}"/> and the band cuts each corner more tightly. In the
                     sharp-corner preset, the turn-rate limit makes the robot slow down at the corner.
                 </p>}
                 ko={<p>
-                    아래 sandbox는 브라우저에서 TEB를 직접 실행한다. pose 사슬의 각 구간은{" "}
+                    아래 sandbox는 브라우저에서 TEB를 직접 실행한다. pose sequence의 각 구간은{" "}
                     <InlineMath math="\Delta T"/>에 비례한 굵기로 그려진다. 굵은 구간일수록 지나는 데 오래 걸린다.{" "}
-                    <InlineMath math="w_{\text{time}}"/>을 올리면 사슬이 코너를 더 바짝 돈다. sharp corner
-                    프리셋에서는 회전율 한계 때문에 로봇이 코너에서 감속한다.
+                    <InlineMath math="w_{\text{time}}"/>을 올리면 band가 코너를 더 바짝 돈다. sharp corner
+                    preset에서는 angular velocity 한계 때문에 로봇이 코너에서 감속한다.
                 </p>}
             />
             <TebSandbox/>
@@ -629,7 +629,7 @@ return (v, omega)`}/>
                 ]}
                 caption={t(
                     "Progress projection and clip, warm start versus reinitialization, resize, and the fixed-order gradient solver, embedded from the repository sources",
-                    "진행 사영과 clip, warm start와 재초기화 판정, resize, 고정 순서 gradient 솔버. 저장소 소스를 그대로 불러온 것이다",
+                    "진행 사영과 clip, warm start와 재초기화 판정, resize, 고정 순서 gradient solver. 저장소 소스를 그대로 불러온 것이다",
                 )}
             />
 

@@ -1,8 +1,8 @@
 import {Point, SamplingGrid} from "./sampling_space";
 
-// 배치 표본 planner들이 함께 쓰는 반경 그래프.
+// 배치 sample planner들이 함께 쓰는 반경 그래프.
 
-// 반경 안의 표본 쌍을 잇는 인접 목록. 이웃은 index 오름차순이다.
+// 반경 안의 sample 쌍을 잇는 인접 목록. 이웃은 index 오름차순이다.
 export function radiusNeighbors(space: SamplingGrid, points: Point[], radius: number): number[][] {
     const n = points.length
     const nbr: number[][] = Array.from({length: n}, () => [])
@@ -18,5 +18,5 @@ export function radiusNeighbors(space: SamplingGrid, points: Point[], radius: nu
     return nbr
 }
 
-// 무향 간선의 key. 어느 방향에서 봐도 같은 간선은 같은 key를 갖는다.
+// 무향 edge의 key. 어느 방향에서 봐도 같은 edge는 같은 key를 갖는다.
 export const edgeKey = (i: number, j: number): string => (i < j ? `${i}-${j}` : `${j}-${i}`)

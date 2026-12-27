@@ -8,7 +8,7 @@ import {GridMap, parseGridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 
 // 저장소 maps/grid/open01.yaml + open01_s4(start (1.5,1.5), goal (8,8)) reach 시나리오.
-// K는 라이브 렌더 부담을 줄이려 sandbox에서 낮춘다(yaml 기본 200 대신 60) -- DWA sandbox가
+// K는 live 렌더 부담을 줄이려 sandbox에서 낮춘다(yaml 기본 200 대신 60) -- DWA sandbox가
 // omega_samples를 고정하는 선례. seed는 mppi.yaml 기본(1).
 const OPEN01_ROWS = [
     "####################", "#..................#", "#..................#", "#..................#",
@@ -90,21 +90,21 @@ const MppiScene = ({panel = 640}: {panel?: number}) => {
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
                             "K — number of control sequences sampled each tick. More samples cover the space better but cost more",
-                            "K: 매 tick 뽑는 제어열 표본 수. 많을수록 공간을 잘 덮지만 계산이 늘어난다",
+                            "K: 매 tick 뽑는 control sequence sample 수. 많을수록 공간을 잘 덮지만 계산이 늘어난다",
                         )}</span>
                         <span>{t(
                             "λ — softmax temperature. Small λ concentrates weight on the cheapest sample, large λ averages the samples uniformly",
-                            "λ: softmax 온도. 작으면 최소비용 표본에 가중치가 몰리고, 크면 표본을 균일하게 평균한다",
+                            "λ: softmax temperature. 작으면 최소비용 sample에 가중치가 몰리고, 크면 sample을 균일하게 평균한다",
                         )}</span>
                         <span>{t(
                             "σ_v — spread of the velocity noise. A wider spread explores more but makes the average noisier",
-                            "σ_v: 속도 노이즈의 표준편차. 크면 더 넓게 탐색하지만 평균이 거칠어진다",
+                            "σ_v: 속도 noise의 표준편차. 크면 더 넓게 탐색하지만 평균이 거칠어진다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
-                            "faint arcs = the K rollouts sampled this tick · blue chain = the sequence after the softmax-weighted update; only its first control is executed · gray trail = where the robot went",
-                            "옅은 원호 = 이번 tick의 표본 rollout K개 · 파란 사슬 = softmax 가중 평균으로 갱신한 제어열, 첫 제어만 실행한다 · 회색 trail = 로봇이 지나간 자취",
+                            "faint arcs = the K rollouts sampled this tick · blue line = the sequence after the softmax-weighted update; only its first control is executed · gray trail = where the robot went",
+                            "옅은 arc = 이번 tick의 sample rollout K개 · 파란 선 = softmax 가중 평균으로 갱신한 control sequence, 첫 제어만 실행한다 · 회색 trail = 로봇이 지나간 자취",
                         )}
                     </div>
                 </div>
@@ -117,8 +117,8 @@ const MppiSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live MPPI. The faint fan is the K rollouts sampled this tick, and the blue chain is the control sequence updated by their softmax-weighted average. A large λ weights the samples almost uniformly, and a small λ follows a single sample",
-            "라이브 MPPI. 옅은 부채꼴은 이번 tick에 뽑은 K개 rollout이고, 파란 사슬은 그 softmax 가중 평균으로 갱신한 제어열이다. λ가 크면 표본을 거의 균일하게 평균하고, 작으면 표본 하나를 따른다",
+            "Live MPPI. The faint fan is the K rollouts sampled this tick, and the blue line is the control sequence updated by their softmax-weighted average. A large λ weights the samples almost uniformly, and a small λ follows a single sample",
+            "live MPPI. 옅은 부채꼴은 이번 tick에 뽑은 K개 rollout이고, 파란 선은 그 softmax 가중 평균으로 갱신한 control sequence다. λ가 크면 sample을 거의 균일하게 평균하고, 작으면 sample 하나를 따른다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<MppiScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

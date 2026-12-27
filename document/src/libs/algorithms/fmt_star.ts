@@ -4,12 +4,12 @@ import {Point, SamplingGrid} from "./sampling_space";
 import {rggRadius} from "./prm";
 import {LexHeap} from "./lex_heap";
 
-// 브라우저 라이브 데모용 FMT* — Fast Marching Tree (Janson, Schmerling, Clark &
+// 브라우저 live demo용 FMT* — Fast Marching Tree (Janson, Schmerling, Clark &
 // Pavone 2015). 저장소 python 구현을 연산 순서까지 그대로 미러한다: 한 배치의
-// free 표본 위에서 cost-to-come 순으로 트리를 한 번 행진시키고, 후보마다 근방
-// 최소비용 open 이웃 하나로 연결하되 그 한 간선만 lazy 충돌 검사한다. rewire도,
-// 재확장도 없다. 표본은 map RNG(numpy PCG64 미러)에서 나오므로 같은 seed면
-// python demo와 표본·간선·확장 수까지 일치한다.
+// free sample 위에서 cost-to-come 순으로 트리를 한 번 행진시키고, 후보마다 neighborhood
+// 최소비용 open 이웃 하나로 연결하되 그 한 edge만 lazy collision checking한다. rewire도,
+// 재확장도 없다. sample은 map RNG(numpy PCG64 미러)에서 나오므로 같은 seed면
+// python demo와 sample·edge·확장 수까지 일치한다.
 export interface FMTStarOptions {
     map: GridMap;
     start: Point;
@@ -28,7 +28,7 @@ export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
     emit({event: "planning_started", algorithm: "fmt_star",
           params: {num_samples: numSamples, gamma, seed}})
 
-    // 표본 집합: index 0 = start, 1 = goal, 그 뒤로 free 표본 (거의 가득 찬 맵에서
+    // sample 집합: index 0 = start, 1 = goal, 그 뒤로 free sample (거의 가득 찬 맵에서
     // 무한 루프를 막는 시도 상한 포함) — PRM/FMT*가 공유하는 수집 루프다.
     const points: Point[] = [start, goal]
     for (let attempt = 0; attempt < numSamples * 20; attempt++) {
@@ -83,7 +83,7 @@ export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
                     bestY = y
                 }
             }
-            // Lazy 충돌 검사: 근방 최소비용 간선 하나만 검사한다. 막히면 x는
+            // Lazy collision checking: neighborhood 최소비용 edge 하나만 검사한다. 막히면 x는
             // unvisited로 남아 나중의 z에서 다시 연결될 수 있다 (Janson et al. 2015).
             if (bestY >= 0 && space.isMotionValid(points[bestY], points[x])) {
                 parent[x] = bestY
@@ -105,7 +105,7 @@ export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
                 break
             }
         }
-        if (z < 0) break  // frontier 고갈: 이 표본 집합에서 goal 도달 불가
+        if (z < 0) break  // frontier 고갈: 이 sample 집합에서 goal 도달 불가
         emit({event: "node_expanded", state: [points[z][0], points[z][1]], cost: cost[z]})
         if (z === goalIdx) {
             success = true

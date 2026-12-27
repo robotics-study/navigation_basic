@@ -34,15 +34,15 @@ const Rrt = () => {
                     became a standard choice for single-query and kinodynamic planning.
                 </p>}
                 ko={<p>
-                    PRM은 roadmap을 먼저 만들고 그 위에서 질의에 답한다. RRT(LaValle, 1998)는
-                    roadmap을 만들지 않는다. 시작점에서 충돌 검사를 통과한 스텝을 하나씩 붙여
-                    트리를 <em>키우고</em>, 가지 하나가 goal에 닿으면 멈춘다. 질의 단계가 따로
-                    없다. 확장 하나하나가 국소적이고 점진적이어서 동역학 제약과도 잘 맞는다.
+                    PRM은 roadmap을 먼저 만들고 그 위에서 query에 답한다. RRT(LaValle, 1998)는
+                    roadmap을 만들지 않는다. 시작점에서 collision checking을 통과한 스텝을 하나씩 붙여
+                    트리를 <em>키우고</em>, 가지 하나가 goal에 닿으면 멈춘다. query 단계가 따로
+                    없다. 확장 하나하나가 국소적이고 점진적이어서 dynamics 제약과도 잘 맞는다.
                     그래서 RRT는 single-query와 kinodynamic planning에서 널리 쓰인다.
                 </p>}
             />
 
-            <h2>{t("Pulled by the Void", "빈 공간 쪽으로 자라는 이유")}</h2>
+            <h2>{t("Voronoi Bias", "Voronoi bias")}</h2>
             <T
                 en={<>
                     <p>
@@ -70,7 +70,7 @@ const Rrt = () => {
                     <p>
                         매 반복은 무작위 상태를 균일하게 하나 뽑고, 트리에서{" "}
                         <em>가장 가까운</em> 노드를 그쪽으로 한 스텝{" "}
-                        <InlineMath math="\eta"/>만큼 늘인다. 표본이 어떤 노드의 Voronoi 셀에
+                        <InlineMath math="\eta"/>만큼 늘인다. sample이 어떤 노드의 Voronoi 셀에
                         떨어지면 그 노드가 뽑히므로
                     </p>
                     <BlockMath math="\Pr[\text{노드 } v \text{가 확장됨}] \;=\; \frac{\mu(\mathrm{Vor}(v))}{\mu(X)}"/>
@@ -78,13 +78,13 @@ const Rrt = () => {
                         ["v", "트리의 노드 하나"],
                         ["\\mathrm{Vor}(v)", <><InlineMath math="v"/>의 Voronoi 셀. 다른 어떤 트리 노드보다 <InlineMath math="v"/>에 가까운 상태들의 영역</>],
                         ["\\mu(\\cdot)", "영역의 넓이(부피)"],
-                        ["X", "표본을 뽑는 정의역 (상태 공간 전체)"],
+                        ["X", "sample을 뽑는 정의역 (상태 공간 전체)"],
                     ]}/>
                     <p>
                         탐사된 영역의 가장자리에 있는 노드는 Voronoi 셀이 크다. 그래서 트리는{" "}
                         <em>아직 탐사하지 않은 쪽으로</em> 자라는 경향이 있다. 이름의
                         "rapidly-exploring"이 이 성질을 가리킨다. 여기에 작은 goal bias(확률{" "}
-                        <InlineMath math="p"/>로 goal 자체를 표본으로 뽑기)를 더하면 goal에 더
+                        <InlineMath math="p"/>로 goal 자체를 sample로 뽑기)를 더하면 goal에 더
                         빨리 닿는다. sandbox의 bug trap에서는 bias 0.05가 평균 반복 수를 절반
                         이하로 줄인다.
                     </p>
@@ -110,11 +110,11 @@ const Rrt = () => {
                         about <InlineMath math="O(n \log n)"/>.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>확률적 완전</strong>: 트리 정점의 분포가 표본 분포로
+                    <li><strong>probabilistically complete</strong>: 트리 vertex의 분포가 sample 분포로
                         수렴하므로, 도달 가능한 영역에는 결국 들어간다.</li>
                     <li><strong>점근적으로도 최적이 아니다</strong>: Karaman &amp;
                         Frazzoli(2011)는 RRT 트리 안 최선 경로의 비용이 거의 확실히{" "}
-                        <em>준최적</em> 값으로 수렴함을 증명했다. 표본을 늘려도 삐죽삐죽한
+                        <em>suboptimal</em> 값으로 수렴함을 증명했다. sample을 늘려도 삐죽삐죽한
                         경로는 펴지지 않는다. 이 문제를 RRT*가 고친다.</li>
                     <li><strong>Single-query</strong>: 트리 전체가 이 시작점에서 뻗어
                         나온다. 시작점이 바뀌면 트리를 새로 키워야 한다.</li>
@@ -158,11 +158,11 @@ repeat up to max_iterations:
                 </ol>}
                 ko={<ol>
                     <li>goal bias: 확률 <InlineMath math="p"/>로 goal 자체를, 아니면 균일
-                        표본을 뽑는다. 5%만 줘도 탐색 양상이 눈에 띄게 달라진다.</li>
+                        sample을 뽑는다. 5%만 줘도 탐색 양상이 눈에 띄게 달라진다.</li>
                     <li>유클리드 거리 기준 nearest. Voronoi bias가 여기서 생긴다. 공간
                         인덱스로 가속할 만한 단계이기도 하다.</li>
-                    <li>steer는 확장 길이를 <InlineMath math="\eta"/>로 제한한다. 먼 표본은{" "}
-                        <em>방향</em>만 정하고, 새 간선은 충돌 검사가 싸게 끝날 만큼 짧게
+                    <li>steer는 확장 길이를 <InlineMath math="\eta"/>로 제한한다. 먼 sample은{" "}
+                        <em>방향</em>만 정하고, 새 edge는 collision checking이 싸게 끝날 만큼 짧게
                         유지된다.</li>
                     <li>goal 반경에 닿으면 즉시 종료한다. 처음 찾은 경로를 그대로 반환하므로
                         최적이라는 보장이 없다.</li>
@@ -192,7 +192,7 @@ repeat up to max_iterations:
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 균일 표본은 자신이 떨어진 Voronoi 셀의
+                            <strong>가정.</strong> 균일 sample은 자신이 떨어진 Voronoi 셀의
                             노드를 고른다. 탐색 초기에 트리는 작은 공 안에 있고, 그 밖의
                             모든 상태는 어떤 가장자리 노드에 가장 가까우므로
                         </p>
@@ -205,7 +205,7 @@ repeat up to max_iterations:
                         <p>
                             따라서 거의 모든 반복이 내부를 다듬는 대신 경계를 바깥으로
                             민다. 내부 노드는 Voronoi 셀이 작아 거의 뽑히지 않는다. 트리는
-                            random walk보다 전선에 가까운 모양으로 퍼진다.{" "}
+                            random walk보다 frontier에 가까운 모양으로 퍼진다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
                     </>}

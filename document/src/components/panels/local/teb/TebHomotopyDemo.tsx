@@ -8,9 +8,9 @@ import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 
 // homotopy 고착 약점 전용 데모: 중앙 블록(x=[4,6), y=[2.5,6.5))의 아래로 폭 2m 통로가
-// 곧게 열려 있는데 reference path는 위로 크게 돈다. 밴드 변형은 연속이라 장애물을
+// 곧게 열려 있는데 reference path는 위로 크게 돈다. band 변형은 연속이라 장애물을
 // "건너뛰어" 반대편 homotopy로 넘어갈 수 없고, 최적화는 reference가 정한 위쪽 부류
-// 안의 국소 최적만 다듬는다 — 실행 검증: 아래 직선 약 7.5m가 열려 있어도 위로 약 19m를
+// 안의 local optimum만 다듬는다 — 실행 검증: 아래 직선 약 7.5m가 열려 있어도 위로 약 19m를
 // 돌아 REACHED. 후속 연구가 서로 다른 homotopy의 TEB 여러 개를 병렬 최적화해
 // 고친다(Rösmann 2017).
 const RES = 0.5
@@ -104,7 +104,7 @@ const HomotopyScene = ({panel = 640}: {panel?: number}) => {
                     <div className="max-w-[24rem]">
                         {t(
                             "A straight corridor 2 m wide is open below the block. The band deforms in small steps, so it improves the detour chosen by the reference path but never jumps to the other side. The robot travels about 19 m instead of about 7.5 m",
-                            "블록 아래로 폭 2m의 직선 통로가 열려 있다. 밴드는 조금씩만 변형되므로 reference path가 고른 우회로를 다듬을 뿐 반대편으로 건너뛰지 못한다. 약 7.5m면 갈 길을 로봇이 약 19m 돌아간다",
+                            "블록 아래로 폭 2m의 직선 통로가 열려 있다. band는 조금씩만 변형되므로 reference path가 고른 우회로를 다듬을 뿐 반대편으로 건너뛰지 못한다. 약 7.5m면 갈 길을 로봇이 약 19m 돌아간다",
                         )}
                     </div>
                     <div className="max-w-[24rem]">
@@ -124,7 +124,7 @@ const TebHomotopyDemo = () => {
     return <CanvasFigure
         label={t(
             "A weakness of TEB. The band stays in the homotopy class of its reference path and takes a long detour around the block, even though a much shorter corridor is open on the other side",
-            "TEB의 약점. 밴드는 reference path의 homotopy 부류에서 벗어나지 못해, 반대편에 훨씬 짧은 통로가 있어도 블록을 크게 돌아간다",
+            "TEB의 약점. band는 reference path의 homotopy 부류에서 벗어나지 못해, 반대편에 훨씬 짧은 통로가 있어도 블록을 크게 돌아간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<HomotopyScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

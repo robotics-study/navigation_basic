@@ -65,7 +65,7 @@ const AitStarScene = ({panel = 640}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5">
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
-                        <ParamSlider label={t("batches", "배치")} value={maxBatches} min={1} max={8} step={1} onCommit={setMaxBatches}/>
+                        <ParamSlider label={t("batches", "batch")} value={maxBatches} min={1} max={8} step={1} onCommit={setMaxBatches}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
                             {t("resample", "다시 뽑기")}
@@ -89,7 +89,7 @@ const InfoRow = ({success, straightH, reverseH, optimal, t}: {
         {t("straight-line h", "직선거리 h")}{" "}
         <span className="font-semibold">{straightH.toFixed(2)}</span>
         {" vs "}
-        {t("AIT* reverse h", "AIT* 역방향 h")}{" "}
+        {t("AIT* reverse h", "AIT* reverse h")}{" "}
         <span className="font-semibold" style={{color: PATH_COLOR}}>{reverseH.toFixed(2)}</span>
         {" · "}
         {success
@@ -103,7 +103,7 @@ const AitStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "AIT* on a wall with a gate. The straight-line heuristic passes through the wall and underestimates the cost. AIT*'s reverse-graph heuristic goes through the gate and stays close to the path cost. Erase the wall and the two estimates become nearly equal",
-            "문이 난 벽 맵에서 돌리는 AIT*. 직선거리 heuristic은 벽을 관통해 비용을 낮게 잡고, AIT*의 역방향 그래프 heuristic은 문을 지나는 비용이라 실제 경로 비용에 가깝다. 벽을 지우면 두 추정이 거의 같아진다",
+            "문이 난 벽 맵에서 돌리는 AIT*. 직선거리 heuristic은 벽을 관통해 비용을 낮게 잡고, AIT*의 reverse 그래프 heuristic은 문을 지나는 비용이라 실제 경로 비용에 가깝다. 벽을 지우면 두 추정이 거의 같아진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<AitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

@@ -1,6 +1,6 @@
 import {lazy, Suspense} from "react"
 
-// 격자 지도 위의 3D 장면. 부르는 쪽은 "지금 화면에 있어야 할 것"을 이름 붙은 층으로 넘기고, 층의 객체가
+// grid 지도 위의 3D 장면. 부르는 쪽은 "지금 화면에 있어야 할 것"을 이름 붙은 층으로 넘기고, 층의 객체가
 // 바뀐 것만 다시 만든다. 좌표는 모두 world(m)이고, 셀은 (row, col)이며 row 0이 가장 위(y가 큰 쪽)다.
 export type XY = [number, number]
 export type RowCol = [number, number]
@@ -25,7 +25,7 @@ export type Layer = Look & (
     | {kind: "segments"; pairs: Array<[XY, XY]>; width: number}
     | {kind: "dots"; points: XY[]; tints?: string[]; radius: number}
     | {kind: "posts"; points: XY[]; radius: number; height: number}
-    | {kind: "areas"; polygons: XY[][]}                          // 볼록 다각형
+    | {kind: "areas"; polygons: XY[][]}                          // convex 다각형
     | {kind: "flag"; at: XY; size: number}
 )
 

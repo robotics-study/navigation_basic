@@ -75,7 +75,7 @@ const Scene = () => {
             <div className="text-xs text-muted text-center tabular-nums">
                 {t("visible cells", "보이는 셀")}{" "}
                 <span className="font-semibold" style={{color: "var(--accent)"}}>{visible.length}</span>
-                {" · "}{t("click or drag to move the source", "클릭/드래그로 소스를 옮겨 보라")}
+                {" · "}{t("click or drag to move the source", "클릭/드래그로 소스를 옮길 수 있다")}
             </div>
         </div>
     )

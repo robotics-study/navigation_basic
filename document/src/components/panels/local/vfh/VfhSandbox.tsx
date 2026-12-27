@@ -8,7 +8,7 @@ import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 import cn from "../../../../libs/cn";
 
-// 두 프리셋 모두 20x20 @ 0.5m 해상도(10m x 10m 방). footprint 0.3(지름 0.6) 규칙에
+// 두 preset 모두 20x20 @ 0.5m 해상도(10m x 10m 방). footprint 0.3(지름 0.6) 규칙에
 // 맞춰 통로 폭을 1.0m 이상으로 잡는다.
 const RES = 0.5
 const buildGrid = (name: string, isWall: (x: number, y: number) => boolean): GridMap => {
@@ -29,7 +29,7 @@ const buildGrid = (name: string, isWall: (x: number, y: number) => boolean): Gri
 }
 
 // "좁은 통로": 폭 2.0m 통로에 중앙 1.0m pinch. 양쪽 벽이 항상 window 안에 있어
-// 히스토그램이 양쪽으로 채워지므로, 열린 방에서 나타나던 조향 진동이 없다. 그 진동은
+// histogram이 양쪽으로 채워지므로, 열린 방에서 나타나던 조향 oscillation이 없다. 그 oscillation은
 // 장애물이 window 밖으로 사라진 near-open 구간에서 전방 valley가 goal 방향을 인접 sector
 // 사이에서 뒤집으며 생기는 VFH의 sector 이산화 한계이고(VFH+가 hysteresis로 억제), 벽이
 // 방향을 가둔 통로에서는 나타나지 않는다. pinch에서 valley 밀도가 올라 감속을 보여준다.
@@ -153,7 +153,7 @@ const VfhScene = ({panel = 640}: {panel?: number}) => {
                         )}</span>
                         <span>{t(
                             "window — radius within which obstacles enter the histogram. A wider window looks further ahead but can read a real gap as blocked",
-                            "window: 히스토그램에 넣을 장애물의 탐색 반경. 넓히면 더 멀리 보지만 실제 틈을 막힘으로 볼 수 있다",
+                            "window: histogram에 넣을 장애물의 탐색 반경. 넓히면 더 멀리 보지만 실제 틈을 막힘으로 볼 수 있다",
                         )}</span>
                         <span>{t(
                             "sectors — how finely direction is discretized. More sectors steer more smoothly; fewer make steering coarse and shaky",
@@ -162,7 +162,7 @@ const VfhScene = ({panel = 640}: {panel?: number}) => {
                     </div>
                     <div className="text-xs text-muted text-center">
                         {t("draw walls, drag the endpoints, or lower the threshold until a valley closes",
-                            "벽을 그리거나 시작/목표를 끌어 보라. threshold를 내려 valley가 닫히는 것도 확인해 보라")}
+                            "벽을 그리거나 시작/목표를 끌 수 있다. threshold를 내려 valley가 닫히는 것도 확인할 수 있다")}
                     </div>
                 </div>
             }
@@ -174,8 +174,8 @@ const VfhSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live VFH. The rose around the robot is the smoothed polar histogram, larger in directions crowded with obstacles. The robot steers into the open valley nearest the goal and slows down when the chosen direction gets denser. In the narrow corridor the walls hold the valley in place, so it drives straight",
-            "라이브 VFH. 로봇 주변의 장미 모양이 스무딩된 폴라 히스토그램이고, 장애물이 몰린 방향일수록 크다. goal에 가장 가까운 열린 valley로 조향하고, 고른 방향의 밀도가 높으면 느려진다. 좁은 통로에서는 양쪽 벽이 valley를 고정해 곧게 따라간다",
+            "Live VFH. The shape around the robot is the smoothed polar histogram, larger in directions crowded with obstacles. The robot steers into the open valley nearest the goal and slows down when the chosen direction gets denser. In the narrow corridor the walls hold the valley in place, so it drives straight",
+            "live VFH. 로봇 주변의 장미 모양이 smoothing된 polar histogram이고, 장애물이 몰린 방향일수록 크다. goal에 가장 가까운 열린 valley로 조향하고, 고른 방향의 밀도가 높으면 느려진다. 좁은 통로에서는 양쪽 벽이 valley를 고정해 곧게 따라간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<VfhScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

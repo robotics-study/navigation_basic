@@ -8,10 +8,10 @@ import {GridMap, gridFromPgmRows} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 import cn from "../../../../libs/cn";
 
-// "sudden wall" 프리셋: 로봇이 정면으로 향한 벽이 남쪽 gap 하나만 열어 둔다 -- dynamic
+// "sudden wall" preset: 로봇이 정면으로 향한 벽이 남쪽 gap 하나만 열어 둔다 -- dynamic
 // window가 admissible 정지거리 부등식에 걸려 급격히 좁아지는 모습과, workspace에서
-// 롤아웃 부채꼴이 벽 앞에서 잘려나가는 모습을 보여준다(인트로의 LocalVelocityWindow는
-// (v, ω) 평면에서 같은 현상을 보여준다 -- 이 프리셋은 workspace 쪽 대응물).
+// rollout 부채꼴이 벽 앞에서 잘려나가는 모습을 보여준다(인트로의 LocalVelocityWindow는
+// (v, ω) 평면에서 같은 현상을 보여준다 -- 이 preset은 workspace 쪽 대응물).
 const WALL_COL = 10
 const suddenWallMap = (): GridMap => {
     const width = 20, height = 20
@@ -23,7 +23,7 @@ const suddenWallMap = (): GridMap => {
 const SUDDEN_WALL_START: Pose = [1.25, 4.75, 0]
 const SUDDEN_WALL_GOAL: [number, number] = [8.75, 1.25]
 
-// "clutter" 프리셋: 균일 간격 2x2 블록(1m) 밭. footprint 0.3(지름 0.6)에서 통로 폭이
+// "clutter" preset: 균일 간격 2x2 블록(1m) 밭. footprint 0.3(지름 0.6)에서 통로 폭이
 // 지름 + 0.3m 여유를 넘도록 블록 사이 간격을 1.0m로 잡고 3행으로 엇갈려 배치한다.
 // 저장소 clutter01.pgm은 yaml 기본 footprint 0.2용으로 튜닝돼 통로가 좁아, 0.3에서는
 // 첫 tick 충돌/정체가 나므로(footprint 0.2로만 REACHED) 0.3 규칙에 맞춰 새로 구성했다.
@@ -43,7 +43,7 @@ const clutterMap = (): GridMap => {
 }
 const CLUTTER_START: Pose = [1.25, 1.25, 0]
 const CLUTTER_GOAL: [number, number] = [8.75, 8.75]
-// "dead end" 프리셋: 저장소 pf_trap01 맵(maps/grid/pf_trap01.pgm) 그대로 -- ㄷ자 함정의
+// "dead end" preset: 저장소 pf_trap01 맵(maps/grid/pf_trap01.pgm) 그대로 -- ㄷ자 trap의
 // 등 쪽에 goal을 두어, 막다른 곳에서 멈춰 STALLED로 끝나는 한계를 보여준다
 // (python/tests/test_dwa.py의 local-minima 케이스와 같은 시나리오).
 const TRAP_ROWS: Rows = [
@@ -95,7 +95,7 @@ const HEADING_WEIGHT = 0.15
 const VELOCITY_WEIGHT = 0.23
 const CLEARANCE_LIMIT = 0.68
 const SLOW_RADIUS = 0.5
-// 데모 룰상 차량이 잘 보이도록 footprint는 0.3 이상으로 둔다. 세 프리셋의 통로 폭·시작
+// 데모 룰상 차량이 잘 보이도록 footprint는 0.3 이상으로 둔다. 세 preset의 통로 폭·시작
 // 위치를 이 반경으로 REACHED(sudden_wall/clutter)/STALLED(dead_end)가 나도록 재튜닝했다.
 const FOOTPRINT_RADIUS = 0.3
 const CONTROL_DT = 0.1
@@ -141,8 +141,8 @@ const DwaScene = ({panel = 640}: {panel?: number}) => {
     }
 
     const presetLabel = (id: PresetId): string => ({
-        sudden_wall: t("sudden wall", "급정지 벽"),
-        clutter: t("clutter", "산개 장애물"),
+        sudden_wall: t("sudden wall", "sudden wall"),
+        clutter: t("clutter", "clutter"),
         dead_end: t("dead end", "막다른 길"),
     })[id]
 
@@ -179,11 +179,11 @@ const DwaScene = ({panel = 640}: {panel?: number}) => {
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
                             "sim time: how many seconds each candidate arc is rolled out. A longer value looks further ahead",
-                            "sim time: 각 후보 원호를 몇 초 앞까지 롤아웃할지 정한다. 길수록 멀리 내다본다",
+                            "sim time: 각 후보 arc를 몇 초 앞까지 rollout할지 정한다. 길수록 멀리 내다본다",
                         )}</span>
                         <span>{t(
                             "β: weight on keeping distance from obstacles. Raise it to favor arcs farther from walls. At 0, distance no longer affects the score",
-                            "β: 장애물과 거리를 두는 데 주는 가중치. 올리면 벽에서 먼 원호를 선호하고, 0이면 거리가 점수에 반영되지 않는다",
+                            "β: 장애물과 거리를 두는 데 주는 가중치. 올리면 벽에서 먼 arc를 선호하고, 0이면 거리가 점수에 반영되지 않는다",
                         )}</span>
                         <span>{t(
                             "max speed: the robot's speed limit. Raising it allows faster motion, but the stopping-distance condition rejects more arcs",
@@ -193,7 +193,7 @@ const DwaScene = ({panel = 640}: {panel?: number}) => {
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
                             "The robot passes through the gap in the wall, weaves through the clutter, and stalls in the dead end",
-                            "로봇은 벽의 gap을 통과하고 산개 장애물 사이를 지나가지만, 막다른 길에서는 정체된다",
+                            "로봇은 벽의 gap을 통과하고 clutter 사이를 지나가지만, 막다른 길에서는 멈춘다",
                         )}
                     </div>
                 </div>
@@ -207,7 +207,7 @@ const DwaSandbox = () => {
     return <CanvasFigure
         label={t(
             "DWA running live. Every candidate arc rolled out this tick is drawn as a thin line, and the chosen one is thick and bright. Raising the clearance weight β favors arcs farther from walls. In the dead end, the robot slows down in front of the wall and stops",
-            "DWA 실시간 실행. 이번 tick에 롤아웃한 모든 후보 원호는 가는 선으로, 선택된 원호는 굵고 밝게 그려진다. clearance 가중치 β를 올리면 벽에서 먼 원호를 선호한다. 막다른 길에서는 로봇이 벽 앞에서 느려지다가 멈춘다",
+            "DWA 실시간 실행. 이번 tick에 rollout한 모든 후보 arc는 가는 선으로, 선택된 arc는 굵고 밝게 그려진다. clearance 가중치 β를 올리면 벽에서 먼 arc를 선호한다. 막다른 길에서는 로봇이 벽 앞에서 느려지다가 멈춘다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<DwaScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

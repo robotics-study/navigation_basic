@@ -2,7 +2,7 @@ import {GridMap, isOccupied} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 
-// 브라우저 라이브 데모용 A*. C++/Python 구현과 같은 알고리즘·같은 trace 이벤트를 방출해
+// 브라우저 live demo용 A*. C++/Python 구현과 같은 알고리즘·같은 trace 이벤트를 방출해
 // 재생 패널을 공유한다 (spec/trace_schema.json 계약). 성능 측정용이 아니라 시각화용이다.
 export interface AStarOptions {
     map: GridMap;
@@ -15,7 +15,7 @@ export interface AStarOptions {
 
 const SQRT2 = Math.SQRT2;
 
-// 8-connected 격자의 admissible heuristic (octile distance). 4-connected는 Manhattan.
+// 8-connected grid의 admissible heuristic (octile distance). 4-connected는 Manhattan.
 function heuristic(a: Cell, b: Cell, connectivity: 4 | 8): number {
     const dr = Math.abs(a[0] - b[0])
     const dc = Math.abs(a[1] - b[1])

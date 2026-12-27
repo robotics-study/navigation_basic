@@ -9,7 +9,7 @@ import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 import cn from "../../../../libs/cn";
 
-// 두 프리셋 모두 20x20 @ 0.5m 해상도(10m x 10m 방) -- ElasticBandsSandbox와 같은
+// 두 preset 모두 20x20 @ 0.5m 해상도(10m x 10m 방) -- ElasticBandsSandbox와 같은
 // "world 좌표 술어로 벽을 찍는" 관례. footprintRadius 0.3(지름 0.6) 규칙에 맞춰 모든
 // 통로 폭을 0.9m 이상으로 잡는다.
 const RES = 0.5
@@ -39,7 +39,7 @@ const CORNER_CUTTING_START: Pose = [1.25, 1.25, Math.PI / 2]
 const CORNER_CUTTING_GOAL: [number, number] = [8.75, 8.75]
 
 // "Sharp corner": 폭 1.5m짜리 L자 복도(직선 뒤 90도 급코너, 코너 뒤 통로도 0.9m 규칙을
-// 만족)만 남기고 나머지는 전부 벽으로 채운다 -- 회전율 한계 + kinematics 항이 코너에서
+// 만족)만 남기고 나머지는 전부 벽으로 채운다 -- angular velocity 한계 + kinematics 항이 코너에서
 // ΔT를 늘려 v = ell/ΔT가 떨어지는 감속을 trail 의 옅어지는 색으로 보여준다(직선 구간 자체는
 // 어떤 비용 항도 감속시키지 않는다). 폭 1.0m(0.9m 규칙의 최소치에 가까움)에서는 TEB가
 // 코너를 자르며 중심선에서 0.2m 이상 벗어나 실제로 벽에 닿는 것을 실행 검증으로
@@ -75,10 +75,10 @@ const W_OBSTACLE = 15.0
 const W_VELOCITY = 10.0
 const W_ACCELERATION = 5.0
 const W_KINEMATICS = 50.0
-// yaml 기본값(1.5)에서는 두 프리셋 모두 실제 최적화된 궤적의 회전율이 한계에 거의
+// yaml 기본값(1.5)에서는 두 preset 모두 실제 최적화된 trajectory의 angular velocity가 한계에 거의
 // 닿지 않아(실행 검증 결과 최대 ~1.1 rad/s) sharp corner에서 trail 색 차이가
 // 거의 안 보인다 -- 0.5로 낮춰야 코너 부근 평균 속도가 far-from-corner 대비 뚜렷하게
-// 떨어지는(실행 검증: near 0.39 m/s vs far 0.71 m/s) 것을 확인했다. 두 프리셋 모두 이
+// 떨어지는(실행 검증: near 0.39 m/s vs far 0.71 m/s) 것을 확인했다. 두 preset 모두 이
 // 값에서 REACHED로 끝난다.
 const OMEGA_MAX = 0.5
 const A_MAX = 1.5
@@ -170,24 +170,24 @@ const TebScene = ({panel = 640}: {panel?: number}) => {
                     </div>
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
-                            "w_time: weight on finishing early. Raise it and the pose chain cuts corners more tightly",
-                            "w_time: 빨리 도착하는 데 주는 가중치. 올리면 pose 사슬이 코너를 더 바짝 돈다",
+                            "w_time: weight on finishing early. Raise it and the pose sequence cuts corners more tightly",
+                            "w_time: 빨리 도착하는 데 주는 가중치. 올리면 pose sequence가 코너를 더 바짝 돈다",
                         )}</span>
                         <span>{t(
                             "v_max: top speed. Raise it to move faster, though the turn-rate and acceleration limits then apply more often",
-                            "v_max: 최고 속도. 올리면 빨라지지만 회전율·가속 한계에 더 자주 걸린다",
+                            "v_max: 최고 속도. 올리면 빨라지지만 angular velocity·가속 한계에 더 자주 걸린다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
-                            "blue chain = the band re-optimized this tick, extending ahead of the robot · segment thickness = its ΔT (thicker = takes longer to cross) · gray dashed = reference path · faded trail = the robot was moving slowly there",
-                            "파란 사슬 = 이번 tick에 다시 최적화한 밴드. 로봇 앞쪽으로 뻗는다 · 구간 굵기 = 그 구간의 ΔT (굵을수록 지나는 데 오래 걸린다) · 회색 점선 = reference path · 옅은 trail = 로봇이 느리게 지나간 곳",
+                            "blue line = the band re-optimized this tick, extending ahead of the robot · segment thickness = its ΔT (thicker = takes longer to cross) · gray dashed = reference path · faded trail = the robot was moving slowly there",
+                            "파란 선 = 이번 tick에 다시 최적화한 band. 로봇 앞쪽으로 뻗는다 · 구간 굵기 = 그 구간의 ΔT (굵을수록 지나는 데 오래 걸린다) · 회색 점선 = reference path · 옅은 trail = 로봇이 느리게 지나간 곳",
                         )}
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
-                            "Raise w_time and the pose chain cuts each corner more tightly. In the sharp corner preset, the robot slows down where the turn-rate limit applies",
-                            "w_time을 올리면 pose 사슬이 코너를 더 바짝 돈다. sharp corner 프리셋에서는 회전율 한계에 걸리는 지점에서 로봇이 느려진다",
+                            "Raise w_time and the pose sequence cuts each corner more tightly. In the sharp corner preset, the robot slows down where the turn-rate limit applies",
+                            "w_time을 올리면 pose sequence가 코너를 더 바짝 돈다. sharp corner preset에서는 angular velocity 한계에 걸리는 지점에서 로봇이 느려진다",
                         )}
                     </div>
                 </div>
@@ -200,8 +200,8 @@ const TebSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "TEB running live. The pose chain, drawn with thickness proportional to ΔT, is the band optimized this tick. Raise w_time to cut corners more tightly, or switch to sharp corner to see the turn-rate limit slow the robot down",
-            "TEB 실시간 실행. ΔT에 비례한 굵기로 그린 pose 사슬이 이번 tick에 최적화된 밴드다. w_time을 올리면 코너를 더 바짝 돌고, sharp corner로 바꾸면 회전율 한계 때문에 로봇이 감속한다",
+            "TEB running live. The pose sequence, drawn with thickness proportional to ΔT, is the band optimized this tick. Raise w_time to cut corners more tightly, or switch to sharp corner to see the turn-rate limit slow the robot down",
+            "TEB 실시간 실행. ΔT에 비례한 굵기로 그린 pose sequence가 이번 tick에 최적화된 band다. w_time을 올리면 코너를 더 바짝 돌고, sharp corner로 바꾸면 angular velocity 한계 때문에 로봇이 감속한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<TebScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

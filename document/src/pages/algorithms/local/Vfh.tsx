@@ -38,15 +38,15 @@ const Vfh = () => {
                 ko={<p>
                     Potential Fields는 "어느 쪽으로 갈까"라는 질문에 벡터 하나로 답한다. 주변
                     장애물은 밀고 목표는 당기고, 로봇은 그 합을 따라간다. 합산은 간편하지만
-                    정보를 버린다. 전혀 다른 장애물 배치가 같은 합력을 낼 수 있다. 반발력의 합이
+                    정보를 버린다. 전혀 다른 장애물 배치가 같은 합력을 낼 수 있다. repulsive force의 합이
                     0이라는 결과만으로는 사방이 고르게 막힌 것인지 주변이 탁 트인 것인지 알 수
                     없다. Vector Field Histogram(Borenstein &amp; Koren, 1991)은 주변의 형태를
-                    남겨 둔다. 근처 장애물을 방위별로 폴라 히스토그램에 나눠 담고, 열려 있는
+                    남겨 둔다. 근처 장애물을 방위별로 polar histogram에 나눠 담고, 열려 있는
                     방향을 읽은 뒤 그중 하나를 고른다.
                 </p>}
             />
 
-            <h2>{t("From Forces to a Histogram", "힘에서 히스토그램으로")}</h2>
+            <h2>{t("From Forces to a Histogram", "힘에서 histogram으로")}</h2>
             <T
                 en={<>
                     <p>
@@ -94,13 +94,13 @@ const Vfh = () => {
                     <p>
                         힘 벡터 하나 대신 방위의 함수를 쓴다. 각 방향마다 가까운 곳에 장애물이
                         얼마나 몰려 있는지를 센다. 방위 <InlineMath math="\beta"/>, 거리{" "}
-                        <InlineMath math="d"/>에서 감지된 장애물은 자기 방위가 속하는 sector에 표를
-                        던지고, 가까울수록 표가 크다. 원 논문(Borenstein &amp; Koren, 식 2)에서 이
-                        표의 크기는 거리뿐 아니라 cell의 certainty 값에도 의존한다:
+                        <InlineMath math="d"/>에서 감지된 장애물은 자기 방위가 속하는 sector의
+                        obstacle density를 올리고, 가까울수록 많이 올린다. 원 논문(Borenstein &amp; Koren, 식 2)에서 이
+                        magnitude는 거리뿐 아니라 cell의 certainty 값에도 의존한다:
                     </p>
                     <BlockMath math="m = (c^*)^2 (a - b \cdot d), \qquad 0 \le d \le r_w"/>
                     <Terms items={[
-                        ["m", "장애물 하나가 자기 sector에 던지는 표"],
+                        ["m", "장애물 하나가 자기 sector에 더하는 magnitude"],
                         ["c^*", "occupancy grid의 certainty 값. 그 cell이 점유되어 있다고 센서 모델이 확신하는 정도"],
                         ["a,\\ b", <>window 경계에서 magnitude가 0이 되도록 맞춘 양의 상수, 즉{" "}
                             <InlineMath math="a = b \cdot r_w"/></>],
@@ -116,12 +116,12 @@ const Vfh = () => {
                     </p>
                     <BlockMath math="m = \left(1 - \frac{d}{r_w}\right)^{2}, \qquad 0 \le d \le r_w"/>
                     <Terms items={[
-                        ["m", "이 구현에서 장애물 하나가 자기 sector에 던지는 표"],
+                        ["m", "이 구현에서 장애물 하나가 자기 sector에 더하는 magnitude"],
                         ["d", "로봇에서 그 장애물까지 거리"],
                         ["r_w", <>window 반경. <InlineMath math="r_w"/>보다 먼 장애물은 무시한다</>],
                     ]}/>
                     <p>
-                        모든 표를 각자의 sector에 더하면 방위에 대한 히스토그램이 나온다. 왼쪽
+                        모든 magnitude를 각자의 sector에 더하면 방위에 대한 histogram이 나온다. 왼쪽
                         뭉치와 오른쪽 뭉치는 더 이상 서로 상쇄되지 않는다. 봉우리 둘로 따로
                         나타나고, 그 사이의 낮은 구간은 지나갈 수 있는 길로 보인다.
                     </p>
@@ -157,18 +157,18 @@ const Vfh = () => {
                         change in the threshold can open or block a passage.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>무기억 반응형</strong>: 매 tick 현재 센서 뷰만으로 히스토그램을
+                    <li><strong>memoryless reactive</strong>: 매 tick 현재 센서 뷰만으로 histogram을
                         처음부터 다시 만든다. 계획 horizon도 경로라는 개념도 없다. 지금 어느 방향이
                         열려 보이는지만 따진다.</li>
-                    <li><strong>완전하지 않다</strong>: 국소적인 히스토그램으로는 어떤 방향이 window
+                    <li><strong>complete하지 않다</strong>: 국소적인 histogram으로는 어떤 방향이 window
                         밖에서 막다른 길로 이어지는지 알 수 없다. Potential Fields를 가두는 힘의 상쇄는
                         피하지만, 미로 같은 구조에서는 여전히 갇힐 수 있다. 그런 환경에서는 global
                         planner와 함께 써야 한다.</li>
                     <li><strong>tick당 비용</strong>: window 안의 장애물 cell{" "}
                         <InlineMath math="k"/>개를 나눠 담는 데 <InlineMath math="O(k)"/>, sector{" "}
-                        <InlineMath math="n"/>개를 스무딩하고 valley를 스캔하는 데{" "}
-                        <InlineMath math="O(n)"/>이 든다(스무딩 폭은 상수로 본다).{" "}
-                        <InlineMath math="k"/>는 window 크기와 격자 해상도로 제한되므로 맵이 커져도
+                        <InlineMath math="n"/>개를 smoothing하고 valley를 스캔하는 데{" "}
+                        <InlineMath math="O(n)"/>이 든다(smoothing 폭은 상수로 본다).{" "}
+                        <InlineMath math="k"/>는 window 크기와 grid 해상도로 제한되므로 맵이 커져도
                         비용은 늘지 않는다.</li>
                     <li><strong>밀도에 따른 감속</strong>: 선택한 방향의 밀도가 높을수록 로봇이
                         느려진다.</li>
@@ -188,7 +188,7 @@ const Vfh = () => {
                     threshold, and steer.
                 </p>}
                 ko={<p>
-                    한 tick은 네 단계로 돈다. 히스토그램을 만들고, 스무딩하고, threshold를 적용하고,
+                    한 tick은 네 단계로 돈다. histogram을 만들고, smoothing하고, threshold를 적용하고,
                     조향 방향을 고른다.
                 </p>}
             />
@@ -243,8 +243,8 @@ return heading_command(θ_sel − θ, v)`}/>
                         sector 하나짜리 틈이 지나갈 수 없을 만큼 좁은데도 열린 것으로 잡힌다. 논문
                         식 (5)는 중심 sector에 가장 큰 가중치를 주는 삼각 커널을 쓴다. 이 구현은 더
                         단순한 균일 이동평균을 쓴다.</li>
-                    <li>valley는 threshold 미만인 sector가 이어진 극대 구간이다. 스무딩 창보다 좁은
-                        구간은 잔물결로 보고 버린다. 더 넓은 구간이 하나도 없을 때만 남긴다.</li>
+                    <li>valley는 threshold 미만인 sector가 이어진 극대 구간이다. smoothing 창보다 좁은
+                        구간은 noise로 보고 버린다. 더 넓은 구간이 하나도 없을 때만 남긴다.</li>
                     <li>sector 거리로 goal 방위에 가장 가까운 valley를 고른다. 거리가 같으면 여유가
                         더 큰 넓은 쪽을 고른다.</li>
                     <li>고른 valley 안의 조향 방향은 다음 절의 wide/narrow 규칙을 따른다. goal이
@@ -256,7 +256,7 @@ return heading_command(θ_sel − θ, v)`}/>
                 </ol>}
             />
 
-            <h2>{t("Valleys, Wide and Narrow", "넓은 valley, 좁은 valley")}</h2>
+            <h2>{t("Wide and Narrow Valleys", "넓은 valley, 좁은 valley")}</h2>
             <T
                 en={<p>
                     The pseudocode above leaves one thing open: which direction to steer when the
@@ -348,7 +348,7 @@ return heading_command(θ_sel − θ, v)`}/>
                                 n으로 걷는다)</>],
                             ["w_V", <><InlineMath math="V"/>의 폭(sector 수)</>],
                             ["k_g", "goal 방위가 속한 sector"],
-                            ["w_{\\text{wide}}", "wide_valley_sectors(이 폭 이상이면 valley를 wide로 분류하는 임계값)"],
+                            ["w_{\\text{wide}}", "wide_valley_sectors(이 폭 이상이면 valley를 wide로 분류하는 threshold)"],
                             ["\\mu", <>로봇이 goal을 직접 겨누기 전에 <InlineMath math="k_g"/>가{" "}
                                 <InlineMath math="V"/>의 양쪽 경계로부터 유지해야 하는 최소 sector
                                 거리</>],
@@ -364,7 +364,7 @@ return heading_command(θ_sel − θ, v)`}/>
                         </p>
                         <p>
                             <strong>경계 자체를 겨누지 않는 이유.</strong> 경계 sector를 겨누면
-                            heading이 장애물에서 히스토그램 bin 하나 거리에 놓인다. 게다가 경계는 그
+                            heading이 장애물에서 histogram bin 하나 거리에 놓인다. 게다가 경계는 그
                             tick 한 순간의 기하다. 로봇이 전진하면 새로 감지된 장애물 때문에 그
                             쪽에서 valley가 더 줄어들 수 있다. 여유가 0인 heading은 실행할 때 이미
                             valley 밖일 수 있다.
@@ -409,7 +409,7 @@ return heading_command(θ_sel − θ, v)`}/>
                     겨눈다. 조향 방향은 매 tick 처음부터 다시 정해지고 직전 결정을 참고하지 않는다.
                     그래서 goal 방위까지의 거리가 비슷한 valley가 둘이면 방향이 크게 바뀔 수 있다.
                     VFH+(Ulrich &amp; Borenstein, 1998)는 threshold hysteresis와 방향 변경 비용을 더해
-                    이런 진동을 줄인다.
+                    이런 oscillation을 줄인다.
                 </p>}
             />
 
@@ -428,13 +428,13 @@ return heading_command(θ_sel − θ, v)`}/>
                     the valleys narrow and close.
                 </p>}
                 ko={<p>
-                    두 프리셋 모두 스무딩, valley 폭, 속도, 회전 한계는 저장소 config 값을 쓰고, 맵은
+                    두 preset 모두 smoothing, valley 폭, 속도, 회전 한계는 저장소 config 값을 쓰고, 맵은
                     이 데모용으로 만들었다. threshold와 window 슬라이더는 튜닝된 기본값(0.041,
                     1.32 m)이 아니라 0.02와 1.8 m에서 시작한다. valley가 열리고 닫히는 모습이 더 잘
                     보이기 때문이다. 튜닝된 동작을 보려면 슬라이더를 기본값으로 옮기면 된다. 좁은
                     통로에서는 양쪽 벽이 계속 window 안에 있어 전방 valley가 움직이지 않고, 로봇은
-                    한가운데를 곧게 따라간다. 밀집 프리셋에서는 로봇이 움직이는 동안 여러 valley가
-                    열리고 닫힌다. 장미 모양이 매 tick 바뀌고, 선택된 방향도 valley 사이를 옮겨 다닌다.
+                    한가운데를 곧게 따라간다. 밀집 preset에서는 로봇이 움직이는 동안 여러 valley가
+                    열리고 닫힌다. polar histogram이 매 tick 바뀌고, 선택된 방향도 valley 사이를 옮겨 다닌다.
                     threshold를 내리면 valley가 좁아지다 닫히는 것을 볼 수 있다.
                 </p>}
             />
@@ -449,8 +449,8 @@ return heading_command(θ_sel − θ, v)`}/>
                     wide/narrow steering rule.
                 </p>}
                 ko={<p>
-                    heading 명령 법칙(회전율 clamp, heading 오차의 cosine을 곱한 전진 속도)은 Potential
-                    Fields와 공유한다. binning, 스무딩, valley 탐색, wide/narrow 조향 규칙 등 VFH 고유의
+                    heading 명령 법칙(angular velocity clamp, heading 오차의 cosine을 곱한 전진 속도)은 Potential
+                    Fields와 공유한다. binning, smoothing, valley 탐색, wide/narrow 조향 규칙 등 VFH 고유의
                     부분은 모두 아래 파일에 있다.
                 </p>}
             />

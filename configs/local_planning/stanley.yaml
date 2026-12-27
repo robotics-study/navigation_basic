@@ -36,7 +36,7 @@ params:
     default: 1.5
     min: 0.01
     max: 20.0
-    description: 최대 각속도 (rad/s). 조향각-각속도 변환 후 클램프 한계.
+    description: 최대 angular velocity (rad/s). 조향각-angular velocity 변환 후 clamp 한계.
   - name: slow_radius
     type: float
     default: 0.5

@@ -97,7 +97,7 @@ const LqrRrtStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "LQR-RRT* through three offset blocks. Every edge is an LQR feedback trajectory to a waypoint at rest. A small control cost r lets the car accelerate hard, and a large r makes it move slowly and raises the LQR cost",
-            "엇갈린 블록 세 개 사이를 지나는 LQR-RRT*. 모든 간선은 정지한 waypoint로 가는 LQR 피드백 궤적이다. 제어 비용 r이 작으면 크게 가속하고, r이 크면 천천히 움직이며 LQR 비용이 커진다",
+            "엇갈린 블록 세 개 사이를 지나는 LQR-RRT*. 모든 edge는 정지한 waypoint로 가는 LQR feedback trajectory다. 제어 비용 r이 작으면 크게 가속하고, r이 크면 천천히 움직이며 LQR 비용이 커진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<LqrScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

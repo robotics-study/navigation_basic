@@ -6,25 +6,25 @@ params:
     default: 1.2
     min: 0.01
     max: 10.0
-    description: 최대 속력 (m/s). 선호속도 v_pref 와 후보 속도 격자의 반경 상한. (Fiorini & Shiller 1998)
+    description: 최대 속력 (m/s). 선호속도 v_pref 와 후보 속도 grid의 반경 상한. (Fiorini & Shiller 1998)
   - name: max_omega
     type: float
     default: 4.0
     min: 0.01
     max: 20.0
-    description: 최대 각속도 (rad/s). 선택 속도벡터를 즉시 그 방향으로 돌릴 수 있다는 holonomic 근사를 위해 높게 잡는다.
+    description: 최대 angular velocity (rad/s). 선택 속도벡터를 즉시 그 방향으로 돌릴 수 있다는 holonomic 근사를 위해 높게 잡는다.
   - name: heading_gain
     type: float
     default: 6.0
     min: 0.01
     max: 50.0
-    description: 선택 속도벡터 방향으로의 turn-rate 비례 게인.
+    description: 선택 속도벡터 방향으로의 turn-rate 비례 gain.
   - name: agent_radius
     type: float
     default: 0.3
     min: 0.01
     max: 5.0
-    description: 이 로봇의 충돌 반경 (meters). 이웃/장애물 반경과 합산해 결합 반경을 만든다.
+    description: 이 로봇의 충돌 반경 (meters). 이웃/장애물 반경과 합산해 combined radius를 만든다.
   - name: neighbor_dist
     type: float
     default: 4.0
@@ -48,13 +48,13 @@ params:
     default: 10
     min: 1
     max: 50
-    description: 후보 속도 격자의 반경(speed) 방향 구간 수 (결정적 균등 샘플링).
+    description: 후보 속도 grid의 반경(speed) 방향 구간 수 (결정적 균등 sampling).
   - name: angle_samples
     type: int
     default: 16
     min: 3
     max: 180
-    description: 후보 속도 격자의 각도 방향 샘플 수 (결정적 균등 샘플링).
+    description: 후보 속도 grid의 각도 방향 sample 수 (결정적 균등 sampling).
   # --- shared closed-loop simulator block (identical across vo/rvo/orca.yaml) ---
   - name: control_dt
     type: float

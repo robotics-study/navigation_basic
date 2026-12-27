@@ -1,8 +1,8 @@
 import {cellCenterWorld, GridMap, isOccupied, worldToCellIndex} from "../grid";
 import {Point} from "./sampling_space";
 
-// 저장소 OccupancyGrid2D의 ObstacleQuery capability 미러 (local planner용 장애물 질의:
-// 최근접 clearance + 근방 점유 열거). world<->cell 변환은 grid.ts의 공용 헬퍼만 쓴다
+// 저장소 OccupancyGrid2D의 ObstacleQuery capability 미러 (local planner용 장애물 query:
+// 최근접 clearance + neighborhood 점유 열거). world<->cell 변환은 grid.ts의 공용 헬퍼만 쓴다
 // (worldToCellIndex/cellCenterWorld) — 새 좌표 변환을 만들지 않는다.
 
 // EDT의 "무한대" sentinel — 실제 inf를 쓰면 lower-envelope 교차식이 0/0=NaN을 낼 수
@@ -130,9 +130,9 @@ export function occupiedWithin(map: GridMap, center: Point, radius: number): Poi
 
 // radius 내 최근접 occupied cell 중심과 그 연속 거리 — occupiedWithin의 row/col 오름차순
 // 리스트에서 strict '<'로 첫 동률을 유지한다(3언어 결정론). radius 내 occupied가 없으면
-// [null, Infinity]. 셀 양자화 계단인 distanceToNearest와 달리 질의점 p에 대해 연속이라,
+// [null, Infinity]. 셀 양자화 계단인 distanceToNearest와 달리 query점 p에 대해 연속이라,
 // 유한차분/gradient 옵티마이저(teb·predictive)가 셀 내부에서도 유효한 clearance를 얻는다.
-// band 패밀리(teb) 전용이던 것을 predictive가 두 번째 소비자로 필요로 해, 격자 질의
+// band 패밀리(teb) 전용이던 것을 predictive가 두 번째 소비자로 필요로 해, grid query
 // primitive occupiedWithin/distanceToNearest 옆으로 승격했다(py local_planning/_geometry
 // nearest_occupied 미러).
 export function nearestOccupied(map: GridMap, p: Point, radius: number): [Point | null, number] {

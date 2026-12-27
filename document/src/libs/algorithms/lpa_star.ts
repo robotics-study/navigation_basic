@@ -3,11 +3,11 @@ import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 import {Key, keyLess, neighbors8, octile} from "./grid_moves";
 
-// 브라우저 라이브 데모용 LPA* (lifelong replanner). 저장소 구현과 move-for-move
+// 브라우저 live demo용 LPA* (lifelong replanner). 저장소 구현과 move-for-move
 // bit-identical — 같은 DELTAS 순서, 같은 strict-< 최솟값 선택, 같은 heap tie-break
 // (key 다음 삽입 counter)로 python trace와 이벤트 열까지 일치한다. LPA*는 고정
 // start/goal의 forward 탐색: g/rhs는 시작 거리 추정이고 heuristic 기준(goal)이
-// 움직이지 않으므로 D* Lite와 달리 k_m 오프셋이 없다 (Koenig & Likhachev 2001,
+// 움직이지 않으므로 D* Lite와 달리 k_m offset이 없다 (Koenig & Likhachev 2001,
 // "Incremental A*"; 저널 버전 Koenig, Likhachev & Furcy 2004).
 export interface LpaStarRevision {
     cells: Cell[];      // 반전할 셀들 (world가 아니라 grid cell — 데모 시나리오와 동일)
@@ -18,7 +18,7 @@ export interface LpaStarOptions {
     map: GridMap;                  // ground truth — LPA*는 round 0부터 이것을 안다
     start: Cell;
     goal: Cell;                    // 고정 goal (start가 움직이는 문제는 D* Lite가 다룬다)
-    revisions: Array<LpaStarRevision>;  // plan 라운드 사이에 "알려진" cost change 배치
+    revisions: Array<LpaStarRevision>;  // plan 라운드 사이에 "알려진" cost change batch
 }
 
 export interface LpaStarRun {
@@ -42,7 +42,7 @@ export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaSt
 
     const g = new Map<number, number>()     // 시작 거리 추정 (없으면 INF)
     const rhs = new Map<number, number>()    // predecessor에 대한 one-step lookahead
-    const keyOf = new Map<number, Key>()      // 큐에 있는 각 vertex의 현재 키
+    const keyOf = new Map<number, Key>()      // 큐에 있는 각 vertex의 현재 key
     const open: Array<{key: Key; id: number; cell: Cell}> = []
     let counter = 0     // 안정 tie-break — python heap tuple (key, counter) 순서와 동일
     let expanded = 0    // 모든 burst 누적 확장 수
@@ -90,7 +90,7 @@ export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaSt
     }
 
     const updateVertex = (u: Cell) => {
-        // UpdateVertex(u): rhs = predecessor에 대한 min (격자는 무향이라 u의 통과
+        // UpdateVertex(u): rhs = predecessor에 대한 min (grid는 무향이라 u의 통과
         // 가능 이웃이 곧 predecessor). start는 rhs=0 고정.
         if (u[0] !== start[0] || u[1] !== start[1]) {
             let best = INF

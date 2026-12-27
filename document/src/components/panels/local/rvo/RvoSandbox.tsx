@@ -48,8 +48,8 @@ const RvoScene = ({panel = 640}: {panel?: number}) => {
     }), [map, agents, maxSpeed, reciprocity])
 
     const presetLabel = (id: PresetId): string => ({
-        head_on: t("head-on", "정면 마주침"),
-        circle_swap: t("circle swap", "원형 스왑"),
+        head_on: t("head-on", "head-on encounter"),
+        circle_swap: t("circle swap", "circle swap"),
     })[id]
 
     return (
@@ -80,13 +80,13 @@ const RvoScene = ({panel = 640}: {panel?: number}) => {
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
                             "reciprocity: 0 is plain VO, and the head-on oscillation returns. 0.5 splits the avoidance evenly. At 1 each agent leaves the avoidance to the other, and head-on ends in a collision",
-                            "reciprocity: 0이면 VO와 같아져 head-on 진동이 다시 나타난다. 0.5는 회피를 절반씩 나눈다. 1이면 서로 상대가 피하기를 기대해 head-on에서 충돌한다",
+                            "reciprocity: 0이면 VO와 같아져 head-on oscillation이 다시 나타난다. 0.5는 회피를 절반씩 나눈다. 1이면 서로 상대가 피하기를 기대해 head-on에서 충돌한다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
                             "head-on: the oscillation disappears at reciprocity 0.5. circle swap: four agents cross on offset lanes without a deadlock",
-                            "정면 마주침: reciprocity 0.5에서 진동이 사라진다. 원형 스왑: 네 agent가 서로 어긋난 레인을 따라 교착 없이 교차한다",
+                            "head-on encounter: reciprocity 0.5에서 oscillation이 사라진다. circle swap: 네 agent가 서로 어긋난 lane을 따라 deadlock 없이 교차한다",
                         )}
                     </div>
                 </div>
@@ -100,7 +100,7 @@ const RvoSandbox = () => {
     return <CanvasFigure
         label={t(
             "RVO running live. In the head-on preset, lowering reciprocity to 0 brings back VO's oscillation, and raising it to 0.5 removes it. In circle swap, four agents cross on offset lanes without a deadlock",
-            "RVO 실시간 실행. head-on 프리셋에서 reciprocity를 0으로 내리면 VO의 진동이 다시 나타나고, 0.5로 올리면 사라진다. circle swap에서는 네 agent가 서로 어긋난 레인을 따라 교착 없이 교차한다",
+            "RVO 실시간 실행. head-on preset에서 reciprocity를 0으로 내리면 VO의 oscillation이 다시 나타나고, 0.5로 올리면 사라진다. circle swap에서는 네 agent가 서로 어긋난 lane을 따라 deadlock 없이 교차한다",
         )}
         tight bodyClassName="w-fit max-w-full" className="w-full"
         modal={<RvoScene panel={Math.min(modalCanvasSize(1).width, 720)}/>}

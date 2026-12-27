@@ -1,7 +1,7 @@
 // numpy `default_rng(seed)`의 정확한 미러 (SeedSequence 엔트로피 믹싱 + PCG64
 // XSL-RR + Generator.random/uniform). 저장소의 sampling planner 들이 numpy RNG로
-// 표본을 뽑으므로, 같은 seed에서 같은 난수열을 재현해야 라이브 엔진이 python
-// demo와 표본 단위까지 일치한다 (parity 하니스의 [exact] 전제).
+// sample을 뽑으므로, 같은 seed에서 같은 난수열을 재현해야 live 엔진이 python
+// demo와 sample 단위까지 일치한다 (parity 하니스의 [exact] 전제).
 const MASK32 = 0xffffffffn;
 const MASK64 = 0xffffffffffffffffn;
 const MASK128 = (1n << 128n) - 1n;

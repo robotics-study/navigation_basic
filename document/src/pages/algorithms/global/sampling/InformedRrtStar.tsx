@@ -35,12 +35,12 @@ const InformedRrtStar = () => {
                     samples all land in the useful region, the cost usually drops much faster.
                 </p>}
                 ko={<p>
-                    RRT*는 해를 찾은 뒤에도 맵 전체에서 표본을 뽑는다. 그중 상당수는 현재 경로를
+                    RRT*는 해를 찾은 뒤에도 맵 전체에서 sample을 뽑는다. 그중 상당수는 현재 경로를
                     개선할 수 없는 곳에 떨어져 반복만 낭비한다. Informed RRT*(Gammell, Srinivasa
-                    &amp; Barfoot, 2014)는 표본 추출 단계만 바꾼다. 비용{" "}
+                    &amp; Barfoot, 2014)는 sampling 단계만 바꾼다. 비용{" "}
                     <InlineMath math="c_{\text{best}}"/>의 경로가 하나 생기면, 그보다 나은 경로가
-                    지날 수 있는 상태들의 타원 안에서만 표본을 뽑는다. choose-parent와 rewire,
-                    수렴 보장은 RRT*와 같다. 해를 찾은 뒤의 표본이 모두 쓸모 있는 영역에
+                    지날 수 있는 상태들의 타원 안에서만 sample을 뽑는다. choose-parent와 rewire,
+                    수렴 보장은 RRT*와 같다. 해를 찾은 뒤의 sample이 모두 쓸모 있는 영역에
                     떨어지므로 비용이 대체로 훨씬 빨리 내려간다.
                 </p>}
             />
@@ -101,7 +101,7 @@ const InformedRrtStar = () => {
                     <p>
                         비용 <InlineMath math="c_{\text{best}}"/>의 해를 이미 찾았다고 하자.
                         임의의 상태 <InlineMath math="x"/>를 지나는 시작→목표 경로 중 가장 싼
-                        것을 생각해 보자. 각 구간은 적어도 직선 길이만큼 들기 때문에 그 비용의
+                        경우를 본다. 각 구간은 적어도 직선 길이만큼 들기 때문에 그 비용의
                         하한은 다음과 같다.
                     </p>
                     <BlockMath math="f(x) = \lVert x - x_{\text{start}} \rVert + \lVert x - x_{\text{goal}} \rVert"/>
@@ -114,7 +114,7 @@ const InformedRrtStar = () => {
                     <p>
                         <InlineMath math="f(x) > c_{\text{best}}"/>이면{" "}
                         <InlineMath math="x"/>를 지나는 어떤 경로도 현재 해보다 나을 수 없다.
-                        거기 떨어진 표본은 낭비다. 아직 도움이 될 수 있는 상태는 다음 집합에
+                        거기 떨어진 sample은 낭비다. 아직 도움이 될 수 있는 상태는 다음 집합에
                         속한다.
                     </p>
                     <BlockMath math="\mathcal{X}_f = \bigl\{\, x : \lVert x - x_{\text{start}} \rVert + \lVert x - x_{\text{goal}} \rVert \le c_{\text{best}} \,\bigr\}"/>
@@ -142,7 +142,7 @@ const InformedRrtStar = () => {
                     <p>
                         <InlineMath math="c_{\text{best}}"/>가 <InlineMath math="c_{\min}"/>{" "}
                         쪽으로 내려갈수록 타원은 시작과 목표를 잇는 선분에 가깝게 좁아지고,
-                        표본도 그 안에 몰린다. 경로가 좋아지면 영역이 줄고, 영역이 줄면 더 나은
+                        sample도 그 안에 몰린다. 경로가 좋아지면 영역이 줄고, 영역이 줄면 더 나은
                         경로를 찾기 쉬워진다.
                     </p>
                 </>}
@@ -170,18 +170,18 @@ const InformedRrtStar = () => {
                         <InlineMath math="c_{\text{best}}"/> is finite.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>RRT*와 같은 보장</strong>: 점근 최적이고 확률적 완전이다.
-                        informed set은 항상 최적 경로를 포함하므로, 표본을 그 안으로 제한해도
+                    <li><strong>RRT*와 같은 보장</strong>: asymptotically optimal이고 probabilistically complete다.
+                        informed set은 항상 최적 경로를 포함하므로, sample을 그 안으로 제한해도
                         수렴 논증은 그대로 성립한다.</li>
-                    <li><strong>더 빠른 수렴</strong>: 첫 해 이후의 표본은 모두 점점 줄어드는
+                    <li><strong>더 빠른 수렴</strong>: 첫 해 이후의 sample은 모두 점점 줄어드는
                         타원 안에 떨어진다. 그래서 훨씬 적은 반복으로 비용이 내려간다. 타원이
                         free 공간의 작은 일부에 그치는 넓은 맵에서 효과가 가장 크다.</li>
                     <li><strong>Anytime</strong>: RRT*처럼 더 싼 연결이 나타날 때마다 해가
                         갱신된다.</li>
                     <li><strong>비용</strong>: 반복당 작업량은 RRT*와 같다 (nearest 한 번,
-                        near 집합 스캔, choose-parent, rewire). 타원에서 직접 표본을 뽑는 데는{" "}
+                        near 집합 스캔, choose-parent, rewire). 타원에서 직접 sample을 뽑는 데는{" "}
                         <InlineMath math="O(1)"/>이 들고, rejection 루프가 필요 없다.</li>
-                    <li><strong>첫 해 이전</strong>: goal bias가 있는 균일 표본을 쓰는 평범한
+                    <li><strong>첫 해 이전</strong>: goal bias가 있는 균일 sample을 쓰는 평범한
                         RRT*로 동작한다. <InlineMath math="c_{\text{best}}"/>가 유한한 값이
                         되기 전에는 타원이 정의되지 않는다.</li>
                 </ul>}
@@ -194,7 +194,7 @@ const InformedRrtStar = () => {
                     point in the unit disk directly into the ellipse (no rejection):
                 </p>}
                 ko={<p>
-                    RRT* 루프에서 표본 추출 부분만 다르다. 해가 있으면 단위 원판의 점을 타원
+                    RRT* 루프에서 sampling 부분만 다르다. 해가 있으면 단위 원판의 점을 타원
                     안으로 직접 옮긴다 (rejection 없음):
                 </p>}
             />
@@ -241,10 +241,10 @@ repeat max_iterations times:
                     <li>rewire도 그대로다. <InlineMath math="q_{\text{new}}"/>를 거치면
                         싸지는 이웃의 부모를 바꾸고, 줄어든 비용을 부분 트리에 전파한다.</li>
                     <li>조기 반환이 없다. goal에 닿으면 최선 비용이 갱신되고, 다음 반복에서
-                        표본을 뽑을 타원이 그만큼 줄어든다.</li>
+                        sample을 뽑을 타원이 그만큼 줄어든다.</li>
                 </ol>}
             />
-            <Proof title={t("Why samples outside the ellipse cannot help", "타원 밖의 표본이 도움이 되지 않는 이유")}>
+            <Proof title={t("Why samples outside the ellipse cannot help", "타원 밖의 sample이 도움이 되지 않는 이유")}>
                 <T
                     en={<>
                         <p>
@@ -313,7 +313,7 @@ repeat max_iterations times:
                             따라서 그런 <InlineMath math="x"/>를 지나는 경로는 모두 현재
                             해보다 비용이 크고, 새로운 최선 해가 될 수 없다. 반면 최적 경로는
                             비용이 <InlineMath math="\le c_{\text{best}}"/>이므로 전부{" "}
-                            <InlineMath math="\mathcal{X}_f"/> 안에 있다. 표본을 타원으로
+                            <InlineMath math="\mathcal{X}_f"/> 안에 있다. sample을 타원으로
                             제한해도 버려지는 것은 도움이 될 수 없는 상태뿐이다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
@@ -334,17 +334,17 @@ repeat max_iterations times:
                 </p>}
                 ko={<p>
                     sandbox는 대각선이 일부 막힌 넓은 맵이다. 그래서 최적 경로가 직선에서 살짝
-                    꺾인다. 첫 경로가 나오기 전에는 표본이 맵 전체에 흩어진다. 경로가 나오면
-                    표본이 대각선 띠 모양의 informed 타원 안에만 떨어진다. 빨간 Informed 경로는
+                    꺾인다. 첫 경로가 나오기 전에는 sample이 맵 전체에 흩어진다. 경로가 나오면
+                    sample이 대각선 띠 모양의 informed 타원 안에만 떨어진다. 빨간 Informed 경로는
                     같은 seed·예산으로 키운 점선 RRT* 경로보다 비용이 낮다. RRT*는 빈 구석에서도
-                    계속 표본을 뽑기 때문이다. 예산을 올리거나 다시 키우기를 눌러 다른 경우도
-                    비교해 보라.
+                    계속 sample을 뽑기 때문이다. 예산을 올리거나 다시 키우기를 눌러 다른 경우도
+                    비교할 수 있다.
                 </p>}
             />
             <InformedRrtStarSandbox/>
             <TraceReplay algo="informed_rrt_star" maps={["open01", "maze01"]} label={t(
                 "Traces from the repository's Informed RRT* demo. After the first solution the samples concentrate in the start–goal ellipse and the path improves in steps",
-                "저장소 Informed RRT* demo의 trace. 첫 해 이후 표본이 start–goal 타원에 몰리고, 경로가 계단식으로 좋아진다",
+                "저장소 Informed RRT* demo의 trace. 첫 해 이후 sample이 start–goal 타원에 몰리고, 경로가 계단식으로 좋아진다",
             )}/>
 
             <h2>Implementation</h2>
@@ -358,10 +358,10 @@ repeat max_iterations times:
                     follows.
                 </p>}
                 ko={<p>
-                    planner 파일은 RRT* 루프에서 표본 추출 부분만 바꾼 것이다. choose-parent,
-                    rewire, 타원 표본 추출 함수 <code>informed_sample</code>은 공유 sampling
+                    planner 파일은 RRT* 루프에서 sampling 부분만 바꾼 것이다. choose-parent,
+                    rewire, 타원 sampling 함수 <code>informed_sample</code>은 공유 sampling
                     모듈에 있고, 다른 informed planner들도 재사용한다. 이 파일은 해가 있는지에
-                    따라 균일 표본과 타원 표본 중 하나를 고른다. 전체 코드는 아래에 있다.
+                    따라 균일 sample과 타원 sample 중 하나를 고른다. 전체 코드는 아래에 있다.
                 </p>}
             />
             <CodeTabs

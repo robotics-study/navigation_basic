@@ -30,7 +30,7 @@ const standing = ({map, timeline, start, goal}: ReplaySide): [number, number, nu
 const TICK_MS = 30;
 const DURATION_MS = 3200;   // 진행률 0→1에 걸리는 시간 (timeline 길이와 무관한 고정 체감 속도)
 
-// 현재 step 까지의 한 줄 통계 — 탐색형은 확장 수, sampling 계열은 표본 수를 보여 준다.
+// 현재 step 까지의 한 줄 통계 — 탐색형은 확장 수, sampling 계열은 sample 수를 보여 준다.
 const SideStat = ({timeline, step}: {timeline: GridTimeline; step: number}) => {
     const t = useTr()
     const expanded = useMemo(
@@ -46,7 +46,7 @@ const SideStat = ({timeline, step}: {timeline: GridTimeline; step: number}) => {
     return (
         <div className="text-xs text-muted text-center tabular-nums">
             {sampling
-                ? <>{t("samples", "표본")}{" "}
+                ? <>{t("samples", "sample")}{" "}
                     <span className="font-semibold" style={{color: "var(--accent)"}}>{samples}</span></>
                 : <>{t("expanded", "확장")}{" "}
                     <span className="font-semibold" style={{color: "var(--accent)"}}>{expanded}</span></>}

@@ -53,7 +53,7 @@ const Scene = ({panel = 640}: {panel?: number}) => {
                                         ? "border-[var(--accent)] text-[var(--accent)] font-semibold"
                                         : "border-border hover:bg-surface",
                                 )}>
-                            {t("Dijkstra expansions shadow", "Dijkstra 확장 영역 겹치기")}
+                            {t("Dijkstra expansions shadow", "Dijkstra 확장 영역 overlay")}
                         </button>
                         <span>
                             {t("expanded", "확장")}: A*{" "}

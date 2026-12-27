@@ -83,7 +83,7 @@ const FastRrtScene = ({panel = 640}: {panel?: number}) => {
                                         ? "border-[var(--accent)] text-[var(--accent)] font-semibold"
                                         : "border-border hover:bg-surface",
                                 )}>
-                            {t("RRT overlay", "RRT 겹치기")}
+                            {t("RRT overlay", "RRT overlay")}
                         </button>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
@@ -120,7 +120,7 @@ const FastRrtSandbox = () => {
     return <CanvasFigure
         label={t(
             "Fast-RRT through a one-cell gap. Fast-Sampling spreads the tree and Random Steering helps it through the passage. The red path is smoother than the dashed RRT path and gets through more often. Press regrow to change the seed",
-            "한 칸 gap을 통과하는 Fast-RRT. Fast-Sampling이 트리를 고르게 펴고 Random Steering이 통로 통과를 돕는다. 빨간 경로는 점선 RRT 경로보다 매끈하고 통로를 더 자주 통과한다. 다시 키우기 버튼으로 seed를 바꿔 보라",
+            "한 칸 gap을 통과하는 Fast-RRT. Fast-Sampling이 트리를 고르게 펴고 Random Steering이 통로 통과를 돕는다. 빨간 경로는 점선 RRT 경로보다 매끈하고 통로를 더 자주 통과한다. 다시 키우기 버튼으로 seed를 바꿀 수 있다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<FastRrtScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

@@ -70,7 +70,7 @@ const PrmStarScene = ({panel = 640}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5">
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
-                        <ParamSlider label={t("samples", "표본")} value={numSamples} min={50} max={1000} step={25} onCommit={setNumSamples}/>
+                        <ParamSlider label={t("samples", "sample")} value={numSamples} min={50} max={1000} step={25} onCommit={setNumSamples}/>
                         <button type="button" onClick={() => setShowPrm((v) => !v)}
                                 className={cn(
                                     "px-2 py-0.5 rounded border",
@@ -78,7 +78,7 @@ const PrmStarScene = ({panel = 640}: {panel?: number}) => {
                                         ? "border-[var(--accent)] text-[var(--accent)] font-semibold"
                                         : "border-border hover:bg-surface",
                                 )}>
-                            {t("PRM overlay", "PRM 겹치기")}
+                            {t("PRM overlay", "PRM overlay")}
                         </button>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
@@ -124,7 +124,7 @@ const PrmStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "PRM* vs fixed-radius PRM on the same samples. At 100 samples PRM* stays connected thanks to its larger radius, while PRM breaks apart. As n grows the PRM* radius shrinks and its cost still moves toward the straight-line bound",
-            "같은 표본 위의 PRM* vs 고정 반경 PRM. 표본 100개에서는 반경이 더 큰 PRM*만 이어지고 PRM은 끊긴다. n이 커지면 PRM*의 반경은 줄지만 비용은 직선 하한에 가까워진다",
+            "같은 sample 위의 PRM* vs 고정 반경 PRM. sample 100개에서는 반경이 더 큰 PRM*만 이어지고 PRM은 끊긴다. n이 커지면 PRM*의 반경은 줄지만 비용은 직선 하한에 가까워진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<PrmStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

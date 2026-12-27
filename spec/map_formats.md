@@ -30,14 +30,14 @@ free_thresh: 0.196         # (1 - pixel/255) <= 이 값 → free (사이 값은 
 type: graph
 directed: false
 nodes:
-  - { id: n1, pos: [1.0, 2.0] }   # pos 는 시각화/휴리스틱용 world 좌표
+  - { id: n1, pos: [1.0, 2.0] }   # pos 는 시각화/heuristic용 world 좌표
   - { id: n2, pos: [4.0, 2.0] }
 edges:
   - { from: n1, to: n2 }           # cost 생략 시 pos 간 euclidean distance
   - { from: n2, to: n3, cost: 7.5 }
 ```
 
-- capability: `DiscreteSpace`. 상태는 노드 id 문자열, 휴리스틱은 `pos` 간 euclidean.
+- capability: `DiscreteSpace`. 상태는 노드 id 문자열, heuristic은 `pos` 간 euclidean.
 
 ## topology (`maps/topology/`)
 
@@ -54,7 +54,7 @@ connections:
 ```
 
 - 무방향. `cost` 필수 (기하 정보가 없을 수 있으므로 euclidean fallback 없음).
-- capability: `DiscreteSpace`. 휴리스틱은 `pos` 가 전 노드에 있으면 euclidean, 아니면 0 (Dijkstra 로 퇴화).
+- capability: `DiscreteSpace`. heuristic은 `pos` 가 전 노드에 있으면 euclidean, 아니면 0 (Dijkstra 로 퇴화).
 
 ## continuous (`maps/continuous/`)
 
@@ -69,7 +69,7 @@ obstacles:
   - { shape: polygon, vertices: [[1.0, 1.0], [2.0, 1.0], [1.5, 2.0]] }
 ```
 
-- capability: `SamplingSpace`, `ObstacleQuery`. `DiscreteSpace` 는 격자화 adapter(해상도 파라미터) 경유로만 제공.
+- capability: `SamplingSpace`, `ObstacleQuery`. `DiscreteSpace` 는 grid로 변환하는 adapter(해상도 파라미터) 경유로만 제공.
 
 ## scenario (`maps/scenarios/`)
 

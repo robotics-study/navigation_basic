@@ -34,7 +34,7 @@ const InformedRrtStarScene = ({panel = 640}: {panel?: number}) => {
         })),
         [map, start, goal, budget, seed],
     )
-    // 같은 seed·예산의 RRT* — 균일 표본이라 첫 해 이후에도 맵 전체를 뒤진다.
+    // 같은 seed·예산의 RRT* — 균일 sample이라 첫 해 이후에도 맵 전체를 뒤진다.
     const rrtStar = useMemo(() => {
         const tl = buildGridTimeline(runRRTStar({
             map, start, goal, maxIterations: budget, stepSize: 0.5,
@@ -84,7 +84,7 @@ const InformedRrtStarScene = ({panel = 640}: {panel?: number}) => {
                                         ? "border-[var(--accent)] text-[var(--accent)] font-semibold"
                                         : "border-border hover:bg-surface",
                                 )}>
-                            {t("RRT* overlay", "RRT* 겹치기")}
+                            {t("RRT* overlay", "RRT* overlay")}
                         </button>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
@@ -121,7 +121,7 @@ const InformedRrtStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "Informed RRT*. After the first solution, samples come only from the start–goal ellipse, so the red path ends at a lower cost than the dashed RRT* path at the same seed and budget",
-            "Informed RRT*. 첫 해가 나온 뒤에는 start–goal 타원 안에서만 표본을 뽑는다. 그래서 같은 seed·예산의 점선 RRT* 경로보다 빨간 경로의 비용이 낮다",
+            "Informed RRT*. 첫 해가 나온 뒤에는 start–goal 타원 안에서만 sample을 뽑는다. 그래서 같은 seed·예산의 점선 RRT* 경로보다 빨간 경로의 비용이 낮다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<InformedRrtStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

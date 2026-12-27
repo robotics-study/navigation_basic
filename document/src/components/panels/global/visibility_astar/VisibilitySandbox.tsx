@@ -10,7 +10,7 @@ import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {SLAB_GOAL, SLAB_START, slabsMap} from "./presets";
 
-// 라이브 Visibility A* sandbox. 같은 문제의 Theta* 경로(점선)를 겹쳐, 부모 사슬에
+// live Visibility A* sandbox. 같은 문제의 Theta* 경로(점선)를 겹쳐, 부모 chain에
 // 갇힌 any-angle 근사와 visibility graph 최적의 차이를 비용 숫자로 비교한다.
 const VisibilityScene = ({panel = 640}: {panel?: number}) => {
     const t = useTr()
@@ -60,7 +60,7 @@ const VisibilityScene = ({panel = 640}: {panel?: number}) => {
                                         ? "border-[var(--accent)] text-[var(--accent)] font-semibold"
                                         : "border-border hover:bg-surface",
                                 )}>
-                            {t("Theta* path overlay", "Theta* 경로 겹치기")}
+                            {t("Theta* path overlay", "Theta* 경로 overlay")}
                         </button>
                         <span>
                             Visibility A*{" "}
@@ -76,7 +76,7 @@ const VisibilityScene = ({panel = 640}: {panel?: number}) => {
                         <span className="font-semibold">{losChecks}</span>
                         {" · "}
                         {t("drag cells to draw walls · drag the endpoints",
-                            "셀을 드래그해 벽을 그리고, 끝점을 끌어 보라")}
+                            "셀을 드래그해 벽을 그리고, 끝점을 끌 수 있다")}
                     </div>
                 </div>
             }
@@ -89,7 +89,7 @@ const VisibilitySandbox = () => {
     return <CanvasFigure
         label={t(
             "Live Visibility A* on staggered slabs. It needs few expansions, and its path is shorter than the dashed Theta* path, which turns at a worse cell",
-            "엇갈린 슬래브에서 실행하는 라이브 Visibility A*. 확장 수가 적고, 점선으로 겹친 Theta*보다 짧은 경로를 찾는다. Theta*는 덜 좋은 셀에서 꺾는다",
+            "엇갈린 슬래브에서 실행하는 live Visibility A*. 확장 수가 적고, 점선으로 겹친 Theta*보다 짧은 경로를 찾는다. Theta*는 덜 좋은 셀에서 꺾는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<VisibilityScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

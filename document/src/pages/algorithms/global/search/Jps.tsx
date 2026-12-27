@@ -32,7 +32,7 @@ const Jps = () => {
                 </p>}
             />
 
-            <h2>{t("Symmetry Is the Enemy", "대칭 경로가 문제다")}</h2>
+            <h2>{t("Path Symmetry", "Path symmetry")}</h2>
             <T
                 en={<>
                     <p>
@@ -90,11 +90,11 @@ const Jps = () => {
                         does not hold with weighted cells or on arbitrary graphs.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>최적 비용이 A*와 같다.</strong> 가지치기는 대칭인 중복 경로만
+                    <li><strong>최적 비용이 A*와 같다.</strong> pruning은 대칭인 중복 경로만
                         제거하므로 최적 경로가 적어도 하나는 남는다 (Harabor &amp; Grastien 2011에
                         최적성 보존 증명이 있다).</li>
-                    <li><strong>전처리도 추가 메모리도 없다.</strong> 질의할 때 셀 하나하나의 점유
-                        여부만 확인하므로, 질의 사이에 바뀌는 맵에서도 동작한다.</li>
+                    <li><strong>전처리도 추가 메모리도 없다.</strong> query할 때 셀 하나하나의 occupancy
+                        만 확인하므로, query 사이에 바뀌는 맵에서도 동작한다.</li>
                     <li><strong>확장 수가 크게 준다.</strong> 스캔도 셀을 방문하지만, 셀 하나를
                         확인하는 비용은 큐 삽입보다 훨씬 싸다. 장애물이 빽빽하면 이점이 줄어 확장 수가
                         A*에 가까워진다.</li>
@@ -142,7 +142,7 @@ scan(u, d):
                         a straight scan finds a jump point is where the path may have to branch.</li>
                 </ol>}
                 ko={<ol>
-                    <li>방향 가지치기. 직선 이동 뒤에는 같은 방향과 forced 분기만 허용한다. 대각 이동
+                    <li>방향 pruning. 직선 이동 뒤에는 같은 방향과 forced 분기만 허용한다. 대각 이동
                         뒤에는 같은 방향과 두 직교 성분만 허용한다. canonical ordering은 이 규칙으로
                         지켜진다.</li>
                     <li>스캔 한 번이 여러 번의 큐 연산을 직선 순회로 대신한다.</li>
@@ -164,7 +164,7 @@ scan(u, d):
                     little symmetry.
                 </p>}
                 ko={<p>
-                    넓은 홀에는 대칭 경로가 많다. A* 그림자를 켜서 비교해 보라. 회색 영역이 A*가
+                    넓은 홀에는 대칭 경로가 많다. A* 그림자를 켜서 비교할 수 있다. 회색 영역이 A*가
                     확장하는 셀이고 남색 점이 JPS가 확장하는 셀이다. 길게 뻗은 트리 선은 jump이며,
                     대부분 장애물 모서리 옆에서 끝난다. 장애물을 더 그리면 두 수치가 가까워진다.
                     빽빽한 맵에는 대칭 경로가 적기 때문이다.
@@ -184,7 +184,7 @@ scan(u, d):
                     of a single step.
                 </p>}
                 ko={<p>
-                    구현은 A* 루프에 <code>scan</code>과 방향 가지치기를 더한 것이다. successor edge의
+                    구현은 A* 루프에 <code>scan</code>과 방향 pruning을 더한 것이다. successor edge의
                     비용은 한 스텝이 아니라 jump 전체의 octile 거리다.
                 </p>}
             />
