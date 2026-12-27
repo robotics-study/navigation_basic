@@ -17,7 +17,7 @@ import cn from "../../../libs/cn";
 const BASE_DURATION_MS = 3000;
 const TICK_MS = 30;
 // heading ray 전용 색. 차체·lookahead가 쓰는 accent 계열과도, goal/충돌의 적색과도
-// 구분되어야 세 요소(현재 방향·겨냥점·목표)가 한눈에 분리된다. 양 테마에서 대비 확보.
+// 구분되어야 세 요소(현재 방향·겨냥점·목표)가 서로 구별된다. 양 테마에서 대비 확보.
 const HEADING_COLOR = "#f59e0b";
 
 type Pose = [number, number, number];

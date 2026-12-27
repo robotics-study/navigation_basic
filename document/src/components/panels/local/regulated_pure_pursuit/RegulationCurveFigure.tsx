@@ -7,7 +7,7 @@ import {useTr} from "../../../../libs/i18n";
 // configs/local_planning/regulated_pure_pursuit.yaml 기본값(r_min=0.9, d_prox=0.6,
 // v_max=0.8)을 그대로 쓴다. 둘 다 "0에서 선형으로 올라가 threshold에서 v_max에
 // 닿고 그 뒤로는 평평"이라는 같은 모양이지만, 서로 다른 threshold에서 v_max에
-// 닿아 두 규제가 독립적으로 작동함을 한눈에 보여준다.
+// 닿아 두 규제가 독립적으로 작동함을 보여준다.
 const PANEL_W = 380;
 const PANEL_H = 260;
 const MARGIN = {left: 42, right: 16, top: 18, bottom: 36};
