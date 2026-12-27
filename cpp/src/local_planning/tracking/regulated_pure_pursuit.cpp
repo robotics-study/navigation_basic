@@ -64,8 +64,8 @@ core::VelocityCommand RegulatedPurePursuitPlanner::compute_command(
       std::min(std::max(lookahead_time * state.v, min_lookahead), max_lookahead);
 
   // 2. Target point: same geometry as Pure Pursuit, shared via path.hpp.
-  progress_index_ = advance_progress_index(path, robot_xy, progress_index_);
-  const core::Point target = lookahead_point(path, progress_index_, robot_xy, lookahead_distance);
+  closest_index_ = advance_closest_index(path, robot_xy, closest_index_);
+  const core::Point target = lookahead_point(path, closest_index_, robot_xy, lookahead_distance);
 
   // 3. Commanded curvature (Coulter 1992 geometry, independently recomputed
   // here rather than imported -- see the header's class comment).

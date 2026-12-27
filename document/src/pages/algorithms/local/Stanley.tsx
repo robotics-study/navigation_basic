@@ -162,7 +162,7 @@ const Stanley = () => {
                 en={<>
                     <ul>
                         <li><strong>Cost: <InlineMath math="O(\text{remaining path})"/> per tick, not{" "}
-                            <InlineMath math="O(1)"/>.</strong> As in Pure Pursuit, the progress index
+                            <InlineMath math="O(1)"/>.</strong> As in Pure Pursuit, the closest-segment index
                             only moves forward, so the part of the path already passed is not visited
                             again. Each tick still scans from that index to the end of the path for the
                             segment nearest the front axle, without stopping early. The cost is linear in
@@ -209,12 +209,12 @@ const Stanley = () => {
             <T
                 en={<p>
                     Speed is set before steering, because the steering law divides by it. The only state
-                    carried between ticks is the progress index of the front axle. Everything else is
+                    carried between ticks is the closest-segment index of the front axle. Everything else is
                     recomputed every tick.
                 </p>}
                 ko={<p>
                     조향 법칙이 속도로 나누므로 조향보다 속도를 먼저 정한다. tick 사이에 유지되는 상태는
-                    front axle 기준 progress index 하나뿐이고, 나머지는 매 tick 다시 계산한다.
+                    front axle 기준 closest-segment index 하나뿐이고, 나머지는 매 tick 다시 계산한다.
                 </p>}
             />
             <Pseudocode code={`v ← v_max * min(1, remaining_to_goal / slow_radius)              # 1
@@ -236,7 +236,7 @@ return (v, omega)                                                     # 11`}/>
                     <li>Find the front axle, a distance <InlineMath math="L"/> ahead of the robot along
                         its heading. Every error below is measured from this point rather than
                         from <InlineMath math="(x, y)"/>.</li>
-                    <li>Update the progress index to the path segment nearest the front axle, scanning
+                    <li>Update the closest-segment index to the path segment nearest the front axle, scanning
                         forward from its last value. As in Pure Pursuit, this keeps tracking from jumping
                         back on a self-crossing path.</li>
                     <li>Measure the heading error between the tangent of that segment and the robot's
@@ -262,7 +262,7 @@ return (v, omega)                                                     # 11`}/>
                         단계가 이 값으로 나누므로 먼저 정한다.</li>
                     <li>로봇 pose에서 heading 방향으로 <InlineMath math="L"/>만큼 앞선 front axle 지점을
                         구한다. 아래의 오차는 모두 <InlineMath math="(x, y)"/>가 아니라 이 점에서 잰다.</li>
-                    <li>progress index를 마지막 값부터 앞으로만 훑어, front axle에 가장 가까운 경로 구간으로
+                    <li>closest-segment index를 마지막 값부터 앞으로만 훑어, front axle에 가장 가까운 경로 구간으로
                         갱신한다. Pure Pursuit에서와 같이, 자기 자신과 교차하는 경로에서 추종이 되돌아가지
                         않게 하는 규칙이다.</li>
                     <li>그 구간의 접선과 현재 heading 사이의 오차를 잰다.</li>
@@ -434,7 +434,7 @@ return (v, omega)                                                     # 11`}/>
             <T
                 en={<p>
                     The implementation below follows the algorithm above step by step. It sets the speed,
-                    finds the front axle, updates the progress index, combines the two errors, and converts
+                    finds the front axle, updates the closest-segment index, combines the two errors, and converts
                     the result through the bicycle–unicycle equivalence with the same clamp-recompute step
                     as Pure Pursuit.
                 </p>}

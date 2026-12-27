@@ -30,7 +30,7 @@ class TebPlanner final : public core::ObstacleLocalPlanner {
   void reset() override {
     poses_.clear();
     dts_.clear();
-    progress_index_ = 0;
+    closest_index_ = 0;
   }
 
   core::VelocityCommand compute_command(core::ObstacleQuery& space, const core::RobotState& state,
@@ -105,9 +105,9 @@ class TebPlanner final : public core::ObstacleLocalPlanner {
   std::vector<core::Pose> poses_;
   std::vector<double> dts_;
   // Reference-path segment cursor for the monotonic forward projection
-  // (advance_progress_index) -- distinct from the band's own internal
+  // (advance_closest_index) -- distinct from the band's own internal
   // warm-start cursor, which tracks the band's first edge, not the path's.
-  int progress_index_ = 0;
+  int closest_index_ = 0;
 };
 
 }  // namespace navigation::local_planning

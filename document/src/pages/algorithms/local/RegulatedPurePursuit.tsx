@@ -215,7 +215,7 @@ const RegulatedPurePursuit = () => {
                 ko={<>
                     <ul>
                         <li><strong>tick당 비용은 Pure Pursuit에 짧은 arc 검사를 더한 만큼이다.</strong>{" "}
-                            progress index 탐색은 Pure Pursuit과 같이 남은 경로를 앞으로만 훑는다. 그다음
+                            closest-segment index 탐색은 Pure Pursuit과 같이 남은 경로를 앞으로만 훑는다. 그다음
                             collision checking이 명령된 arc를 목표점까지 고정 간격으로 따라간다. tick마다{" "}
                             <InlineMath math="\text{is\_collision}"/> query가 몇 번 더해진다. 횟수는 arc
                             길이(대략 <InlineMath math="L_d"/>)를 스텝 크기로 나눈 값이고, 경로 길이나 맵

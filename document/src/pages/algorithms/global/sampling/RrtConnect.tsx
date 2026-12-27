@@ -106,7 +106,7 @@ const RrtConnect = () => {
                 en={<ul>
                     <li><strong>Probabilistically complete</strong>, like RRT, and usually
                         much faster to a first path (about 2× on the sandbox corridor).</li>
-                    <li><strong>Not optimal</strong>: the spliced path inherits both trees'
+                    <li><strong>Not optimal</strong>: the connected path inherits both trees'
                         jaggedness, plus a seam where they met. The RRT* family, covered next,
                         addresses this.</li>
                     <li><strong>No goal bias</strong>: bidirectional growth replaces it. That
@@ -114,20 +114,20 @@ const RrtConnect = () => {
                         the tree into a wall.</li>
                     <li><strong>The bridge must be checked</strong>: CONNECT stops within{" "}
                         <InlineMath math="\text{goal\_tol}"/> of the target, so the final
-                        splice segment needs its own collision test. Without it, a path could
+                        connecting segment needs its own collision test. Without it, a path could
                         pass through a thin wall.</li>
                 </ul>}
                 ko={<ul>
                     <li>RRT처럼 <strong>probabilistically complete</strong>고, 첫 경로는 보통 훨씬 빨리
                         찾는다 (sandbox 복도에서 약 2배).</li>
-                    <li><strong>최적이 아니다</strong>: 접합된 경로에는 두 트리의 삐죽삐죽한
+                    <li><strong>최적이 아니다</strong>: 연결된 경로에는 두 트리의 삐죽삐죽한
                         모양과 만난 자리의 이음매가 그대로 남는다. 다음에 나오는 RRT* 계열이
                         이 문제를 다룬다.</li>
                     <li><strong>goal bias가 없다</strong>: 양방향 성장이 그 역할을
                         대신한다. 튜닝할 파라미터가 하나 줄고, bias가 트리를 벽 쪽으로 계속
                         당기는 문제도 없다.</li>
                     <li><strong>bridge는 검사해야 한다</strong>: CONNECT는 목표의{" "}
-                        <InlineMath math="\text{goal\_tol}"/> 안에서 멈추므로 마지막 접합
+                        <InlineMath math="\text{goal\_tol}"/> 안에서 멈추므로 마지막 연결
                         구간은 따로 collision checking을 해야 한다. 건너뛰면 얇은 벽을 관통하는 경로가
                         나올 수 있다.</li>
                 </ul>}
@@ -180,7 +180,7 @@ repeat up to max_iterations:
                         향해 허용 오차 안에 들거나(Reached) 막힐 때까지(Trapped) EXTEND를
                         반복한다. steer가 목표를 넘어가지 않으므로 거리가 매 스텝 줄고, 루프는
                         반드시 끝난다.</li>
-                    <li>만난 두 노드는 허용 오차만큼 떨어져 있을 수 있다. 그래서 접합하기
+                    <li>만난 두 노드는 허용 오차만큼 떨어져 있을 수 있다. 그래서 연결하기
                         전에 둘 사이의 bridge를 collision checking한다.</li>
                     <li>swap 덕분에 두 트리가 모두 자란다. swap이 없으면 탐사를 한 트리가
                         도맡게 되어, 비용이 절반이 된다는 위의 논증이 성립하지 않는다.</li>
@@ -242,15 +242,15 @@ repeat up to max_iterations:
                 </p>}
                 ko={<p>
                     sandbox는 S자 복도다. 단일 트리는 굽이 두 개를 모두 지나야 하지만,
-                    RRT-Connect의 두 트리는 하나씩 맡아 가운데에서 접합된다. readout은 같은
+                    RRT-Connect의 두 트리는 하나씩 맡아 가운데에서 연결된다. readout은 같은
                     seed로 돌린 단일 트리 RRT와 반복 수를 비교한다 (평균 약 2배 차이). 아래
                     replay는 저장소 demo다. 열린 맵에서는 두 트리가 거의 즉시 만난다.
                 </p>}
             />
             <RrtConnectSandbox/>
             <TraceReplay algo="rrt_connect" maps={["open01", "maze01"]} label={t(
-                "Traces from the repository's RRT-Connect demo. Two trees grow from both endpoints and splice at the first collision-free meeting",
-                "저장소 RRT-Connect demo의 trace. 두 트리가 양 끝점에서 자라다 충돌 없이 처음 만나는 곳에서 접합된다",
+                "Traces from the repository's RRT-Connect demo. Two trees grow from both endpoints and connect at the first collision-free meeting",
+                "저장소 RRT-Connect demo의 trace. 두 트리가 양 끝점에서 자라다 충돌 없이 처음 만나는 곳에서 연결된다",
             )}/>
 
             <h2>Implementation</h2>
@@ -261,7 +261,7 @@ repeat up to max_iterations:
                     the returned path always begins at the start. The full source follows.
                 </p>}
                 ko={<p>
-                    EXTEND와 CONNECT는 공유 트리 위의 작은 private 헬퍼다. 접합할 때 어느 쪽이
+                    EXTEND와 CONNECT는 공유 트리 위의 작은 private 헬퍼다. 연결할 때 어느 쪽이
                     시작 트리인지 확인하므로 반환 경로는 항상 시작점에서 출발한다. 전체 코드는
                     아래에 있다.
                 </p>}

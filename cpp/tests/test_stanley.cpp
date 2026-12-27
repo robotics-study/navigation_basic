@@ -187,10 +187,10 @@ TEST(Stanley, MaxSteerAboveRangeRejectedAtLoadTime) {
   EXPECT_THROW(ParamSet::from_yaml(bad), std::runtime_error);
 }
 
-// (behavior) reset() leaves no progress_index_ cursor leak across reruns ------------
+// (behavior) reset() leaves no closest_index_ cursor leak across reruns ------------
 TEST(Stanley, RerunAfterImplicitResetIsDeterministic) {
   // simulate() calls planner.reset() itself at the top of every episode -- this
-  // proves that call actually clears progress_index_ rather than the planner
+  // proves that call actually clears closest_index_ rather than the planner
   // silently resuming from wherever the first run's cursor stopped.
   RealSetup setup = real_setup(test::repo_path("maps/scenarios/open01_s2.yaml"));
   auto map = maps::load_map(test::repo_path("maps/grid/open01.yaml"));

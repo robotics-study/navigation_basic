@@ -17,7 +17,7 @@ from navigation.core.trace import TraceRecorder
 from navigation.core.types import LocalTask, Point, RobotState, VelocityCommand
 
 from .._geometry import wrap_to_pi
-from ._path import advance_progress_index, lookahead_point
+from ._path import advance_closest_index, lookahead_point
 
 # Below this curvature the clamp-recompute step (v = omega / kappa) would divide
 # by a near-zero denominator. At |kappa| this small, kappa*v is already far under
@@ -38,7 +38,7 @@ class PurePursuit(ObstacleLocalPlanner):
         # Index of the reference-path segment the robot is currently tracking.
         # Monotonic forward-only so a self-crossing path never snaps the pursuit
         # point backward to an earlier, geometrically-closer crossing.
-        self._progress_index = 0
+        self._closest_index = 0
 
     @property
     def name(self) -> str:
@@ -51,7 +51,7 @@ class PurePursuit(ObstacleLocalPlanner):
         return True
 
     def reset(self) -> None:
-        self._progress_index = 0
+        self._closest_index = 0
 
     def compute_command(
         self,
@@ -65,9 +65,9 @@ class PurePursuit(ObstacleLocalPlanner):
         x, y, theta = state.pose
         robot_xy: Point = (x, y)
 
-        self._progress_index = advance_progress_index(path, robot_xy, self._progress_index)
+        self._closest_index = advance_closest_index(path, robot_xy, self._closest_index)
         lookahead_distance = self.params.get_float("lookahead_distance")
-        target = lookahead_point(path, self._progress_index, robot_xy, lookahead_distance)
+        target = lookahead_point(path, self._closest_index, robot_xy, lookahead_distance)
 
         alpha = wrap_to_pi(math.atan2(target[1] - y, target[0] - x) - theta)
         kappa = 2.0 * math.sin(alpha) / lookahead_distance

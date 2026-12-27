@@ -348,7 +348,7 @@ const Teb = () => {
                     명령을 뽑는다.
                 </p>}
             />
-            <Pseudocode code={`idx ← advance_progress_index(path, robot_xy, idx)                    # 1
+            <Pseudocode code={`idx ← advance_closest_index(path, robot_xy, idx)                     # 1
 origin ← closest_point_on_segment(robot_xy, path[idx], path[idx+1])
 local_goal, clip ← clip_forward(path, idx, origin, horizon)          # 2
 if band is empty or dist(band[-1], local_goal) > reinit_distance:    # 3
@@ -383,7 +383,7 @@ return (v, omega)`}/>
                         from the current local goal. The local goal advances with the robot, and at a corner of the
                         path it can move away from the band's end quickly.</li>
                     <li>Otherwise warm-start by dropping the poses the robot has already passed. This is judged
-                        against the band's <em>own</em> first segment. The progress index from step 1 refers to the
+                        against the band's <em>own</em> first segment. The closest-segment index from step 1 refers to the
                         undeformed reference path and does not apply here.</li>
                     <li>Re-pin both endpoints: the front to the executed pose, the end to the local goal.</li>
                     <li><strong>Degenerate case:</strong> if fewer than three poses are left, there is no interior
@@ -423,7 +423,7 @@ return (v, omega)`}/>
                         만든다. local goal은 로봇과 함께 앞으로 나아가며, 경로가 꺾이는 곳에서는 band 끝점과 금세 벌어질
                         수 있다.</li>
                     <li>그렇지 않으면 warm start한다. 로봇이 이미 지나친 pose를 버리되, band <em>자신의</em> 첫 구간을
-                        기준으로 판단한다. 1단계의 진행 index는 변형되지 않은 참조 경로에 대한 값이라 여기에는 맞지
+                        기준으로 판단한다. 1단계의 closest-segment index는 변형되지 않은 참조 경로에 대한 값이라 여기에는 맞지
                         않는다.</li>
                     <li>양 끝점을 다시 고정한다. 앞쪽 끝은 로봇이 실제로 도달한 pose에, 뒤쪽 끝은 local goal에
                         고정한다.</li>
@@ -593,7 +593,7 @@ return (v, omega)`}/>
                     the repository source itself.
                 </p>}
                 ko={<p>
-                    아래 구현은 위 알고리즘을 그대로 따른다. 진행 사영과 clip, warm start와 재초기화 판정, resize, 고정
+                    아래 구현은 위 알고리즘을 그대로 따른다. 참조 경로 사영과 clip, warm start와 재초기화 판정, resize, 고정
                     순서 gradient 누적, clamp 갱신으로 이루어진다. 코드는 저장소의 실제 소스다.
                 </p>}
             />
@@ -629,7 +629,7 @@ return (v, omega)`}/>
                 ]}
                 caption={t(
                     "Progress projection and clip, warm start versus reinitialization, resize, and the fixed-order gradient solver, embedded from the repository sources",
-                    "진행 사영과 clip, warm start와 재초기화 판정, resize, 고정 순서 gradient solver. 저장소 소스를 그대로 불러온 것이다",
+                    "참조 경로 사영과 clip, warm start와 재초기화 판정, resize, 고정 순서 gradient solver. 저장소 소스를 그대로 불러온 것이다",
                 )}
             />
 

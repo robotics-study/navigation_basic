@@ -14,7 +14,7 @@ namespace navigation::local_planning {
 // regulations Pure Pursuit never had: an adaptive lookahead distance
 // (lineage Campbell 2007), a curvature-proportional speed cap, and a
 // proximity-proportional speed cap, plus a predictive lookahead collision
-// stop. Shares only the reference-path geometry (progress index + lookahead
+// stop. Shares only the reference-path geometry (closest-segment index + lookahead
 // point) with PurePursuitPlanner via path.hpp; regulation and command
 // assembly are independent by design (see regulated_pure_pursuit.cpp).
 class RegulatedPurePursuitPlanner final : public core::ObstacleLocalPlanner {
@@ -31,14 +31,14 @@ class RegulatedPurePursuitPlanner final : public core::ObstacleLocalPlanner {
   }
   bool requires_reference_path() const override { return true; }
   // Monotonic forward-only, same rationale as PurePursuitPlanner/StanleyPlanner.
-  void reset() override { progress_index_ = 0; }
+  void reset() override { closest_index_ = 0; }
 
   core::VelocityCommand compute_command(core::ObstacleQuery& space, const core::RobotState& state,
                                         const core::LocalTask& task, double dt,
                                         core::TraceRecorder* recorder) override;
 
  private:
-  int progress_index_ = 0;
+  int closest_index_ = 0;
 };
 
 }  // namespace navigation::local_planning

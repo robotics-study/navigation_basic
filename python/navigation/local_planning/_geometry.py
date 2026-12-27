@@ -81,7 +81,7 @@ def nearest_occupied(space: ObstacleQuery, p: Point, radius: float) -> tuple[Poi
     return best, math.sqrt(best_sq)
 
 
-def advance_progress_index(path: tuple[Point, ...], probe: Point, start_index: int) -> int:
+def advance_closest_index(path: tuple[Point, ...], probe: Point, start_index: int) -> int:
     """Nearest-segment index at or after ``start_index`` -- monotonic forward-only
     so a self-crossing path never snaps tracking backward to an earlier,
     geometrically-closer crossing."""

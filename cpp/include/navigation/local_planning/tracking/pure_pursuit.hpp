@@ -29,14 +29,14 @@ class PurePursuitPlanner final : public core::ObstacleLocalPlanner {
   bool requires_reference_path() const override { return true; }
   // Monotonic forward-only so a self-crossing path never snaps the pursuit
   // point backward to an earlier, geometrically-closer crossing.
-  void reset() override { progress_index_ = 0; }
+  void reset() override { closest_index_ = 0; }
 
   core::VelocityCommand compute_command(core::ObstacleQuery& space, const core::RobotState& state,
                                         const core::LocalTask& task, double dt,
                                         core::TraceRecorder* recorder) override;
 
  private:
-  int progress_index_ = 0;
+  int closest_index_ = 0;
 };
 
 }  // namespace navigation::local_planning

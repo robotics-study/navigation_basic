@@ -3,7 +3,7 @@ import {TraceEvent} from "../trace/types";
 import {Point} from "./sampling_space";
 import {nearestOccupied} from "./obstacle_grid";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
-import {advanceProgressIndex, closestPointOnSegment, resamplePolyline, sqDist} from "./polyline";
+import {advanceClosestIndex, closestPointOnSegment, resamplePolyline, sqDist} from "./polyline";
 
 // Timed Elastic Band (Rösmann, Feiten, Wösch, Hoffmann & Bertram, ROBOTIK 2012;
 // 확장 Rösmann et al., Robotics and Autonomous Systems 88:142-153, 2017,
@@ -64,7 +64,7 @@ function segmentT(probe: Point, a: Point, b: Point): number {
     return ((probe[0] - a[0]) * dx + (probe[1] - a[1]) * dy) / segLenSq
 }
 
-// clip된 참조 경로 polyline 위 p의 최근접점 (advanceProgressIndex와 달리 단조
+// clip된 참조 경로 polyline 위 p의 최근접점 (advanceClosestIndex와 달리 단조
 // 제약 없음 -- tick마다의 anchor 조회) (py teb._closest_point_on_polyline 미러).
 function closestPointOnPolyline(points: Point[], p: Point): Point {
     let best = points[0]
@@ -106,11 +106,11 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
     })
 
     // band 상태: poses[0]/poses[-1]은 매 tick 실행된 로봇 pose/현재 local goal로
-    // 덮어써진다. 비어 있으면 재초기화 (py _poses/_dts 미러). progressIndex는
+    // 덮어써진다. 비어 있으면 재초기화 (py _poses/_dts 미러). closestIndex는
     // band 자체의 warm-start 커서(segmentT)와 별개인, 참조 경로 위 전진 사영 커서.
     let poses: Pose[] = []
     let dts: number[] = []
-    let progressIndex = 0
+    let closestIndex = 0
 
     // 참조 경로를 origin에서 arc-length horizon까지 잘라낸 조각과 그 끝점(local
     // goal)을 반환한다. 남은 경로가 horizon보다 짧으면 local goal은 최종 goal 자신
@@ -400,10 +400,10 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
         const [x, y, theta] = state.pose
         const robotXy: Point = [x, y]
 
-        progressIndex = advanceProgressIndex(referencePath, robotXy, progressIndex)
+        closestIndex = advanceClosestIndex(referencePath, robotXy, closestIndex)
         const origin = closestPointOnSegment(
-            robotXy, referencePath[progressIndex], referencePath[progressIndex + 1])
-        const [localGoal, clipPoints] = clip(progressIndex, origin, goal[2])
+            robotXy, referencePath[closestIndex], referencePath[closestIndex + 1])
+        const [localGoal, clipPoints] = clip(closestIndex, origin, goal[2])
 
         const needReinit = poses.length === 0 || Math.sqrt(sqDist(
             [poses[poses.length - 1][0], poses[poses.length - 1][1]],
@@ -415,7 +415,7 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
         } else {
             p = poses
             d = dts
-            // Warm start: 위 참조 경로 진행 index가 아니라 band 자신의 첫 구간을
+            // Warm start: 위 참조 경로 최근접 구간 index가 아니라 band 자신의 첫 구간을
             // 기준으로 한다 -- band는 최적화가 남겨둔 속도로 로봇을 뒤따른다.
             while (p.length > 2 && segmentT(robotXy, [p[0][0], p[0][1]], [p[1][0], p[1][1]]) >= 1.0) {
                 p.shift()

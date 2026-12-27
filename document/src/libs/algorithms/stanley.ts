@@ -2,7 +2,7 @@ import {GridMap} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Point} from "./sampling_space";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
-import {advanceProgressIndex, closestPointOnSegment, sqDist} from "./polyline";
+import {advanceClosestIndex, closestPointOnSegment, sqDist} from "./polyline";
 
 // 브라우저 live Stanley (Thrun et al. 2006, DARPA Grand Challenge, sec. 9.2 +
 // Hoffmann et al. 2007의 k_soft 저속 softening). 저장소 tracking/stanley.py를
@@ -57,9 +57,9 @@ export function runStanley(opts: StanleyOptions): TraceEvent[] {
         },
     })
 
-    // planner 인스턴스의 self._progress_index와 같은 역할 — 이 엔진 실행 하나에 묶인
+    // planner 인스턴스의 self._closest_index와 같은 역할 — 이 엔진 실행 하나에 묶인
     // tick 간 상태(로봇마다 reset()되는 python과 동치, 매 runStanley 호출이 새 인스턴스).
-    let progressIndex = 0
+    let closestIndex = 0
     const tick = (state: RobotState3, _dt: number, tickEmit: EmitFn): VelocityCommand => {
         const [x, y, theta] = state.pose
 
@@ -72,13 +72,13 @@ export function runStanley(opts: StanleyOptions): TraceEvent[] {
         // 로봇의 후륜축/중심 pose가 아니다.
         const front: Point = [x + wheelbase * Math.cos(theta), y + wheelbase * Math.sin(theta)]
 
-        progressIndex = advanceProgressIndex(referencePath, front, progressIndex)
+        closestIndex = advanceClosestIndex(referencePath, front, closestIndex)
         // 접선은 세그먼트 길이로 나눠 얻는다 — 중복 waypoint(길이 0 세그먼트)나 1점
         // 경로에서는 접선이 정의되지 않으므로, 진행 인덱스 이후 첫 비퇴화 세그먼트를
         // 쓰고, 없으면 경로 끝점을 향하는 방향으로 대신한다. NaN 명령이 조용히
         // 전파되는 대신 유한한 조향을 보장한다 (python/cpp 미러).
         let segmentIndex = -1
-        for (let j = progressIndex; j < referencePath.length - 1; j++) {
+        for (let j = closestIndex; j < referencePath.length - 1; j++) {
             if (sqDist(referencePath[j], referencePath[j + 1]) >= SEG_EPS_SQ) {
                 segmentIndex = j
                 break

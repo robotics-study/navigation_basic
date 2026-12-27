@@ -101,7 +101,7 @@ const FastRrtScene = ({panel = 640}: {panel?: number}) => {
                             : <span className="font-semibold">{t("no path", "경로 없음")}</span>}
                         {" vs RRT "}
                         <span className="font-semibold">
-                            {rrt.success ? rrt.cost?.toFixed(2) : t("miss", "통로 놓침")}
+                            {rrt.success ? rrt.cost?.toFixed(2) : t("no path", "경로 없음")}
                         </span>
                         {" · "}
                         {t("straight-line bound", "직선 하한")}{" "}

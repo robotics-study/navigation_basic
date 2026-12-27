@@ -7,7 +7,7 @@ regulations the original never had: an adaptive lookahead distance
 (Campbell 2007), a curvature-proportional speed cap so tight corners are
 taken slower, and a proximity-proportional speed cap so the robot slows near
 obstacles. It also predicts the command arc a short distance ahead and stops
-outright if that prediction intersects an obstacle. Geometry (progress index
+outright if that prediction intersects an obstacle. Geometry (closest-segment index
 + lookahead point) is shared with `pure_pursuit.py` via `_path`; the
 regulation and command-assembly logic below is deliberately NOT shared with
 `pure_pursuit.py` even though the curvature formula and clamp-recompute step
@@ -26,7 +26,7 @@ from navigation.core.trace import TraceRecorder
 from navigation.core.types import Footprint, LocalTask, Point, RobotState, VelocityCommand
 
 from .._geometry import wrap_to_pi
-from ._path import advance_progress_index, lookahead_point
+from ._path import advance_closest_index, lookahead_point
 
 # Below this curvature, both the "no curvature regulation" branch and the
 # clamp-recompute step (v = omega / kappa) would be operating on a near-zero
@@ -54,7 +54,7 @@ class RegulatedPurePursuit(ObstacleLocalPlanner):
         super().__init__(params)
         # Index of the reference-path segment currently tracked. Monotonic
         # forward-only, same rationale as PurePursuit/Stanley.
-        self._progress_index = 0
+        self._closest_index = 0
 
     @property
     def name(self) -> str:
@@ -67,7 +67,7 @@ class RegulatedPurePursuit(ObstacleLocalPlanner):
         return True
 
     def reset(self) -> None:
-        self._progress_index = 0
+        self._closest_index = 0
 
     def compute_command(
         self,
@@ -92,8 +92,8 @@ class RegulatedPurePursuit(ObstacleLocalPlanner):
         lookahead_distance = min(max(lookahead_time * state.v, min_lookahead), max_lookahead)
 
         # 2. Target point: same geometry as Pure Pursuit, shared via _path.
-        self._progress_index = advance_progress_index(path, robot_xy, self._progress_index)
-        target = lookahead_point(path, self._progress_index, robot_xy, lookahead_distance)
+        self._closest_index = advance_closest_index(path, robot_xy, self._closest_index)
+        target = lookahead_point(path, self._closest_index, robot_xy, lookahead_distance)
 
         # 3. Commanded curvature (Coulter 1992 geometry, independently
         # recomputed here rather than imported -- see module docstring).

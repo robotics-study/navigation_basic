@@ -153,7 +153,7 @@ double VfhPlanner::candidate_direction(const Valley& v, int k_target, double goa
     return goal_dir;
   }
   // Half the wide-valley threshold also doubles as the minimum border
-  // standoff a target bearing needs before "steer straight at the goal" is
+  // distance a target bearing needs before "steer straight at the goal" is
   // trusted: a target sector right next to a blocked neighbor is one
   // position update away from being outside the valley altogether (the
   // obstacle border does not move with the robot's discretization), so it

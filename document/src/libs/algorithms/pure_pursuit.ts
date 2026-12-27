@@ -2,7 +2,7 @@ import {GridMap} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Point} from "./sampling_space";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
-import {advanceProgressIndex, lookaheadPoint} from "./polyline";
+import {advanceClosestIndex, lookaheadPoint} from "./polyline";
 
 // 브라우저 live Pure Pursuit (Coulter 1992, CMU-RI-TR-92-01). 저장소
 // tracking/pure_pursuit.py를 그대로 미러한다: lookahead 원과 참조 경로의
@@ -50,15 +50,15 @@ export function runPurePursuit(opts: PurePursuitOptions): TraceEvent[] {
         },
     })
 
-    // planner 인스턴스의 self._progress_index와 같은 역할 — 이 엔진 실행 하나에 묶인
+    // planner 인스턴스의 self._closest_index와 같은 역할 — 이 엔진 실행 하나에 묶인
     // tick 간 상태(로봇마다 reset()되는 python과 동치, 매 runPurePursuit 호출이 새 인스턴스).
-    let progressIndex = 0
+    let closestIndex = 0
     const tick = (state: RobotState3, _dt: number, tickEmit: EmitFn): VelocityCommand => {
         const [x, y, theta] = state.pose
         const robotXy: Point = [x, y]
 
-        progressIndex = advanceProgressIndex(referencePath, robotXy, progressIndex)
-        const target = lookaheadPoint(referencePath, progressIndex, robotXy, lookaheadDistance)
+        closestIndex = advanceClosestIndex(referencePath, robotXy, closestIndex)
+        const target = lookaheadPoint(referencePath, closestIndex, robotXy, lookaheadDistance)
 
         const alpha = wrapToPi(Math.atan2(target[1] - y, target[0] - x) - theta)
         const kappa = 2 * Math.sin(alpha) / lookaheadDistance

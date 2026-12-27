@@ -133,7 +133,7 @@ export function runVfh(opts: VfhOptions): TraceEvent[] {
         // 위치일 뿐이다.
         if (width === n) return goalDir
         // wide-valley threshold의 절반이 target bearing을 "goal 직진 신뢰"로 받아들이기
-        // 위한 최소 border standoff도 겸한다 — 막힌 이웃 바로 옆 target sector는
+        // 위한 경계까지의 최소 거리도 겸한다 — 막힌 이웃 바로 옆 target sector는
         // 로봇의 다음 위치 갱신 한 번으로 valley 밖으로 밀려날 수 있어(장애물 경계는
         // 로봇의 이산화와 함께 움직이지 않는다), valley 밖 target과 같은
         // border-hugging 취급을 받는다.

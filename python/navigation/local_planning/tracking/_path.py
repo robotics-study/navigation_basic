@@ -14,13 +14,13 @@ import math
 
 from navigation.core.types import Point
 from navigation.local_planning._geometry import (
-    advance_progress_index,
+    advance_closest_index,
     closest_point_on_segment,
     sq_dist,
 )
 
 __all__ = [
-    "advance_progress_index",
+    "advance_closest_index",
     "closest_point_on_segment",
     "lookahead_point",
     "segment_circle_forward_t",

@@ -49,8 +49,8 @@ export const SandboxScene = ({panel = 640}: {panel?: number}) => {
                         <ParamSlider label="w" value={weight} min={0} max={3} step={0.25} onCommit={setWeight}/>
                         <span className="font-semibold">
                             {weight === 0 ? "Dijkstra" : weight === 1 ? "A*"
-                                : weight < 1 ? t("under-weighted", "가중치 1 미만")
-                                : t("weighted (greedier)", "weighted (더 greedy)")}
+                                : weight < 1 ? "weighted A*, w < 1"
+                                : "weighted A*, w > 1"}
                         </span>
                         <span className="mx-1" aria-hidden="true">·</span>
                         {([4, 8] as const).map((c) => (

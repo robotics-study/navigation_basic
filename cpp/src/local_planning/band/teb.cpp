@@ -35,7 +35,7 @@ double segment_t(const core::Point& probe, const core::Point& a, const core::Poi
 }
 
 // Nearest point to `p` over every segment of `points` (no monotonic
-// constraint, unlike advance_progress_index -- this is a per-tick anchor
+// constraint, unlike advance_closest_index -- this is a per-tick anchor
 // lookup, not a forward-only progress cursor). Strict `<` keeps the first
 // tie, mirroring nearest_occupied's determinism convention.
 core::Point closest_point_on_polyline(const std::vector<core::Point>& points, const core::Point& p) {
@@ -361,10 +361,10 @@ core::VelocityCommand TebPlanner::compute_command(core::ObstacleQuery& space,
   const core::Point robot_xy{x, y};
   const std::vector<core::Point>& path = task.reference_path;
 
-  progress_index_ = advance_progress_index(path, robot_xy, progress_index_);
+  closest_index_ = advance_closest_index(path, robot_xy, closest_index_);
   const core::Point origin = closest_point_on_segment(
-      robot_xy, path[static_cast<size_t>(progress_index_)], path[static_cast<size_t>(progress_index_) + 1]);
-  auto [local_goal, clip_points] = clip(path, progress_index_, origin, task.goal.theta);
+      robot_xy, path[static_cast<size_t>(closest_index_)], path[static_cast<size_t>(closest_index_) + 1]);
+  auto [local_goal, clip_points] = clip(path, closest_index_, origin, task.goal.theta);
 
   const bool need_reinit =
       poses_.empty() ||
@@ -379,7 +379,7 @@ core::VelocityCommand TebPlanner::compute_command(core::ObstacleQuery& space,
     poses = std::move(poses_);
     dts = std::move(dts_);
     // Warm start: the band's own first edge, not the reference path's
-    // progress index above -- the band trails the robot at whatever pace
+    // closest-segment index above -- the band trails the robot at whatever pace
     // optimization left it.
     while (poses.size() > 2 &&
           segment_t(robot_xy, core::Point{poses[0].x, poses[0].y}, core::Point{poses[1].x, poses[1].y}) >=

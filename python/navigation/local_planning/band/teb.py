@@ -20,7 +20,7 @@ from navigation.core.trace import TraceRecorder
 from navigation.core.types import LocalTask, Point, Pose, RobotState, VelocityCommand
 
 from .._geometry import (
-    advance_progress_index,
+    advance_closest_index,
     closest_point_on_segment,
     nearest_occupied,
     sq_dist,
@@ -56,7 +56,7 @@ def _segment_t(probe: Point, a: Point, b: Point) -> float:
 
 def _closest_point_on_polyline(points: list[Point], p: Point) -> Point:
     """Nearest point to ``p`` over every segment of ``points`` (no monotonic
-    constraint, unlike ``advance_progress_index`` -- this is a per-tick anchor
+    constraint, unlike ``advance_closest_index`` -- this is a per-tick anchor
     lookup, not a forward-only progress cursor). Strict ``<`` keeps the first
     tie, mirroring ``_geometry.nearest_occupied``'s determinism convention."""
     best = points[0]
@@ -100,9 +100,9 @@ class TebPlanner(ObstacleLocalPlanner):
         self._poses: list[Pose] = []
         self._dts: list[float] = []
         # Reference-path segment cursor for the monotonic forward projection
-        # (advance_progress_index) -- distinct from the band's own internal
+        # (advance_closest_index) -- distinct from the band's own internal
         # warm-start cursor, which tracks the band's first edge, not the path's.
-        self._progress_index = 0
+        self._closest_index = 0
 
     @property
     def name(self) -> str:
@@ -117,7 +117,7 @@ class TebPlanner(ObstacleLocalPlanner):
     def reset(self) -> None:
         self._poses = []
         self._dts = []
-        self._progress_index = 0
+        self._closest_index = 0
 
     def _clip(
         self, path: tuple[Point, ...], start_index: int, origin: Point, goal_theta: float
@@ -414,11 +414,11 @@ class TebPlanner(ObstacleLocalPlanner):
         robot_xy: Point = (x, y)
         path = task.reference_path
 
-        self._progress_index = advance_progress_index(path, robot_xy, self._progress_index)
+        self._closest_index = advance_closest_index(path, robot_xy, self._closest_index)
         origin = closest_point_on_segment(
-            robot_xy, path[self._progress_index], path[self._progress_index + 1]
+            robot_xy, path[self._closest_index], path[self._closest_index + 1]
         )
-        local_goal, clip_points = self._clip(path, self._progress_index, origin, task.goal[2])
+        local_goal, clip_points = self._clip(path, self._closest_index, origin, task.goal[2])
 
         need_reinit = not self._poses or math.sqrt(
             sq_dist((self._poses[-1][0], self._poses[-1][1]), (local_goal[0], local_goal[1]))
@@ -429,7 +429,7 @@ class TebPlanner(ObstacleLocalPlanner):
         else:
             poses, dts = self._poses, self._dts
             # Warm start: the band's own first edge, not the reference path's
-            # progress index above -- the band trails the robot at whatever
+            # closest-segment index above -- the band trails the robot at whatever
             # pace optimization left it.
             while len(poses) > 2 and _segment_t(
                 robot_xy, (poses[0][0], poses[0][1]), (poses[1][0], poses[1][1])

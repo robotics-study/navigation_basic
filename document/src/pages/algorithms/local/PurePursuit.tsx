@@ -112,7 +112,7 @@ const PurePursuit = () => {
                             constant curvature. The derivation below only constructs the arc through the
                             lookahead point and says nothing about long-run tracking error.</li>
                         <li><strong>Cost: <InlineMath math="O(\text{remaining path})"/> per tick, not{" "}
-                            <InlineMath math="O(1)"/>.</strong> The progress index only moves forward, so
+                            <InlineMath math="O(1)"/>.</strong> The closest-segment index only moves forward, so
                             the controller does not re-examine the part of the path already passed. Within
                             one tick, however, it scans every segment <em>after</em> the index to find the
                             nearest one and does not stop early. The cost is linear in the path still to
@@ -138,7 +138,7 @@ const PurePursuit = () => {
                             유도는 lookahead 점을 지나는 arc를 구성할 뿐이며, 장기 추종 오차에 대해서는
                             말하지 않는다.</li>
                         <li><strong>비용: tick당 <InlineMath math="O(1)"/>이 아니라{" "}
-                            <InlineMath math="O(\text{남은 경로})"/>.</strong> progress index는 앞으로만
+                            <InlineMath math="O(\text{남은 경로})"/>.</strong> closest-segment index는 앞으로만
                             움직이므로 이미 지나온 구간은 다시 보지 않는다. 하지만 한 tick 안에서는 인덱스{" "}
                             <em>이후</em>의 구간을 끝까지 훑어 가장 가까운 것을 찾는다. 그래서 비용은 남은
                             경로 길이에 비례한다. 인덱스를 앞으로만 움직이는 것은 속도가 아니라 올바른
@@ -151,13 +151,13 @@ const PurePursuit = () => {
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    The only state carried between ticks is the <strong>progress index</strong>, the
+                    The only state carried between ticks is the <strong>closest-segment index</strong>, the
                     path segment from which the search resumes. Everything else is recomputed every
                     tick.
                 </p>}
                 ko={<p>
                     tick 사이에 유지되는 상태는 탐색을 재개할 경로 구간을 가리키는{" "}
-                    <strong>progress index</strong> 하나뿐이다. 나머지는 매 tick 처음부터 다시 계산한다.
+                    <strong>closest-segment index</strong> 하나뿐이다. 나머지는 매 tick 처음부터 다시 계산한다.
                 </p>}
             />
             <Pseudocode code={`i ← advance_forward(path, i, robot_xy)                       # 1
@@ -171,12 +171,12 @@ if omega was clamped:                                          # 7
 return (v, omega)                                               # 8`}/>
             <T
                 en={<ol>
-                    <li>Update the progress index to the path segment closest to the robot, scanning
+                    <li>Update the closest-segment index to the path segment closest to the robot, scanning
                         forward from its last value and never backward. On a self-crossing path this keeps
                         the lookahead point from snapping back to a segment the robot has already
                         passed.</li>
                     <li>Find the lookahead point as in the previous section. Take the first segment at or
-                        after the progress index that crosses the <InlineMath math="L_d"/>-circle, and if
+                        after the closest-segment index that crosses the <InlineMath math="L_d"/>-circle, and if
                         it crosses twice, take the crossing further along the segment. If the remaining
                         path is shorter than <InlineMath math="L_d"/>, there is no crossing, so aim at the
                         last point of the path (the goal). The curvature is still divided by the
@@ -203,10 +203,10 @@ return (v, omega)                                               # 8`}/>
                         controller again on the next tick.</li>
                 </ol>}
                 ko={<ol>
-                    <li>progress index를 마지막 값부터 앞으로만 훑어, 로봇에 가장 가까운 경로 구간으로
+                    <li>closest-segment index를 마지막 값부터 앞으로만 훑어, 로봇에 가장 가까운 경로 구간으로
                         갱신한다. 뒤로는 가지 않는다. 자기 자신과 교차하는 경로에서 lookahead 점이 이미
                         지나온 구간으로 되돌아가지 않게 하는 규칙이다.</li>
-                    <li>앞 절과 같은 방식으로 lookahead 점을 찾는다. progress index 이후에서{" "}
+                    <li>앞 절과 같은 방식으로 lookahead 점을 찾는다. closest-segment index 이후에서{" "}
                         <InlineMath math="L_d"/> 원과 만나는 첫 번째 구간을 찾고, 그 구간에 교점이 둘이면 더
                         앞선 쪽을 고른다. 남은 경로가 <InlineMath math="L_d"/>보다 짧으면 교점이 없으므로
                         경로의 마지막 점(goal)을 겨눈다. 이때 goal은 <InlineMath math="L_d"/>보다 가까운데도
@@ -382,11 +382,11 @@ return (v, omega)                                               # 8`}/>
             <T
                 en={<p>
                     The implementation below follows the algorithm above closely: one forward-only scan
-                    for the progress index, one circle–segment intersection for the lookahead point, and
+                    for the closest-segment index, one circle–segment intersection for the lookahead point, and
                     the closed-form curvature.
                 </p>}
                 ko={<p>
-                    아래 구현은 위 알고리즘을 거의 그대로 옮긴 것이다. progress index를 갱신하는 전진
+                    아래 구현은 위 알고리즘을 거의 그대로 옮긴 것이다. closest-segment index를 갱신하는 전진
                     스캔 한 번, lookahead 점을 찾는 원-선분 교차 계산, closed-form 곡률로 이루어진다.
                 </p>}
             />

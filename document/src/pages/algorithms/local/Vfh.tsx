@@ -278,8 +278,7 @@ return heading_command(θ_sel − θ, v)`}/>
                             <strong>Setup.</strong> Let valley <InlineMath math="V"/> span
                             sectors <InlineMath math="[s, e]"/> with
                             width <InlineMath math="w_V"/>, and let{" "}
-                            <InlineMath math="k_g"/> be the goal's sector. Define the border
-                            standoff
+                            <InlineMath math="k_g"/> be the goal's sector. Define
                         </p>
                         <BlockMath math="\mu = \min\!\left(\left\lfloor \tfrac{w_{\text{wide}}}{2} \right\rfloor,\; \left\lfloor \tfrac{w_V - 1}{2} \right\rfloor\right)"/>
                         <Terms items={[
@@ -308,7 +307,7 @@ return heading_command(θ_sel − θ, v)`}/>
                             sector puts the heading one histogram bin away from an obstacle. The
                             border also describes the geometry of a single tick. As the robot
                             advances, newly sensed obstacles can shrink the valley from that side,
-                            so a heading with no standoff may already lie outside the valley when
+                            so a heading at the border may already lie outside the valley when
                             it is executed.
                         </p>
                         <p>
@@ -338,8 +337,7 @@ return heading_command(θ_sel − θ, v)`}/>
                         <p>
                             <strong>설정.</strong> valley <InlineMath math="V"/>가 sector{" "}
                             <InlineMath math="[s, e]"/>를 폭 <InlineMath math="w_V"/>로 덮고,{" "}
-                            <InlineMath math="k_g"/>를 goal이 속한 sector라 하자. 경계에서 떨어져야
-                            하는 여유(standoff)를 다음과 같이 정의한다:
+                            <InlineMath math="k_g"/>를 goal이 속한 sector라 하자. 다음을 정의한다:
                         </p>
                         <BlockMath math="\mu = \min\!\left(\left\lfloor \tfrac{w_{\text{wide}}}{2} \right\rfloor,\; \left\lfloor \tfrac{w_V - 1}{2} \right\rfloor\right)"/>
                         <Terms items={[
@@ -366,7 +364,7 @@ return heading_command(θ_sel − θ, v)`}/>
                             <strong>경계 자체를 겨누지 않는 이유.</strong> 경계 sector를 겨누면
                             heading이 장애물에서 histogram bin 하나 거리에 놓인다. 게다가 경계는 그
                             tick 한 순간의 기하다. 로봇이 전진하면 새로 감지된 장애물 때문에 그
-                            쪽에서 valley가 더 줄어들 수 있다. 여유가 0인 heading은 실행할 때 이미
+                            쪽에서 valley가 더 줄어들 수 있다. 경계를 향한 heading은 실행할 때 이미
                             valley 밖일 수 있다.
                         </p>
                         <p>

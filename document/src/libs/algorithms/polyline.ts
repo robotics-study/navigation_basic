@@ -21,10 +21,10 @@ export function closestPointOnSegment(p: Point, a: Point, b: Point): Point {
     return [ax + t * dx, ay + t * dy]
 }
 
-// 진행 index를 probe에 가장 가까운 구간으로 옮긴다. 앞쪽으로만 움직이게 해, 자기 자신과
+// index를 probe에 가장 가까운 구간으로 옮긴다. 앞쪽으로만 움직이게 해, 자기 자신과
 // 교차하는 경로에서 이미 지난 구간으로 되돌아가지 않는다. Pure Pursuit는 로봇 중심을,
 // Stanley는 전륜축 점을 probe로 쓴다.
-export function advanceProgressIndex(path: Point[], probe: Point, startIndex: number): number {
+export function advanceClosestIndex(path: Point[], probe: Point, startIndex: number): number {
     if (path.length < 2) return startIndex
     let bestIndex = startIndex
     let bestSqDist = Infinity

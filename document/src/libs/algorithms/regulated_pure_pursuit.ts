@@ -3,7 +3,7 @@ import {TraceEvent} from "../trace/types";
 import {discCollides, Point} from "./sampling_space";
 import {distanceToNearest} from "./obstacle_grid";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
-import {advanceProgressIndex, lookaheadPoint} from "./polyline";
+import {advanceClosestIndex, lookaheadPoint} from "./polyline";
 
 // 브라우저 live Regulated Pure Pursuit (Macenski, Singh, Martin & Gines 2023,
 // "Regulated Pure Pursuit for Robot Path Tracking"; Nav2에 controller plugin으로 들어 있다).
@@ -87,8 +87,8 @@ export function runRegulatedPurePursuit(opts: RegulatedPurePursuitOptions): Trac
         },
     })
 
-    // planner 인스턴스의 self._progress_index와 같은 역할.
-    let progressIndex = 0
+    // planner 인스턴스의 self._closest_index와 같은 역할.
+    let closestIndex = 0
     const tick = (state: RobotState3, _dt: number, tickEmit: EmitFn): VelocityCommand => {
         const [x, y, theta] = state.pose
         const robotXy: Point = [x, y]
@@ -100,8 +100,8 @@ export function runRegulatedPurePursuit(opts: RegulatedPurePursuitOptions): Trac
         const lookaheadDistance = Math.min(Math.max(lookaheadTime * state.v, minLookahead), maxLookahead)
 
         // 2. 목표점: Pure Pursuit과 같은 기하.
-        progressIndex = advanceProgressIndex(referencePath, robotXy, progressIndex)
-        const target = lookaheadPoint(referencePath, progressIndex, robotXy, lookaheadDistance)
+        closestIndex = advanceClosestIndex(referencePath, robotXy, closestIndex)
+        const target = lookaheadPoint(referencePath, closestIndex, robotXy, lookaheadDistance)
 
         // 3. 명령 곡률(Coulter 1992 기하 — pure_pursuit.ts와 독립적으로 재계산한다.
         // 곡률 공식과 clamp-재계산은 비슷해 보이지만 공용화하면 이 규제 로직이 PP의

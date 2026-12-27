@@ -152,7 +152,7 @@ return failure`}/>
                     <li>Pop the cheapest frontier node. By the theorem below, its{" "}
                         <InlineMath math="g"/> is now the true shortest distance.</li>
                     <li>Skip stale entries. The same node may sit in the heap several times with
-                        outdated costs. This is called a <em>lazy queue</em>, and it needs no
+                        outdated costs. This is called <em>lazy deletion</em>, and it needs no
                         decrease-key.</li>
                     <li>Check the goal at pop time. A popped node is settled, so the path is
                         optimal.</li>
@@ -165,7 +165,7 @@ return failure`}/>
                     <li>frontier에서 가장 싼 노드를 꺼낸다. 아래 정리에 의해 이때의{" "}
                         <InlineMath math="g"/>가 실제 최단 거리다.</li>
                     <li>stale 항목은 건너뛴다. 같은 노드가 갱신 전 비용으로 heap에 여러 번
-                        들어 있을 수 있다. 이 방식을 <em>lazy queue</em>라 하며, decrease-key가
+                        들어 있을 수 있다. 이 방식을 <em>lazy deletion</em>이라 하며, decrease-key가
                         필요 없다.</li>
                     <li>목표 검사는 pop 시점에 한다. 꺼낸 노드는 settle 되므로 이때의 경로가
                         최적이다.</li>
@@ -176,13 +176,13 @@ return failure`}/>
             />
             <T
                 en={<p>
-                    This repository uses the lazy queue. Instead of a structure that supports
+                    This repository uses lazy deletion. Instead of a structure that supports
                     decrease-key, it pushes duplicates and skips stale entries when they are popped
                     (the settled check). The queue holds a few extra entries, and the implementation
                     is much simpler.
                 </p>}
                 ko={<p>
-                    이 저장소도 lazy queue를 쓴다. decrease-key를 지원하는 자료구조 대신 중복해서
+                    이 저장소도 lazy deletion을 쓴다. decrease-key를 지원하는 자료구조 대신 중복해서
                     push 하고, stale 항목은 꺼낼 때 settle 여부를 검사해 건너뛴다. 큐 항목이 조금
                     늘지만 구현은 훨씬 단순해진다.
                 </p>}
