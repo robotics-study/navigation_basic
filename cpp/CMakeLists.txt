@@ -53,6 +53,8 @@ if(NAVIGATION_BUILD_TESTS)
   foreach(gt gtest gtest_main gmock gmock_main)
     if(TARGET ${gt})
       target_compile_options(${gt} PRIVATE -w)
+      # As -isystem, the fetched headers would lose to another GoogleTest on CPATH.
+      set_target_properties(${gt} PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "")
     endif()
   endforeach()
 
@@ -60,6 +62,8 @@ if(NAVIGATION_BUILD_TESTS)
   file(GLOB TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
   add_executable(navigation_tests ${TEST_SOURCES})
   target_link_libraries(navigation_tests PRIVATE navigation GTest::gtest_main)
+  # Raised only by the GoogleTest headers. Compilers that lack the flag must not warn about it.
+  target_compile_options(navigation_tests PRIVATE -Wno-unknown-warning-option -Wno-character-conversion)
   # Lets tests read the real configs/maps under the repo root.
   target_compile_definitions(navigation_tests PRIVATE
     NAVIGATION_REPO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/..")
