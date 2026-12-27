@@ -10,8 +10,8 @@
 // Reciprocal Velocity Obstacle (van den Berg, Lin & Manocha 2008,
 // DOI 10.1109/ROBOT.2008.4543489): identical to VO except each cone's apex is
 // shifted from the obstacle's velocity toward the midpoint of both agents'
-// velocities (`reciprocity`, 0.5 by default), so each side of a symmetric
-// encounter absorbs half the avoidance effort instead of both assuming the
+// velocities (`alpha`, the share of the effort, 0.5 by default), so each side of a symmetric
+// encounter takes half of the effort instead of both assuming the
 // other holds course -- the fix for VO's oscillation.
 namespace navigation::local_planning {
 
@@ -30,7 +30,7 @@ class Rvo final : public VelocityObstaclePlanner {
  private:
   int speed_samples_;
   int angle_samples_;
-  double reciprocity_;
+  double alpha_;
 };
 
 }  // namespace navigation::local_planning

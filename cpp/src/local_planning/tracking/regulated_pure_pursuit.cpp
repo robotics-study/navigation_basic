@@ -111,16 +111,11 @@ core::VelocityCommand RegulatedPurePursuitPlanner::compute_command(
   // length L_d*alpha/sin(alpha) is degenerate at both ends: near alpha=0 it
   // correctly limits to L_d, but near alpha=+-pi the same formula blows up
   // (alpha stays ~pi while sin(alpha) shrinks toward 0), predicting an
-  // absurdly long arc instead of a short one. The shared path.hpp
-  // lookahead_point() can hand back a target *behind* the robot (alpha ~=
-  // +-pi) whenever the robot is tracking a straight segment almost exactly
-  // on-line and comes within lookahead_distance of that segment's end -- its
-  // forward-circle intersection then falls just past the segment's t=1
-  // endpoint, so the search returns the backward intersection instead of
-  // continuing on to the next segment. That is a real, observable case (not
-  // a hypothetical one), so both degenerate neighborhoods use the same L_d
-  // fallback here -- a wide-enough guard band on alpha (not just a
-  // division-by-zero guard) rather than only reacting exactly at alpha == 0.
+  // absurdly long arc instead of a short one. path.hpp's lookahead_point()
+  // returns the point where the path leaves the lookahead circle, which can
+  // still lie behind the robot (alpha ~= +-pi) when the path runs opposite to
+  // the heading. Both ends therefore use the same L_d fallback, with a guard
+  // band on alpha rather than only a division-by-zero guard.
   double arc_length;
   if (std::fabs(alpha) < kArcAlphaMargin || std::fabs(alpha) > M_PI - kArcAlphaMargin) {
     arc_length = lookahead_distance;

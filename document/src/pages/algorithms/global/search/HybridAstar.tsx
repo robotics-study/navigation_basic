@@ -57,7 +57,7 @@ const HybridAstar = () => {
                         <InlineMath math="(\lfloor x/\Delta_{xy} \rfloor, \lfloor y/\Delta_{xy} \rfloor, \lfloor \theta/\Delta_\theta \rfloor)"/>,
                         where <InlineMath math="\Delta_{xy}"/> and{" "}
                         <InlineMath math="\Delta_\theta"/> are the bin sizes. Each bin remembers the
-                        best continuous pose that reached it. This mix is the <em>hybrid</em> in the
+                        best continuous state that reached it. This mix is the <em>hybrid</em> in the
                         name, and it keeps the search finite.
                     </p>
                 </>}
@@ -125,7 +125,7 @@ const HybridAstar = () => {
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    The algorithm is A* over bins, where each bin also stores a continuous pose.
+                    The algorithm is A* over bins, where each bin also stores a continuous state.
                     Collision checking samples each arc densely enough that consecutive footprint
                     discs overlap:
                 </p>}
@@ -149,11 +149,11 @@ while OPEN is not empty:
             push b' with key g[b'] + euclidean(child, goal)`}/>
             <T
                 en={<ol>
-                    <li>Expand the bin's <em>best continuous pose</em>, not the bin center. Each arc
+                    <li>Expand the bin's <em>best continuous state</em>, not the bin center. Each arc
                         then starts where the previous one ended, so the whole path stays
                         drivable.</li>
                     <li>Test the goal with tolerances. A finite set of arcs almost never lands on one
-                        particular continuous pose, so being close enough in position and heading
+                        particular continuous state, so being close enough in position and heading
                         counts as arrival.</li>
                     <li>The sample spacing is at most the footprint radius, so consecutive discs
                         overlap and a thin wall between samples is not missed.</li>

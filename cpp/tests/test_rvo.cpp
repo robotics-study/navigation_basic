@@ -188,16 +188,16 @@ TEST(Rvo, RerunIsDeterministic) {
   }
 }
 
-// --- reciprocity=0 collapses onto plain VO (behavioral contract, not an echo) -
-TEST(Rvo, ReciprocityZeroMatchesPlainVoApex) {
+// --- alpha=1 collapses onto plain VO (behavioral contract, not an echo) -------
+TEST(Rvo, AlphaOneMatchesPlainVoApex) {
   core::Point v_self{1.0, 0.5};
   core::Point v_other{-0.5, 0.2};
   core::Point at_zero = rvo_apex(v_self, v_other, 0.0);
   core::Point at_one = rvo_apex(v_self, v_other, 1.0);
-  EXPECT_NEAR(at_zero.x, v_other.x, 1e-9);
-  EXPECT_NEAR(at_zero.y, v_other.y, 1e-9);
-  EXPECT_NEAR(at_one.x, v_self.x, 1e-9);
-  EXPECT_NEAR(at_one.y, v_self.y, 1e-9);
+  EXPECT_NEAR(at_zero.x, v_self.x, 1e-9);
+  EXPECT_NEAR(at_zero.y, v_self.y, 1e-9);
+  EXPECT_NEAR(at_one.x, v_other.x, 1e-9);
+  EXPECT_NEAR(at_one.y, v_other.y, 1e-9);
 }
 
 // --- an already-penetrated obstacle leaves nothing to select ------------------
@@ -225,7 +225,7 @@ double find_data_value(const std::string& line, const std::string& key) {
 
 TEST(Rvo, PenetratedObstacleCommandsStandstill) {
   // A wall cell directly under the robot satisfies d <= agent_radius +
-  // obstacle_radius. RVO's forbidden region degenerates there (no tangent line
+  // obstacle_radius. RVO's velocity obstacle degenerates there (no tangent line
   // left to build), so no admissible velocity exists at all. The correct command
   // is a standstill -- before this branch existed every candidate violated and
   // the tie-break fell through to v_pref, i.e. full speed straight into the

@@ -168,7 +168,7 @@ class TraceRecorder:
         data: EventData | None = None,
     ) -> None:
         # VO/RVO/ORCA (Fiorini & Shiller 1998; van den Berg et al. 2008, 2011): this
-        # tick's ego forbidden region(s) in velocity space -- truncated cones (VO/RVO)
+        # tick's ego velocity obstacle(s) -- truncated cones (VO/RVO)
         # or half-planes (ORCA), one entry per nearby obstacle. A top-level array like
         # `band`/`bins`/`rollout` because the numeric-only `data` map cannot carry
         # nested arrays; omitted when empty, which means either no obstacle was nearby

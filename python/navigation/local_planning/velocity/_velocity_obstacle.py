@@ -6,7 +6,7 @@ mirroring the `reactive/_steering.py` (now promoted into `.._geometry`) and
 
 Fiorini & Shiller 1998 (VO, truncated cone) / van den Berg, Lin & Manocha 2008
 (RVO, reciprocal apex) / van den Berg, Guy, Lin & Manocha 2011 (ORCA,
-half-plane + linear program) all reduce to: build one forbidden region per
+half-plane + linear program) all reduce to: build one constraint per
 nearby obstacle, then pick the admissible velocity closest to a goal-seeking
 preferred velocity.
 """
@@ -152,15 +152,15 @@ def halfplane_to_constraint(plane: HalfPlane) -> tuple[float, ...]:
     return (point[0], point[1], normal[0], normal[1])
 
 
-def rvo_apex(v_self: Point, v_other: Point, reciprocity: float) -> Point:
+def rvo_apex(v_self: Point, v_other: Point, alpha: float) -> Point:
     """RVO apex (van den Berg et al. 2008): shift the VO's apex from the other
     agent's velocity toward the midpoint of both velocities so each side
-    absorbs half the avoidance effort. reciprocity=0 recovers plain VO (self
-    takes all of the avoidance), 1 puts the apex on the agent's own velocity
-    (all of it is left to the other agent)."""
+    takes half of the effort. alpha is this agent's share of the effort: 1 is
+    plain VO (this agent does all of the avoiding), 0 puts the apex on the
+    agent's own velocity (all of it is left to the other agent)."""
     return (
-        (1.0 - reciprocity) * v_other[0] + reciprocity * v_self[0],
-        (1.0 - reciprocity) * v_other[1] + reciprocity * v_self[1],
+        (1.0 - alpha) * v_self[0] + alpha * v_other[0],
+        (1.0 - alpha) * v_self[1] + alpha * v_other[1],
     )
 
 
@@ -215,7 +215,7 @@ def already_overlapping(
     the pair inside the combined radius, so no tangent boundary is left to steer
     by), and ORCA's half-plane loses both tangent legs -- its cutoff-circle branch
     would then push along an axis derived from a near-zero relative position.
-    Rather than let a tie-break pick an arbitrary velocity out of a fully forbidden
+    Rather than let a tie-break pick an arbitrary velocity out of a fully violating
     set, the whole family commands a standstill and lets the simulator end the
     episode as COLLISION. This is the correct output, not a fallback: VO has no
     admissible velocity to select once penetration has already happened.

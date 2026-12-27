@@ -61,11 +61,11 @@ const Vfh = () => {
                     <BlockMath math="m = (c^*)^2 (a - b \cdot d), \qquad 0 \le d \le r_w"/>
                     <Terms items={[
                         ["m", "the magnitude one obstacle adds to its sector"],
-                        ["c^*", "the cell's certainty value from the occupancy grid, i.e. how confident the sensor model is that the cell is occupied"],
+                        ["c^*", "the cell's certainty value in the histogram grid, i.e. how confident the sensor model is that the cell is occupied"],
                         ["a,\\ b", <>positive constants tuned so the magnitude reaches zero at the
-                            edge of the window, i.e. <InlineMath math="a = b \cdot r_w"/></>],
+                            edge of the active window, i.e. <InlineMath math="a = b \cdot r_w"/></>],
                         ["d", "distance from the robot to that obstacle"],
-                        ["r_w", <>the window radius; obstacles farther than <InlineMath math="r_w"/> are
+                        ["r_w", <>the radius of the active window; obstacles farther than <InlineMath math="r_w"/> are
                             ignored</>],
                         ["\\beta", "bearing of the obstacle relative to the robot (which sector it falls in)"],
                     ]}/>
@@ -80,11 +80,11 @@ const Vfh = () => {
                     <Terms items={[
                         ["m", "the magnitude one obstacle adds to its sector, as implemented here"],
                         ["d", "distance from the robot to that obstacle"],
-                        ["r_w", <>the window radius; obstacles farther than <InlineMath math="r_w"/> are
+                        ["r_w", <>the radius of the active window; obstacles farther than <InlineMath math="r_w"/> are
                             ignored</>],
                     ]}/>
                     <p>
-                        Adding every magnitude into its sector gives a histogram over bearing. A cluster
+                        The sum of the magnitudes in a sector is its polar obstacle density. A cluster
                         on the left and a cluster on the right no longer cancel. They appear as two
                         separate peaks, and the low region between them still shows up as a way
                         through.
@@ -96,16 +96,16 @@ const Vfh = () => {
                         얼마나 몰려 있는지를 센다. 방위 <InlineMath math="\beta"/>, 거리{" "}
                         <InlineMath math="d"/>에서 감지된 장애물은 자기 방위가 속하는 sector의
                         obstacle density를 올리고, 가까울수록 많이 올린다. 원 논문(Borenstein &amp; Koren, 식 2)에서 이
-                        magnitude는 거리뿐 아니라 cell의 certainty 값에도 의존한다:
+                        magnitude는 거리뿐 아니라 cell의 certainty value에도 의존한다:
                     </p>
                     <BlockMath math="m = (c^*)^2 (a - b \cdot d), \qquad 0 \le d \le r_w"/>
                     <Terms items={[
                         ["m", "장애물 하나가 자기 sector에 더하는 magnitude"],
-                        ["c^*", "occupancy grid의 certainty 값. 그 cell이 점유되어 있다고 센서 모델이 확신하는 정도"],
-                        ["a,\\ b", <>window 경계에서 magnitude가 0이 되도록 맞춘 양의 상수, 즉{" "}
+                        ["c^*", "histogram grid의 certainty value. 그 cell이 점유되어 있다고 센서 모델이 확신하는 정도"],
+                        ["a,\\ b", <>active window 경계에서 magnitude가 0이 되도록 맞춘 양의 상수, 즉{" "}
                             <InlineMath math="a = b \cdot r_w"/></>],
                         ["d", "로봇에서 그 장애물까지 거리"],
-                        ["r_w", <>window 반경. <InlineMath math="r_w"/>보다 먼 장애물은 무시한다</>],
+                        ["r_w", <>active window의 반경. <InlineMath math="r_w"/>보다 먼 장애물은 무시한다</>],
                         ["\\beta", "로봇 기준 장애물의 방위(어느 sector에 속하는지 결정)"],
                     ]}/>
                     <p>
@@ -118,10 +118,10 @@ const Vfh = () => {
                     <Terms items={[
                         ["m", "이 구현에서 장애물 하나가 자기 sector에 더하는 magnitude"],
                         ["d", "로봇에서 그 장애물까지 거리"],
-                        ["r_w", <>window 반경. <InlineMath math="r_w"/>보다 먼 장애물은 무시한다</>],
+                        ["r_w", <>active window의 반경. <InlineMath math="r_w"/>보다 먼 장애물은 무시한다</>],
                     ]}/>
                     <p>
-                        모든 magnitude를 각자의 sector에 더하면 방위에 대한 histogram이 나온다. 왼쪽
+                        한 sector에 더해진 magnitude의 합이 그 방향의 polar obstacle density다. 왼쪽
                         뭉치와 오른쪽 뭉치는 더 이상 서로 상쇄되지 않는다. 봉우리 둘로 따로
                         나타나고, 그 사이의 낮은 구간은 지나갈 수 있는 길로 보인다.
                     </p>
@@ -132,7 +132,7 @@ const Vfh = () => {
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
-                    <li><strong>Memoryless and reactive</strong>: every tick rebuilds the
+                    <li><strong>Local path planner</strong>: every tick rebuilds the
                         histogram from the current sensor view. There is no planning horizon and
                         no notion of a path. The robot only asks which direction looks open
                         now.</li>
@@ -157,7 +157,7 @@ const Vfh = () => {
                         change in the threshold can open or block a passage.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>memoryless reactive</strong>: 매 tick 현재 센서 뷰만으로 histogram을
+                    <li><strong>local path planner</strong>: 매 tick 현재 센서 뷰만으로 histogram을
                         처음부터 다시 만든다. 계획 horizon도 경로라는 개념도 없다. 지금 어느 방향이
                         열려 보이는지만 따진다.</li>
                     <li><strong>complete하지 않다</strong>: 국소적인 histogram으로는 어떤 방향이 window
@@ -206,8 +206,8 @@ v ← max_speed · (1 − min(h_smooth[θ_sel], h_m) / h_m)               # 6
 return heading_command(θ_sel − θ, v)`}/>
             <BlockMath math="h_{\text{smooth}}[k] = \frac{1}{w}\sum_{j=-\lfloor w/2 \rfloor}^{\lfloor w/2 \rfloor} h[(k+j) \bmod n]"/>
             <Terms items={[
-                ["h_{\\text{smooth}}[k]", "the smoothed histogram value at sector k"],
-                ["h[k]", "the unsmoothed sum of magnitudes at sector k, before averaging"],
+                ["h_{\\text{smooth}}[k]", "the smoothed polar obstacle density at sector k"],
+                ["h[k]", "the polar obstacle density at sector k, the sum of the magnitudes before smoothing"],
                 ["w", "smoothing_window, the odd number of sectors averaged together"],
                 ["n", "num_sectors, the number of sectors covering the full turn"],
             ]}/>
@@ -282,7 +282,7 @@ return heading_command(θ_sel − θ, v)`}/>
                         </p>
                         <BlockMath math="\mu = \min\!\left(\left\lfloor \tfrac{w_{\text{wide}}}{2} \right\rfloor,\; \left\lfloor \tfrac{w_V - 1}{2} \right\rfloor\right)"/>
                         <Terms items={[
-                            ["V", "the valley under consideration, a maximal run of open sectors"],
+                            ["V", "the valley under consideration, a maximal run of sectors below the threshold"],
                             ["s,\\ e", <>the first and last sector of <InlineMath math="V"/> (walked
                                 +1 mod n from s to e)</>],
                             ["w_V", <>the width of <InlineMath math="V"/>, in sectors</>],

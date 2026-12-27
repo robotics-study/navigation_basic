@@ -141,18 +141,18 @@ def test_rerun_is_deterministic(tmp_path: Path) -> None:
             assert p1 == pytest.approx(p2)
 
 
-# --- reciprocity=0 collapses onto plain VO (behavioral contract, not an echo) -
-def test_reciprocity_zero_matches_plain_vo_apex() -> None:
+# --- alpha=1 collapses onto plain VO (behavioral contract, not an echo) -------
+def test_alpha_one_matches_plain_vo_apex() -> None:
     v_self = (1.0, 0.5)
     v_other = (-0.5, 0.2)
-    assert rvo_apex(v_self, v_other, 0.0) == pytest.approx(v_other)
-    assert rvo_apex(v_self, v_other, 1.0) == pytest.approx(v_self)
+    assert rvo_apex(v_self, v_other, 0.0) == pytest.approx(v_self)
+    assert rvo_apex(v_self, v_other, 1.0) == pytest.approx(v_other)
 
 
 # --- an already-penetrated obstacle leaves nothing to select -------------------
 def test_penetrated_obstacle_commands_standstill(tmp_path: Path) -> None:
     """A wall cell directly under the robot satisfies d <= agent_radius +
-    obstacle_radius. RVO's forbidden region degenerates there (no tangent line
+    obstacle_radius. RVO's velocity obstacle degenerates there (no tangent line
     left to build), so no admissible velocity exists at all. The correct command is
     a standstill -- before this branch existed every candidate violated and the
     tie-break fell through to v_pref, i.e. full speed straight into the wall the

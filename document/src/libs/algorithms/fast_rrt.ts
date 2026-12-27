@@ -27,22 +27,22 @@ export interface FastRRTOptions {
     neighborRadius: number;
     radiusMode: "fixed" | "shrinking";
     rggGamma: number;
-    reachedRadius: number;
+    distanceThreshold: number;
     steeringAttempts: number;
     seed: number;
 }
 
 // Fast-Sampling (Wu et al. 2021): goal-biased sample은 goal 도달을 위해 항상 받고,
-// 자유 sample은 어떤 트리 노드의 reached_radius 안이면 (steering_attempts 상한 내)
+// 자유 sample은 어떤 트리 노드의 distance_threshold 안이면 (steering_attempts 상한 내)
 // 거부해 미탐사 공간에 집중시킨다. 이로써 search-time variance가 줄어든다.
 function fastSample(
     space: SamplingGrid, tree: Tree, goal: Point, goalBias: number,
-    reachedRadius: number, steeringAttempts: number, rng: NumpyRandom,
+    distanceThreshold: number, steeringAttempts: number, rng: NumpyRandom,
 ): Point {
     if (rng.random() < goalBias) return goal
     let q = space.sample()
     for (let a = 0; a < steeringAttempts; a++) {
-        if (tree.points.every((node) => space.distance(q, node) > reachedRadius)) break
+        if (tree.points.every((node) => space.distance(q, node) > distanceThreshold)) break
         q = space.sample()
     }
     return q
@@ -83,7 +83,7 @@ function shortcut(space: SamplingGrid, path: Point[]): Point[] {
 
 export function runFastRRT(opts: FastRRTOptions): TraceEvent[] {
     const {map, start, goal, maxIterations, stepSize, goalBias, goalTolerance,
-           neighborRadius, radiusMode, rggGamma, reachedRadius, steeringAttempts, seed} = opts
+           neighborRadius, radiusMode, rggGamma, distanceThreshold, steeringAttempts, seed} = opts
     const space = new SamplingGrid(map, seed)
     const rng = new NumpyRandom(seed)
     const events: TraceEvent[] = []
@@ -94,7 +94,7 @@ export function runFastRRT(opts: FastRRTOptions): TraceEvent[] {
         algorithm: "fast_rrt",
         params: {max_iterations: maxIterations, step_size: stepSize, goal_bias: goalBias,
                  goal_tolerance: goalTolerance, neighbor_radius: neighborRadius,
-                 radius_mode: radiusMode, rgg_gamma: rggGamma, reached_radius: reachedRadius,
+                 radius_mode: radiusMode, rgg_gamma: rggGamma, distance_threshold: distanceThreshold,
                  steering_attempts: steeringAttempts, seed},
     })
 
@@ -106,7 +106,7 @@ export function runFastRRT(opts: FastRRTOptions): TraceEvent[] {
     let iterations = 0
     for (let it = 0; it < maxIterations; it++) {
         iterations++
-        const qRand = fastSample(space, tree, goal, goalBias, reachedRadius, steeringAttempts, rng)
+        const qRand = fastSample(space, tree, goal, goalBias, distanceThreshold, steeringAttempts, rng)
         emit({event: "sample_drawn", state: [qRand[0], qRand[1]]})
         const nearIdx = tree.nearest(qRand, space)
         const qNear = tree.points[nearIdx]

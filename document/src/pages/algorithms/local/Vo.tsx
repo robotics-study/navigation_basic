@@ -34,8 +34,8 @@ const Vo = () => {
                     Obstacles (VO), introduced by Paolo Fiorini and Zvi Shiller in 1998, asks a different
                     question: which of the robot's velocities, if held for a few seconds, lead to a collision
                     with something that is also moving? The answer is a region in velocity space. Reciprocal
-                    Velocity Obstacles (RVO) and ORCA, covered on the next pages, build on this same forbidden
-                    region.
+                    Velocity Obstacles (RVO) and ORCA, covered on the next pages, build on this same velocity
+                    obstacle.
                 </p>}
                 ko={<p>
                     DWA와 VFH는 지금 이 순간 로봇 주변에 있는 장애물로 안전을 판단한다. 움직이는 장애물이 잠시 후{" "}
@@ -43,11 +43,11 @@ const Vo = () => {
                     바뀐 정적 장애물로 취급될 뿐이다. Paolo Fiorini와 Zvi Shiller가 1998년에 발표한 Velocity Obstacle(VO)은
                     질문을 바꾼다. 로봇이 어떤 속도를 몇 초간 유지하면 움직이는 물체와 충돌하게 되는가? 그 답은 속도
                     공간의 한 영역으로 나타난다. 이어지는 페이지의 Reciprocal Velocity Obstacle(RVO)과 ORCA도 이
-                    금지 영역을 바탕으로 한다.
+                    velocity obstacle을 바탕으로 한다.
                 </p>}
             />
 
-            <h2>{t("A Forbidden Region in Velocity Space", "속도 공간에 생기는 금지 영역")}</h2>
+            <h2>{t("The Velocity Obstacle", "Velocity obstacle의 정의")}</h2>
             <T
                 en={<p>
                     Take one nearby obstacle: a disc of radius <InlineMath math="r_o"/> at
@@ -74,12 +74,12 @@ const Vo = () => {
             <BlockMath math="\sin\phi = \frac{r_o + r_{\text{self}}}{\lVert p_o - p_{\text{self}} \rVert}"/>
             <T
                 en={<Terms items={[
-                    ["\\phi", "the cone's half-angle, i.e. how wide the forbidden region opens from its apex"],
+                    ["\\phi", "the cone's half-angle, i.e. how wide the velocity obstacle opens from its apex"],
                     ["r_o,\\ r_{\\text{self}}", "the obstacle's radius and the robot's radius. Their sum is the combined (Minkowski) radius"],
                     ["p_o,\\ p_{\\text{self}}", "world positions of the obstacle and the robot. Their difference sets the cone's axis"],
                 ]}/>}
                 ko={<Terms items={[
-                    ["\\phi", "cone의 half-angle. 금지 영역이 apex에서 벌어지는 정도"],
+                    ["\\phi", "cone의 half-angle. velocity obstacle이 apex에서 벌어지는 정도"],
                     ["r_o,\\ r_{\\text{self}}", "obstacle의 반경과 로봇의 반경. 둘의 합이 결합(Minkowski) 반경이다"],
                     ["p_o,\\ p_{\\text{self}}", "obstacle과 로봇의 world 위치. 두 위치의 차가 cone의 축 방향을 정한다"],
                 ]}/>}
@@ -274,7 +274,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                         <p>
                             <strong>Setup.</strong> Put the robot at the origin. The obstacle is then at relative
                             position <InlineMath math="\text{rel} = p_o - p_{\text{self}}"/>, at
-                            distance <InlineMath math="d = \lVert \text{rel} \rVert"/>. The forbidden
+                            distance <InlineMath math="d = \lVert \text{rel} \rVert"/>. The grown
                             disc has combined radius <InlineMath math="r = r_o + r_{\text{self}}"/>. The
                             boundary rays of the cone are the two lines through the origin tangent to that disc.
                         </p>
@@ -321,7 +321,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                         <p>
                             <strong>설정.</strong> 로봇을 원점에 둔다. obstacle은 상대 위치{" "}
                             <InlineMath math="\text{rel} = p_o - p_{\text{self}}"/>, 거리{" "}
-                            <InlineMath math="d = \lVert \text{rel} \rVert"/>에 있다. 금지 원판의 combined radius는{" "}
+                            <InlineMath math="d = \lVert \text{rel} \rVert"/>에 있다. 커진 원판의 combined radius는{" "}
                             <InlineMath math="r = r_o + r_{\text{self}}"/>다. cone의 두 경계 반직선은 원점을 지나
                             이 원판에 접하는 두 직선이다.
                         </p>
@@ -390,7 +390,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                         </p>
                         <BlockMath math="\text{cone}_A^{(t)} = \text{cone}(\text{apex} = v_B^{(t)}), \qquad \text{cone}_B^{(t)} = \text{cone}(\text{apex} = v_A^{(t)})"/>
                         <Terms items={[
-                            ["\\text{cone}_A^{(t)}", "A's forbidden region at tick t, as computed from B's current velocity"],
+                            ["\\text{cone}_A^{(t)}", "A's velocity obstacle at tick t, as computed from B's current velocity"],
                             ["v_A^{(t)},\\ v_B^{(t)}", "A's and B's actual velocities at tick t"],
                         ]}/>
                         <p>
@@ -407,7 +407,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                         </p>
                         <BlockMath math="v_A^{(t+1)} \ne v_{\text{pref}}, \qquad v_B^{(t+1)} \ne v_{\text{pref}}, \qquad v_A^{(t+1)} = -v_B^{(t+1)}"/>
                         <Terms items={[
-                            ["v_A^{(t+1)},\\ v_B^{(t+1)}", "the avoiding velocities each agent commits to for tick t+1"],
+                            ["v_A^{(t+1)},\\ v_B^{(t+1)}", "the avoidance velocities each agent chooses for tick t+1"],
                         ]}/>
                         <p>
                             <strong>Tick t + 2.</strong> At the next step, each agent rebuilds its cone with the
@@ -438,7 +438,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                         </p>
                         <BlockMath math="\text{cone}_A^{(t)} = \text{cone}(\text{apex} = v_B^{(t)}), \qquad \text{cone}_B^{(t)} = \text{cone}(\text{apex} = v_A^{(t)})"/>
                         <Terms items={[
-                            ["\\text{cone}_A^{(t)}", "tick t에서 A의 금지 영역. B의 현재 속도로 계산한다"],
+                            ["\\text{cone}_A^{(t)}", "tick t에서 A의 velocity obstacle. B의 현재 속도로 계산한다"],
                             ["v_A^{(t)},\\ v_B^{(t)}", "tick t에서 A와 B의 실제 속도"],
                         ]}/>
                         <p>

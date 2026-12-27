@@ -27,7 +27,7 @@ const Orca = () => {
         <>
             <T
                 en={<p>
-                    VO and RVO describe the forbidden velocities with cones and then sample a finite candidate
+                    VO and RVO describe the velocities that lead to a collision with cones and then sample a finite candidate
                     grid. Outside several cones the allowed region is nonconvex, which makes the closest allowed
                     point hard to compute directly. Sampling is a trade-off. A coarse grid is cheap but jitters, a
                     fine grid is smoother but costs more, and neither gives the exact answer. Optimal Reciprocal
@@ -91,14 +91,14 @@ const Orca = () => {
                     The normal of the half-plane is the outward normal of the VO boundary at that nearest point. The
                     reciprocal split is in the position of the plane. A does not take on all
                     of <InlineMath math="u"/>. The plane passes through the point halfway between A's current velocity
-                    and its fully corrected one, so each side makes half of the correction. Unlike RVO, there is no
-                    reciprocity parameter to tune:
+                    and its fully corrected one, so each side makes half of the correction. The generalized RVO has a share of the effort{" "}
+                    <InlineMath math="\alpha"/> to choose. ORCA fixes it at one half:
                 </p>}
                 ko={<p>
                     half-plane의 법선은 이 최근접점에서 VO 경계의 바깥 방향 법선이다. 회피를 나누는 일은 평면의 위치에
                     반영된다. A가 <InlineMath math="u"/> 전체를 떠맡지 않고, 평면은 A의 현재 속도와 완전히 보정한 속도의
-                    중간 지점을 지난다. 그래서 양쪽이 보정을 절반씩 맡는다. RVO와 달리 튜닝할 reciprocity 파라미터가
-                    없다:
+                    중간 지점을 지난다. 그래서 양쪽이 보정을 절반씩 맡는다. generalized RVO에는 share of the effort{" "}
+                    <InlineMath math="\alpha"/>를 정하는 파라미터가 있지만 ORCA에서는 절반으로 고정된다:
                 </p>}
             />
             <BlockMath math="ORCA_A^\tau(B) = \left\{\, v \;\middle|\; \big(v - (v_A + \tfrac{1}{2}u)\big) \cdot n \ge 0 \,\right\}"/>

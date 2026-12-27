@@ -100,8 +100,8 @@ const LocalPlanning = () => {
                             used together with a layer that does.
                         </li>
                         <li>
-                            <strong>Reactive steering from sensor histograms</strong> — VFH builds a
-                            polar obstacle density around the robot and picks the best open sector.
+                            <strong>Steering from a polar histogram</strong> — VFH builds a
+                            polar obstacle density around the robot and steers into one of the candidate valleys.
                         </li>
                         <li>
                             <strong>Optimization over trajectories</strong> — write progress,
@@ -125,7 +125,7 @@ const LocalPlanning = () => {
                             빠르지만 장애물을 보지 못하므로, 장애물을 보는 다른 계층과 함께 쓴다.
                         </li>
                         <li>
-                            <strong>센서 histogram 기반 반응 조향</strong>: VFH는 로봇 주변의 장애물 밀도를
+                            <strong>polar histogram 기반 조향</strong>: VFH는 로봇 주변의 장애물 밀도를
                             극좌표로 만들고 가장 좋은 열린 sector를 고른다.
                         </li>
                         <li>

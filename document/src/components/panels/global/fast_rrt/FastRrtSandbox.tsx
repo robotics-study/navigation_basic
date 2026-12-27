@@ -30,7 +30,7 @@ const FastRrtScene = ({panel = 640}: {panel?: number}) => {
         () => buildGridTimeline(runFastRRT({
             map, start, goal, maxIterations: budget, stepSize: 0.5,
             goalBias: 0.05, goalTolerance: 0.3, neighborRadius: 1.5,
-            radiusMode: "fixed", rggGamma: 2, reachedRadius: 0.4,
+            radiusMode: "fixed", rggGamma: 2, distanceThreshold: 0.4,
             steeringAttempts: 10, seed,
         })),
         [map, start, goal, budget, seed],

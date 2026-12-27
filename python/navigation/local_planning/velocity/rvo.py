@@ -1,8 +1,8 @@
 """Reciprocal Velocity Obstacle (van den Berg, Lin & Manocha 2008,
 DOI 10.1109/ROBOT.2008.4543489): identical to VO except each cone's apex is
 shifted from the obstacle's velocity toward the midpoint of both agents'
-velocities (`reciprocity`, 0.5 by default), so each side of a symmetric
-encounter absorbs half the avoidance effort instead of both assuming the
+velocities (`alpha`, the share of the effort, 0.5 by default), so each side of a symmetric
+encounter takes half of the effort instead of both assuming the
 other holds course -- the fix for VO's oscillation. Static
 obstacles do not avoid anyone, so their cones keep the plain VO apex.
 """
@@ -27,7 +27,7 @@ class Rvo(VelocityObstaclePlanner):
         super().__init__(params)
         self._speed_samples = params.get_int("speed_samples")
         self._angle_samples = params.get_int("angle_samples")
-        self._reciprocity = params.get_float("reciprocity")
+        self._alpha = params.get_float("alpha")
 
     @property
     def name(self) -> str:
@@ -43,7 +43,7 @@ class Rvo(VelocityObstaclePlanner):
     ) -> tuple[Point, tuple[tuple[float, ...], ...]]:
         x, y, theta = state.pose
         v_self = (state.v * math.cos(theta), state.v * math.sin(theta))
-        reciprocity = self._reciprocity
+        alpha = self._alpha
         return select_sampled_velocity(
             v_pref,
             neighbors + statics,
@@ -54,5 +54,5 @@ class Rvo(VelocityObstaclePlanner):
             self._max_speed,
             self._speed_samples,
             self._angle_samples,
-            apex_of=lambda o: rvo_apex(v_self, o.velocity, reciprocity if o.reciprocates else 0.0),
+            apex_of=lambda o: rvo_apex(v_self, o.velocity, alpha if o.reciprocates else 1.0),
         )

@@ -1,5 +1,5 @@
 """Velocity-obstacle local planners: choose the next absolute velocity
-directly in velocity space, outside every nearby obstacle's forbidden region
+directly in velocity space, outside every nearby obstacle's velocity obstacle
 (Fiorini & Shiller 1998 / van den Berg, Lin & Manocha 2008 / van den Berg, Guy,
 Lin & Manocha 2011) -- a sibling of `reactive`/`tracking`/`band`/`predictive`,
 distinguished by requiring dynamic-neighbor state rather than reacting to the
