@@ -31,19 +31,19 @@ type State4 = [number, number, number, number];
 
 const EPS = 1e-9;
 // nearest는 exact 최적 비용으로 고르지만, 매 반복 전 노드에 quartic을 푸는 것은
-// 브라우저에서 비싸다. double-integrator 비용이 위치 격차에 지배되므로 유클리드로 K개를
+// 브라우저에서 비싸다. double-integrator 비용이 위치 차이에 지배되므로 유클리드로 K개를
 // 선별한 뒤 그 안에서 exact 비용 최소를 택한다 (K-nearest RRT*, Karaman & Frazzoli 2011).
 const NEAREST_CANDIDATES = 16;
 // choose-parent/rewire neighborhood를 neighbor_radius 안 K개로 제한해 밀집 트리에서 반복당
 // 작업량을 유계로 둔다.
 const MAX_NEIGHBORS = 16;
-// trajectory 충돌 sample: 직선 격차 이만큼(m)마다 waypoint 하나 (is_motion_valid supercover가
+// trajectory 충돌 sample: 직선 거리 이만큼(m)마다 waypoint 하나 (is_motion_valid supercover가
 // 각 소구간을 채운다), 하한·상한 clamp.
 const COLLISION_SPACING = 0.3;
 const MIN_WAYPOINTS = 4;
 const MAX_WAYPOINTS = 64;
 
-// double-integrator cost-to-go c(t)의 축별 합 (C₁, C₂, C₃). a = 위치 격차,
+// double-integrator cost-to-go c(t)의 축별 합 (C₁, C₂, C₃). a = 위치 차이,
 // v0/v1 = 양끝 속도 (Webb & van den Berg 2013).
 function steerCoeffs(x0: State4, x1: State4): [number, number, number] {
     let c1 = 0;
@@ -70,7 +70,7 @@ const costAt = (t: number, r: number, c1: number, c2: number, c3: number): numbe
 type Complex = {re: number; im: number};
 
 // 몫 t⁴ + a2·t² + a1·t + a0 (a3 = 0)의 네 근을 Durand-Kerner (Weierstrass) 반복으로
-// 구한다. 초기값은 표준 회전 배치 (0.4 + 0.9i)^k. 저차라 수십 회면 배정밀도로 수렴한다.
+// 구한다. 초기값은 표준 회전 배치 (0.4 + 0.9i)^k. 저차라 수십 회면 double precision으로 수렴한다.
 function solveDepressedQuartic(a2: number, a1: number, a0: number): Complex[] {
     const coeffs = [1.0, 0.0, a2, a1, a0]; // 내림차순
     const evalPoly = (z: Complex): Complex => {
@@ -172,7 +172,7 @@ function trajectoryXY(x0: State4, x1: State4, tau: number): Point[] {
 
 // double-integrator 상태 위 탐색 트리 (병렬 배열). 기하 RRT* 트리를 미러하되 유클리드
 // 거리 대신 최적제어 비용으로 키운다. 각 노드는 들어오는 edge 비용 + dense trajectory를 들어,
-// rewire가 trajectory 재계산 없이 부분 트리의 누적 비용을 밀어내리고 경로 복원이 실제 곡선
+// rewire가 trajectory 재계산 없이 부분 트리의 누적 비용을 전파하고 경로 복원이 실제 곡선
 // trajectory를 낼 수 있다.
 class KinoTree {
     states: State4[];
@@ -222,7 +222,7 @@ class KinoTree {
         this.incoming[child] = traj;
         this.cost[child] = this.cost[newParent] + edgeCost;
         this.children[newParent].push(child);
-        // edge 비용은 조상 rewire로 바뀌지 않으므로 누적 합만 부분 트리로 밀어내린다.
+        // edge 비용은 조상 rewire로 바뀌지 않으므로 누적 합만 부분 트리로 전파한다.
         const stack = [child];
         while (stack.length > 0) {
             const u = stack.pop()!;

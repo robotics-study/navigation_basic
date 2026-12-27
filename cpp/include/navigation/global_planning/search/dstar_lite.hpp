@@ -12,7 +12,7 @@ namespace navigation::global_planning {
 // it moves. plan() simulates the whole move -> sense -> incremental-repair loop
 // internally and returns the *executed trajectory* (NOT a from-start plan): a
 // backward A*-like search from the goal maintains g/rhs values that are cheaply
-// repaired when a sensor reading contradicts the belief, so each replan reuses the
+// repaired when a sensor reading contradicts the known map, so each replan reuses the
 // previous search instead of starting over. The k_m key offset keeps queue keys
 // monotone as the robot (the heuristic's reference point) moves.
 class DStarLitePlanner final : public core::DynamicGridPlanner {

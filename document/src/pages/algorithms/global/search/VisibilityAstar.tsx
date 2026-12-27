@@ -42,7 +42,7 @@ const VisibilityAstar = () => {
                 </p>}
             />
 
-            <h2>{t("From Shortcut to Successor", "shortcut에서 successor로")}</h2>
+            <h2>{t("The Cell-Centre Visibility Graph", "셀 중심 visibility graph")}</h2>
             <T
                 en={<>
                     <p>

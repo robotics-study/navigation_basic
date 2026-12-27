@@ -33,7 +33,7 @@ const Sst = () => {
                     Bekris, 2016) does without a steering function. It picks a node, applies a{" "}
                     <em>random control</em> for a random duration, and adds the state where the
                     vehicle ends up. Growing the tree only by forward propagation produces many
-                    redundant nodes, so SST adds a witness rule that keeps only the cheapest node in
+                    redundant nodes, so SST maintains a set of witnesses and keeps only the cheapest node in
                     each neighborhood and prunes the rest.
                 </p>}
                 ko={<p>
@@ -44,12 +44,12 @@ const Sst = () => {
                     Sparse RRT, Li, Littlefield &amp; Bekris, 2016)는 steering function을 쓰지 않는다.
                     노드 하나를 골라 <em>random control</em>을 random한 시간 동안 적용하고, 차량이 도착한
                     상태를 트리에 추가한다. 이렇게 forward propagation으로만 키우면 비슷한 노드가 많이
-                    쌓인다. 그래서 SST는 neighborhood마다 비용이 가장 작은 노드만 남기고 나머지를 pruning하는
-                    witness 규칙을 함께 쓴다.
+                    쌓인다. 그래서 SST는 neighborhood마다 비용이 가장 작은 노드만 남기고 나머지를 pruning한다. neighborhood는 witness
+                    집합으로 정한다.
                 </p>}
             />
 
-            <h2>{t("Growing Without a Steering Function", "steer 없이 트리를 키운다")}</h2>
+            <h2>{t("Forward Propagation Without a Steering Function", "steering function 없는 forward propagation")}</h2>
             <T
                 en={<>
                     <p>
@@ -164,8 +164,8 @@ const Sst = () => {
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    Each iteration does one selection, one random propagation, and one domination
-                    test:
+                    Each iteration does one selection, one random propagation, and one test of whether the
+                    new node is locally the best:
                 </p>}
                 ko={<p>
                     반복마다 노드를 하나 고르고, random control로 한 번 propagation하고, 새 노드를 남길지 한 번
@@ -193,7 +193,7 @@ repeat max_iterations times:
                         collision-checked, and any collision discards the whole arc.</li>
                     <li>Find the witness first. A new witness has no representative yet, so the first
                         node to reach it always passes the next test.</li>
-                    <li>Domination test: a node is kept only if it is strictly cheaper than the
+                    <li>Test whether the node is locally the best: it is kept only if it is strictly cheaper than the
                         current representative of its witness. This keeps the active set sparse.</li>
                     <li>Pruning starts at the deactivated node and walks up, removing inactive nodes
                         that have no children, so a whole dead branch is removed at once.</li>
@@ -209,7 +209,7 @@ repeat max_iterations times:
                         버린다.</li>
                     <li>담당 witness를 먼저 찾는다. 새로 만든 witness에는 representative가 없으므로, 처음 도착한
                         노드는 다음 검사를 항상 통과한다.</li>
-                    <li>dominance check다. 새 노드는 담당 witness의 현재 representative보다 비용이 작을 때만 남는다. 이
+                    <li>새 노드가 locally the best인지 검사한다. 새 노드는 담당 witness의 현재 representative보다 비용이 작을 때만 남는다. 이
                         규칙이 active 집합을 sparse하게 유지한다.</li>
                     <li>pruning은 inactive가 된 노드에서 시작해 위로 올라가며 자식이 없는 inactive 노드를
                         제거한다. 쓰이지 않는 가지가 한 번에 없어진다.</li>

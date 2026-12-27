@@ -88,7 +88,7 @@ core::PlanResult<Cell> AraStar::plan(DiscreteSpace<Cell>& space, const Cell& sta
             open.push({tentative + cur_eps * space.heuristic(nb, goal), seq++, nb});
           } else {
             // Already expanded but improved: defer to the next, smaller-eps iteration
-            // instead of re-expanding now (the ARA* core trick).
+            // instead of re-expanding now (as in ARA*).
             incons.insert(nb);
           }
         }

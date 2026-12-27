@@ -37,7 +37,7 @@ TEST(FcitStar, FindsNearOptimalPath) {
   auto r = p.plan(g, start, goal, nullptr);
   ASSERT_TRUE(r.success);
   ASSERT_GE(r.path.size(), 2u);
-  // start/goal are permanent samples, so the incumbent pins to them exactly.
+  // start/goal are permanent samples, so the current solution pins to them exactly.
   EXPECT_NEAR(r.path.front().x, start.x, 1e-9);
   EXPECT_NEAR(r.path.front().y, start.y, 1e-9);
   EXPECT_NEAR(r.path.back().x, goal.x, 1e-9);

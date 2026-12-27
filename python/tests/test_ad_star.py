@@ -1,4 +1,4 @@
-"""AD* (Anytime Dynamic A*): the executed trajectory is belief-optimal like D*
+"""AD* (Anytime Dynamic A*): the executed trajectory is optimal on the known map like D*
 Lite (equals A* when the freespace assumption doesn't mislead), replans a valid
 detour when an obstacle is revealed, handles the no-path case, validates params,
 and — combining ARA*'s anytime repair — emits a strictly suboptimal first
@@ -88,7 +88,7 @@ def _anytime_config(
 
 
 def test_ad_star_static_trajectory_matches_astar_optimum_on_maze01() -> None:
-    # eps_final=1 makes each belief-optimal step follow the true shortest path; on
+    # eps_final=1 makes each step (optimal on the known map) follow the true shortest path; on
     # maze01 the freespace assumption never pushes the robot off it, so the executed
     # trajectory equals the omniscient A* optimum (the D* Lite guarantee under AD*).
     grid = load_map(str(REPO_ROOT / "maps/grid/maze01.yaml"), seed=0, connectivity=8)
@@ -145,8 +145,8 @@ def test_ad_star_rejects_out_of_range_param(tmp_path: Path) -> None:
 
 def test_ad_star_anytime_solutions_improve_to_optimum(tmp_path: Path) -> None:
     grid = grid_from(_FIELD_ROWS)
-    # Large sensor radius: the whole field is sensed from the start, so belief == truth
-    # and no motion-time changes muddy the ε sweep — the anytime improvement is
+    # Large sensor radius: the whole field is sensed from the start, so the known map equal to the
+    # truth and no motion-time changes muddy the ε sweep — the anytime improvement is
     # isolated to the initial position, exactly like a static ARA* sweep.
     cfg = _anytime_config(tmp_path, eps_start=4.0, eps_step=0.5, sensor_radius=50)
     buf = io.StringIO()

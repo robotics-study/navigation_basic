@@ -31,7 +31,7 @@ const Bfs = () => {
             <T
                 en={<>
                     <p>
-                        BFS explores the graph in waves. It first visits everything one edge away
+                        BFS explores the graph in order of hop count. It first visits everything one edge away
                         from the start, then everything two edges away, and so on. This follows from
                         the FIFO queue: nodes discovered earlier are expanded earlier, so the hop
                         counts in the frontier never differ by more than one.
@@ -46,7 +46,7 @@ const Bfs = () => {
                 </>}
                 ko={<>
                     <p>
-                        BFS는 그래프를 물결이 퍼지듯 탐색한다. 시작점에서 edge 하나만큼 떨어진 곳을
+                        BFS는 그래프를 hop 수가 작은 노드부터 탐색한다. 시작점에서 edge 하나만큼 떨어진 곳을
                         모두 방문하고, 다음은 둘, 그다음은 셋만큼 떨어진 곳으로 넘어간다. 이 순서는
                         FIFO 큐에서 나온다. 먼저 발견된 노드가 먼저 확장되므로, frontier에 있는
                         노드들의 hop 수는 많아야 1 차이 난다.
@@ -113,7 +113,7 @@ return failure`}/>
                 en={<ol>
                     <li>Start with the start node in the queue, marked discovered.</li>
                     <li>Pop the <em>front</em> node. It is the oldest in the queue, and therefore
-                        the shallowest, so the search proceeds in rings of equal hop count.</li>
+                        the shallowest, so the search proceeds level by level in hop count.</li>
                     <li>Check the goal. When the goal is popped, its path has the fewest
                         edges.</li>
                     <li>Enqueue each neighbor seen for the first time and fix its parent. Because
@@ -184,15 +184,14 @@ return failure`}/>
             <h2>Demo</h2>
             <T
                 en={<p>
-                    The frontier grows in concentric rings around the start, regardless of where the
-                    goal is. Compare this shape with Dijkstra's cost contours and A*'s goal-directed
-                    wedge on their pages. The loop is almost the same, and the main difference is the
+                    The frontier grows evenly in all directions around the start, regardless of where the
+                    goal is. Compare this shape with Dijkstra's cost contours and the narrow region A*
+                    expands toward the goal on their pages. The loop is almost the same, and the main difference is the
                     queue.
                 </p>}
                 ko={<p>
-                    frontier는 목표의 위치와 상관없이 시작점을 중심으로 동심원을 그리며 커진다. 이
-                    모양을 Dijkstra 페이지의 비용 등고선, A* 페이지의 목표 쪽으로 뻗는 쐐기 모양과
-                    비교할 수 있다. 루프의 뼈대는 거의 같고, 큐가 다르다.
+                    frontier는 목표의 위치와 상관없이 시작점을 중심으로 모든 방향으로 고르게 커진다. 이 모양을 Dijkstra 페이지의 비용 등고선, A* 페이지에서
+                    목표 쪽으로 좁게 확장된 영역과 비교할 수 있다. 루프의 뼈대는 거의 같고, 큐가 다르다.
                 </p>}
             />
             <BfsSandbox/>

@@ -133,7 +133,7 @@ TEST(Discrete, LpaStarReplansOnReversibleWallAndBack) {
   global_planning::LpaStarPlanner lpa(cfg("lpa_star"));
   auto r_open = lpa.plan(g, start, goal, nullptr);
   ASSERT_TRUE(r_open.success);
-  EXPECT_EQ(r_open.stats.iterations, 0);  // round 0 is the initial burst, not a replan
+  EXPECT_EQ(r_open.stats.iterations, 0);  // round 0 is the initial search, not a replan
   global_planning::AstarPlanner astar(cfg("astar"));
   EXPECT_NEAR(r_open.cost, astar.plan(g, start, goal, nullptr).cost, 1e-9);
   lpa.apply_revision({Cell{0, 2}}, true);  // free in the base map -> sealed column

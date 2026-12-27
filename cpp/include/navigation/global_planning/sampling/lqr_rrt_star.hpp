@@ -24,7 +24,7 @@ namespace navigation::global_planning {
 // (x, y) projection for collision checking. S and K are state-independent for this
 // LTI system, solved once via a 2x2 discrete Riccati (DARE) iteration. Nodes are
 // lifted to REST states, equilibria the feedback converges to without steady-state
-// offset but only asymptotically: a roll stops within a small position/velocity
+// offset but only asymptotically: a simulation stops within a small position/velocity
 // tolerance and its last point is snapped onto the target. The metric is the exact
 // cost-to-go only for an equilibrium reference; against a sample that carries
 // velocity it is a ranking heuristic.

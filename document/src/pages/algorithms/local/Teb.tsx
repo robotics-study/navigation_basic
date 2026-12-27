@@ -124,14 +124,14 @@ const Teb = () => {
                 en={<Terms items={[
                     ["f_{\\text{path}}", "reference-tracking cost, summed over internal poses only"],
                     ["p_i", "the (x, y) position of interior pose i, a variable of the optimization"],
-                    ["v_i", <>the anchor for pose i: the point on the clipped reference path nearest to{" "}
+                    ["v_i", <>the reference point for pose i: the point on the clipped reference path nearest to{" "}
                         <InlineMath math="p_i"/> at the start of this tick's optimization, held fixed for the whole tick</>],
                     ["w_{\\text{path}}", "reference-tracking weight"],
                 ]}/>}
                 ko={<Terms items={[
                     ["f_{\\text{path}}", "참조 경로 추종 비용. 내부 pose에 대해서만 합산"],
                     ["p_i", "내부 pose i의 (x, y) 위치. 최적화 변수"],
-                    ["v_i", <>pose i의 anchor. 이번 tick의 최적화를 시작할 때 <InlineMath math="p_i"/>에서 가장 가까운,
+                    ["v_i", <>pose i의 참조점. 이번 tick의 최적화를 시작할 때 <InlineMath math="p_i"/>에서 가장 가까운,
                         잘라낸 참조 경로 위의 점이며 tick 내내 고정된다</>],
                     ["w_{\\text{path}}", "참조 경로 추종 가중치"],
                 ]}/>}
@@ -361,7 +361,7 @@ band[-1] ← local_goal
 if len(band) < 3:                                                    # 6
     return heading_control(local_goal)
 resize(band)                                                          # 7
-anchors ← [nearest_point_on(clip, p_i) for interior i]                # 8
+v_i ← nearest_point_on(clip, p_i) for interior i                      # 8
 for k in 1..iterations:                                               # 9
     g ← 0
     accumulate: path -> obstacle -> velocity -> acceleration -> kinematics -> time   # 10
@@ -395,18 +395,18 @@ return (v, omega)`}/>
                         with angle wrapping. Merge any segment
                         below <InlineMath math="0.5 \cdot \Delta T_{\text{ref}}"/> with its neighbor. This keeps the
                         pose count stable as the band deforms tick after tick.</li>
-                    <li>Fix the path anchor of every interior pose once, before the optimization moves anything. The
-                        anchor is the point on the clipped reference path nearest to the pose's <em>current</em>{" "}
-                        position. If anchors were recomputed during the optimization, the term would keep chasing a
-                        moving target.</li>
+                    <li>Fix the reference point of every interior pose once, before the optimization moves
+                    anything. It is the point on the clipped reference path nearest to the pose's <em>current</em>{" "}
+                        position. If it were recomputed during the optimization, the target of the term
+                        would move at every iteration.</li>
                     <li>Run a fixed number of gradient steps, with no convergence check and no early exit.</li>
-                    <li><strong>Pitfall:</strong> to make results reproducible, the gradients must always be
+                    <li><strong>Note:</strong> to make results reproducible, the gradients must always be
                         accumulated in the same order: path, obstacle, velocity, acceleration, kinematics, time, with
                         poses in ascending index within each term. Floating-point addition is not associative, so a
                         different order can change the last bit. After enough iterations that difference can flip a
                         discrete decision, such as which segment is split in the resize, and lead to a different
                         trajectory.</li>
-                    <li><strong>Another pitfall:</strong> the <InlineMath math="\Delta T"/> update is bounded below
+                    <li><strong>Note:</strong> the <InlineMath math="\Delta T"/> update is bounded below
                         by <InlineMath math="\Delta T_{\min}"/>. Without this bound a large gradient step could
                         push <InlineMath math="\Delta T"/> to zero or below. The next iteration would then divide by
                         zero or flip the sign of a velocity, and the solution would diverge.</li>
@@ -435,9 +435,8 @@ return (v, omega)`}/>
                         중간 pose의 heading은 각도 wrap을 고려해 평균 낸다.{" "}
                         <InlineMath math="0.5 \cdot \Delta T_{\text{ref}}"/>보다 작은 구간은 이웃과 합친다. band가 tick마다
                         변형돼도 pose 수가 지나치게 늘거나 줄지 않게 한다.</li>
-                    <li>최적화를 시작하기 전에 모든 내부 pose의 경로 추종 anchor를 한 번만 정한다. pose의{" "}
-                        <em>현재</em> 위치에서 가장 가까운, 잘라낸 참조 경로 위의 점이다. 최적화 도중에 anchor를 다시
-                        계산하면 이 항은 움직이는 목표를 계속 쫓게 된다.</li>
+                    <li>최적화를 시작하기 전에 모든 내부 pose의 참조점 <InlineMath math="v_i"/>를 한 번만 정한다. pose의{" "}
+                        <em>현재</em> 위치에서 가장 가까운, 잘라낸 참조 경로 위의 점이다. 최적화 도중에 다시 계산하면 이 항의 목표점이 반복마다 바뀐다.</li>
                     <li>고정된 횟수만큼 gradient step을 수행한다. 수렴 검사도 early termination도 없다.</li>
                     <li><strong>주의할 점.</strong> 결과를 재현하려면 gradient를 항상 같은 순서로 누적해야 한다. path,
                         obstacle, velocity, acceleration, kinematics, time 순서이고, 각 항 안에서는 pose index
@@ -588,7 +587,7 @@ return (v, omega)`}/>
             <h2>Implementation</h2>
             <T
                 en={<p>
-                    The implementation below follows the algorithm above: progress projection and clip, warm start or
+                    The implementation below follows the algorithm above: projection onto the reference path and clip, warm start or
                     reinitialization, resize, fixed-order gradient accumulation, and the clamped update. The code is
                     the repository source itself.
                 </p>}

@@ -29,8 +29,8 @@ const Rvo = () => {
                 en={<p>
                     VO places the apex of its cone at the obstacle's velocity and assumes that velocity stays
                     constant. This works for a wall. It does not work for another VO-driven agent that is
-                    avoiding <em>this</em> robot at the same time. On a symmetric head-on course, two such agents
-                    keep swerving and returning, because neither cone accounts for the fact that the other's
+                    avoiding <em>this</em> robot at the same time. On a symmetric head-on course, two such
+                    agents oscillate, because neither cone accounts for the fact that the other's
                     velocity was itself a reaction. The Reciprocal Velocity Obstacle (RVO), published by Jur van
                     den Berg, Ming Lin and Dinesh Manocha in 2008, keeps VO's truncated cone and candidate scan
                     and changes only the position of the apex.
@@ -38,14 +38,14 @@ const Rvo = () => {
                 ko={<p>
                     VO는 cone의 apex를 obstacle의 속도에 두고, 그 속도가 변하지 않는다고 가정한다. 벽에는 잘 맞는
                     가정이다. 하지만 상대가 동시에 <em>이</em> 로봇을 피하고 있는 VO agent라면 맞지 않는다. 이런
-                    agent 둘이 대칭인 정면 코스에서 만나면 피했다가 돌아오기를 반복한다. 상대의 속도가 자신에 대한
+                    agent 둘이 대칭인 정면 코스에서 만나면 oscillation이 생긴다. 상대의 속도가 자신에 대한
                     반응이었다는 사실을 어느 쪽 cone도 반영하지 못하기 때문이다. Jur van den Berg, Ming Lin,
                     Dinesh Manocha가 2008년에 발표한 Reciprocal Velocity Obstacle(RVO)은 VO의 truncated cone과
                     후보 스캔을 그대로 쓰고 apex의 위치만 바꾼다.
                 </p>}
             />
 
-            <h2>{t("Splitting the Avoidance in Half", "회피 책임을 절반씩 나눈다")}</h2>
+            <h2>{t("Definition of the Reciprocal Velocity Obstacle", "Reciprocal Velocity Obstacle의 정의")}</h2>
             <T
                 en={<p>
                     RVO does not place the apex at the obstacle's velocity alone. It shifts the apex toward this
@@ -239,8 +239,8 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                             If A finds an admissible <InlineMath math="v^*"/> outside its cone, B's symmetric
                             choice <InlineMath math="-v^*"/> is outside B's cone as well. At the next tick the apexes
                             are still at the origin, so adopting these velocities does not make the previously
-                            blocked <InlineMath math="v_{\text{pref}}"/> admissible again. The relapse seen in VO does
-                            not occur, and the pair is a fixed point as long as the relative position changes
+                            blocked <InlineMath math="v_{\text{pref}}"/> admissible again. The oscillation
+                            seen in VO does not occur, and the pair is a fixed point as long as the relative position changes
                             little. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -275,7 +275,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                             A가 자기 cone 밖에서 admissible한 <InlineMath math="v^*"/>를 찾으면, B의 대칭인 선택{" "}
                             <InlineMath math="-v^*"/>도 B의 cone 밖에 있다. 다음 tick에도 apex는 원점에 있으므로, 이
                             속도를 택했다고 해서 막혀 있던 <InlineMath math="v_{\text{pref}}"/>가 다시 admissible해지지
-                            않는다. 따라서 VO에서 본 재발이 일어나지 않고, 상대 위치가 크게 변하지 않는 동안 이 속도 쌍은
+                            않는다. 따라서 VO에서 본 oscillation이 일어나지 않고, 상대 위치가 크게 변하지 않는 동안 이 속도 쌍은
                             고정점이 된다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -288,7 +288,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                     The proof above covers only two agents. The apex terms cancel because there is a single other
                     velocity to average with. With more agents around a shared crossing point there are more
                     cones, but each reciprocal apex still splits the responsibility between <em>this</em> robot
-                    and one obstacle. Nothing decides which of several active cones the robot should escape first,
+                    and one obstacle. Nothing decides which of several active cones the robot should leave first,
                     or in which rotational direction a whole group should pass.
                 </p>}
                 ko={<p>
@@ -303,8 +303,8 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
                     Consider several agents at the vertices of a regular polygon, each heading for the opposite
                     vertex through the shared center. Every agent now faces up
                     to <InlineMath math="n-1"/> cones at once. By rotational symmetry all agents see the same
-                    geometry, rotated, so they all swerve to the same relative side. With two agents this was
-                    enough to pass. Here, each agent's escape can be blocked by its neighbor making the same move,
+                    geometry, rotated, so they all turn to the same relative side. With two agents this was
+                    enough to pass. Here, each agent's avoidance can be blocked by its neighbor making the same move,
                     and the group can come to a near standstill instead of rotating around the center. The
                     circle-swap preset below avoids this situation. Its lanes are offset from the center, which
                     breaks the rotational symmetry.
@@ -323,10 +323,10 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 11`
             <T
                 en={<p>
                     Head-on is the same nearly symmetric course on which VO oscillated. Lower reciprocity toward 0
-                    and the oscillation returns. At 0.5 both agents keep one consistent swerve and pass with a gap of
+                    and the oscillation returns. At 0.5 both agents keep turning to one side and pass with a gap of
                     about 12 cm, compared with about 2 cm for VO. Circle swap sends four agents through a shared
                     crossing region on offset lanes. With the default settings the offsets alone are enough for all
-                    four to pass without swerving, and the deadlock described above does not occur.
+                    four to pass without turning, and the deadlock described above does not occur.
                 </p>}
                 ko={<p>
                     head-on은 VO가 oscillation했던 거의 대칭인 코스다. reciprocity를 0 쪽으로 내리면 oscillation이 다시 나타난다.

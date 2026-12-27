@@ -163,9 +163,9 @@ while OPEN is not empty:
                     <li>Reconstruction follows parent links. Unlike in A*, consecutive nodes on the
                         path may be many cells apart, and each link is a straight segment.</li>
                     <li>There is one line-of-sight query per generated edge, and it starts from the{" "}
-                        <em>grandparent</em> <InlineMath math="p"/>, not from{" "}
+                        parent <InlineMath math="p"/>, not from{" "}
                         <InlineMath math="s"/>.</li>
-                    <li>Path 2 connects straight to the grandparent. When line of sight holds it is
+                    <li>Path 2 connects straight to <InlineMath math="\text{parent}(s)"/>. When line of sight holds it is
                         never worse than path 1 (proof below), so it is taken without comparing.</li>
                     <li>Path 1 is the ordinary grid step. It is the fallback when a wall blocks the
                         line of sight, and it keeps the search complete.</li>
@@ -174,9 +174,9 @@ while OPEN is not empty:
                     <li>경로는 부모 링크를 따라가며 복원한다. A*와 달리 이어진 두 노드가 여러 칸
                         떨어져 있을 수 있고, 각 링크가 직선 구간 하나다.</li>
                     <li>line-of-sight query는 생성되는 edge마다 한 번 한다. 출발점은{" "}
-                        <InlineMath math="s"/>가 아니라 <em>조부모</em>{" "}
+                        <InlineMath math="s"/>가 아니라 부모{" "}
                         <InlineMath math="p"/>다.</li>
-                    <li>path 2는 조부모에 직선으로 잇는다. line of sight가 있으면 path 1보다 나쁠 수
+                    <li>path 2는 <InlineMath math="\text{parent}(s)"/>에 직선으로 잇는다. line of sight가 있으면 path 1보다 나쁠 수
                         없으므로(아래 증명) 비교 없이 채택한다.</li>
                     <li>path 1은 일반적인 grid 스텝이다. 벽이 시야를 막을 때 쓰는 fallback이며, 덕분에
                         탐색의 completeness가 유지된다.</li>
@@ -193,7 +193,7 @@ while OPEN is not empty:
                         </p>
                         <BlockMath math="g(p) + \lVert p - s' \rVert \;\overset{\triangle}{\le}\; g(p) + \lVert p - s \rVert + \lVert s - s' \rVert \;=\; g(s) + \lVert s - s' \rVert \;\le\; g(s) + c(s, s')"/>
                         <Terms items={[
-                            ["p", <>the grandparent <InlineMath math="\text{parent}(s)"/>, with line of sight to <InlineMath math="s'"/></>],
+                            ["p", <><InlineMath math="\text{parent}(s)"/>, with line of sight to <InlineMath math="s'"/></>],
                             ["\\lVert \\cdot \\rVert", "Euclidean straight-line distance"],
                             ["\\overset{\\triangle}{\\le}", "triangle inequality: the straight segment p→s' is no longer than the detour p→s→s'"],
                             ["c(s, s')", <>grid edge cost, never below the straight distance <InlineMath math="\lVert s - s' \rVert"/></>],
@@ -213,7 +213,7 @@ while OPEN is not empty:
                         </p>
                         <BlockMath math="g(p) + \lVert p - s' \rVert \;\overset{\triangle}{\le}\; g(p) + \lVert p - s \rVert + \lVert s - s' \rVert \;=\; g(s) + \lVert s - s' \rVert \;\le\; g(s) + c(s, s')"/>
                         <Terms items={[
-                            ["p", <>조부모 <InlineMath math="\text{parent}(s)"/>. <InlineMath math="s'"/>로의 line of sight가 있다</>],
+                            ["p", <><InlineMath math="\text{parent}(s)"/>. <InlineMath math="s'"/>로의 line of sight가 있다</>],
                             ["\\lVert \\cdot \\rVert", "유클리드 직선거리"],
                             ["\\overset{\\triangle}{\\le}", "삼각 부등식. 직선 p→s'는 우회 p→s→s'보다 길 수 없다"],
                             ["c(s, s')", <>grid edge 비용. 직선거리 <InlineMath math="\lVert s - s' \rVert"/>보다 작을 수 없다</>],

@@ -39,7 +39,7 @@ const AbitStarScene = ({panel = 640}: {panel?: number}) => {
         })),
         [map, start, goal, maxBatches, seed],
     )
-    // 같은 sample·예산의 un-inflated 기준선: inflation·truncation을 모두 1 로 두면 배치마다
+    // 같은 sample·예산의 un-inflated 기준선: inflation·truncation을 모두 1 로 두면 batch마다
     // ABIT*가 정확히 BIT*로 환원된다.
     const bit = useMemo(() => {
         const tl = buildGridTimeline(runABITStar({

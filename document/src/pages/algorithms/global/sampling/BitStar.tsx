@@ -47,7 +47,7 @@ const BitStar = () => {
                 </p>}
             />
 
-            <h2>{t("From Informed Samples to an Edge Queue", "informed sample에서 edge 큐로")}</h2>
+            <h2>{t("The Edge Queue", "edge 큐")}</h2>
             <T
                 en={<>
                     <p>
@@ -304,7 +304,7 @@ for each batch:
                         바뀌고, 항상 작아지는 쪽으로만 바뀐다.</li>
                 </ol>}
             />
-            <Proof title={t("Why BIT* is anytime: the incumbent never rises", "BIT*가 anytime인 이유: 최선 비용은 커지지 않는다")}>
+            <Proof title={t("Why BIT* is anytime: the best cost never rises", "BIT*가 anytime인 이유: 최선 비용은 커지지 않는다")}>
                 <T
                     en={<>
                         <p>
@@ -391,7 +391,7 @@ for each batch:
                     The sandbox runs BIT* through a field of nine pillars and lets you add
                     batches one at a time. The first batch already returns a path with some
                     bends. Each further batch adds informed samples, and the path shortens
-                    until it hugs the pillar corners. Informed RRT* runs on the same sample
+                    until it touches the pillar corners. Informed RRT* runs on the same sample
                     budget for comparison and has often not found a path yet, because BIT*'s
                     edge queue reaches the goal with far fewer samples. The replay below is the
                     repository demo on the benchmark maps.
@@ -399,7 +399,7 @@ for each batch:
                 ko={<p>
                     sandbox는 기둥 아홉 개가 있는 맵에서 BIT*를 돌리고, batch를 하나씩 늘릴 수
                     있다. 첫 batch만으로도 조금 꺾인 경로가 나온다. batch를 더하면 informed sample이
-                    추가되고, 경로는 기둥 모서리에 붙을 만큼 짧아진다. 비교를 위해 같은 sample
+                    추가되고, 경로는 기둥 모서리에 닿을 만큼 짧아진다. 비교를 위해 같은 sample
                     예산으로 Informed RRT*도 돌린다. 이쪽은 아직 경로를 못 찾은 경우가 많다.
                     BIT*는 edge 큐 덕분에 훨씬 적은 sample로 goal에 닿는다. 아래 replay는 벤치마크
                     맵에서 돌린 저장소 demo다.

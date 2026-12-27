@@ -220,7 +220,7 @@ double find_data_value(const std::string& line, const std::string& key) {
 TEST(Vo, PenetratedObstacleCommandsStandstill) {
   // A wall cell directly under the robot satisfies d <= agent_radius +
   // obstacle_radius. VO's forbidden region degenerates there (no tangent line
-  // left to build), so no admissible velocity exists at all. The honest command
+  // left to build), so no admissible velocity exists at all. The correct command
   // is a standstill -- before this branch existed every candidate violated and
   // the tie-break fell through to v_pref, i.e. full speed straight into the
   // wall the robot already sits inside.

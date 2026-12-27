@@ -138,7 +138,7 @@ const LocalPlanning = () => {
                 </>}
             />
 
-            <h2>{t("Two Geometries Up Close", "두 방법의 기하")}</h2>
+            <h2>{t("Geometry of DWA and Pure Pursuit", "DWA와 Pure Pursuit의 기하")}</h2>
             <T
                 en={<p>
                     The arc fan above is drawn in the <em>workspace</em>: it shows paths the robot could

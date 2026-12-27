@@ -78,7 +78,7 @@ bool LpaStarPlanner::peek_top(Key& out_key, Cell& out_u) {
 
 // UpdateVertex(u): rhs = min over predecessors (the grid is undirected, so the
 // passable neighbours of u ARE its predecessors — same symmetry argument as D*
-// Lite's belief search). The start keeps rhs=0 forever; a blocked cell never
+// Lite's search). The start keeps rhs=0 forever; a blocked cell never
 // re-enters U while blocked (apply_revision pops it on the flip).
 void LpaStarPlanner::update_vertex(const Cell& u) {
   if (!(u == start_)) {
@@ -140,7 +140,7 @@ void LpaStarPlanner::compute_shortest_path() {
 // neighbour p with cost + g(p) == rhs(u) is exactly the predecessor whose
 // relaxation SET rhs(u) (same operands and operation order as update_vertex — so
 // the equality is bit-exact, not a tolerance). Every chain vertex is locally
-// consistent when the burst ended: an inconsistent one would sit in U with key <
+// consistent when the search ended: an inconsistent one would sit in U with key <
 // key(goal), contradicting termination — so each hop satisfies c = g(u_next) -
 // g(u) and the costs telescope to exactly g(goal).
 std::vector<Cell> LpaStarPlanner::extract_path(double* out_cost) {
@@ -163,7 +163,7 @@ std::vector<Cell> LpaStarPlanner::extract_path(double* out_cost) {
         break;
       }
     }
-    if (!found) return {};  // unreachable in a correct run; fail honestly, never loop
+    if (!found) return {};  // unreachable in a correct run; report failure, never loop
     cost += step_cost;
     path_rev.push_back(nxt);
     cur = nxt;
@@ -228,7 +228,7 @@ core::PlanResult<core::Cell> LpaStarPlanner::plan(DynamicGridSpace<Cell>& space,
 // with changed edge costs, UpdateVertex(v)'. A cell freed by a flip gets exactly
 // that — itself and its passable neighbours, the vertices whose predecessor set
 // actually changed. A newly-BLOCKED cell is not updated but popped from U: a live
-// entry carrying its stale finite key could otherwise pop mid-burst and churn g/rhs
+// entry carrying its stale finite key could otherwise pop mid-search and churn g/rhs
 // pointlessly (wasted expansions, node_expanded noise on a wall cell). Its stale
 // values can never reach another cell anyway — every rhs is computed over passable
 // predecessors only. No-op flips (already in that state IN THE MODEL) change no edge

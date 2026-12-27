@@ -226,7 +226,7 @@ return (best.v, best.omega)`}/>
                         to a wall is rejected even if its rollout does not collide.</li>
                     <li>Score every candidate that passed both checks with <InlineMath math="G"/> and keep the
                         best.</li>
-                    <li><strong>Pitfall:</strong> it is possible that no candidate in the window is admissible, when
+                    <li><strong>Note:</strong> it is possible that no candidate in the window is admissible, when
                         every direction is blocked too close to stop in time. In that case, brake at the acceleration
                         limits and try again next tick, when the window is centered on a lower speed. Executing a
                         rejected candidate instead could cause a collision.</li>
@@ -546,7 +546,7 @@ return (best.v, best.omega)`}/>
                     The sandbox below runs DWA live in your browser. Every arc sampled this tick is drawn as a thin
                     line fanning out from the robot, colored by whether it passed the collision and admissibility
                     checks. The chosen arc is drawn thick and bright. In the sudden wall preset, more arcs are
-                    rejected as the robot approaches the wall. In the dead end, the robot slows down inside the trap
+                    rejected as the robot approaches the wall. In the dead end, the robot slows down inside it
                     and stops.
                 </p>}
                 ko={<p>

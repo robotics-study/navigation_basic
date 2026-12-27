@@ -217,7 +217,7 @@ def already_overlapping(
     would then push along an axis derived from a near-zero relative position.
     Rather than let a tie-break pick an arbitrary velocity out of a fully forbidden
     set, the whole family commands a standstill and lets the simulator end the
-    episode as COLLISION. This is the honest output, not a fallback: VO has no
+    episode as COLLISION. This is the correct output, not a fallback: VO has no
     admissible velocity to select once penetration has already happened.
     """
     return any(_dist(o.position, pos) <= agent_radius + o.radius for o in obstacles)

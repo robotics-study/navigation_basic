@@ -5,8 +5,8 @@ import {rggRadius} from "./prm";
 import {LexHeap} from "./lex_heap";
 
 // 브라우저 live demo용 FMT* — Fast Marching Tree (Janson, Schmerling, Clark &
-// Pavone 2015). 저장소 python 구현을 연산 순서까지 그대로 미러한다: 한 배치의
-// free sample 위에서 cost-to-come 순으로 트리를 한 번 행진시키고, 후보마다 neighborhood
+// Pavone 2015). 저장소 python 구현을 연산 순서까지 그대로 미러한다: 한 batch의
+// free sample 위에서 cost-to-come 순으로 트리를 한 번 확장하고, 후보마다 neighborhood
 // 최소비용 open 이웃 하나로 연결하되 그 한 edge만 lazy collision checking한다. rewire도,
 // 재확장도 없다. sample은 map RNG(numpy PCG64 미러)에서 나오므로 같은 seed면
 // python demo와 sample·edge·확장 수까지 일치한다.
@@ -41,7 +41,7 @@ export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
     const n = points.length
     const radius = rggRadius(gamma, n)
 
-    // batch 반경 그래프를 한 번 미리 계산한다 (행진 루프가 near-set을 여러 번
+    // batch radius graph를 한 번 미리 계산한다 (main loop가 near-set을 여러 번
     // 훑으므로). 오름차순 index로 채워져 tie-break가 python과 같다.
     const neighbors: number[][] = Array.from({length: n}, () => [])
     for (let i = 0; i < n; i++) {
@@ -61,7 +61,7 @@ export function runFMTStar(opts: FMTStarOptions): TraceEvent[] {
     cost[0] = 0
     inOpen[0] = true
     // visited[i]는 python의 unvisited set 미러 — start만 방문 처리, goal 포함 나머지는
-    // unvisited로 남아 행진 중 연결 대상이 된다.
+    // unvisited로 남아 확장 중 연결 대상이 된다.
     visited[0] = true
     const heap = new LexHeap<[number, number]>()
     let z = 0

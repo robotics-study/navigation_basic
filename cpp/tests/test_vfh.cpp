@@ -80,7 +80,7 @@ TEST(Vfh, ReachesGoalOnClutterMapWeavingAGap) {
 // (b) fully enclosed: every sector blocked -> no forward command -> STALLED ----
 
 TEST(Vfh, FullyEnclosedEmitsNoForwardCommandAndStalls) {
-  // A single free cell boxed in on all 8 neighbors, resolution small enough
+  // A single free cell blocked on all 8 neighbors, resolution small enough
   // (0.2 m) that window_radius=1.32 (default) comfortably covers even the
   // diagonal neighbors (0.283 m away) well above threshold, so every sector
   // -- not just the 4 cardinal ones -- reads as blocked.
@@ -218,7 +218,7 @@ TEST(Vfh, FrontalObstacleWithOpenSideSteersTowardOpeningAndReportsBins) {
 
 TEST(Vfh, OpenFieldSteersStraightAtTheGoal) {
   // With every sector open the valley has no border, so goals whose bearing is
-  // near sector 0 must not be treated as hugging one.
+  // near sector 0 must not be treated as next to one.
   maps::OccupancyGrid2D grid(9, 9, 1.0, 0.0, 0.0, std::vector<bool>(81, true));
   auto params = real_config();
   for (const core::Point& goal : std::vector<core::Point>{

@@ -30,7 +30,7 @@ const Vfh = () => {
                     push, the goal pulls, and the robot follows the sum. The sum is convenient,
                     but it throws information away. Two very different obstacle layouts can
                     produce the same resultant, and a total repulsion of zero looks the same
-                    whether the robot is boxed in evenly on all sides or standing in open space.
+                    whether obstacles surround the robot evenly on all sides or there are none nearby.
                     Vector Field Histogram (Borenstein &amp; Koren, 1991) keeps the shape of the
                     surroundings. It bins nearby obstacles by bearing into a polar histogram,
                     reads off which directions are open, and then chooses one.
@@ -46,21 +46,21 @@ const Vfh = () => {
                 </p>}
             />
 
-            <h2>{t("From Forces to a Histogram", "힘에서 histogram으로")}</h2>
+            <h2>{t("The Polar Histogram", "polar histogram")}</h2>
             <T
                 en={<>
                     <p>
-                        Replace the single force vector with a function of bearing: how much
-                        obstacle mass lies nearby in each direction? Each sensed obstacle at
+                        Replace the single force vector with a function of bearing: how dense are the nearby
+                        obstacles in each direction? Each sensed obstacle at
                         bearing <InlineMath math="\beta"/> and
-                        distance <InlineMath math="d"/> votes into the sector its bearing falls
-                        in, and closer obstacles get larger votes. In the original paper
-                        (Borenstein &amp; Koren, eq. 2) the vote depends on the certainty value of
+                        distance <InlineMath math="d"/> adds a magnitude to the sector its bearing falls in,
+                        and closer obstacles add more. In the original paper
+                        (Borenstein &amp; Koren, eq. 2) the magnitude depends on the certainty value of
                         the cell as well as on distance:
                     </p>
                     <BlockMath math="m = (c^*)^2 (a - b \cdot d), \qquad 0 \le d \le r_w"/>
                     <Terms items={[
-                        ["m", "the vote one obstacle contributes to its sector"],
+                        ["m", "the magnitude one obstacle adds to its sector"],
                         ["c^*", "the cell's certainty value from the occupancy grid, i.e. how confident the sensor model is that the cell is occupied"],
                         ["a,\\ b", <>positive constants tuned so the magnitude reaches zero at the
                             edge of the window, i.e. <InlineMath math="a = b \cdot r_w"/></>],
@@ -78,13 +78,13 @@ const Vfh = () => {
                     </p>
                     <BlockMath math="m = \left(1 - \frac{d}{r_w}\right)^{2}, \qquad 0 \le d \le r_w"/>
                     <Terms items={[
-                        ["m", "the vote one obstacle contributes to its sector, as implemented here"],
+                        ["m", "the magnitude one obstacle adds to its sector, as implemented here"],
                         ["d", "distance from the robot to that obstacle"],
                         ["r_w", <>the window radius; obstacles farther than <InlineMath math="r_w"/> are
                             ignored</>],
                     ]}/>
                     <p>
-                        Adding every vote into its sector gives a histogram over bearing. A cluster
+                        Adding every magnitude into its sector gives a histogram over bearing. A cluster
                         on the left and a cluster on the right no longer cancel. They appear as two
                         separate peaks, and the low region between them still shows up as a way
                         through.
@@ -201,13 +201,13 @@ valleys ← maximal runs of sectors where h_smooth[k] < threshold     # 3
 if no valleys: return stop
 k_target ← sector(bearing to goal)
 best ← valley minimizing (distance in sectors to k_target, −width)  # 4
-θ_sel ← steering direction for best (goal / border-hugged / center) # 5
+θ_sel ← steering direction for best (goal / near border / center)   # 5
 v ← max_speed · (1 − min(h_smooth[θ_sel], h_m) / h_m)               # 6
 return heading_command(θ_sel − θ, v)`}/>
             <BlockMath math="h_{\text{smooth}}[k] = \frac{1}{w}\sum_{j=-\lfloor w/2 \rfloor}^{\lfloor w/2 \rfloor} h[(k+j) \bmod n]"/>
             <Terms items={[
                 ["h_{\\text{smooth}}[k]", "the smoothed histogram value at sector k"],
-                ["h[k]", "the raw, unsmoothed vote total at sector k, before averaging"],
+                ["h[k]", "the unsmoothed sum of magnitudes at sector k, before averaging"],
                 ["w", "smoothing_window, the odd number of sectors averaged together"],
                 ["n", "num_sectors, the number of sectors covering the full turn"],
             ]}/>
@@ -221,8 +221,8 @@ return heading_command(θ_sel − θ, v)`}/>
                         even though it is too narrow to drive through. Eq. (5) of the paper uses a
                         triangular kernel that weights the center sector most. This implementation
                         uses a simpler uniform average.</li>
-                    <li>A valley is a maximal run of sectors below the threshold. Runs narrower
-                        than the smoothing window are treated as ripple and dropped, unless no
+                    <li>A valley is a maximal run of sectors below the threshold. Runs narrower than the
+                    smoothing window are treated as noise and dropped, unless no
                         wider run exists.</li>
                     <li>Pick the valley closest to the goal bearing in sectors. If two are equally
                         close, pick the wider one, which leaves more clearance.</li>
@@ -421,7 +421,7 @@ return heading_command(θ_sel − θ, v)`}/>
                     to the tuned values to see that behavior. In the narrow corridor the walls stay
                     inside the window the whole way, so the forward valley does not move and the
                     robot drives straight down the middle. In dense clutter, several valleys open
-                    and close as the robot moves. The rose changes shape every tick, and the
+                    and close as the robot moves. The polar histogram changes every tick, and the
                     selected direction moves from one valley to another. Lower the threshold to see
                     the valleys narrow and close.
                 </p>}

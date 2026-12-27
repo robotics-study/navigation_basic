@@ -82,11 +82,11 @@ double proj_x(double rx, double ry, double x0, double y0, double yn) {
 
 bool seg_clear(const std::unordered_set<Cell>& free, const Pt& p, const Pt& q, double eps) {
   // Valid any-angle move: enters no blocked cell interior, does not travel along a
-  // grid edge whose two sides are both blocked, and squeezes through no blocked pinch
-  // corner (corner-cutting forbidden). A segment lying exactly on an integer grid line
-  // only grazes cell boundaries, so it stays valid while ONE adjacent side is free —
-  // obstacle corners may be hugged (Harabor et al. 2016). Snapping the on-line sample
-  // to one side with floor would wrongly forbid such edge-grazing legs and break
+  // grid edge whose two sides are both blocked, and passes through no gap between
+  // two diagonal blocked cells (corner-cutting forbidden). A segment lying exactly on an integer
+  // grid line only grazes cell boundaries, so it stays valid while ONE adjacent side is free —
+  // a path may touch an obstacle corner (Harabor et al. 2016). Snapping the on-line sample
+  // to one side with floor would wrongly forbid such segments along a cell edge and break
   // Euclidean optimality; the two straddling cells are tested instead.
   if (p.x == q.x && p.y == q.y) return true;
   double px = p.x, py = p.y, dx = q.x - px, dy = q.y - py;
@@ -110,12 +110,12 @@ bool seg_clear(const std::unordered_set<Cell>& free, const Pt& p, const Pt& q, d
     double tm = 0.5 * (a + b);
     double mx = px + tm * dx, my = py + tm * dy;
     if (dx == 0.0 && std::abs(mx - std::round(mx)) < eps) {
-      // Vertical segment on grid column x=round(mx): edge-graze the two cells it
-      // straddles; blocked only if BOTH are solid.
+      // Vertical segment on grid column x=round(mx): it lies on the edge
+      // shared by two cells; blocked only if BOTH are solid.
       int xi = static_cast<int>(std::round(mx)), row = static_cast<int>(std::floor(my));
       if (!cell_free(free, xi - 1, row) && !cell_free(free, xi, row)) return false;
     } else if (dy == 0.0 && std::abs(my - std::round(my)) < eps) {
-      // Horizontal segment on grid row y=round(my): same edge-graze rule.
+      // Horizontal segment on grid row y=round(my): same rule for a segment along a cell edge.
       int yi = static_cast<int>(std::round(my)), col = static_cast<int>(std::floor(mx));
       if (!cell_free(free, col, yi - 1) && !cell_free(free, col, yi)) return false;
     } else if (!cell_free(free, static_cast<int>(std::floor(mx)),

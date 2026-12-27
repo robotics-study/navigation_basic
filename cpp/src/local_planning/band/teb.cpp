@@ -36,7 +36,7 @@ double segment_t(const core::Point& probe, const core::Point& a, const core::Poi
 
 // Nearest point to `p` over every segment of `points` (no monotonic
 // constraint, unlike advance_closest_index -- this is a per-tick anchor
-// lookup, not a forward-only progress cursor). Strict `<` keeps the first
+// lookup, not a forward-only closest-segment index). Strict `<` keeps the first
 // tie, mirroring nearest_occupied's determinism convention.
 core::Point closest_point_on_polyline(const std::vector<core::Point>& points, const core::Point& p) {
   core::Point best = points.front();

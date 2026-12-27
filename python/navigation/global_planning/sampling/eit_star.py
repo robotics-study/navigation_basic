@@ -14,7 +14,7 @@ What this module implements (a simplified core):
   samples (Gammell et al. 2014 ellipse), build the within-radius neighbour graph,
   and filter it against a set of edges already found in collision that persists
   and only grows across batches (the adaptive edge-invalidation feedback of the
-  AIT* lineage).
+  AIT* family).
 - Reverse search: two independent single-criterion Dijkstra passes from the goal
   over the filtered graph — ``h_hat`` (cost-to-go, edge weight ``distance``) and
   ``e_hat`` (effort-to-go, edge weight ``effort``).
@@ -32,7 +32,7 @@ cost that reads only the ``SamplingSpace`` distance, never map internals.
 Explicit simplifications vs. the full paper (Strub & Gammell 2022, IJRR):
 - The reverse search is recomputed from scratch each batch over the accumulated
   sample array rather than repaired incrementally (LPA*-style) as in the paper;
-  only the samples, the incumbent and the invalid-edge set carry across batches.
+  only the samples, the current solution and the invalid-edge set carry across batches.
 - The paper's forward search picks the edge with the least remaining effort among
   those that can meet a suboptimality bound, which starts out infinite and
   tightens after the first solution. Here the order is always by cost, and effort
@@ -124,7 +124,7 @@ class EITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         points: list[Point] = [start, goal]
         start_idx, goal_idx = 0, 1
         invalid_edges: set[_Edge] = set()
-        # Incumbent (cost, effort) and its path. The path is stored because the
+        # Current solution (cost, effort) and its path. The path is stored because the
         # shrinking RGG radius can drop an edge it uses, so a later batch's tree may
         # only reach a worse one.
         best: tuple[float, float] = (_INF, _INF)

@@ -110,7 +110,7 @@ const run = (opts: ThetaStarOptions, lazy: boolean): TraceEvent[] => {
     const startI = idx(start)
     const goalI = idx(goal)
     ctx.g.set(startI, 0)
-    ctx.parent.set(startI, startI)   // self-parent: 조부모 조회와 재구성 종료 지점
+    ctx.parent.set(startI, startI)   // self-parent: parent(s) 조회와 재구성 종료 지점
     push(startI, h(start))
     let expanded = 0
     let found = false
@@ -123,7 +123,7 @@ const run = (opts: ThetaStarOptions, lazy: boolean): TraceEvent[] => {
         let p = cellOf(ctx.parent.get(si)!)
 
         if (lazy && ctx.parent.get(si) !== si && !los(p, s)) {
-            // set_vertex — 낙관적 조부모가 실제로는 안 보였다면, 이미 settle 된 grid
+            // set_vertex — 가정한 parent(s)가 실제로는 안 보였다면, 이미 settle 된 grid
             // 이웃 중 가장 싼 것으로 부모를 repair한다 (생성자는 항상 유효한 fallback).
             let bestG = Infinity
             let bestPar = ctx.parent.get(si)!
@@ -160,12 +160,12 @@ const run = (opts: ThetaStarOptions, lazy: boolean): TraceEvent[] => {
             let parI: number
             let ecost: number
             if (lazy) {
-                // Lazy Path 2: LOS 검사 없이 조부모 가시를 낙관 가정 (검사는 pop 시로 연기).
+                // Lazy Path 2: LOS 검사 없이 parent(s)가 보인다고 가정 (검사는 pop 시로 연기).
                 ecost = euclid(p, s2)
                 cand = ctx.g.get(idx(p))! + ecost
                 parI = idx(p)
             } else if (los(p, s2)) {
-                // Path 2 — 조부모에서 직선 지름길.
+                // Path 2 — parent(s)에서 직선 shortcut.
                 ecost = euclid(p, s2)
                 cand = ctx.g.get(idx(p))! + ecost
                 parI = idx(p)

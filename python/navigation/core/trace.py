@@ -154,7 +154,7 @@ class TraceRecorder:
 
     def band_updated(self, band: Sequence[Sequence[float]], data: EventData | None = None) -> None:
         # Elastic Bands / TEB (spec/trace_schema.json `band`): the deformed
-        # bubble-chain or timed-pose-chain state, one event per control tick. No
+        # bubble or timed-pose state, one event per control tick. No
         # `state` field -- unlike candidate_evaluated/histogram_updated, the band
         # itself *is* the event's subject, not an annotation on a robot pose.
         fields: dict[str, object] = {"band": [list(b) for b in band]}

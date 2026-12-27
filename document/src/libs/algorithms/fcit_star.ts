@@ -11,10 +11,10 @@ import {edgeKey} from "./radius_graph";
 // 그대로 미러한다. AIT*와의 차이는 후보 그래프다: AIT*는 sample 위 반경 RGG(줄어드는
 // r_n)로 edge 수를 묶는데, FCIT*는 반경을 버리고 누적된 모든 sample을 서로 잇는 완전
 // 연결 그래프를 탐색한다. 반경이 막던 먼 두 sample 사이 직행 edge를 허용해, 반경
-// 그래프가 놓치는 지름길을 A* 정렬로 잡는다. 대신 edge 수가 O(n^2)이라 배치 크기를
+// 그래프가 놓치는 shortcut을 A* 정렬로 잡는다. 대신 edge 수가 O(n^2)이라 batch 크기를
 // 작게 유지한다. 원 논문은 BIT*를 확장하며 reverse search 없이 미리 정한 admissible
 // 추정을 쓴다. 이 구현은 대신 AIT*처럼 goal로부터의 reverse Dijkstra로 장애물 인지
-// heuristic을 만든다. 전방 A*는 edge를 lazy 검증하며 무효 edge를 invalid_edges에
+// heuristic을 만든다. forward A*는 edge를 lazy 검증하며 invalid edge를 invalid_edges에
 // 영구 누적한다.
 //
 // sample은 두 RNG 스트림에서 나온다: 아직 해가 없으면 map RNG(space.sample())로 전
@@ -33,9 +33,9 @@ const INF = Infinity
 const START = 0  // forward search의 root(시작점)의 영구 index
 const GOAL = 1   // reverse search의 원천(goal sample)의 영구 index
 
-// reverse heuristic: goal에서 완전 연결 그래프(무효 edge 제외) 위로 도는 Dijkstra.
+// reverse heuristic: goal에서 fully connected graph(invalid edge 제외) 위로 도는 Dijkstra.
 // 낙관적이다 — 남은 edge가 충돌 없다고 가정하며 collision checking은 하지 않는다. 검증은
-// forward search의 몫이고, 그 발견이 다음 배치의 이 그래프를 좁힌다 (Strub & Gammell 2020).
+// forward search의 몫이고, 그 발견이 다음 batch의 이 그래프를 좁힌다 (Strub & Gammell 2020).
 // nbr가 이미 invalid_edges를 걸러 두었으므로 여기서는 다시 검사하지 않는다.
 function reverseSearch(space: SamplingGrid, points: Point[], nbr: number[][]): number[] {
     const n = points.length
@@ -72,9 +72,9 @@ export function runFCITStar(opts: FCITStarOptions): TraceEvent[] {
     emit({event: "planning_started", algorithm: "fcit_star",
           params: {batch_size: batchSize, max_batches: maxBatches, seed}})
 
-    // 배치를 넘어 남는 상태는 셋뿐이다: 자라는 sample 배열(0=start, 1=goal), 적응형
-    // 무효 edge 집합, 현직 해 비용/경로. 나머지(g/parent/open-heap/reverse heuristic)는
-    // 배치마다 처음부터 다시 세운다.
+    // batch를 넘어 남는 상태는 셋뿐이다: 자라는 sample 배열(0=start, 1=goal), 적응형
+    // invalid edge 집합, 현재 해 비용/경로. 나머지(g/parent/open-heap/reverse heuristic)는
+    // batch마다 처음부터 다시 세운다.
     const points: Point[] = [start, goal]
     const invalidEdges = new Set<string>()
     let cBest = INF
@@ -82,7 +82,7 @@ export function runFCITStar(opts: FCITStarOptions): TraceEvent[] {
     let expanded = 0
 
     for (let batch = 0; batch < maxBatches; batch++) {
-        // --- 1. 배치를 키운다 (해가 생기면 informed 타원) --------------------
+        // --- 1. batch를 키운다 (해가 생기면 informed 타원) --------------------
         let drawn = 0
         for (let attempt = 0; attempt < batchSize * 40; attempt++) {
             if (drawn >= batchSize) break
@@ -95,9 +95,9 @@ export function runFCITStar(opts: FCITStarOptions): TraceEvent[] {
 
         const n = points.length
 
-        // --- 2. 완전 연결 인접, 알려진 무효 edge만 제외 ----------------------
+        // --- 2. fully connected graph의 인접 목록, 알려진 invalid edge만 제외 ----------------------
         // 반경 없음: FCIT*는 모든 sample을 서로 이어, 반경 RGG(AIT*/BIT*)가 놓치는
-        // 지름길을 낼 수 있는 더 빽빽한 후보 그래프와 맞바꾼다 (Wilson et al. 2025).
+        // shortcut을 낼 수 있는 더 빽빽한 후보 그래프와 맞바꾼다 (Wilson et al. 2025).
         // 오름차순 index로 채워져 tie-break가 python과 같다.
         const nbr: number[][] = Array.from({length: n}, () => [])
         for (let i = 0; i < n; i++) {

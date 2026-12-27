@@ -19,7 +19,7 @@
 #include "navigation/maps/occupancy_grid.hpp"
 #include "test_util.hpp"
 
-// Elastic Bands (Quinlan & Khatib 1993): deforms a bubble chain draped over a
+// Elastic Bands (Quinlan & Khatib 1993): deforms a series of bubbles laid over a
 // reference path away from obstacles each tick, via the closed-loop simulator
 // on a real map (obstacles the raw reference path cuts straight through) and
 // via direct compute_command calls for the deformation/maintenance behavior a

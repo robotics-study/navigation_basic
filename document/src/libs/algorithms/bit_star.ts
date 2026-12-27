@@ -9,10 +9,10 @@ import {LexHeap} from "./lex_heap";
 
 // 브라우저 live demo용 BIT* — Batch Informed Trees (Gammell, Srinivasa &
 // Barfoot 2015). 저장소 python 구현을 연산 순서·힙 tie-break·RNG draw 순서·이벤트
-// 순서까지 그대로 미러한다. 한 배치마다 informed sample을 뿌리고, sample 위 implicit
+// 순서까지 그대로 미러한다. 한 batch마다 informed sample을 뿌리고, sample 위 implicit
 // RGG를 edge 큐로 best-first 확장하되(LPA*/A* 스타일), collision checking은 edge를 큐에서
-// 꺼내는 순간으로 미룬다(lazy). 해가 하나 생기면 이후 배치는 informed 타원에서만
-// sample을 뽑아 현직 해를 개선할 수 있는 영역에 집중한다(anytime). sample은 두 개의
+// 꺼내는 순간으로 미룬다(lazy). 해가 하나 생기면 이후 batch는 informed 타원에서만
+// sample을 뽑아 현재 해를 개선할 수 있는 영역에 집중한다(anytime). sample은 두 개의
 // numpy PCG64 스트림에서 나온다: 해가 없을 때의 균일 sample은 map RNG(space.sample),
 // 타원 sample의 각도·반지름은 planner RNG. 같은 seed면 python demo와 sample·edge·확장
 // 수까지 일치한다.
@@ -41,7 +41,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
     emit({event: "planning_started", algorithm: "bit_star",
           params: {batch_size: batchSize, max_batches: maxBatches, gamma, seed}})
 
-    // 배치를 넘나드는 트리 상태 (병렬 배열). index 0 = start(root), 1 = goal(영구
+    // batch를 넘나드는 트리 상태 (병렬 배열). index 0 = start(root), 1 = goal(영구
     // sample). g_t[i]는 cost-to-come(트리 밖이면 inf), samples는 아직 트리에 없는
     // sample index 집합.
     const points: Point[] = [start, goal]
@@ -81,14 +81,14 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
     }
 
     for (let batch = 0; batch < maxBatches; batch++) {
-        // --- 현직 해를 더는 개선할 수 없는 sample을 쳐낸다 -------------------------
+        // --- 현재 해를 더는 개선할 수 없는 sample을 제거한다 -------------------------
         if (cBest < INF) {
             const prune: number[] = []
             for (const x of samples) if (gHat(x) + hHat(x) >= cBest) prune.push(x)
             for (const x of prune) samples.delete(x)
         }
 
-        // --- 새 배치를 뽑는다 (해가 생긴 뒤엔 informed 타원) --------------------
+        // --- 새 batch를 뽑는다 (해가 생긴 뒤엔 informed 타원) --------------------
         let drawn = 0
         for (let attempt = 0; attempt < batchSize * 40; attempt++) {
             if (drawn >= batchSize) break
@@ -101,7 +101,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
 
         const n = points.length
         const radius = rggRadius(gamma, n)
-        // 배치마다 전체 sample 위 반경 그래프를 한 번 다시 계산한다 (핫 루프가 near-set
+        // batch마다 전체 sample 위 radius graph를 한 번 다시 계산한다 (핫 루프가 near-set
         // 을 여러 번 훑으므로). 오름차순 index로 채워져 tie-break가 python과 같다.
         const nbr: number[][] = Array.from({length: n}, () => [])
         for (let i = 0; i < n; i++) {
@@ -167,7 +167,7 @@ export function runBITStar(opts: BITStarOptions): TraceEvent[] {
             }
             if (qe.size === 0) break
             const [edgeKey, vm, xm] = qe.pop()
-            // 남은 최선 edge가 현직 해를 못 이기면 배치 종료.
+            // 남은 최선 edge가 현재 해를 못 이기면 batch 종료.
             if (edgeKey >= cBest) break
             // 이 edge가 x_m의 트리 cost-to-come을 조금이라도 낮출 수 있는가?
             if (gt[vm] + space.distance(points[vm], points[xm]) >= gt[xm]) continue

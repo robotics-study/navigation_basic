@@ -41,7 +41,7 @@ const Astar = () => {
                 </p>}
             />
 
-            <h2>{t("From Dijkstra to A*", "Dijkstra에서 A*로")}</h2>
+            <h2>{t("The Evaluation Function f = g + h", "평가 함수 f = g + h")}</h2>
             <T
                 en={<>
                     <p>

@@ -174,7 +174,7 @@ def test_dynamic_window_caps_acceleration_from_a_stop(tmp_path: Path) -> None:
 # --- (f) reset/determinism: identical rerun produces the identical trajectory --
 def test_rerun_after_implicit_reset_is_deterministic(tmp_path: Path) -> None:
     # simulate() calls planner.reset() itself at the top of every episode; Dwa
-    # carries no cursor to leak, but the deterministic (v outer, omega inner)
+    # carries no index to leak, but the deterministic (v outer, omega inner)
     # sampling grid must still reproduce bit-identical candidate selection.
     params = _config(tmp_path)
     grid = load_map(_MAPS_DIR / "grid" / "clutter01.yaml")

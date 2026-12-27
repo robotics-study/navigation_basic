@@ -31,7 +31,7 @@ const PotentialFields = () => {
                     at each control tick the robot drives in the direction of the sum. There is
                     no search, no tree and no plan to follow. Every 100 ms the robot computes
                     one vector from scratch, using only what it currently sees. That makes it
-                    the cheapest reactive controller in this section. It is also easy to trap:
+                    the cheapest reactive controller in this section. It is also prone to trap situations:
                     as the demo below shows, a single badly placed wall is enough.
                 </p>}
                 ko={<p>
@@ -71,7 +71,7 @@ const PotentialFields = () => {
             <T
                 en={<p>
                     The pull is proportional to distance, so it is strong far from the goal and
-                    eases off as the robot gets close. The repulsive term is the FIRAS function
+                    decreases as the robot gets close. The repulsive term is the FIRAS function
                     of Khatib (1986). The name is a French acronym for a force inducing an
                     artificial repulsion from the surface of the obstacle. It is the only term
                     that knows about obstacles:

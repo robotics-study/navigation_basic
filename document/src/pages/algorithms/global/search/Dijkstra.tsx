@@ -41,7 +41,7 @@ const Dijkstra = () => {
                 </p>}
             />
 
-            <h2>{t("From BFS to Dijkstra", "BFS에서 Dijkstra로")}</h2>
+            <h2>{t("Expansion in Order of Path Cost", "경로 비용 순서의 확장")}</h2>
             <T
                 en={<>
                     <p>
@@ -266,7 +266,7 @@ return failure`}/>
                 en={<p>
                     The sandbox solves the same problem with BFS and with Dijkstra. The grid is
                     8-connected, so diagonal steps cost <InlineMath math="\sqrt{2}"/>. Switch the queue
-                    type and compare. The frontier changes from hop rings to cost contours, and the
+                    type and compare. The frontier then follows contours of path cost and not of hop count, and the
                     reported path cost goes down. A path with the fewest edges is not necessarily the
                     cheapest.
                 </p>}

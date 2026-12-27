@@ -33,9 +33,9 @@ for an exact optimal-arrival time. Here the metric/steer come from S/K.
 
 Nodes are lifted to REST states (velocity 0). A rest state is an equilibrium, so the
 feedback converges to it without steady-state offset, but only asymptotically: a
-roll stops once it is within ``_REACH_POS_TOL`` / ``_REACH_VEL_TOL`` of the target and
+simulation stops once it is within ``_REACH_POS_TOL`` / ``_REACH_VEL_TOL`` of the target and
 its last point is snapped onto it. Stored edges therefore join their child up to
-that tolerance. Rest-to-rest rolls whose control and velocity limits stay inactive
+that tolerance. Rest-to-rest trajectories whose control and velocity limits stay inactive
 are straight in (x, y), because both axes share one gain.
 
 Samples still carry a random velocity, which is where the metric's velocity terms
@@ -68,7 +68,7 @@ _NEAREST_CANDIDATES = 16
 # Cap the choose-parent / rewire neighbourhood so per-iteration work stays bounded.
 _MAX_NEIGHBORS = 16
 # LQR steering horizon: a rest→rest regulator converges asymptotically, so cap the
-# number of integration steps; blocked/non-converged rolls are rejected.
+# number of integration steps; blocked/non-converged trajectories are rejected.
 _STEER_MAX_STEPS = 200
 # A rest waypoint is "reached" when position and velocity errors fall under these.
 _REACH_POS_TOL = 0.05
@@ -123,9 +123,9 @@ def lqr_cost_to_go(a: State4, b: State4, s: np.ndarray) -> float:
 class _LqrTree:
     """Search tree over double-integrator rest states (parallel arrays), mirroring
     the RRT* tree but keyed on LQR cost. Each node stores its incoming edge cost +
-    the dense (x, y) trajectory of the LQR roll so a rewire propagates cumulative
+    the dense (x, y) trajectory of the LQR simulation so a rewire propagates cumulative
     cost through a subtree without re-steering, and path reconstruction emits the
-    rolled trajectory. (The State4-with-trajectory tree is not in the shared
+    simulated trajectory. (The State4-with-trajectory tree is not in the shared
     _sampling helpers, which are 2D-Point only; importing kinodynamic's copy would
     couple two algorithm modules, which the architecture forbids.)"""
 
@@ -245,7 +245,7 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         it reaches ``target`` (rest) or the horizon. Returns (edge_cost, dense (x, y)
         trajectory) if it reaches target collision-free, else None.
 
-        edge_cost is the realised LQR cost Σ(xᵀQx+uᵀRu)·dt of the roll — the true
+        edge_cost is the realised LQR cost Σ(xᵀQx+uᵀRu)·dt of the trajectory — the true
         cost of this edge, used for choose-parent / rewire (Perez et al. 2012)."""
         k0, k1 = float(self._k[0]), float(self._k[1])
         dt = self._dt
@@ -328,8 +328,8 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         recorder: TraceRecorder | None,
     ) -> int:
         """Attach x_new to the min-cost feasible parent (choose-parent, Karaman &
-        Frazzoli 2011). ``near_idx`` with its already-rolled ``near_edge`` is the
-        default; neighbours can only improve if their LQR roll also reaches x_new."""
+        Frazzoli 2011). ``near_idx`` with its already simulated ``near_edge`` is the
+        default; neighbours can only improve if their LQR trajectory also reaches x_new."""
         best_parent = near_idx
         best_edge = near_edge[1]
         best_total = tree.cost[near_idx] + near_edge[0]
@@ -350,7 +350,7 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         edge_cost = best_total - tree.cost[best_parent]
         new_idx = tree.add(x_new, best_parent, edge_cost, best_edge)
         if recorder is not None:
-            # Emit the rolled edge as a chain of chords so the trajectory renders.
+            # Emit the simulated edge as a chain of chords so the trajectory renders.
             prev = (tree.states[best_parent][0], tree.states[best_parent][1])
             for pt in best_edge:
                 recorder.edge_added(pt, prev)
@@ -464,9 +464,9 @@ class LQRRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
         x_new: State4,
         x_goal: State4,
     ) -> tuple[float, list[Point]] | None:
-        """Cost + trajectory of the LQR roll from ``x_new`` (rest) to the goal rest
+        """Cost + trajectory of the LQR simulation from ``x_new`` (rest) to the goal rest
         state. A goal-biased sample lands x_new on the goal (already at rest), whose
-        self-roll is degenerate — the node itself is the arrival (empty trajectory)."""
+        trajectory to itself is degenerate — the node itself is the arrival (empty trajectory)."""
         if (
             abs(x_new[0] - x_goal[0]) <= _EPS
             and abs(x_new[1] - x_goal[1]) <= _EPS

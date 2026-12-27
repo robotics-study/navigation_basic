@@ -6,7 +6,7 @@ import {T, useTr} from "../../../../libs/i18n";
 const W = 320
 const H = 210
 
-// 개념 삽화(실행 엔진 아님): MPPI 한 tick의 그림 -- 공칭 control sequence에 Gauss noise를 K개
+// 개념 삽화(실행 엔진 아님): MPPI 한 tick의 그림 -- nominal control sequence에 Gauss noise를 K개
 // 뿌려 나온 sample rollout 다발(옅게)과, 그것을 softmax 가중 평균한 실행 trajectory(진하게)을
 // 겹쳐 "sample을 뿌리고 비용으로 가중 평균한다"는 축을 보인다. 좌표는 도식 좌표이고 arc는
 // 서로 다른 곡률의 손그림 polyline이다.

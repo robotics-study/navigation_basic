@@ -20,8 +20,8 @@ namespace navigation::global_planning {
 // Probabilistically complete, anytime, asymptotically optimal.
 //
 // The reverse search and the forward tree are recomputed every batch; only the
-// samples, the incumbent and the invalid-motion set persist. The sample budget is
-// kept modest since the complete graph has O(n^2) edges; the paper's per-vertex edge
+// samples, the current solution and the invalid-motion set persist. The sample budget is
+// kept modest since the fully connected graph has O(n^2) edges; the paper's per-vertex edge
 // queues and SIMD collision checking are not reproduced.
 class FcitStarPlanner final : public core::SamplingPlanner {
  public:

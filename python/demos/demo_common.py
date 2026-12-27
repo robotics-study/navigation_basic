@@ -31,7 +31,7 @@ VelocityPlannerFactory = Callable[[ParamSet], VelocityObstaclePlanner]
 
 class ReplanningPlanner(Protocol):
     """A lifelong replanner (LPA*): fixed start/goal, plan() re-runs after each
-    cost-change batch the scenario declares. Structural protocol (same trick as the
+    cost-change batch the scenario declares. Structural protocol (as for the
     capability Protocols) so demo_common stays free of algorithm imports."""
 
     @property

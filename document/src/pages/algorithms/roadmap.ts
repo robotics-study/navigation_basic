@@ -65,8 +65,8 @@ export const ALGO_BLURBS: AlgoBlurb[] = [
         slug: "theta_star",
         blurb: {
             en: "Any-angle planning: at every relaxation, try connecting straight to the " +
-                "grandparent if it is in line of sight, so grid zigzags become straight segments.",
-            ko: "Any-angle planning. relaxation마다 조부모가 보이면 직선으로 잇는다. " +
+                "expanded node's parent if it is in line of sight, so grid zigzags become straight segments.",
+            ko: "Any-angle planning. relaxation마다 확장 노드의 부모가 보이면 직선으로 잇는다. " +
                 "grid의 지그재그가 직선 구간으로 바뀐다.",
         },
     },

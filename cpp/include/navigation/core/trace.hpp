@@ -119,7 +119,7 @@ class TraceRecorder {
     ev_bins("histogram_updated", to_trace(s), bins, ptr(data));
   }
   // Elastic Bands / TEB (spec/trace_schema.json `band`): the deformed
-  // bubble-chain or timed-pose-chain state, one event per control tick. No
+  // bubble or timed-pose state, one event per control tick. No
   // `state` field -- unlike candidate_evaluated/histogram_updated, the band
   // itself *is* the event's subject, not an annotation on a robot pose.
   void band_updated(const std::vector<std::vector<double>>& band, const EventData& data = {}) {

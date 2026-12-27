@@ -80,7 +80,7 @@ class OccupancyGrid2D final : public core::MapBase,
   bool is_free_uv(int iu, int iv) const;
 
   // Single 8-move + corner-cut worker shared by neighbors() (truth predicate) and
-  // passable_neighbors() (belief predicate). `is_free(row, col)` decides whether a
+  // passable_neighbors() (known-map predicate). `is_free(row, col)` decides whether a
   // cell may be entered; the diagonal corner rule reuses the same predicate so both
   // callers forbid corner-cutting identically. Templated (not std::function) to keep
   // the hot search path allocation-free.

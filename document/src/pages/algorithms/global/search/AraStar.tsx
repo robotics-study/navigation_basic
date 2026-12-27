@@ -41,7 +41,7 @@ const AraStar = () => {
                 </p>}
             />
 
-            <h2>{t("From Weighted A* to Anytime", "Weighted A*에서 Anytime으로")}</h2>
+            <h2>{t("Weighted A* with a Decreasing Inflation Factor", "inflation factor를 줄여 가는 Weighted A*")}</h2>
             <T
                 en={<>
                     <p>

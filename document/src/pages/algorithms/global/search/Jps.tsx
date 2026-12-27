@@ -36,12 +36,13 @@ const Jps = () => {
             <T
                 en={<>
                     <p>
-                        JPS fixes a <em>canonical ordering</em> of equivalent paths, for example
-                        diagonal moves before straight ones. It then prunes any neighbor that can be
-                        reached from the parent without passing through the current node at no greater
-                        cost under that ordering. The nodes that remain are those where a canonical path
-                        is <em>forced</em> to branch. On a uniform-cost grid this happens only next to
-                        obstacle corners. These cells are called <strong>jump points</strong>.
+                        Among equivalent paths, JPS keeps only the <em>diagonal-first</em> path, which makes
+                        its diagonal moves as early as possible. It prunes any neighbor that can be reached
+                        from the parent without passing through the current node at no greater cost. The
+                        neighbors that remain in open space are the <em>natural neighbors</em>. Next to an
+                        obstacle corner, a neighbor that would otherwise be pruned must be kept, and it is
+                        called a <em>forced neighbor</em>. The nodes where the search has to stop for this
+                        reason are called <strong>jump points</strong>.
                     </p>
                     <p>
                         Instead of pushing eight neighbors, JPS <em>scans</em> each allowed direction in
@@ -56,11 +57,10 @@ const Jps = () => {
                 </>}
                 ko={<>
                     <p>
-                        JPS는 동치 경로들에 <em>canonical ordering</em>을 정한다. 예를 들어 대각 이동을
-                        직선 이동보다 먼저 하기로 한다. 그리고 부모에서 현재 노드를 거치지 않고도 이
-                        순서에 따라 같거나 더 싼 비용으로 갈 수 있는 이웃은 버린다. 그러면 canonical
-                        경로가 <em>갈라질 수밖에 없는</em> 노드만 남는다. 균일 비용 grid에서 이런 곳은
-                        장애물 모서리 옆에만 생긴다. 이 셀들을 <strong>jump point</strong>라 부른다.
+                        JPS는 동치 경로 가운데 대각 이동을 가능한 한 먼저 하는 <em>diagonal-first</em> path만 남긴다. 부모에서 현재 노드를 거치지
+                        않고도 같거나 더 싼 비용으로 갈 수 있는 이웃은 pruning한다. 장애물이 없을 때 남는 이웃이 <em>natural neighbor</em>다.
+                        장애물 모서리 옆에서는 원래 pruning될 이웃을 남겨야 하는 경우가 생기며, 이를 <em>forced neighbor</em>라 한다. 이 때문에
+                        탐색이 멈춰야 하는 노드를 <strong>jump point</strong>라 부른다.
                     </p>
                     <p>
                         JPS는 이웃 여덟 개를 큐에 넣는 대신, 허용된 각 방향을 직선으로{" "}
@@ -129,10 +129,9 @@ scan(u, d):
     return none                                               # dead end`}/>
             <T
                 en={<ol>
-                    <li>Direction pruning. After a straight move, only the continuation and any
-                        forced branches are allowed. After a diagonal move, the continuation and its
-                        two orthogonal components are allowed. This enforces the canonical
-                        ordering.</li>
+                    <li>Direction pruning. After a straight move, only the continuation and any forced
+                    neighbors are allowed. After a diagonal move, the continuation and its
+                        two orthogonal components are allowed. This keeps only diagonal-first paths.</li>
                     <li>One scan replaces many queue operations with a straight walk over cells.</li>
                     <li>The goal always ends a scan, because it must be reachable as a jump
                         target.</li>
@@ -142,9 +141,8 @@ scan(u, d):
                         a straight scan finds a jump point is where the path may have to branch.</li>
                 </ol>}
                 ko={<ol>
-                    <li>방향 pruning. 직선 이동 뒤에는 같은 방향과 forced 분기만 허용한다. 대각 이동
-                        뒤에는 같은 방향과 두 직교 성분만 허용한다. canonical ordering은 이 규칙으로
-                        지켜진다.</li>
+                    <li>방향 pruning. 직선 이동 뒤에는 같은 방향과 forced neighbor만 허용한다. 대각 이동
+                        뒤에는 같은 방향과 두 직교 성분만 허용한다. 이 규칙으로 diagonal-first path만 남는다.</li>
                     <li>스캔 한 번이 여러 번의 큐 연산을 직선 순회로 대신한다.</li>
                     <li>목표에 닿으면 스캔은 항상 멈춘다. 목표도 jump 대상이 되어야 하기 때문이다.</li>
                     <li>forced neighbor 규칙(no-corner-cutting 변형). 꺾어야 하는 곳은 장애물
@@ -157,14 +155,14 @@ scan(u, d):
             <h2>Demo</h2>
             <T
                 en={<p>
-                    An open hall has many symmetric paths. Turn on the A* shadow to compare. The gray
+                    An open hall has many symmetric paths. Turn on the overlay of A* expansions to compare. The gray
                     region is every cell A* expands, and the indigo dots are the cells JPS expands. The
                     long straight tree edges are jumps, and most of them end next to obstacle corners.
                     If you add more obstacles, the two counts get closer, because dense maps have
                     little symmetry.
                 </p>}
                 ko={<p>
-                    넓은 홀에는 대칭 경로가 많다. A* 그림자를 켜서 비교할 수 있다. 회색 영역이 A*가
+                    넓은 홀에는 대칭 경로가 많다. A* 확장 영역 overlay를 켜서 비교할 수 있다. 회색 영역이 A*가
                     확장하는 셀이고 남색 점이 JPS가 확장하는 셀이다. 길게 뻗은 트리 선은 jump이며,
                     대부분 장애물 모서리 옆에서 끝난다. 장애물을 더 그리면 두 수치가 가까워진다.
                     빽빽한 맵에는 대칭 경로가 적기 때문이다.

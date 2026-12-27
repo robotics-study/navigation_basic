@@ -51,18 +51,18 @@ class DynamicGridSpace(Protocol[StateT]):
     """Dynamic-replanning search view for D* Lite (Koenig & Likhachev 2002) and
     LPA* (Koenig, Likhachev & Furcy 2004).
 
-    Standalone (NOT a DiscreteSpace): neighbor enumeration takes a *belief* — the
+    Standalone (NOT a DiscreteSpace): neighbor enumeration takes a *known map* — the
     planner's own set of known blocked cells — instead of reading ground truth, so
     it cannot share the truth-baked ``neighbors()``. Structural, so one concrete
     grid satisfies DiscreteSpace and this without a class hierarchy. The two
     consumers differ only in how their model gets its cells: D* Lite grows an
-    initially-empty belief by sensing (``is_blocked``), LPA* seeds a complete model
+    initially empty known map by sensing (``is_blocked``), LPA* seeds a complete model
     from ``occupied_cells()`` at plan time and flips single cells as costs change."""
 
     def passable_neighbors(
         self, s: StateT, blocked: set[StateT]
     ) -> list[tuple[StateT, float]]:
-        """(successor, edge_cost) pairs traversable under the belief ``blocked``:
+        """(successor, edge_cost) pairs traversable under the known map ``blocked``:
         in bounds and not in ``blocked``, same corner-cut rule as ``neighbors``."""
         ...
 

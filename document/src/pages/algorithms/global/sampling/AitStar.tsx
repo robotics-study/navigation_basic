@@ -48,7 +48,7 @@ const AitStar = () => {
                 </p>}
             />
 
-            <h2>{t("From a Straight Line to a Reverse Search", "직선에서 reverse search로")}</h2>
+            <h2>{t("The Adaptive Heuristic", "adaptive heuristic")}</h2>
             <T
                 en={<>
                     <p>

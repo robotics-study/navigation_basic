@@ -48,11 +48,11 @@ const geometricCost = (path: Cell[]): number => {
 }
 
 export interface PathSampler {
-    length: number;                                   // 경로 전체 호 길이
-    at: (s: number) => [number, number, number];      // 호 길이 s에서의 pose
+    length: number;                                   // 경로 전체 arc length
+    at: (s: number) => [number, number, number];      // arc length s에서의 pose
 }
 
-// 상태열 [x, y, θ]를 누적 호 길이로 매개화해 pose를 보간한다 — 찾은 경로를
+// 상태열 [x, y, θ]를 누적 arc length로 매개화해 pose를 보간한다 — 찾은 경로를
 // 차량이 실제로 주행하는 애니메이션에 쓴다. θ는 최단 각도차로 보간해
 // 전진/후진 전환(θ와 진행 방향이 반대)에서도 저장된 heading을 따른다.
 export function pathSampler(states: number[][]): PathSampler {

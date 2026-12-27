@@ -9,7 +9,7 @@ namespace navigation::global_planning {
 
 // Theta* (Nash, Daniel, Koenig & Felner 2007): any-angle path planning on grids.
 // Like A* but on each relaxation it tries a straight line-of-sight shortcut from
-// the expanded node's parent (path 2), so returned paths hug true straight
+// the expanded node's parent (path 2), so returned paths follow true straight
 // segments instead of being locked to grid edges. The heuristic is Euclidean
 // (straight-line), consistent with the any-angle g-values; w > 1 is weighted
 // Theta* (Pohl 1970).

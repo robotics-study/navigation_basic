@@ -17,8 +17,8 @@ namespace navigation::global_planning {
 //     batches order edges greedily toward the goal. ε_infl decays
 //     inflation_factor -> inflation_final across batches.
 //  2. Truncation factor ε_trunc >= 1 stops a batch once no edge can improve the
-//     incumbent past c_best / ε_trunc, skipping lazy collision checks on edges
-//     that can only shave the last sliver of cost. ε_trunc decays
+//     current solution past c_best / ε_trunc, skipping lazy collision checks on edges
+//     that can improve the solution only slightly. ε_trunc decays
 //     truncation_factor -> 1.0 across batches.
 // The admissibility gates stay un-inflated, so with ε_infl = ε_trunc = 1 the last
 // batch reduces exactly to BIT* and the planner stays asymptotically optimal.

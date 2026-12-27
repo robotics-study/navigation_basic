@@ -9,7 +9,7 @@ import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop} from "./local
 // DOI 10.1109/TRO.2018.2865891) 브라우저 live 엔진. 저장소
 // local_planning/predictive/mppi.py를 미러한다 -- 매 tick control sequence에 Gauss noise를 K개
 // 뿌려 rollout하고 각 비용을 MPC와 완전히 같은 J(U)로 채점한 뒤, softmax importance
-// weight로 공칭 control sequence를 가중 평균 갱신한다(MPC의 유한차분 gradient 대신 derivative-free
+// weight로 nominal control sequence를 가중 평균 갱신한다(MPC의 유한차분 gradient 대신 derivative-free
 // sample). 첫 제어 u_0만 실행하고 다음 tick에 재최적화한다(receding horizon). noise는
 // numpy_rng.ts의 NumpyRandom(PCG64 uniform bit-mirror) + predictive.ts의 Box-Muller로
 // 뽑아 py default_rng와 균등 스트림이 bit-identical이다.
@@ -61,7 +61,7 @@ export function runMppi(opts: MppiOptions): TraceEvent[] {
     })
 
     // sample이 trajectory를 결정하므로 RNG는 실행마다 seed로 새로 만든다(에피소드 재현성). tick 간
-    // warm-start를 위해 이어지는 공칭 control sequence Û (py MppiPlanner._controls/_rng 미러).
+    // warm-start를 위해 이어지는 nominal control sequence Û (py MppiPlanner._controls/_rng 미러).
     const rng = new NumpyRandom(seed)
     let controls: Controls = []
 
@@ -131,7 +131,7 @@ export function runMppi(opts: MppiOptions): TraceEvent[] {
         const invTotal = 1.0 / total
         for (let k = 0; k < weights.length; k++) weights[k] *= invTotal
 
-        // 공칭 control sequence를 raw noise의 가중 평균으로 갱신한 뒤 box projection. 누적 순서(j 외측,
+        // nominal control sequence를 raw noise의 가중 평균으로 갱신한 뒤 box projection. 누적 순서(j 외측,
         // k 내측)는 언어 간 결정론 계약이다.
         for (let j = 0; j < hLen; j++) {
             const [baseV, baseOmega] = u[j]

@@ -30,7 +30,7 @@ class SimStatus(enum.Enum):
     REACHED = "reached"
     COLLISION = "collision"
     # Net displacement over a sliding window fell below tolerance: a distinct
-    # failure mode from TIMEOUT (e.g. Potential Fields local-minimum lock-up),
+    # failure mode from TIMEOUT (e.g. Potential Fields local minimum),
     # worth reporting separately rather than lumping into "ran out of steps".
     STALLED = "stalled"
     TIMEOUT = "timeout"
@@ -62,7 +62,7 @@ def integrate_unicycle(pose: Pose, cmd: VelocityCommand, dt: float) -> Pose:
 
     A constant-velocity-and-turn-rate segment has a closed-form circular-arc
     solution, so this is exact for any dt -- Euler discretization error never
-    mixes into the tick loop, keeping observed behavior (PF oscillation, PP
+    mixes into the tick loop, keeping observed behavior (oscillation in Potential Fields, PP
     tracking error) attributable to the algorithm rather than the integrator.
     """
     x, y, theta = pose

@@ -50,7 +50,7 @@ const Orca = () => {
                 </p>}
             />
 
-            <h2>{t("From Cones to Half-Planes", "cone에서 half-plane으로")}</h2>
+            <h2>{t("Half-Planes of Permitted Velocities", "허용 속도의 half-plane")}</h2>
             <T
                 en={<p>
                     Work with the relative velocity <InlineMath math="v_A - v_B"/> instead of the absolute one. In
@@ -221,7 +221,7 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                         the lookahead that suits a moving agent does not necessarily suit a wall. A wall does not avoid
                         anyone, so the robot takes all of <InlineMath math="u"/>.</li>
                     <li>Solve a single 2D linear program over both groups.</li>
-                    <li><strong>Pitfall:</strong> <InlineMath math="\text{ok}"/> must be checked. If the 2D program
+                    <li><strong>Note:</strong> <InlineMath math="\text{ok}"/> must be checked. If the 2D program
                         fails, it returns the index of the line it failed on
                         (<InlineMath math="\text{fail}"/>) and a velocity that satisfies only the lines before it.
                         Executing that velocity would ignore the remaining obstacles.</li>
@@ -402,7 +402,7 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                 en={<p>
                     Both presets reuse the scenarios from the RVO page. In head-on, the ego inset draws a half-plane
                     line instead of a cone, and once the constraint is active the chosen velocity lies on that line. In
-                    circle swap, as with RVO, the lane offsets are enough for the four agents to pass without swerving
+                    circle swap, as with RVO, the lane offsets are enough for the four agents to pass without turning
                     at the default settings.
                 </p>}
                 ko={<p>

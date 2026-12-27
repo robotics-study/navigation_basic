@@ -10,7 +10,7 @@ import cn from "../../../libs/cn";
 
 // local planner sandbox 3종(potential fields, VFH, pure pursuit)이 공유하는 재생기.
 // TracePlayer(global)와 같은 골격(고정 배속 재생, 배속 버튼 없음, scrub, reset)이지만
-// local 전용 오버레이(로봇 trail·heading, force 화살표, histogram rose, candidate,
+// local 전용 오버레이(로봇 trail·heading, force 화살표, polar histogram, candidate,
 // 참조 경로, 종료 status 배지)를 그린다. 알고리즘 상태는 전부 trace 이벤트에서만
 // 읽는다 — 엔진 내부 상태 접근 금지(시각화에 필요한 정보는 trace 이벤트로 방출되어야
 // 한다는 저장소 계약).

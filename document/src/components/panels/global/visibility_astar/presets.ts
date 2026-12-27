@@ -2,7 +2,7 @@ import {emptyGrid, GridMap} from "../../../../libs/grid";
 import {Cell} from "../../../../libs/trace/timeline";
 
 // Visibility A* 전용: 엇갈린 두 슬래브. 두 경로 모두 한 번만 꺾지만 꺾는 셀이 다르다.
-// Theta*는 부모나 조부모를 통해서만 경로를 잇기 때문에 더 좋은 꺾임 셀을 놓친다.
+// Theta*는 부모나 그 부모를 통해서만 경로를 잇기 때문에 더 좋은 꺾임 셀을 놓친다.
 // 이 배치에서 Visibility A*와 Theta*의 비용은 18.44 vs 18.69, 확장은 9 vs 38이다.
 export const SLAB_N = 16;
 export const SLAB_START: Cell = [14, 1];

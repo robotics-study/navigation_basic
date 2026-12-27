@@ -400,17 +400,17 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                             violates it, so the straight line is blocked for both agents at once.
                         </p>
                         <p>
-                            <strong>The swerve.</strong> Both scan symmetric candidate sets with the same cost
+                            <strong>Tick t + 1.</strong> Both scan symmetric candidate sets with the same cost
                             function <InlineMath math="\text{dist}(v, v_{\text{pref}})"/>, so both pick the evasive
                             candidate on the same relative side, for example each to its own right. They appear to
                             coordinate, but only because they solve the same geometry.
                         </p>
                         <BlockMath math="v_A^{(t+1)} \ne v_{\text{pref}}, \qquad v_B^{(t+1)} \ne v_{\text{pref}}, \qquad v_A^{(t+1)} = -v_B^{(t+1)}"/>
                         <Terms items={[
-                            ["v_A^{(t+1)},\\ v_B^{(t+1)}", "the swerved velocities each agent commits to for tick t+1"],
+                            ["v_A^{(t+1)},\\ v_B^{(t+1)}", "the avoiding velocities each agent commits to for tick t+1"],
                         ]}/>
                         <p>
-                            <strong>The relapse.</strong> At the next step, each agent rebuilds its cone with the
+                            <strong>Tick t + 2.</strong> At the next step, each agent rebuilds its cone with the
                             apex at the <em>other's new velocity</em>, which now points off to the side. From this
                             apex, the <InlineMath math="v_{\text{pref}}"/> that was blocked one tick ago is no longer
                             inside the cone:
@@ -418,9 +418,9 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                         <BlockMath math="v_{\text{pref}} \notin \text{cone}_A(\text{apex} = v_B^{(t+1)}), \qquad v_{\text{pref}} \notin \text{cone}_B(\text{apex} = v_A^{(t+1)})"/>
                         <p>
                             Both agents therefore return to the collision line, and
-                            tick <InlineMath math="t+2"/> repeats the situation of tick <InlineMath math="t"/>, with
-                            the same swerve and the same relapse to follow. VO's apex rule does not account for the
-                            fact that the other agent's swerve was itself a <em>reaction</em>, so the cycle repeats
+                            tick <InlineMath math="t+2"/> repeats the situation of tick <InlineMath math="t"/>, and
+                            the oscillation continues. VO's apex rule does not account for the
+                            fact that the other agent's avoidance was itself a <em>reaction</em>, so the cycle repeats
                             until the positions change enough for the cones to stop
                             blocking. <InlineMath math="\blacksquare"/>
                         </p>
@@ -448,7 +448,7 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                             직선 진행이 두 agent 모두에게 동시에 막힌다.
                         </p>
                         <p>
-                            <strong>회피.</strong> 둘은 대칭인 후보들을 같은 비용 함수{" "}
+                            <strong>tick t + 1.</strong> 둘은 대칭인 후보들을 같은 비용 함수{" "}
                             <InlineMath math="\text{dist}(v, v_{\text{pref}})"/>로 훑으므로, 자기 기준으로 같은
                             쪽(예를 들어 각자 오른쪽)의 회피 후보를 고른다. 서로 조율한 것처럼 보이지만 통신은 없고,
                             같은 기하 문제를 풀었을 뿐이다.
@@ -458,14 +458,14 @@ return velocity_to_command(best, theta, max_omega, heading_gain)           # 10`
                             ["v_A^{(t+1)},\\ v_B^{(t+1)}", "tick t+1에 각 agent가 실행하기로 한 회피 속도"],
                         ]}/>
                         <p>
-                            <strong>재발.</strong> 다음 단계에서 각 agent는 <em>상대의 새 속도</em>를 apex로 삼아
+                            <strong>tick t + 2.</strong> 다음 단계에서 각 agent는 <em>상대의 새 속도</em>를 apex로 삼아
                             cone을 다시 만든다. 이 속도는 이제 옆으로 비켜나 있다. 새 apex를 기준으로 하면 한 tick 전에
                             막혀 있던 <InlineMath math="v_{\text{pref}}"/>가 더는 cone 안에 있지 않다:
                         </p>
                         <BlockMath math="v_{\text{pref}} \notin \text{cone}_A(\text{apex} = v_B^{(t+1)}), \qquad v_{\text{pref}} \notin \text{cone}_B(\text{apex} = v_A^{(t+1)})"/>
                         <p>
                             그래서 둘 다 충돌 직선으로 되돌아가고, tick <InlineMath math="t+2"/>는 tick{" "}
-                            <InlineMath math="t"/>의 상황을 반복한다. 이후에도 같은 회피와 같은 재발이 이어진다. VO의
+                            <InlineMath math="t"/>의 상황을 반복한다. 이후에도 oscillation이 이어진다. VO의
                             apex 규칙은 상대의 회피가 <em>반응</em>이었다는 사실을 반영하지 않는다. 그래서 위치가
                             충분히 바뀌어 cone이 더는 막지 않을 때까지 이 순환이 반복된다.{" "}
                             <InlineMath math="\blacksquare"/>

@@ -4,7 +4,7 @@ Koenig & Likhachev (2002). A robot starts with no map (every in-bounds cell assu
 free) and a local sensor. ``plan()`` simulates the whole move -> sense -> repair loop
 and returns the *executed trajectory* (NOT a from-start plan): a backward A*-like
 search from the goal maintains g/rhs values that are cheaply repaired whenever a
-sensor reading contradicts the belief, so each replan reuses the previous search
+sensor reading contradicts the known map, so each replan reuses the previous search
 instead of restarting. The ``k_m`` key offset keeps queue keys monotone as the robot
 (the heuristic's reference point) advances.
 
@@ -34,7 +34,7 @@ def _octile(a: Cell, b: Cell) -> float:
     # Octile distance on integer cell deltas, in exactly the same operation order —
     # (hi - lo) + sqrt(2)*lo, sqrt NOT hypot — as OccupancyGrid2D.heuristic, so keys
     # are bit-identical to the C++ mirror and the two traces the bench compares stay
-    # in lock-step. Admissible for 8-connected unit/sqrt2 moves.
+    # identical. Admissible for 8-connected unit/sqrt2 moves.
     dr = abs(a[0] - b[0])
     dc = abs(a[1] - b[1])
     lo = min(dr, dc)
@@ -43,7 +43,7 @@ def _octile(a: Cell, b: Cell) -> float:
 
 
 class _DStarLiteSearch:
-    """One move -> sense -> repair simulation. Holds g/rhs, the belief (blocked set),
+    """One move -> sense -> repair simulation. Holds g/rhs, the known map (blocked set),
     and the k_m offset across replans."""
 
     def __init__(
@@ -62,7 +62,7 @@ class _DStarLiteSearch:
         self._s_start = start
         self._s_last = start
         self._k_m = 0.0
-        self._blocked: set[Cell] = set()  # belief: known blocked cells (empty = freespace)
+        self._blocked: set[Cell] = set()  # known blocked cells (empty = freespace)
         self._g: dict[Cell, float] = {}
         self._rhs: dict[Cell, float] = {}
         self._key_of: dict[Cell, _Key] = {}  # current key of each vertex in the queue
@@ -161,12 +161,12 @@ class _DStarLiteSearch:
 
     def _sense(self, robot: Cell) -> list[Cell]:
         # Sense the Euclidean disk of radius `self._radius` cells around `robot`, reveal
-        # newly blocked in-bounds cells into the belief, and return the vertices whose
+        # newly blocked in-bounds cells into the known map, and return the vertices whose
         # rhs must be repaired. Deterministic scan order (dr outer, dc inner).
         # The immediate 8-neighbourhood is ALWAYS sensed even when radius=1 (whose
         # Euclidean disk omits the diagonals): the robot may step diagonally next, so
         # every cell it can move into must be detectable or it could walk into a real
-        # obstacle believed free.
+        # obstacle assumed free.
         to_update: list[Cell] = []
         r = self._radius
         for dr in range(-r, r + 1):
@@ -193,7 +193,7 @@ class _DStarLiteSearch:
         self._rhs[self._goal] = 0.0  # Initialize(): goal is the backward-search root
         self._queue_insert(self._goal, self._calc_key(self._goal))
 
-        # Fold obstacles visible from the spawn cell into the initial belief before the
+        # Fold obstacles visible from the spawn cell into the initial known map before the
         # first plan (setup — not a replan).
         for v in self._sense(self._s_start):
             self._update_vertex(v)
@@ -207,7 +207,7 @@ class _DStarLiteSearch:
         reached = self._s_start == self._goal
         while not reached:
             if self._g_of(self._s_start) == _INF:
-                break  # goal unreachable under the current belief
+                break  # goal unreachable on the known map
             # Greedy step: argmin over successors of edge + g (first-min tie-break).
             best = _INF
             nxt: Cell | None = None
@@ -219,7 +219,7 @@ class _DStarLiteSearch:
                     nxt = s2
                     step_cost = cost
             if nxt is None or best == _INF:
-                break  # boxed in
+                break  # no passable successor
 
             self._s_start = nxt
             realized_cost += step_cost

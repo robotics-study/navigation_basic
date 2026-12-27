@@ -136,7 +136,7 @@ export function runVfh(opts: VfhOptions): TraceEvent[] {
         // 위한 경계까지의 최소 거리도 겸한다 — 막힌 이웃 바로 옆 target sector는
         // 로봇의 다음 위치 갱신 한 번으로 valley 밖으로 밀려날 수 있어(장애물 경계는
         // 로봇의 이산화와 함께 움직이지 않는다), valley 밖 target과 같은
-        // border-hugging 취급을 받는다.
+        // 경계에서 떨어진 방향을 쓴다.
         const margin = Math.min(Math.floor(opts.wideValleySectors / 2), Math.floor((width - 1) / 2))
         if (valleyContains(valley, kTarget)
             && Math.min(circularDist(start, kTarget), circularDist(end, kTarget)) >= margin) {
@@ -171,7 +171,7 @@ export function runVfh(opts: VfhOptions): TraceEvent[] {
         if (valleys.length === 0) {
             // 전 sector가 threshold 이상: 실행 가능한 방향이 없다. cos-gate는
             // theta_err=0일 수도 있어 저절로 발동하지 않으므로 여기서 명시적으로
-            // 로봇을 세워 시뮬레이터의 정체 판정이 에피소드를 끝내게 한다.
+            // 로봇을 세워 시뮬레이터의 stall 판정이 에피소드를 끝내게 한다.
             emitEv({
                 event: "histogram_updated", state: [x, y, theta], bins: smoothed,
                 data: {threshold: opts.threshold, target_direction: goalDir, selected_direction: goalDir},

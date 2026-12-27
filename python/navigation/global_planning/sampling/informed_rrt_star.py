@@ -1,10 +1,10 @@
 """Informed RRT* — RRT* with informed ellipse sampling (Gammell, Srinivasa & Barfoot 2014).
 
-Identical to RRT* (choose-parent + rewire + anytime incumbent tracking, Karaman &
-Frazzoli 2011); only the sampling step changes. Once an incumbent solution exists,
+Identical to RRT* (choose-parent + rewire + anytime best-solution tracking, Karaman &
+Frazzoli 2011); only the sampling step changes. Once a solution exists,
 draws come from the informed ellipse (foci start/goal, transverse diameter = current
 best cost) instead of the whole space, so post-solution samples land only where the
-incumbent can still improve. This is the paper's entire contribution — the tree-growth
+current solution can still improve. This is the paper's entire contribution — the tree-growth
 mechanics are unchanged — so it converges faster/tighter than RRT* empirically while
 keeping the same asymptotic-optimality guarantee.
 """
@@ -58,7 +58,7 @@ class InformedRRTStar(_SamplingPlanner["SamplingSpace[Point]"]):
             iterations += 1
             # Before a solution exists, sample uniformly (goal-biased) like RRT*;
             # after, draw from the informed ellipse so samples focus on the region
-            # that can still beat the incumbent (Gammell, Srinivasa & Barfoot 2014).
+            # that can still beat the current solution (Gammell, Srinivasa & Barfoot 2014).
             if best_goal_parent != -1:
                 q_rand = informed_sample(space, start, goal, best_cost, rng)
             else:

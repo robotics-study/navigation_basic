@@ -64,7 +64,7 @@ std::vector<double> VfhPlanner::build_histogram(core::ObstacleQuery& space, doub
     const double d = std::hypot(o.x - x, o.y - y);
     // c^2*(a - b*d) with a=1, b=1/window_radius, c=1 (Borenstein & Koren 1991
     // eq. 5) for a known/static map: normalized so d=0 -> m=1 and
-    // d=window_radius -> m=0, near obstacles dominate the vote.
+    // d=window_radius -> m=0, near obstacles dominate the sum.
     const double m = (1.0 - d / window_radius_) * (1.0 - d / window_radius_);
     h[static_cast<size_t>(k)] += m;
   }
@@ -137,9 +137,9 @@ int VfhPlanner::nearest_sector_gap(const Valley& v, int k_target) const {
   // goal. The two differ for a valley classified narrow only because its
   // width fell just under wide_valley_sectors: its "steer to center" rule can
   // aim far from the goal even though its border sits right next to
-  // k_target, while a true one-sector sliver directly on the goal bearing
+  // k_target, while a valley one sector wide directly on the goal bearing
   // would otherwise out-rank it by angle alone despite being farther (and a
-  // worse gap to thread).
+  // narrower gap to pass).
   if (valley_contains(v, k_target, num_sectors_)) return 0;
   return std::min(circular_dist(v.start, k_target, num_sectors_),
                   circular_dist(v.end, k_target, num_sectors_));
@@ -157,7 +157,7 @@ double VfhPlanner::candidate_direction(const Valley& v, int k_target, double goa
   // trusted: a target sector right next to a blocked neighbor is one
   // position update away from being outside the valley altogether (the
   // obstacle border does not move with the robot's discretization), so it
-  // gets the same border-hugging treatment as a target outside the valley.
+  // gets the same offset from the border as a target outside the valley.
   const int margin = std::min(wide_valley_sectors_ / 2, (v.width - 1) / 2);
   if (valley_contains(v, k_target, n) &&
       std::min(circular_dist(v.start, k_target, n), circular_dist(v.end, k_target, n)) >= margin) {
@@ -166,8 +166,8 @@ double VfhPlanner::candidate_direction(const Valley& v, int k_target, double goa
   if (v.width >= wide_valley_sectors_) {
     // Wide (Borenstein & Koren 1991 §IV): don't aim for the far-away full
     // width center -- steer just inside the border nearest the goal bearing,
-    // by half the wide-valley threshold, so the path hugs the opening
-    // closest to the target instead of detouring through the valley's
+    // by half the wide-valley threshold, so the path stays near the
+    // border closest to the target instead of detouring through the valley's
     // middle.
     const int offset = wide_valley_sectors_ / 2;
     const int idx = circular_dist(v.start, k_target, n) <= circular_dist(v.end, k_target, n)
@@ -235,7 +235,7 @@ core::VelocityCommand VfhPlanner::compute_command(core::ObstacleQuery& space, co
   }
   // Tie-break equally-near valleys by width (wider = more clearance to work
   // with) rather than by raw scan order -- two valleys can sit at the same
-  // sector distance from k_target while one is a much safer, roomier gap.
+  // sector distance from k_target while one is a wider gap.
   size_t selected = 0;
   for (size_t i = 1; i < valleys.size(); ++i) {
     const bool better = gaps[i] < gaps[selected] ||

@@ -93,7 +93,7 @@ export function runRegulatedPurePursuit(opts: RegulatedPurePursuitOptions): Trac
         const [x, y, theta] = state.pose
         const robotXy: Point = [x, y]
 
-        // 1. Adaptive lookahead(Macenski 2023 sec. 3.1; 계보 Campbell 2007): 속도에
+        // 1. Adaptive lookahead(Macenski 2023 sec. 3.1; Campbell 2007에 기반): 속도에
         // 비례해 늘어나, 빠른 로봇은 더 멀리, 느린 로봇은 더 가까이 본다. clamp 순서는
         // min(max(.), max_lookahead) — min_lookahead가 max_lookahead보다 크게 선언되면
         // max_lookahead가 이긴다.

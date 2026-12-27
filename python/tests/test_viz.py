@@ -50,7 +50,7 @@ def _synthetic_events() -> list[dict[str, object]]:
 
 def _scene() -> Any:
     # replay is loaded by file path (ModuleType), so its Scene class cannot be
-    # referenced statically; Any is the honest type here.
+    # referenced statically; Any is the correct type here.
     grid = load_map(REPO_ROOT / "maps" / "grid" / "open01.yaml")
     return replay.build_scene(_synthetic_events(), grid)
 
@@ -100,7 +100,7 @@ def _local_events(scenario_path: str | None = None) -> list[dict[str, object]]:
 
 def _dstar_like_events() -> list[dict[str, object]]:
     """Minimal D* Lite-shaped trace: 2-element cell robot_moved + obstacle_revealed,
-    the one combination that must still trigger the belief/fog background mode."""
+    the one combination that must still trigger the sensed-obstacle background mode."""
     return [
         {"seq": 0, "event": "planning_started", "algorithm": "dstar_lite",
          "map": "maps/grid/open01.yaml", "params": {}},
@@ -218,7 +218,7 @@ def test_build_scene_loads_local_planning_events() -> None:
 
 
 def test_candidate_evaluated_ignored_without_robot_moved() -> None:
-    # Regression guard: global search's own candidate_evaluated flood (e.g. A*'s
+    # Regression guard: global search's own candidate_evaluated events (e.g. A*'s
     # per-neighbor scoring) must stay excluded from Scene.candidates (local only).
     grid = load_map(REPO_ROOT / "maps" / "grid" / "open01.yaml")
     events = [*_synthetic_events(), {"seq": 7, "event": "candidate_evaluated",
@@ -239,7 +239,7 @@ def test_build_scene_loads_scenario_reference_path_and_goal() -> None:
 def test_dynamic_background_ignores_robot_moved_alone() -> None:
     # Regression: local planners execute on a KNOWN map, so robot_moved with no
     # obstacle_revealed must render the ground-truth background, not D* Lite's
-    # all-free belief. A map with an obstacle makes the two backgrounds distinguishable.
+    # all-free known map. A map with an obstacle makes the two backgrounds distinguishable.
     import matplotlib
 
     matplotlib.use("Agg")
@@ -257,7 +257,7 @@ def test_dynamic_background_ignores_robot_moved_alone() -> None:
 
 
 def test_dynamic_background_still_fogs_for_dstar_lite() -> None:
-    # Regression: the fix must not disturb D* Lite's existing belief/fog mode, which
+    # Regression: the fix must not disturb D* Lite's existing sensed-obstacle background mode, which
     # is driven by obstacle_revealed (present here alongside robot_moved).
     import matplotlib
 

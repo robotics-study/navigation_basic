@@ -11,7 +11,7 @@ namespace navigation::local_planning {
 // Reference-path lookahead geometry for tracking planners. Path trackers
 // (Pure Pursuit and its descendants) additionally need to intersect a
 // lookahead circle with the polyline -- kept here as a tracking-only free
-// function. The point-projection/progress-index primitives this family
+// function. The point-projection/closest-segment-index primitives this family
 // shares with the band family live in geometry.hpp (included above) so
 // callers of this header keep getting them unqualified. Mirrors the Python
 // `local_planning/tracking/_path.py`.

@@ -38,7 +38,7 @@ TEST(RrtConnect, FindsValidPath) {
   auto r = p.plan(g, start, goal, nullptr);
   ASSERT_TRUE(r.success);
   ASSERT_GE(r.path.size(), 2u);
-  // Both trees are rooted at exact states, so the spliced path pins to start/goal.
+  // Both trees are rooted at exact states, so the joined path pins to start/goal.
   EXPECT_NEAR(r.path.front().x, start.x, 1e-9);
   EXPECT_NEAR(r.path.front().y, start.y, 1e-9);
   EXPECT_NEAR(r.path.back().x, goal.x, 1e-9);

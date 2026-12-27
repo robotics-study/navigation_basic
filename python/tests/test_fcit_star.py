@@ -42,7 +42,7 @@ def test_reaches_goal_on_open_grid(tmp_path: Path) -> None:
     start, goal = (0.5, 0.5), (9.0, 9.0)
     result = FCITStar(_config(tmp_path, batch_size=60, max_batches=3)).plan(grid, start, goal)
     assert result.success
-    # start/goal are permanent samples, so the incumbent path pins to them exactly.
+    # start/goal are permanent samples, so the best path pins to them exactly.
     assert result.path[0] == pytest.approx(start)
     assert result.path[-1] == pytest.approx(goal)
     assert _motion_valid_path(grid, result.path)
@@ -80,7 +80,7 @@ def test_trace_events_on_detour_map(tmp_path: Path) -> None:
     # intermediates (the direct start-edge being blocked) and improves them via a
     # cheaper route mid-search. That drives every recorder branch: sample_drawn,
     # candidate_evaluated, edge_added (first connection), rewire (cheaper reroute),
-    # and path_found (each incumbent improvement across the anytime batches).
+    # and path_found (each improvement of the current solution across the anytime batches).
     grid = grid_from(["..#..", "..#..", "..#..", "..#..", "....."], seed=3)
     start, goal = (0.5, 4.5), (4.5, 0.5)
     buf = io.StringIO()

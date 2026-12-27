@@ -45,7 +45,7 @@ const InformedRrtStar = () => {
                 </p>}
             />
 
-            <h2>{t("From Everywhere to the Ellipse", "전체 공간에서 타원으로")}</h2>
+            <h2>{t("The Informed Subset", "informed subset")}</h2>
             <T
                 en={<>
                     <p>
@@ -69,7 +69,7 @@ const InformedRrtStar = () => {
                     </p>
                     <BlockMath math="\mathcal{X}_f = \bigl\{\, x : \lVert x - x_{\text{start}} \rVert + \lVert x - x_{\text{goal}} \rVert \le c_{\text{best}} \,\bigr\}"/>
                     <Terms items={[
-                        ["\\mathcal{X}_f", <><strong>the new term</strong>: the informed set, the states whose lower bound <InlineMath math="f(x)"/> does not exceed the current best cost</>],
+                        ["\\mathcal{X}_f", <><strong>the new term</strong>: the informed subset, the states whose lower bound <InlineMath math="f(x)"/> does not exceed the current best cost</>],
                         ["x_{\\text{start}}", "the start state (focus)"],
                         ["x_{\\text{goal}}", "the goal state (focus)"],
                         ["c_{\\text{best}}", "the cost of the current best solution"],
@@ -119,7 +119,7 @@ const InformedRrtStar = () => {
                     </p>
                     <BlockMath math="\mathcal{X}_f = \bigl\{\, x : \lVert x - x_{\text{start}} \rVert + \lVert x - x_{\text{goal}} \rVert \le c_{\text{best}} \,\bigr\}"/>
                     <Terms items={[
-                        ["\\mathcal{X}_f", <><strong>새로 추가된 항</strong>: informed set. 하한 <InlineMath math="f(x)"/>가 현재 최선 비용을 넘지 않는 상태들</>],
+                        ["\\mathcal{X}_f", <><strong>새로 추가된 항</strong>: informed subset. 하한 <InlineMath math="f(x)"/>가 현재 최선 비용을 넘지 않는 상태들</>],
                         ["x_{\\text{start}}", "시작 상태 (초점)"],
                         ["x_{\\text{goal}}", "목표 상태 (초점)"],
                         ["c_{\\text{best}}", "현재 최선 해의 비용"],
@@ -152,7 +152,7 @@ const InformedRrtStar = () => {
             <T
                 en={<ul>
                     <li><strong>Same guarantees as RRT*</strong>: asymptotically optimal and
-                        probabilistically complete. The informed set always contains the
+                        probabilistically complete. The informed subset always contains the
                         optimal path, so restricting samples to it does not affect the
                         convergence argument.</li>
                     <li><strong>Faster convergence</strong>: after the first solution every
@@ -171,7 +171,7 @@ const InformedRrtStar = () => {
                 </ul>}
                 ko={<ul>
                     <li><strong>RRT*와 같은 보장</strong>: asymptotically optimal이고 probabilistically complete다.
-                        informed set은 항상 최적 경로를 포함하므로, sample을 그 안으로 제한해도
+                        informed subset은 항상 최적 경로를 포함하므로, sample을 그 안으로 제한해도
                         수렴 논증은 그대로 성립한다.</li>
                     <li><strong>더 빠른 수렴</strong>: 첫 해 이후의 sample은 모두 점점 줄어드는
                         타원 안에 떨어진다. 그래서 훨씬 적은 반복으로 비용이 내려간다. 타원이

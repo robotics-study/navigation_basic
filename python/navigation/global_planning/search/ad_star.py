@@ -15,17 +15,17 @@ Two mechanisms are layered on the D* Lite skeleton:
   key(s), so a raised cost still propagates correctly). ComputeOrImprovePath expands
   under this key with a CLOSED set, giving an ε-suboptimal solution quickly.
 - **INCONS list** (ARA*): a vertex that becomes inconsistent *after* it was already
-  expanded (is in CLOSED) is parked in INCONS instead of re-entering OPEN this pass.
+  expanded (is in CLOSED) is placed in INCONS instead of re-entering OPEN this pass.
   When ε is lowered — or an edge cost changes — INCONS ∪ OPEN is reopened with keys
   recomputed under the new ε and CLOSED is cleared, so prior work is reused.
 
 The robot moves one step only once ε has reached ``eps_final`` (the plan is optimal
-for the current belief), so the executed trajectory matches D* Lite's. Each improved
+for the known map), so the executed trajectory matches D* Lite's. Each improved
 plan is published via ``recorder.path_found`` (anytime); a sensed edge-cost change
 re-inflates ε to fetch a new suboptimal plan fast, then repairs it back down.
 
-Does NOT subclass the static ``_discrete`` skeletons: this is a backward, belief-based
-replanner whose result is a trajectory, not a from-start parent chain.
+Does NOT subclass the static ``_discrete`` skeletons: this is a backward, replanner
+on the known map whose result is a trajectory, not a from-start parent chain.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def _octile(a: Cell, b: Cell) -> float:
 
 
 class _ADStarSearch:
-    """One improve -> move -> sense -> repair simulation. Holds g/rhs, the belief
+    """One improve -> move -> sense -> repair simulation. Holds g/rhs, the known map
     (blocked set), the k_m offset, and the ARA* CLOSED/INCONS bookkeeping across the
     whole run."""
 
@@ -88,7 +88,7 @@ class _ADStarSearch:
         self._s_start = start
         self._s_last = start
         self._k_m = 0.0
-        self._blocked: set[Cell] = set()  # belief: known blocked cells (empty = freespace)
+        self._blocked: set[Cell] = set()  # known blocked cells (empty = freespace)
         self._g: dict[Cell, float] = {}
         self._rhs: dict[Cell, float] = {}
         self._key_of: dict[Cell, _Key] = {}  # OPEN membership + current key of each vertex
@@ -154,7 +154,7 @@ class _ADStarSearch:
                 self._queue_insert(u, self._calc_key(u))
             else:
                 # Already expanded this pass: defer to the next reopen instead of
-                # re-expanding now (the ARA* INCONS trick, carried into AD*).
+                # re-expanding now (the INCONS list of ARA*).
                 self._incons.add(u)
 
     def _reopen(self) -> None:
@@ -247,7 +247,7 @@ class _ADStarSearch:
 
     def _sense(self, robot: Cell) -> list[Cell]:
         # Sense the Euclidean disk of radius `self._radius` around `robot`, reveal newly
-        # blocked in-bounds cells into the belief, and return the vertices whose rhs must
+        # blocked in-bounds cells into the known map, and return the vertices whose rhs must
         # be repaired. Deterministic scan order (dr outer, dc inner). The immediate
         # 8-neighbourhood is ALWAYS sensed even at radius 1 (whose disk omits diagonals):
         # the robot may step diagonally next, so every reachable cell must be detectable.
@@ -273,7 +273,8 @@ class _ADStarSearch:
         return to_update
 
     def _greedy_step(self) -> tuple[Cell | None, float]:
-        # One belief-optimal move: argmin over successors of edge + g (first-min tie-break).
+        # One move that is optimal on the known map: argmin over successors of edge + g (first-min
+        # tie-break).
         best = _INF
         nxt: Cell | None = None
         step_cost = 0.0
@@ -292,7 +293,7 @@ class _ADStarSearch:
         self._rhs[self._goal] = 0.0  # goal is the backward-search root
         self._queue_insert(self._goal, self._calc_key(self._goal))
 
-        # Fold obstacles visible from the spawn cell into the belief before the first
+        # Fold obstacles visible from the spawn cell into the known map before the first
         # plan (setup — not a replan).
         for v in self._sense(self._s_start):
             self._update_state(v)
@@ -308,19 +309,19 @@ class _ADStarSearch:
         while not reached and not capped:
             if self._eps > self._eps_final:
                 # Anytime improvement: tighten ε, reopen INCONS∪OPEN, repair. No motion —
-                # the robot waits for a belief-optimal plan before stepping.
+                # the robot waits for a plan that is optimal on the known map before stepping.
                 self._eps = max(self._eps_final, self._eps - self._eps_step)
                 self._reopen()
                 capped = not self._compute_or_improve_path()
                 self._publish()
                 continue
 
-            # ε == eps_final: the plan is optimal for the current belief → take one step.
+            # ε == eps_final: the plan is optimal for the known map → take one step.
             if self._g_of(self._s_start) == _INF:
-                break  # goal unreachable under the current belief
+                break  # goal unreachable on the known map
             nxt, step_cost = self._greedy_step()
             if nxt is None:
-                break  # boxed in
+                break  # no passable successor
             self._s_start = nxt
             realized_cost += step_cost
             trajectory.append(self._s_start)

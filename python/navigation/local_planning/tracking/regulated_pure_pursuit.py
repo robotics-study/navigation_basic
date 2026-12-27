@@ -81,7 +81,7 @@ class RegulatedPurePursuit(ObstacleLocalPlanner):
         x, y, theta = state.pose
         robot_xy: Point = (x, y)
 
-        # 1. Adaptive lookahead (Macenski 2023 sec. 3.1; lineage Campbell 2007):
+        # 1. Adaptive lookahead (Macenski 2023 sec. 3.1; after Campbell 2007):
         # scales with current speed so a fast robot looks further ahead than a
         # slow one, instead of chasing a fixed-radius point regardless of pace.
         lookahead_time = self.params.get_float("lookahead_time")

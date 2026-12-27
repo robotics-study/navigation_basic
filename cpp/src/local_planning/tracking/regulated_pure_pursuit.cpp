@@ -52,7 +52,7 @@ core::VelocityCommand RegulatedPurePursuitPlanner::compute_command(
   const double x = state.pose.x, y = state.pose.y, theta = state.pose.theta;
   const core::Point robot_xy{x, y};
 
-  // 1. Adaptive lookahead (Macenski 2023 sec. 3.1; lineage Campbell 2007):
+  // 1. Adaptive lookahead (Macenski 2023 sec. 3.1; after Campbell 2007):
   // scales with current speed so a fast robot looks further ahead than a
   // slow one, instead of chasing a fixed-radius point regardless of pace.
   const double lookahead_time = params_.get_float("lookahead_time");

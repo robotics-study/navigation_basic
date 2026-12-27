@@ -10,7 +10,7 @@ import {Point} from "../../../../libs/algorithms/sampling_space";
 //   maxBatches 4  reverse-h 38.61 · optimal 39.56
 //   maxBatches 6  reverse-h 39.55 · optimal 39.55
 // 세 경우 모두 reverse-h가 직선거리(35.36)보다 9% 넘게 크고 optimal과의 차이는 1 m
-// 이내다. 배치마다 sample과 반경이 바뀌므로 reverse-h가 단조로 커지지는 않는다. 벽을
+// 이내다. batch마다 sample과 반경이 바뀌므로 reverse-h가 단조로 커지지는 않는다. 벽을
 // 지우면 reverse-h와 직선거리가 거의 같아진다.
 export const GATE_N = 28;
 export const GATE_START: Point = [1.5, 1.5];

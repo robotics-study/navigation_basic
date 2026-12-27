@@ -4,7 +4,7 @@ import {useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
 
 // Stanley의 두 오차(psi, e)와 front-axle→unicycle 변환을 고정 예시 각도로 그린 정적
-// figure -- "From Bicycle to Unicycle" 절의 서술(가상 축간거리 L, 전륜축 오차 기준,
+// figure -- "The Kinematic Bicycle Model" 절의 서술(가상 축간거리 L, 전륜축 오차 기준,
 // delta 조향)을 눈으로 따라가게 한다. sandbox와 달리 live 데이터가 아니라 기하 관계
 // 자체를 보여주는 고정 다이어그램이라 world 좌표 변환 없이 canvas 픽셀 좌표로 그린다.
 const PANEL = 320;

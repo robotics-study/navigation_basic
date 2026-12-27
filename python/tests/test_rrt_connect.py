@@ -34,7 +34,7 @@ def test_reaches_goal_on_open_grid(tmp_path: Path) -> None:
     params = _capped_config(tmp_path, max_iter=2000)
     result = RRTConnect(params).plan(grid, start, goal)
     assert result.success
-    # Both roots are exact tree nodes, so the spliced path pins to start and goal.
+    # Both roots are exact tree nodes, so the joined path pins to start and goal.
     assert result.path[0] == pytest.approx(start)
     assert result.path[-1] == pytest.approx(goal)
     assert _motion_valid_path(grid, result.path)

@@ -200,7 +200,7 @@ export function runADStar({map, start, goal, epsStart, epsFinal, epsStep, sensor
     let guard = 0
     while (!reached && guard++ < map.width * map.height * 8) {
         if (eps > epsFinal) {
-            // Anytime 개선: ε를 조이고 reopen 후 수리. 로봇은 belief-최적 계획 전에는 안 움직인다.
+            // Anytime 개선: ε를 조이고 reopen 후 repair. 로봇은 알고 있는 지도에서 최적인 계획을 얻기 전에는 안 움직인다.
             eps = Math.max(epsFinal, eps - epsStep)
             reopen()
             computeOrImprovePath()

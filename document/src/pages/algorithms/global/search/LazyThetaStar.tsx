@@ -1,3 +1,4 @@
+import {InlineMath} from "../../../../components/math/Tex";
 import {T, useTr} from "../../../../libs/i18n";
 import Pseudocode from "../../../../components/Pseudocode";
 import CodeTabs from "../../../../components/CodeTabs";
@@ -36,8 +37,9 @@ const LazyThetaStar = () => {
                         When Theta* generates a neighbor it has to choose between path 1 and path 2
                         right away, so it must check line of sight at that point. Lazy Theta* does not
                         check. It <em>always</em> records path 2 on the assumption that line of sight
-                        holds, setting the parent to the grandparent and the cost to the straight-line
-                        distance.
+                        holds, setting the parent to <InlineMath math="\text{parent}(s)"/>, where{" "}
+                        <InlineMath math="s"/> is the vertex being expanded, and the cost to the
+                        straight-line distance.
                     </p>
                     <p>
                         The check happens when a vertex is popped for expansion. In that step
@@ -52,7 +54,8 @@ const LazyThetaStar = () => {
                     <p>
                         Theta*는 이웃을 생성할 때 path 1과 path 2 중 하나를 바로 정해야 하므로, line
                         of sight도 그때 검사해야 한다. Lazy Theta*는 이때 검사하지 않는다. line of
-                        sight가 있다고 가정하고 <em>항상</em> path 2를 기록한다. 부모는 조부모로,
+                        sight가 있다고 가정하고 <em>항상</em> path 2를 기록한다. 부모는 확장 중인 vertex <InlineMath math="s"/>의 부모{" "}
+                        <InlineMath math="\text{parent}(s)"/>로,
                         비용은 직선거리로 둔다.
                     </p>
                     <p>
@@ -121,7 +124,7 @@ const LazyThetaStar = () => {
                     <li>Repair if the check fails. The vertex adopts the expanded grid neighbor that
                         gives the lowest cost. Its cost rises to the correct value before it is expanded,
                         so the error does not propagate to its successors.</li>
-                    <li>Generation runs no check and always uses path 2, straight to the grandparent.
+                    <li>Generation runs no check and always uses path 2, straight to <InlineMath math="\text{parent}(s)"/>.
                         A node generated several times is still checked only once, and an unexpanded
                         node is never checked.</li>
                 </ol>}
@@ -131,7 +134,7 @@ const LazyThetaStar = () => {
                     <li>검사에 실패하면 수정한다. 이미 확장된 grid 이웃 중 비용이 가장 작아지는 것을
                         부모로 삼는다. vertex의 비용이 확장 전에 올바른 값으로 올라가므로, 잘못된
                         가정이 다음 노드로 퍼지지 않는다.</li>
-                    <li>생성할 때는 검사 없이 항상 path 2로 조부모에 잇는다. 여러 번 생성된 노드도
+                    <li>생성할 때는 검사 없이 항상 path 2로 <InlineMath math="\text{parent}(s)"/>에 잇는다. 여러 번 생성된 노드도
                         검사는 한 번만 하고, 확장되지 않은 노드는 아예 검사하지 않는다.</li>
                 </ol>}
             />
@@ -139,14 +142,14 @@ const LazyThetaStar = () => {
             <h2>Demo</h2>
             <T
                 en={<p>
-                    Switch between the two planners in the rubble field. The path costs are close, but the
-                    number of LOS checks drops to a fraction. Erase some rubble and compare again. The
+                    Switch between the two planners on the map with scattered obstacles. The path costs are close, but the
+                    number of LOS checks drops to a fraction. Erase some obstacles and compare again. The
                     gap is larger on open maps, where each expansion of Theta* has more neighbors to
                     check.
                 </p>}
                 ko={<p>
                     장애물이 흩어진 맵에서 두 planner를 번갈아 켤 수 있다. 경로 비용은 비슷하지만 LOS 검사 횟수는
-                    몇 분의 일로 줄어든다. 잔해를 지우고 다시 비교할 수 있다. 트인 맵일수록 Theta*가
+                    몇 분의 일로 줄어든다. 장애물을 지우고 다시 비교할 수 있다. 트인 맵일수록 Theta*가
                     확장마다 검사할 이웃이 많아서 차이가 더 커진다.
                 </p>}
             />

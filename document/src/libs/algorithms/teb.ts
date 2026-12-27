@@ -107,7 +107,7 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
 
     // band 상태: poses[0]/poses[-1]은 매 tick 실행된 로봇 pose/현재 local goal로
     // 덮어써진다. 비어 있으면 재초기화 (py _poses/_dts 미러). closestIndex는
-    // band 자체의 warm-start 커서(segmentT)와 별개인, 참조 경로 위 전진 사영 커서.
+    // band 자체의 warm-start index(segmentT)와 별개인, 참조 경로 위 전진 사영 index.
     let poses: Pose[] = []
     let dts: number[] = []
     let closestIndex = 0

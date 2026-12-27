@@ -136,7 +136,7 @@ const GraphSearch = () => {
                 </ul>}
             />
 
-            <h2>{t("A Map of the Algorithms", "알고리즘 지도")}</h2>
+            <h2>{t("Overview of the Algorithms", "알고리즘 분류")}</h2>
             <T
                 en={<ul>
                     <li><strong>Foundations</strong> — BFS (uniform hops), Dijkstra (weighted costs),

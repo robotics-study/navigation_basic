@@ -236,7 +236,7 @@ export function runElasticBands(opts: ElasticBandsOptions): TraceEvent[] {
         emitBand(tickEmit, 0)
 
         // 명령 추출: 변형된 band 자신의 polyline 위 lookahead 점을 비례 heading
-        // 제어로 추종한다 (band가 매 tick 통째로 재변형되므로 progress-indexed 경로
+        // 제어로 추종한다 (band가 매 tick 통째로 재변형되므로 closest-segment index를 쓰는 경로
         // 추종은 적용하지 않는다).
         const target = pointAtArcLength(centers, lookaheadDistance)
         const alpha = wrapToPi(Math.atan2(target[1] - y, target[0] - x) - theta)

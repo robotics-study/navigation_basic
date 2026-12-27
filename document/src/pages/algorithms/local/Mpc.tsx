@@ -47,7 +47,7 @@ const Mpc = () => {
                 </p>}
             />
 
-            <h2>{t("From Poses to Controls", "pose에서 control로")}</h2>
+            <h2>{t("Optimizing the Control Sequence", "control sequence의 최적화")}</h2>
             <T
                 en={<p>
                     A pose sequence can bend in ways a differential-drive robot cannot follow, which is why TEB
@@ -144,8 +144,8 @@ const Mpc = () => {
                             simple to implement, but the number of rollouts per tick limits real-time use.</li>
                         <li><strong>No guarantee of the global optimum.</strong> The obstacle term makes{" "}
                             <InlineMath math="J"/> nonconvex. Gradient descent from a warm-started sequence
-                            finds a nearby local minimum, which may not be the best control sequence. A concave
-                            or symmetric obstacle can trap it.</li>
+                            finds a nearby local minimum, which may not be the best control sequence. With a
+                            concave or symmetric obstacle it can stay in that minimum.</li>
                         <li><strong>Depends on model accuracy.</strong> The horizon uses the same unicycle
                             model as the simulator, so there is no model mismatch here. On a real robot the
                             predicted arc and the driven arc differ, and optimization alone cannot remove that

@@ -2,7 +2,7 @@
 
 Path trackers (Pure Pursuit and its descendants) additionally need to
 intersect a lookahead circle with the polyline -- kept here as a tracking-only
-free function. The point-projection/progress-index primitives this family
+free function. The point-projection/closest-segment-index primitives this family
 shares with the band family live in `local_planning/_geometry.py` and are
 re-exported below so existing `from ._path import ...` call sites keep
 working unchanged. Mirrors the C++ `local_planning/tracking/path.hpp`.

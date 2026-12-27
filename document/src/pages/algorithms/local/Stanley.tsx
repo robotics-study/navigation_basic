@@ -102,7 +102,7 @@ const Stanley = () => {
                 </>}
             />
 
-            <h2>{t("From Bicycle to Unicycle", "bicycle model에서 differential drive로")}</h2>
+            <h2>{t("The Kinematic Bicycle Model", "kinematic bicycle model")}</h2>
             <T
                 en={<>
                     <p>
@@ -186,7 +186,7 @@ const Stanley = () => {
                 ko={<>
                     <ul>
                         <li><strong>비용: tick당 <InlineMath math="O(1)"/>이 아니라{" "}
-                            <InlineMath math="O(\text{남은 경로})"/>.</strong> Pure Pursuit처럼 progress
+                            <InlineMath math="O(\text{남은 경로})"/>.</strong> Pure Pursuit처럼 closest-segment
                             index는 앞으로만 움직이므로 이미 지난 구간은 다시 보지 않는다. 하지만 매 tick 그
                             index부터 경로 끝까지 훑어 front axle에 가장 가까운 구간을 찾는다. 그래서 비용은 남은
                             경로 길이에 비례한다. 앞으로만 움직이는 규칙은 자기 자신과 교차하는 경로에서
@@ -439,8 +439,7 @@ return (v, omega)                                                     # 11`}/>
                     as Pure Pursuit.
                 </p>}
                 ko={<p>
-                    아래 구현은 위 알고리즘의 단계를 그대로 따른다. 속도를 정하고, front axle을 구하고, progress
-                    index를 갱신하고, 두 오차를 합친다. 그다음 bicycle-unicycle 등가 관계로 변환하며, Pure
+                    아래 구현은 위 알고리즘의 단계를 그대로 따른다. 속도를 정하고, front axle을 구하고, closest-segment index를 갱신하고, 두 오차를 합친다. 그다음 bicycle-unicycle 등가 관계로 변환하며, Pure
                     Pursuit과 같은 clamp-재계산 단계를 거친다.
                 </p>}
             />

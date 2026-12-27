@@ -164,7 +164,7 @@ class OccupancyGrid2D(MapBase):
         self, s: Cell, is_free: Callable[[int, int], bool]
     ) -> list[tuple[Cell, float]]:
         # Single 8-move + corner-cut worker shared by neighbors() (truth predicate)
-        # and passable_neighbors() (belief predicate). ``is_free`` decides both cell
+        # and passable_neighbors() (known-map predicate). ``is_free`` decides both cell
         # entry and the diagonal corner rule so both callers forbid corner-cutting
         # identically.
         row, col = s
@@ -186,7 +186,7 @@ class OccupancyGrid2D(MapBase):
 
     # --- DynamicGridSpace[Cell] ------------------------------------------
     def passable_neighbors(self, s: Cell, blocked: set[Cell]) -> list[tuple[Cell, float]]:
-        # Belief successors: enterable iff in bounds and not (yet) known blocked; real
+        # Successors on the known map: enterable iff in bounds and not (yet) known blocked; real
         # occupancy is invisible here. Same worker + corner rule as neighbors().
         def believed_free(row: int, col: int) -> bool:
             return self.in_bounds(row, col) and (row, col) not in blocked

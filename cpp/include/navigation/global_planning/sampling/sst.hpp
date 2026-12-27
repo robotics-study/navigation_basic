@@ -12,7 +12,7 @@ namespace navigation::global_planning {
 // propagating a RANDOM control for a random duration (unicycle dynamics) and
 // collision-checking the arc. A WITNESS set with sparsification radius delta_s keeps
 // at most one ACTIVE representative (the lowest-cost node) per witness ball and prunes
-// dominated leaves, bounding the active-node count and improving the incumbent cost
+// dominated leaves, bounding the active-node count and improving the best cost
 // monotonically (anytime). SST* shrinks delta_BN / delta_s over iterations to recover
 // asymptotic optimality. The planner owns its dynamics; the map answers state /
 // motion validity (SamplingSpace) plus an inscribed-disc footprint collision at each

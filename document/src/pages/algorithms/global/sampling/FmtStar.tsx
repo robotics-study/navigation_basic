@@ -43,19 +43,19 @@ const FmtStar = () => {
                 </p>}
             />
 
-            <h2>{t("From Rewiring to Marching Order", "rewire 대신 cost 순서로")}</h2>
+            <h2>{t("Lazy Dynamic Programming Recursion", "lazy dynamic programming recursion")}</h2>
             <T
                 en={<>
                     <p>
                         FMT* takes two things from PRM*: a single batch of samples and the
                         shrinking connection radius. Instead of building the full graph and then
-                        searching it, FMT* grows the tree with a Dijkstra-like wavefront. The
+                        searching it, FMT* expands the tree in order of cost-to-come, as Dijkstra does. The
                         frontier consists of <em>open</em> nodes. The lowest-cost open node{" "}
                         <InlineMath math="z"/> is processed first, and each of its unconnected
                         neighbors joins the tree through that neighbor's own cheapest open
                         connection. Because nodes are processed in order of cost, a node's
-                        cost-to-come is never revised after it joins. The name{" "}
-                        <em>fast marching</em> refers to this level-set sweep.
+                        cost-to-come is never revised after it joins. The name{" "} <em>fast marching</em> refers
+                        to this expansion in order of cost.
                     </p>
                     <p>
                         The speed comes from <strong>lazy</strong> collision checking. When a
@@ -71,14 +71,13 @@ const FmtStar = () => {
                 ko={<>
                     <p>
                         FMT*는 PRM*에서 sample 한 batch와 줄어드는 연결 반경을 가져온다. 다만
-                        그래프를 다 만든 뒤 탐색하는 대신, Dijkstra처럼 wavefront를 넓히며 트리를
-                        바로 키운다. wavefront(frontier)은 <em>open</em> 노드들로 이루어진다. 그중
+                        그래프를 다 만든 뒤 탐색하는 대신, Dijkstra처럼 cost-to-come 순서로 트리를 바로 확장한다. frontier는 <em>open</em> 노드들로
+                        이루어진다. 그중
                         비용이 가장 낮은 노드 <InlineMath math="z"/>를 먼저 처리한다.{" "}
                         <InlineMath math="z"/>의 이웃 가운데 아직 연결되지 않은 노드는 각자
                         가장 싼 open 노드를 통해 트리에 들어온다. 비용 순서대로 처리하므로 한
                         번 들어온 노드의 cost-to-come은 다시 바뀌지 않는다.{" "}
-                        <em>fast marching</em>이라는 이름은 이렇게 level set을 따라 훑는 방식을
-                        가리킨다.
+                        <em>fast marching</em>이라는 이름은 이렇게 비용 순서로 확장하는 방식을 가리킨다.
                     </p>
                     <p>
                         빠른 이유는 <strong>lazy</strong> collision checking에 있다. 이웃{" "}
@@ -110,7 +109,7 @@ const FmtStar = () => {
                     <li><strong>Far fewer collision checks</strong>: roughly one per connected
                         node instead of one per neighbor edge. This is the practical advantage
                         over PRM* and RRT*. The sandbox shows it through the edge counts.</li>
-                    <li><strong>Lazy suboptimality</strong>: only the cheapest edge is tested,
+                    <li><strong>Suboptimal connections from lazy checking</strong>: only the cheapest edge is tested,
                         so when it collides a node may end up on a costlier route. The gap
                         vanishes as <InlineMath math="n \to \infty"/>, but at finite{" "}
                         <InlineMath math="n"/> the result is not guaranteed to match the
@@ -137,7 +136,7 @@ const FmtStar = () => {
                     <li><strong>collision checking이 훨씬 적다</strong>: 이웃 edge마다가 아니라 연결된
                         노드마다 약 한 번이다. PRM*와 RRT*에 비해 실용적인 장점이고, sandbox에서
                         edge 수로 확인할 수 있다.</li>
-                    <li><strong>Lazy suboptimal</strong>: 가장 싼 edge만 검사하므로, 그 edge가
+                    <li><strong>lazy collision checking 때문에 최적이 아닐 수 있다</strong>: 가장 싼 edge만 검사하므로, 그 edge가
                         막히면 노드가 더 비싼 경로로 연결될 수 있다. 이 격차는{" "}
                         <InlineMath math="n \to \infty"/>에서 사라진다. 유한한{" "}
                         <InlineMath math="n"/>에서는 sample 그래프 위의 최적과 일치한다는 보장이
@@ -191,8 +190,8 @@ loop:
                         <InlineMath math="x"/> on the sample graph.</li>
                     <li>The lazy collision check. Only the locally cheapest edge is tested. If
                         it collides, <InlineMath math="x"/> stays unvisited and may connect
-                        from a later, higher-cost <InlineMath math="z"/>. This causes the lazy
-                        suboptimality described above.</li>
+                        from a later, higher-cost <InlineMath math="z"/>. This is the suboptimal connection
+                        described above.</li>
                     <li>Close <InlineMath math="z"/>, then pop the least-cost open node, as in
                         Dijkstra. Popped costs never decrease and settled costs are never
                         lowered, so one pass suffices.</li>
@@ -213,8 +212,7 @@ loop:
                         비용이다.</li>
                     <li>lazy collision checking이다. neighborhood에서 가장 싼 edge 하나만 검사한다. 막히면{" "}
                         <InlineMath math="x"/>는 미방문으로 남고, 나중에 비용이 더 큰{" "}
-                        <InlineMath math="z"/>에서 연결될 수 있다. 위에서 말한 lazy suboptimal이
-                        여기서 생긴다.</li>
+                        <InlineMath math="z"/>에서 연결될 수 있다. 위에서 말한 최적이 아닌 연결이 여기서 생긴다.</li>
                     <li><InlineMath math="z"/>를 닫고, Dijkstra처럼 비용이 가장 작은 open
                         노드를 꺼낸다. 꺼내는 비용은 줄어들지 않고 확정된 비용이 낮아지는 일도
                         없으므로 한 번만 훑으면 된다.</li>
@@ -259,8 +257,8 @@ loop:
                             <InlineMath math="g(z)"/>, so it is final at pop time, and a
                             rewiring pass over the remaining open nodes would not improve it.
                             This is Dijkstra's argument. It says nothing about edges that the
-                            lazy check skipped earlier, so the lazy suboptimality above still
-                            applies. <InlineMath math="\blacksquare"/>
+                            lazy check skipped earlier, so the suboptimal connections described above can
+                            still occur. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                     ko={<>
@@ -296,7 +294,7 @@ loop:
                             <InlineMath math="g(z)"/>를 낮출 수 없으므로 pop 시점에 비용이
                             확정된다. 남은 open 노드로 rewire를 해도 나아지지 않는다.
                             Dijkstra의 논증과 같다. 다만 lazy 검사가 앞서 건너뛴 edge에 대해서는
-                            말해 주는 것이 없으므로, 위의 lazy suboptimal은 여전히 남는다.{" "}
+                            말해 주는 것이 없으므로, 위에서 말한 최적이 아닌 연결은 여전히 생길 수 있다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
                     </>}

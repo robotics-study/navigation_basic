@@ -77,7 +77,7 @@ const BfsSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live BFS. The frontier expands in concentric hop rings, with no preferred direction. The returned path has the fewest edges, which is not always the lowest cost",
+            "Live BFS. The frontier expands in order of hop count, with no preferred direction. The returned path has the fewest edges, which is not always the lowest cost",
             "live BFS. frontier가 방향 구분 없이 hop 동심원으로 퍼진다. 반환한 경로는 edge 수가 최소지만 비용까지 최소라는 보장은 없다",
         )}
         tight bodyClassName="w-fit" className="w-full"

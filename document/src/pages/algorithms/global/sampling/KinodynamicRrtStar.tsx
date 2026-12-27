@@ -48,7 +48,7 @@ const KinodynamicRrtStar = () => {
                 </p>}
             />
 
-            <h2>{t("From Straight Edges to Optimal Trajectories", "직선 edge에서 최적 trajectory로")}</h2>
+            <h2>{t("Fixed-Final-State, Free-Final-Time Controller", "fixed-final-state, free-final-time controller")}</h2>
             <T
                 en={<>
                     <p>

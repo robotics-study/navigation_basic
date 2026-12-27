@@ -15,7 +15,7 @@ export interface SearchEntry {
     section?: AlgoSection
     // 중분류 소개 페이지 대상.
     category?: AlgoCategory
-    anchor?: string   // 섹션 앵커(slug). 없으면 페이지 최상단.
+    anchor?: string   // 섹션 anchor(slug). 없으면 페이지 최상단.
     text: string      // 매칭용 추가 텍스트
 }
 

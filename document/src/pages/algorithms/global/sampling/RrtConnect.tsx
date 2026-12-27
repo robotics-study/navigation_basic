@@ -50,13 +50,13 @@ const RrtConnect = () => {
                         The two trees play different roles. EXTEND is RRT's step: one{" "}
                         <InlineMath math="\eta"/> toward a uniform sample, which keeps the
                         Voronoi-bias exploration. CONNECT is greedy: it repeats EXTEND toward a{" "}
-                        <em>fixed</em> target until Reached or Trapped. Greed is reasonable
-                        here because the target is an actual node of the other tree, already
+                        <em>fixed</em> target until Reached or Trapped. The greedy heuristic works here
+                        because the target is an actual node of the other tree, already
                         known to be collision-free and connected to its root. No goal bias is
                         needed, since each tree already grows toward the other.
                     </p>
                     <p>
-                        Meeting in the middle costs roughly half as much. To cover distance{" "}
+                        Two trees that each cover half the distance need roughly half the total size. To cover distance{" "}
                         <InlineMath math="L"/>, a tree has to spread that far, and if it grows
                         like a disc,
                     </p>
@@ -68,8 +68,8 @@ const RrtConnect = () => {
                     ]}/>
                     <p>
                         Each tree only spans half the distance, and because growth is
-                        superlinear, two half-problems are cheaper than one whole one. The
-                        sandbox readout shows the ratio for the current map.
+                        superlinear, two half-problems are cheaper than one whole one. The iteration counts
+                        below the sandbox give the ratio for the current map.
                     </p>
                 </>}
                 ko={<>
@@ -83,7 +83,7 @@ const RrtConnect = () => {
                         자라므로 goal bias도 필요 없다.
                     </p>
                     <p>
-                        가운데에서 만나면 비용이 대략 절반이 된다. 거리{" "}
+                        두 트리가 거리를 절반씩 맡으면 전체 트리 크기가 대략 절반이 된다. 거리{" "}
                         <InlineMath math="L"/>을 가로지르려면 트리가 그만큼 퍼져야 한다. 트리가
                         원판처럼 자란다고 하면
                     </p>
@@ -95,8 +95,7 @@ const RrtConnect = () => {
                     ]}/>
                     <p>
                         두 트리는 각자 절반 거리만 맡는다. 트리 크기가 superlinear로 자라므로
-                        절반짜리 문제 둘이 전체 문제 하나보다 싸다. sandbox readout에서 현재
-                        맵의 비율을 볼 수 있다.
+                        절반짜리 문제 둘이 전체 문제 하나보다 싸다. sandbox 아래에 표시되는 반복 수에서 현재 맵의 비율을 볼 수 있다.
                     </p>
                 </>}
             />
@@ -106,27 +105,26 @@ const RrtConnect = () => {
                 en={<ul>
                     <li><strong>Probabilistically complete</strong>, like RRT, and usually
                         much faster to a first path (about 2× on the sandbox corridor).</li>
-                    <li><strong>Not optimal</strong>: the connected path inherits both trees'
-                        jaggedness, plus a seam where they met. The RRT* family, covered next,
+                    <li><strong>Not optimal</strong>: the connected path keeps the unnecessary turns of both
+                    trees and may turn again where they connect. The RRT* family, covered next,
                         addresses this.</li>
                     <li><strong>No goal bias</strong>: bidirectional growth replaces it. That
                         is one parameter fewer to tune, and the bias can no longer keep pulling
                         the tree into a wall.</li>
-                    <li><strong>The bridge must be checked</strong>: CONNECT stops within{" "}
-                        <InlineMath math="\text{goal\_tol}"/> of the target, so the final
-                        connecting segment needs its own collision test. Without it, a path could
+                    <li><strong>The connecting segment must be checked</strong>: CONNECT stops within{" "}
+                        <InlineMath math="\text{goal\_tol}"/> of the target, so the last segment between the
+                        two trees needs its own collision check. Without it, a path could
                         pass through a thin wall.</li>
                 </ul>}
                 ko={<ul>
                     <li>RRT처럼 <strong>probabilistically complete</strong>고, 첫 경로는 보통 훨씬 빨리
                         찾는다 (sandbox 복도에서 약 2배).</li>
-                    <li><strong>최적이 아니다</strong>: 연결된 경로에는 두 트리의 삐죽삐죽한
-                        모양과 만난 자리의 이음매가 그대로 남는다. 다음에 나오는 RRT* 계열이
+                    <li><strong>최적이 아니다</strong>: 연결된 경로에는 두 트리의 불필요한 꺾임이 남고, 연결 지점에서도 꺾일 수 있다. 다음에 나오는 RRT* 계열이
                         이 문제를 다룬다.</li>
                     <li><strong>goal bias가 없다</strong>: 양방향 성장이 그 역할을
                         대신한다. 튜닝할 파라미터가 하나 줄고, bias가 트리를 벽 쪽으로 계속
                         당기는 문제도 없다.</li>
-                    <li><strong>bridge는 검사해야 한다</strong>: CONNECT는 목표의{" "}
+                    <li><strong>두 트리를 잇는 segment는 검사해야 한다</strong>: CONNECT는 목표의{" "}
                         <InlineMath math="\text{goal\_tol}"/> 안에서 멈추므로 마지막 연결
                         구간은 따로 collision checking을 해야 한다. 건너뛰면 얇은 벽을 관통하는 경로가
                         나올 수 있다.</li>
@@ -150,7 +148,7 @@ repeat up to max_iterations:
     q_new ← EXTEND(T_a, q_rand)                               # 2
     if q_new exists:
         q_meet ← CONNECT(T_b, q_new)                          # 3
-        if q_meet exists and bridge q_new → q_meet is free:   # 4
+        if q_meet exists and segment q_new → q_meet is free:  # 4
             return path(start → q_new) + path(q_meet → goal)
     swap(T_a, T_b)                                            # 5`}/>
             <T
@@ -164,8 +162,8 @@ repeat up to max_iterations:
                         <InlineMath math="q_{\text{new}}"/> until within tolerance (Reached) or
                         blocked (Trapped). Steer clamps to the target, so the distance shrinks
                         at every step and the loop terminates.</li>
-                    <li>The two meeting nodes can be up to a tolerance apart, so the bridge
-                        between them is collision-checked before splicing.</li>
+                    <li>The two meeting nodes can be up to a tolerance apart, so the segment between them is
+                    collision-checked before the two paths are joined.</li>
                     <li>The swap keeps both trees growing. Without it one tree would do all
                         the exploring, and the argument above about halving the work would no
                         longer hold.</li>
@@ -181,7 +179,7 @@ repeat up to max_iterations:
                         반복한다. steer가 목표를 넘어가지 않으므로 거리가 매 스텝 줄고, 루프는
                         반드시 끝난다.</li>
                     <li>만난 두 노드는 허용 오차만큼 떨어져 있을 수 있다. 그래서 연결하기
-                        전에 둘 사이의 bridge를 collision checking한다.</li>
+                        전에 둘 사이의 segment를 collision checking한다.</li>
                     <li>swap 덕분에 두 트리가 모두 자란다. swap이 없으면 탐사를 한 트리가
                         도맡게 되어, 비용이 절반이 된다는 위의 논증이 성립하지 않는다.</li>
                 </ol>}
@@ -236,14 +234,13 @@ repeat up to max_iterations:
                 en={<p>
                     The sandbox is an S-corridor. A single tree must get through two turns,
                     while each RRT-Connect tree handles one turn and they connect
-                    in the middle. The readout compares the iteration count with single-tree RRT on
+                    in the middle. The sandbox compares the iteration count with single-tree RRT on
                     the same seed (about 2× on average). The replay below is the repository
                     demo. On the open map the trees meet almost immediately.
                 </p>}
                 ko={<p>
                     sandbox는 S자 복도다. 단일 트리는 굽이 두 개를 모두 지나야 하지만,
-                    RRT-Connect의 두 트리는 하나씩 맡아 가운데에서 연결된다. readout은 같은
-                    seed로 돌린 단일 트리 RRT와 반복 수를 비교한다 (평균 약 2배 차이). 아래
+                    RRT-Connect의 두 트리는 하나씩 맡아 가운데에서 연결된다. sandbox에서 같은 seed로 돌린 단일 트리 RRT와 반복 수를 비교한다 (평균 약 2배 차이). 아래
                     replay는 저장소 demo다. 열린 맵에서는 두 트리가 거의 즉시 만난다.
                 </p>}
             />
@@ -257,7 +254,7 @@ repeat up to max_iterations:
             <T
                 en={<p>
                     EXTEND and CONNECT are small private helpers over the shared tree. The
-                    code checks which of the two trees is the start tree before splicing, so
+                    code checks which of the two trees is the start tree before joining the paths, so
                     the returned path always begins at the start. The full source follows.
                 </p>}
                 ko={<p>

@@ -104,8 +104,8 @@ const RrtConnectSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "RRT-Connect in an S-corridor. Two trees grow from both ends and connect in the middle. The readout compares the iteration count with single-tree RRT on the same seed",
-            "S자 복도의 RRT-Connect. 두 트리가 양끝에서 자라 가운데에서 연결된다. readout은 같은 seed로 돌린 단일 트리 RRT와 반복 수를 비교한다",
+            "RRT-Connect in an S-corridor. Two trees grow from both ends and connect in the middle. The numbers compare the iteration count with single-tree RRT on the same seed",
+            "S자 복도의 RRT-Connect. 두 트리가 양끝에서 자라 가운데에서 연결된다. 표시된 수치로 같은 seed로 돌린 단일 트리 RRT와 반복 수를 비교한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<RrtConnectScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

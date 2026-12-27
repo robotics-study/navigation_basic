@@ -1,7 +1,7 @@
 """Elastic Bands (Quinlan & Khatib, "Elastic bands: connecting path planning
 and control," ICRA 1993, DOI 10.1109/ROBOT.1993.291936): represents a corridor
-of free space around a reference path as a chain of bubbles -- world-space
-discs sized to local clearance -- and deforms the chain every tick under an
+of free space around a reference path as a series of bubbles -- world-space
+discs sized to local clearance -- and deforms the series every tick under an
 internal contraction force (keeps it taut) and an external repulsion force
 (keeps it off obstacles), then drives toward a lookahead point on the deformed
 polyline instead of tracking a fixed discrete path.
@@ -243,7 +243,7 @@ class ElasticBandsPlanner(ObstacleLocalPlanner):
             if not self._maintain(space):
                 return self._on_broken(recorder)
 
-        # Front pruning: drop bubbles the robot has already advanced past (its
+        # Removal of passed bubbles: drop bubbles the robot has already advanced past (its
         # position sits within the next bubble's clearance disc), then anchor
         # c_0 to the executed pose -- the two endpoints are never moved by
         # deformation, only re-pinned here and at initialization.
@@ -265,7 +265,7 @@ class ElasticBandsPlanner(ObstacleLocalPlanner):
 
         # Command extraction: a lookahead point on the deformed band's own
         # polyline, tracked with plain proportional heading control. The band is
-        # re-deformed whole every tick (not a progress-indexed path), so the
+        # re-deformed whole every tick (not a path with a closest-segment index), so the
         # tracking family's lookahead-circle intersection doesn't apply here.
         target = point_at_arclength(self._centers, self._lookahead_distance)
         alpha = wrap_to_pi(math.atan2(target[1] - y, target[0] - x) - theta)

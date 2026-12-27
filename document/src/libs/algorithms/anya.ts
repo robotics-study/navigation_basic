@@ -85,7 +85,7 @@ export function runAnyaFull(opts: AnyaOptions): AnyaResult {
         rx + (x0 - rx) * (yn - ry) / (y0 - ry)
 
     // 열린 선분 p→q가 유효한 any-angle 이동인지: blocked 셀 내부를 지나지 않고,
-    // 양쪽이 모두 blocked 인 grid edge 위를 달리지 않으며, blocked pinch corner 를
+    // 양쪽이 모두 blocked 인 grid edge 위를 달리지 않으며, 대각으로 맞닿은 blocked 셀 사이를
     // 관통하지 않는다. 정수 grid line 위에 놓인 선분은 경계만 스치므로 한쪽 셀만
     // free 면 유효하다 (모서리를 스치는 taut leg를 허용해야 최적이 유지된다).
     const segClear = (p: Point, q: Point): boolean => {

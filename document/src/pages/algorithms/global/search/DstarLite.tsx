@@ -47,9 +47,8 @@ const DstarLite = () => {
                     <p>
                         The robot knows only the grid's size, assumes every cell is free, and
                         carries a sensor that reveals true occupancy within a small radius. With
-                        only this it must reach the goal. One option is to plan with A* on the
-                        current belief, drive, and run A* again whenever the sensor contradicts the
-                        belief. This works, but each discovery costs a full search.
+                        only this it must reach the goal. One option is to plan with A* on the map known so
+                        far, drive, and run A* again whenever the sensor contradicts that map. This works, but each discovery costs a full search.
                     </p>
                     <p>
                         A newly discovered wall invalidates only the part of the search that{" "}
@@ -61,8 +60,7 @@ const DstarLite = () => {
                     <p>
                         로봇은 grid 크기만 알고 모든 셀이 비어 있다고 가정하며, 작은 반경 안의 실제
                         occupancy를 알려 주는 센서를 갖고 있다. 이 조건으로 goal에 도착해야 한다. 가장
-                        단순한 방법은 현재 belief 지도로 A*를 돌려 주행하다가, 센서 값이 belief와
-                        어긋날 때마다 A*를 다시 돌리는 것이다. 동작은 하지만 벽을 발견할 때마다
+                        단순한 방법은 현재 알고 있는 지도로 A*를 돌려 주행하다가, 센서 값이 그 지도와 어긋날 때마다 A*를 다시 돌리는 것이다. 동작은 하지만 벽을 발견할 때마다
                         전체 탐색 비용이 든다.
                     </p>
                     <p>
@@ -159,29 +157,28 @@ const DstarLite = () => {
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
-                    <li><strong>Complete and correct under the current belief</strong>: after each
+                    <li><strong>Complete and correct on the known map</strong>: after each
                         repair, the greedy step follows a path that is optimal for everything the
                         robot knows so far.</li>
                     <li><strong>Incremental</strong>: repair cost scales with the size of the
                         affected region, not the map. If a discovery invalidates most of the search,
                         the cost is comparable to a full A*, or somewhat higher. Most discoveries
                         affect only a small neighborhood.</li>
-                    <li><strong>Not globally optimal in hindsight</strong>: each step is optimal for
-                        the belief at that moment, but the whole trajectory can be longer than the
-                        shortest path on the true map. Without the map, the robot cannot be sure of
-                        avoiding a trap.</li>
+                    <li><strong>Not globally optimal in hindsight</strong>: each step is optimal for the map
+                    known at that moment, but the whole trajectory can be longer than the
+                        shortest path on the true map. Without the map, the robot cannot be sure of avoiding
+                        a dead end.</li>
                     <li><strong>Memory</strong> <InlineMath math="O(V)"/> for{" "}
                         <InlineMath math="g/rhs"/>; the queue holds only inconsistent vertices.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>현재 belief 기준으로 complete하고 정확하다</strong>: repair가 끝난 뒤의
+                    <li><strong>현재 알고 있는 지도에서 complete하고 정확하다</strong>: repair가 끝난 뒤의
                         greedy 한 걸음은 로봇이 지금까지 아는 정보에 대해 최적인 경로를 따른다.</li>
                     <li><strong>Incremental</strong>: repair 비용은 지도 크기가 아니라 영향을 받은
                         영역의 크기를 따라간다. 탐색 결과 대부분을 무효화하는 발견이면 A*를 다시
                         돌리는 것과 비슷하거나 조금 더 든다. 대부분의 발견은 주변 일부에만 영향을
                         준다.</li>
-                    <li><strong>사후적으로 global optimum은 아니다</strong>: 매 걸음은 그 시점의 belief에
-                        대해 최적이지만, 전체 trajectory는 실제 지도의 최단 경로보다 길 수 있다. 지도를
+                    <li><strong>사후적으로 global optimum은 아니다</strong>: 매 걸음은 그 시점에 알고 있는 지도에서 최적이지만, 전체 trajectory는 실제 지도의 최단 경로보다 길 수 있다. 지도를
                         모르면 막다른 곳을 피한다고 보장할 수 없다.</li>
                     <li><strong>메모리</strong>: <InlineMath math="g/rhs"/>에{" "}
                         <InlineMath math="O(V)"/>가 든다. 큐에는 inconsistent한 vertex만 들어간다.</li>
@@ -244,7 +241,7 @@ main:
                         value; an under-consistent one is reset to <InlineMath math="\infty"/>{" "}
                         first so the raise can propagate.</li>
                     <li>Take one greedy step down the repaired cost field.</li>
-                    <li>Sense. If the belief changed, increase <InlineMath math="k_m"/>, update the
+                    <li>Sense. If the known map changed, increase <InlineMath math="k_m"/>, update the
                         vertices next to the new walls, and repair.</li>
                 </ol>}
                 ko={<ol>
@@ -262,7 +259,7 @@ main:
                         under-consistent면 먼저 <InlineMath math="\infty"/>로 올려서 비용 증가가
                         전파되게 한다.</li>
                     <li>repair된 비용 g를 따라 greedy로 한 걸음 내려간다.</li>
-                    <li>감지한다. belief가 바뀌었으면 <InlineMath math="k_m"/>을 늘리고, 새 벽에
+                    <li>감지한다. 알고 있는 지도가 바뀌었으면 <InlineMath math="k_m"/>을 늘리고, 새 벽에
                         인접한 vertex를 갱신하고, repair한다.</li>
                 </ol>}
             />
@@ -305,7 +302,7 @@ main:
                             <InlineMath math="g = rhs"/>. Substituting the definition of{" "}
                             <InlineMath math="rhs"/> gives the Bellman equation for the cost to the
                             goal, so the robot's <InlineMath math="g"/> is the shortest distance
-                            under the current belief. <InlineMath math="\blacksquare"/>
+                            on the known map. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                     ko={<>
@@ -324,8 +321,7 @@ main:
                             <InlineMath math="U"/>가 비거나 패스가 일찍 끝나면, 로봇의 최단 경로
                             위에 있는 모든 vertex에서 <InlineMath math="g = rhs"/>다. 여기에{" "}
                             <InlineMath math="rhs"/>의 정의를 대입하면 goal까지 비용에 대한 Bellman
-                            방정식이 된다. 따라서 로봇의 <InlineMath math="g"/>는 현재 belief에서의
-                            최단 거리다. <InlineMath math="\blacksquare"/>
+                            방정식이 된다. 따라서 로봇의 <InlineMath math="g"/>는 현재 알고 있는 지도에서의 최단 거리다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                 />

@@ -87,7 +87,7 @@ const RegulatedPurePursuit = () => {
                 </>}
             />
 
-            <h2>{t("The Three Regulations", "세 가지 regulation")}</h2>
+            <h2>{t("Adaptive Lookahead and Regulation Heuristics", "adaptive lookahead와 regulation heuristic")}</h2>
             <T
                 en={<>
                     <p>
@@ -191,7 +191,7 @@ const RegulatedPurePursuit = () => {
                 en={<>
                     <ul>
                         <li><strong>Cost per tick is Pure Pursuit plus a short arc check.</strong>{" "}
-                            The progress-index search is the same forward-only scan of the remaining path
+                            The closest-segment search is the same forward-only scan of the remaining path
                             as in Pure Pursuit. The collision check then walks the commanded arc in fixed
                             steps out to the target. This adds a few{" "}
                             <InlineMath math="\text{is\_collision}"/> queries per tick. Their number is the
@@ -267,7 +267,7 @@ return (v, omega)`}/>
                 en={<ol>
                     <li>Compute the adaptive lookahead distance from the robot's current speed and clamp
                         it between the lower and upper limits.</li>
-                    <li>Find the lookahead point with the same forward-only progress search and
+                    <li>Find the lookahead point with the same forward-only closest-segment search and
                         circle-path intersection as Pure Pursuit.</li>
                     <li>Compute the commanded curvature from the bearing to that point. The geometry is
                         the same, with the adaptive <InlineMath math="L_d"/> in place of a fixed one.</li>
@@ -287,7 +287,7 @@ return (v, omega)`}/>
                 ko={<ol>
                     <li>로봇의 현재 속도로 adaptive lookahead 거리를 계산하고 하한과 상한 사이로
                         clamp한다.</li>
-                    <li>Pure Pursuit과 같은 전진 전용 progress 탐색과 원-경로 교차로 lookahead 점을
+                    <li>Pure Pursuit과 같은 앞으로만 훑는 closest-segment 탐색과 원-경로 교차로 lookahead 점을
                         찾는다.</li>
                     <li>그 점의 방위로 명령 곡률을 계산한다. 기하는 같고, 고정된 값 대신 adaptive{" "}
                         <InlineMath math="L_d"/>를 쓴다.</li>

@@ -40,20 +40,20 @@ const DStarLiteScene = ({panel = 640}: {panel?: number}) => {
     )
     const timeline = useMemo(() => buildGridTimeline(run.events), [run])
 
-    // 비교 기준: 같은 belief 변화 시점마다 A*를 처음부터 다시 돌렸다면 확장했을 노드 수.
+    // 비교 기준: 알고 있는 지도가 바뀌는 시점마다 A*를 처음부터 다시 돌렸다면 확장했을 노드 수.
     const naiveExpanded = useMemo(() => {
         let total = 0
-        const beliefRun = (blocked: Set<number>, from: Cell) => {
-            const belief: GridMap = {
+        const knownRun = (blocked: Set<number>, from: Cell) => {
+            const known: GridMap = {
                 ...map,
                 occupied: map.occupied.map((_, i) => blocked.has(i)),
             }
-            const events = runAStar({map: belief, start: from, goal, heuristicWeight: 1, connectivity: 8})
+            const events = runAStar({map: known, start: from, goal, heuristicWeight: 1, connectivity: 8})
             const fin = events[events.length - 1]
             return fin.metrics?.expanded_nodes ?? 0
         }
-        total += beliefRun(new Set(), start)             // 최초 계획
-        for (const snap of run.snapshots) total += beliefRun(snap.blocked, snap.robot)
+        total += knownRun(new Set(), start)             // 최초 계획
+        for (const snap of run.snapshots) total += knownRun(snap.blocked, snap.robot)
         return total
     }, [run, map, start, goal])
 

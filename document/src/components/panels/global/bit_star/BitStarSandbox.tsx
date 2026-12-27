@@ -31,7 +31,7 @@ const BitStarScene = ({panel = 640}: {panel?: number}) => {
         })),
         [map, start, goal, numBatches, seed],
     )
-    // 같은 sample 예산(배치 수 × 배치 크기 = 반복 횟수)의 Informed RRT* 비교.
+    // 같은 sample 예산(batch 수 × batch 크기 = 반복 횟수)의 Informed RRT* 비교.
     const informed = useMemo(() => {
         const tl = buildGridTimeline(runInformedRRTStar({
             map, start, goal, maxIterations: numBatches * BIT_BATCH_SIZE, stepSize: 1.0,

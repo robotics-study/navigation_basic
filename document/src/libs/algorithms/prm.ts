@@ -93,7 +93,7 @@ function runRoadmap(
         }
     }
 
-    // roadmap 위 Dijkstra. (dist, index) 사전순 pop이 python heapq 순서와 같다.
+    // roadmap 위 Dijkstra. (dist, index) lexicographic pop이 python heapq 순서와 같다.
     const dist = new Array<number>(nodes.length).fill(Infinity)
     const parent = new Array<number>(nodes.length).fill(-1)
     dist[0] = 0

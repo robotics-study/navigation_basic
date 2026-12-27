@@ -3,7 +3,7 @@ import {AlgoSection, Localized} from "../../../types/global";
 
 // 대분류 소개 페이지 레지스트리. 알고리즘 각론 전에 "global planning 이란 무엇인가"류의
 // 개념 설명을 담는다. sections의 en/ko 문자열은 렌더된 본문 h2 헤딩과 정확히 일치해야
-// TOC/검색 앵커(slug)가 맞는다. 집필된 페이지는 멀티라인 리터럴로 쓴다 (스크립트 파싱 규약).
+// TOC/검색 anchor(slug)가 맞는다. 집필된 페이지는 멀티라인 리터럴로 쓴다 (스크립트 파싱 규약).
 export interface ISectionIntro {
     key: AlgoSection;
     contents: ComponentType;
@@ -28,7 +28,7 @@ const data: ISectionIntro[] = [
             {en: "Why a Second Planner", ko: "왜 planner가 하나 더 필요한가"},
             {en: "The Problem", ko: "문제 정의"},
             {en: "Families of Local Planners", ko: "Local planner의 계열"},
-            {en: "Two Geometries Up Close", ko: "두 방법의 기하"},
+            {en: "Geometry of DWA and Pure Pursuit", ko: "DWA와 Pure Pursuit의 기하"},
             {en: "What Comes Next", ko: "다음"},
         ],
     },

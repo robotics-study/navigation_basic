@@ -1,6 +1,6 @@
 import {Point, SamplingGrid} from "./sampling_space";
 
-// 배치 sample planner들이 함께 쓰는 반경 그래프.
+// batch planner들이 함께 쓰는 radius graph.
 
 // 반경 안의 sample 쌍을 잇는 인접 목록. 이웃은 index 오름차순이다.
 export function radiusNeighbors(space: SamplingGrid, points: Point[], radius: number): number[][] {

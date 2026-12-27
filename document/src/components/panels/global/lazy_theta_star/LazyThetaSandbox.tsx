@@ -89,7 +89,7 @@ const LazyThetaSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live comparison in rubble. The path costs are close, but Lazy Theta* runs one line-of-sight check per expansion instead of one per edge",
+            "Live comparison among scattered obstacles. The path costs are close, but Lazy Theta* runs one line-of-sight check per expansion instead of one per edge",
             "장애물이 흩어진 맵에서 하는 live 비교. 경로 비용은 비슷하지만, Theta*가 LOS를 edge마다 검사하는 데 비해 Lazy Theta*는 확장마다 한 번만 검사한다",
         )}
         tight bodyClassName="w-fit" className="w-full"

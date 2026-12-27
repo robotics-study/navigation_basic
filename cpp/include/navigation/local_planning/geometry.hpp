@@ -13,7 +13,7 @@
 
 // Geometry shared across the local_planning category. The angle utility and the
 // polyline primitives (nearest point on a segment, squared distance, monotonic
-// progress-index advance) stay inline in this header — each needed by both the
+// closest-segment-index advance) stay inline in this header — each needed by both the
 // tracking family (path.hpp's lookahead circle) and the band family (arc-length
 // progress projection), promoted out of tracking/path.{hpp,cpp} so a new family
 // can reuse them without an include across families. The nearest-occupied

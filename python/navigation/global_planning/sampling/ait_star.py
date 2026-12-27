@@ -27,7 +27,7 @@ all accumulated samples. This drops the LPA* incrementality (an optimisation of
 forward search guided by an obstacle-aware reverse heuristic that adapts to
 discovered invalid edges — which is what makes it informed and adaptive. Same
 guarantee class as BIT*: probabilistically complete, almost-surely asymptotically
-optimal, anytime. The incumbent (``c_best``, which sets the informed ellipse, and
+optimal, anytime. The current solution (``c_best``, which sets the informed ellipse, and
 its path) and ``invalid_edges`` persist across batches and only improve/grow.
 """
 
@@ -122,7 +122,7 @@ class AITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         points: list[Point] = [start, goal]  # 0 = start (root), 1 = goal
         invalid_edges: set[Edge] = set()  # grows across batches: the adaptive feedback
         # The path is stored with its cost: the shrinking RGG radius can drop an edge
-        # the incumbent uses, so a later batch's tree may only reach a worse path.
+        # the current solution uses, so a later batch's tree may only reach a worse path.
         c_best = _INF
         best_path: list[Point] = []
         expanded = 0
@@ -156,8 +156,8 @@ class AITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
             open_heap: list[tuple[float, int]] = [(h_hat[0], 0)]
             while open_heap:
                 key, v = heapq.heappop(open_heap)
-                # Lazy deletion: skip entries superseded by a cheaper g[v] (same
-                # trick BIT* uses for its vertex queue).
+                # Lazy deletion: skip entries superseded by a cheaper g[v] (as
+                # BIT* does for its vertex queue).
                 if closed[v] or key > g[v] + h_hat[v] + 1e-9:
                     continue
                 closed[v] = True

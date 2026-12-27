@@ -7,12 +7,12 @@ import {informedSample} from "./informed_rrt_star";
 
 // 브라우저 live demo용 ABIT* — Advanced Batch Informed Trees (Strub & Gammell
 // 2020). 저장소 python 구현을 연산 순서·RNG·tie-break·이벤트 순서까지 그대로
-// 미러한다. BIT*의 배치 RGG + vertex/edge 큐 + lazy collision checking 위에 두 가지를 얹는다:
+// 미러한다. BIT*의 batch RGG + vertex/edge 큐 + lazy collision checking 위에 두 가지를 얹는다:
 // (1) 큐 키의 cost-to-go 항을 ε_infl(≥1)로 부풀려(weighted-A*/ARA* 순서; Likhachev,
-// Gordon & Thrun 2003) 초반 배치가 goal 쪽으로 탐욕적으로 정렬돼 첫 해에 빨리 닿고,
+// Gordon & Thrun 2003) 초반 batch가 goal 쪽 edge를 먼저 처리해 첫 해에 빨리 닿고,
 // (2) 현재 해를 ε_trunc(≥1)배 이상 줄이지 못하는 edge 처리를 early termination(truncation)해
-// 마지막 비싼 collision checking을 건너뛴다. 두 계수는 배치마다 각각 inflation_final, 1.0으로
-// 단조 감소해 마지막 배치가 정확히 BIT*로 환원되므로 asymptotic optimality가 유지된다. sample은
+// 마지막 비싼 collision checking을 건너뛴다. 두 계수는 batch마다 각각 inflation_final, 1.0으로
+// 단조 감소해 마지막 batch가 정확히 BIT*로 환원되므로 asymptotic optimality가 유지된다. sample은
 // space RNG(첫 해 이전 균일)와 planner RNG(informed 타원)에서 나오고 둘 다 같은 seed로
 // numpy PCG64를 미러하므로, 같은 seed면 python demo와 sample·edge·확장 수까지 일치한다.
 export interface ABITStarOptions {
@@ -28,7 +28,7 @@ export interface ABITStarOptions {
     seed: number;
 }
 
-// python heapq 미러: number[] 튜플을 사전순 비교하는 이진 최소 힙. q_v는 [key, v],
+// python heapq 미러: number[] 튜플을 lexicographic 비교하는 이진 최소 힙. q_v는 [key, v],
 // q_e는 [key, vm, xm]을 담아 같은 key의 tie-break(정수 인덱스 오름차순)가 python heapq
 // 와 정확히 일치한다.
 class TupleHeap {
@@ -88,9 +88,9 @@ class TupleHeap {
     }
 }
 
-// 배치마다 초기값 → 최종값으로 단조 선형 감소하는 ε 스케줄 (ARA* 방식; Likhachev,
-// Gordon & Thrun 2003): 첫 배치는 부풀려 빠른 첫 해를 얻고, 마지막 배치에서 최종값으로
-// 풀어 최적성을 회복한다. 배치가 하나뿐이면 초기값을 유지한다.
+// batch마다 초기값 → 최종값으로 단조 선형 감소하는 ε 스케줄 (ARA* 방식; Likhachev,
+// Gordon & Thrun 2003): 첫 batch는 부풀려 빠른 첫 해를 얻고, 마지막 batch에서 최종값으로
+// 풀어 최적성을 회복한다. batch가 하나뿐이면 초기값을 유지한다.
 const schedule = (batch: number, maxBatches: number, initial: number, final: number): number => {
     if (maxBatches <= 1) return initial
     return initial + (final - initial) * (batch / (maxBatches - 1))
@@ -151,12 +151,12 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
 
     for (let batch = 0; batch < maxBatches; batch++) {
         // ε_infl은 inflation_final로, ε_trunc는 1.0(무-truncation)으로 감소해 마지막
-        // 배치가 admissible·untruncated, 곧 정확히 BIT*가 된다.
+        // batch가 admissible·untruncated, 곧 정확히 BIT*가 된다.
         const epsInfl = schedule(batch, maxBatches, inflationFactor, inflationFinal)
         const epsTrunc = schedule(batch, maxBatches, truncationFactor, 1.0)
 
-        // 현재 해를 더는 개선할 수 없는 sample을 쳐낸다. 경계는 un-inflated(admissible)라
-        // 덜 부풀려질 다음 배치가 아직 경유할 sample을 떨구지 않는다.
+        // 현재 해를 더는 개선할 수 없는 sample을 제거한다. 경계는 un-inflated(admissible)라
+        // 덜 부풀려질 다음 batch가 아직 경유할 sample을 떨구지 않는다.
         if (cBest < Infinity) {
             const toDrop: number[] = []
             for (const s of samples) {
@@ -165,7 +165,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
             for (const x of toDrop) samples.delete(x)
         }
 
-        // 새 배치 draw (해가 있으면 informed 타원 안).
+        // 새 batch draw (해가 있으면 informed 타원 안).
         let drawn = 0
         for (let k = 0; k < batchSize * 40; k++) {
             if (drawn >= batchSize) break
@@ -178,7 +178,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
 
         const n = points.length
         const radius = rggRadius(gamma, n)
-        // 배치 반경 그래프를 한 번 미리 계산한다 (오름차순 index로 채워 tie-break가
+        // batch radius graph를 한 번 미리 계산한다 (오름차순 index로 채워 tie-break가
         // python과 같다).
         const nbr: number[][] = Array.from({length: n}, () => [])
         for (let i = 0; i < n; i++) {
@@ -230,7 +230,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
         }
         const bestE = (): number => (qE.size > 0 ? qE.peek()[0] : Infinity)
 
-        // truncation 임계: 어떤 edge도 현직 해를 c_best / ε_trunc 아래로 못 끌면 배치를
+        // truncation 임계: 어떤 edge도 현재 해를 c_best / ε_trunc 아래로 못 끌면 batch를
         // 멈춘다 (Strub & Gammell 2020). ε_trunc = 1 → BIT*의 c_best.
         let truncBound = cBest / epsTrunc
 

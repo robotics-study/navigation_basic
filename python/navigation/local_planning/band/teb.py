@@ -1,6 +1,6 @@
 """Timed Elastic Band (Rösmann, Feiten, Wösch, Hoffmann & Bertram, ROBOTIK 2012;
 extended in Rösmann et al., Robotics and Autonomous Systems 88:142-153, 2017,
-DOI 10.1016/j.robot.2016.11.007): augments an Elastic-Bands-style pose chain
+DOI 10.1016/j.robot.2016.11.007): augments an Elastic-Bands-style pose sequence
 with a per-segment time interval ΔT_i and optimizes both jointly against a
 multi-objective soft-constraint cost (reference tracking, obstacle clearance,
 velocity/acceleration limits, time-optimality, and a nonholonomic two-pose-arc
@@ -57,7 +57,7 @@ def _segment_t(probe: Point, a: Point, b: Point) -> float:
 def _closest_point_on_polyline(points: list[Point], p: Point) -> Point:
     """Nearest point to ``p`` over every segment of ``points`` (no monotonic
     constraint, unlike ``advance_closest_index`` -- this is a per-tick anchor
-    lookup, not a forward-only progress cursor). Strict ``<`` keeps the first
+    lookup, not a forward-only closest-segment index). Strict ``<`` keeps the first
     tie, mirroring ``_geometry.nearest_occupied``'s determinism convention."""
     best = points[0]
     best_sq = float("inf")
@@ -99,9 +99,9 @@ class TebPlanner(ObstacleLocalPlanner):
         # (first tick / after reset()), forcing re-initialization.
         self._poses: list[Pose] = []
         self._dts: list[float] = []
-        # Reference-path segment cursor for the monotonic forward projection
+        # Reference-path segment index for the monotonic forward projection
         # (advance_closest_index) -- distinct from the band's own internal
-        # warm-start cursor, which tracks the band's first edge, not the path's.
+        # warm-start index, which tracks the band's first edge, not the path's.
         self._closest_index = 0
 
     @property

@@ -74,7 +74,7 @@ export function runStanley(opts: StanleyOptions): TraceEvent[] {
 
         closestIndex = advanceClosestIndex(referencePath, front, closestIndex)
         // 접선은 세그먼트 길이로 나눠 얻는다 — 중복 waypoint(길이 0 세그먼트)나 1점
-        // 경로에서는 접선이 정의되지 않으므로, 진행 인덱스 이후 첫 비퇴화 세그먼트를
+        // 경로에서는 접선이 정의되지 않으므로, closest-segment index 이후 첫 비퇴화 세그먼트를
         // 쓰고, 없으면 경로 끝점을 향하는 방향으로 대신한다. NaN 명령이 조용히
         // 전파되는 대신 유한한 조향을 보장한다 (python/cpp 미러).
         let segmentIndex = -1

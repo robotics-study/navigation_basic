@@ -34,7 +34,7 @@ const Toc = ({pageKey}: { pageKey: string }) => {
             })
             setItems(list)
 
-            // 검색/직접 진입의 #anchor 딥링크 — 헤딩이 생긴 지금 스크롤한다.
+            // 검색/직접 진입의 #anchor deep link — 헤딩이 생긴 지금 스크롤한다.
             const hash = decodeURIComponent(window.location.hash.replace("#", ""))
             if (hash) document.getElementById(hash)?.scrollIntoView()
         }

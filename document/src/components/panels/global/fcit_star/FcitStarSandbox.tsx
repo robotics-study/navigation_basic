@@ -31,7 +31,7 @@ const FcitStarScene = ({panel = 640}: {panel?: number}) => {
         })),
         [map, start, goal, numBatches, seed],
     )
-    // 같은 sample 예산(배치 수 × 배치 크기)의 AIT* 비교 — 줄어드는 반경 RGG.
+    // 같은 sample 예산(batch 수 × batch 크기)의 AIT* 비교 — 줄어드는 반경 RGG.
     const ait = useMemo(() => {
         const tl = buildGridTimeline(runAITStar({
             map, start, goal, batchSize: FCIT_BATCH_SIZE, maxBatches: numBatches,

@@ -96,7 +96,7 @@ function scoreCandidate(
     const velocity = v / opts.maxSpeed
     const clearanceTerm = Math.min(clearance, opts.clearanceLimit) / opts.clearanceLimit
 
-    // 후보 집합 전체에 대한 배치 정규화 대신 고정 정규화를 쓴다 — 한 후보의 채점이
+    // 후보 집합 전체에 걸친 정규화 대신 고정 정규화를 쓴다 — 한 후보의 채점이
     // 나머지 후보 집합에 의존하지 않아야 py/cpp/TS 채점이 결정적으로 일치한다.
     const cost = opts.headingWeight * heading + opts.clearanceWeight * clearanceTerm + opts.velocityWeight * velocity
     // Fox 1997 eq. 14: 정지 가능 거리 부등식의 유한-rollout 근사.

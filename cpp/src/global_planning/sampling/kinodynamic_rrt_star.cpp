@@ -377,7 +377,7 @@ core::PlanResult<Point> KinodynamicRrtStarPlanner::plan(SamplingSpace<Point>& sp
     }
 
     // Goal connection: a goal-biased sample lands x_new on the goal (self-connection is
-    // degenerate, tau*=0), so the node itself is the arrival; otherwise fly the optimal
+    // degenerate, tau*=0), so the node itself is the arrival; otherwise follow the optimal
     // edge to the goal rest-state and require it collision-free.
     if (std::hypot(x_new[0] - goal.x, x_new[1] - goal.y) <= goal_tol) {
       double cand = std::numeric_limits<double>::infinity();

@@ -47,7 +47,7 @@ const Mppi = () => {
                 </p>}
             />
 
-            <h2>{t("From Gradients to Samples", "gradient에서 sample로")}</h2>
+            <h2>{t("Sampling Control Sequences", "control sequence의 sampling")}</h2>
             <T
                 en={<p>
                     The decision variable is still the control sequence, the prediction is still the unicycle

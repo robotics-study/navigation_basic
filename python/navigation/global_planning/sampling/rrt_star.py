@@ -2,7 +2,7 @@
 
 Adds choose-parent (pick the min-cost feasible parent among near nodes) and
 rewire (reroute near nodes through the new node when cheaper) to RRT. Anytime:
-keep improving the incumbent goal path until the iteration budget is spent.
+keep improving the current goal path until the iteration budget is spent.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ class RRTStar(_SamplingPlanner["SamplingSpace[Point]"]):
 
             if space.distance(q_new, goal) <= goal_tol and space.is_motion_valid(q_new, goal):
                 # best_cost is a snapshot from when this parent was accepted. A later
-                # rewire can make the incumbent's chain cheaper without updating it, so
+                # rewire can make the current path cheaper without updating it, so
                 # a slightly worse parent is occasionally kept. The reported cost is
                 # still exact because path_length recomputes it.
                 cand_cost = tree.cost[new_idx] + space.distance(q_new, goal)

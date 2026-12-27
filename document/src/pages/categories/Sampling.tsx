@@ -132,7 +132,7 @@ const Sampling = () => {
                 </p>}
             />
 
-            <h2>{t("A Map of the Algorithms", "알고리즘 지도")}</h2>
+            <h2>{t("Overview of the Algorithms", "알고리즘 분류")}</h2>
             <T
                 en={<ul>
                     <li><strong>Feasibility first</strong> — RRT (grow a tree), RRT-Connect (grow

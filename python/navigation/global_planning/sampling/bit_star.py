@@ -5,7 +5,7 @@ order of estimated solution cost with an edge queue (best-first, like LPA*/A*
 on the RGG). Collision checks are lazy — deferred to the moment an edge is
 dequeued — and once a solution exists new batches are drawn from the informed
 ellipse (Gammell et al. 2014), so search focuses on the region that can still
-improve the incumbent. Anytime: keeps tightening the path across batches.
+improve the current solution. Anytime: keeps tightening the path across batches.
 """
 
 from __future__ import annotations
@@ -90,7 +90,7 @@ class BITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         for _ in range(max_batches):
             self._run_batch(space, start, goal, batch_size, gamma, rng, tree, recorder)
 
-        # --- extract incumbent ------------------------------------------------
+        # --- extract current solution ------------------------------------------------
         success = tree.in_tree[1] and tree.g_t[1] < _INF
         path: list[Point] = []
         if success:
@@ -151,7 +151,7 @@ class BITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
                     g_t[c] = g_t[u] + space.distance(points[u], points[c])
                     stack.append(c)
 
-        # --- prune samples that can no longer improve the incumbent -------------
+        # --- prune samples that can no longer improve the current solution -------------
         if tree.c_best < _INF:
             for x in [s for s in samples if g_hat(s) + h_hat(s) >= tree.c_best]:
                 samples.discard(x)
@@ -217,7 +217,7 @@ class BITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
             if not q_e:
                 break
             edge_key, vm, xm = heapq.heappop(q_e)
-            # Best remaining edge cannot improve the incumbent -> end batch.
+            # Best remaining edge cannot improve the current solution -> end batch.
             if edge_key >= tree.c_best:
                 break
             # Can this edge improve the tree cost-to-come of x_m at all?

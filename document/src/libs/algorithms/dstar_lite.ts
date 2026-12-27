@@ -5,7 +5,7 @@ import {Key, keyLess, neighbors8, octile} from "./grid_moves";
 
 // 브라우저 live demo용 D* Lite. 저장소 구현과 같은 move → sense → repair 루프를 돌고
 // 같은 trace 이벤트를 방출한다 (Koenig & Likhachev 2002). 로봇은 지도를 모르는 채
-// 출발하고, 센서 반경 안에서 발견한 벽만 belief에 쌓으며 backward g/rhs를 repair한다.
+// 출발하고, 센서 반경 안에서 발견한 벽만 알고 있는 지도에 더하며 backward g/rhs를 repair한다.
 export interface DStarLiteOptions {
     map: GridMap;          // 실제 지도 (로봇은 모름)
     start: Cell;
@@ -13,9 +13,9 @@ export interface DStarLiteOptions {
     sensorRadius: number;
 }
 
-// replanning 시점의 belief 스냅샷 — sandbox가 "매번 A* 재실행" 비용과 비교할 때 쓴다.
+// replanning 시점에 알고 있는 지도의 스냅샷 — sandbox가 "매번 A* 재실행" 비용과 비교할 때 쓴다.
 export interface ReplanSnapshot {
-    blocked: Set<number>;  // belief (cell index)
+    blocked: Set<number>;  // 알고 있는 벽 (cell index)
     robot: Cell;
 }
 
@@ -36,7 +36,7 @@ export function runDStarLite({map, start, goal, sensorRadius}: DStarLiteOptions)
     const idx = (c: Cell) => c[0] * W + c[1]
     const trueBlocked = (c: Cell) => !inBounds(map, c[0], c[1]) || map.occupied[idx(c)]
 
-    const blocked = new Set<number>()           // belief
+    const blocked = new Set<number>()           // 알고 있는 벽
     const g = new Map<number, number>()
     const rhs = new Map<number, number>()
     const keyOf = new Map<number, Key>()
@@ -57,7 +57,7 @@ export function runDStarLite({map, start, goal, sensorRadius}: DStarLiteOptions)
         return [m + octile(sStart, s) + kM, m]
     }
 
-    // belief 기준 통과 가능 이웃 (실제 지도가 아니라 로봇이 아는 세계).
+    // 알고 있는 지도 기준 통과 가능 이웃 (실제 지도가 아니라 로봇이 아는 세계).
     const isBlocked = (r: number, c: number) => !inBounds(map, r, c) || blocked.has(idx([r, c]))
     const passable = (u: Cell) => neighbors8(isBlocked, u)
 

@@ -3,16 +3,16 @@
 Koenig & Likhachev (2001, "Incremental A*", NIPS 14 — the conference paper that
 introduced LPA*); journal version Koenig, Likhachev & Furcy (2004). The simple
 version of the journal paper: g(s)/rhs(s) estimate the start distance of s
-(FORWARD search — D* Lite's backward twin), U holds exactly the locally-inconsistent
+(FORWARD search — D* Lite searches backward), U holds exactly the locally-inconsistent
 vertices keyed by [min(g,rhs)+h(goal,s); min(g,rhs)], and a cost change re-seeds only
 the affected vertices' rhs. The heuristic reference is the FIXED goal, so keys stay
 comparable across replans — no k_m offset (D* Lite needs one because it measures its
 heuristic to the moving robot; its search root, the goal, stays fixed).
 
 The planner is stateful ACROSS plan() calls: round 0 seeds its model from the map's
-full ground truth (occupied_cells) and runs one full burst; each scenario revision
+full ground truth (occupied_cells) and runs one full search; each scenario revision
 applied via apply_revision() flips cells and UpdateVertex's exactly the vertices whose
-predecessor set changed, so a later plan() is a repair burst, not a restart. The demo
+predecessor set changed, so a later plan() repairs the previous search. The demo
 driver feeds it scenario `revisions:` between plan() calls — LPA* is TOLD about cost
 changes (the paper's Main loop), unlike D* Lite which senses them.
 
@@ -21,7 +21,7 @@ no cross-call state — none of which fits. Path extraction walks the parent cha
 backward from the goal: at u, the first neighbor p whose `cost + g(p)` equals rhs(u)
 is exactly the predecessor whose relaxation SET rhs(u) (same operands and operation
 order as _update_vertex, so the equality is bit-exact, not a tolerance). Every chain
-vertex is locally consistent when the burst ended — an inconsistent one would sit in
+vertex is locally consistent when the search ended — an inconsistent one would sit in
 U with key < key(goal), contradicting termination — so each hop satisfies
 c = g(u_next) - g(u) and the costs telescope to exactly g(goal).
 """
@@ -46,7 +46,7 @@ _Key = tuple[float, float]
 def _octile(a: Cell, b: Cell) -> float:
     # Octile distance on integer cell deltas, in exactly the same operation order —
     # (hi - lo) + sqrt(2)*lo, sqrt NOT hypot — as OccupancyGrid2D.heuristic, so keys
-    # are bit-identical to the C++ mirror and the two traces stay in lock-step.
+    # are bit-identical to the C++ mirror and the two traces stay identical.
     # Admissible for 8-connected unit/sqrt2 moves; consistent (a metric), which is
     # what bounds a key below by g(goal) at termination.
     dr = abs(a[0] - b[0])
@@ -81,7 +81,7 @@ class LpaStar(GlobalPlanner[Cell, "DynamicGridSpace[Cell]"]):
         self._counter = itertools.count()  # stable tie-break, keeps heap entries comparable
         self._expanded = 0
         self._replans = 0
-        self._runtime = 0.0  # cumulative burst time across every plan() round
+        self._runtime = 0.0  # cumulative search time across every plan() round
 
     @property
     def name(self) -> str:
@@ -123,7 +123,7 @@ class LpaStar(GlobalPlanner[Cell, "DynamicGridSpace[Cell]"]):
     def _update_vertex(self, space: DynamicGridSpace[Cell], u: Cell) -> None:
         # UpdateVertex(u): rhs = min over predecessors (the grid is undirected, so
         # passable neighbours of u ARE its predecessors — same symmetry argument as
-        # D* Lite's belief search). The start keeps rhs=0 forever; a blocked cell
+        # D* Lite's search). The start keeps rhs=0 forever; a blocked cell
         # never re-enters U while blocked (apply_revision pops it on the flip).
         if u != self._start:
             best = _INF
@@ -184,7 +184,7 @@ class LpaStar(GlobalPlanner[Cell, "DynamicGridSpace[Cell]"]):
         # first neighbor p with cost + g(p) == rhs(u) is exactly the predecessor
         # whose relaxation SET rhs(u) (same operands and operation order as
         # _update_vertex — so the equality is bit-exact, not a tolerance). Every
-        # chain vertex is locally consistent when the burst ended: an inconsistent
+        # chain vertex is locally consistent when the search ended: an inconsistent
         # one would sit in U with key < key(goal), contradicting termination — so
         # each hop satisfies c = g(child) - g(u) and the costs telescope to g(goal).
         if self._g_of(self._goal) == _INF:
@@ -202,7 +202,7 @@ class LpaStar(GlobalPlanner[Cell, "DynamicGridSpace[Cell]"]):
                     nxt = s2
                     step_cost = edge
                     break
-            if nxt is None:  # unreachable in a correct run; fail honestly, never loop
+            if nxt is None:  # unreachable in a correct run; report failure, never loop
                 return [], 0.0
             cost += step_cost
             path_rev.append(nxt)
@@ -270,7 +270,7 @@ class LpaStar(GlobalPlanner[Cell, "DynamicGridSpace[Cell]"]):
         exactly that — itself and its passable neighbours, the vertices whose
         predecessor set actually changed. A newly-BLOCKED cell is not updated but
         popped from U: a live entry carrying its stale finite key could otherwise pop
-        mid-burst and churn g/rhs pointlessly (wasted expansions, node_expanded noise
+        mid-search and churn g/rhs pointlessly (wasted expansions, node_expanded noise
         on a wall cell). Its stale values can never reach another cell anyway — every
         rhs is computed over passable predecessors only. No-op flips (already in that
         state in the MODEL) change no edge cost, so they emit nothing and update

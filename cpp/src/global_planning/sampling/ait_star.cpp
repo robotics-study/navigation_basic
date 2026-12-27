@@ -76,7 +76,7 @@ core::PlanResult<Point> AitStarPlanner::plan(SamplingSpace<Point>& space, const 
   std::vector<Point> points{start, goal};  // 0 = start (root), 1 = goal
   std::set<Edge> invalid_edges;            // grows across batches: adaptive feedback
   // The path is stored with its cost: the shrinking RGG radius can drop an edge
-  // the incumbent uses, so a later batch's tree may only reach a worse path.
+  // the current solution uses, so a later batch's tree may only reach a worse path.
   double c_best = kInf;
   std::vector<Point> best_path;
   int expanded = 0;
@@ -110,8 +110,8 @@ core::PlanResult<Point> AitStarPlanner::plan(SamplingSpace<Point>& space, const 
     while (!open_heap.empty()) {
       auto [key, v] = open_heap.top();
       open_heap.pop();
-      // Lazy deletion: skip entries superseded by a cheaper g[v] (same trick BIT*
-      // uses for its vertex queue).
+      // Lazy deletion: skip entries superseded by a cheaper g[v] (as BIT*
+      // does for its vertex queue).
       if (closed[static_cast<size_t>(v)] ||
           key > g[static_cast<size_t>(v)] + h_hat[static_cast<size_t>(v)] + 1e-9)
         continue;

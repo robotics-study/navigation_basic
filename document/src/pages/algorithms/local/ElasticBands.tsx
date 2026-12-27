@@ -31,7 +31,7 @@ const ElasticBands = () => {
                     obstacles moment by moment. Neither kind both keeps a path and bends it around obstacles
                     the path did not anticipate. Elastic Bands, introduced by Sean Quinlan and Oussama Khatib
                     in 1993, represents the free corridor around the path directly. It is a series of discs
-                    strung along the path, each sized to the free space around its center. Every control tick,
+                    placed along the path, each sized to the free space around its center. Every control tick,
                     two simple forces reshape the band so that it stays taut and clear of obstacles while
                     still following the original path.
                 </p>}
@@ -74,7 +74,7 @@ const ElasticBands = () => {
             />
             <T
                 en={<p>
-                    The two endpoints are fixed anchors. <InlineMath math="c_0"/> is re-pinned to the robot's
+                    The two endpoints are fixed. <InlineMath math="c_0"/> is reset to the robot's
                     executed pose every tick, and <InlineMath math="c_{N-1}"/> to the goal. The interior
                     bubbles are free to move. As long as consecutive bubbles overlap, the line through their
                     centers from robot to goal is collision-free for a point robot, whatever shape the band
@@ -438,24 +438,24 @@ return (v, omega)`}/>
                         just called, or the previous tick broke the band. Build a new one from scratch.</li>
                     <li>Resample the reference path at even arc-length spacing, then add the robot's current
                         position in front and the goal behind.</li>
-                    <li><strong>Pitfall:</strong> if the raw reference path cuts through an obstacle, the new band
+                    <li><strong>Note:</strong> if the raw reference path cuts through an obstacle, the new band
                         contains bubbles with zero clearance. Running the validity check immediately would declare
                         it broken before it had a chance to move, so a fixed number of repair passes runs first and
                         lets the repulsion push those bubbles out. The displacement limit is half the bubble radius
                         but never less than a fixed minimum, so a bubble of radius 0 can still move.</li>
                     <li>Now run the validity check. If some bubble is still below the minimum radius after the
                         repair, declare the band broken and stop the robot for this tick.</li>
-                    <li>Front-pruning: drop the bubbles the robot has already passed. If the robot is inside the
+                    <li>Remove the bubbles the robot has already passed. If the robot is inside the
                         next bubble's disc, the front bubble is deleted and the next one becomes the new head.
-                        Step 6 then pins that head to the robot.</li>
-                    <li>Re-pin the front to the pose the robot actually reached, not the pose it was commanded
+                        Step 6 then fixes that head to the robot.</li>
+                    <li>Reset the front to the pose the robot actually reached, not the pose it was commanded
                         toward.</li>
                     <li>Deform a fixed number of times. There is no early exit, even if the band looks settled
                         after one pass, so the same input always goes through the same computation.</li>
                     <li>Each pass computes every force from a snapshot of the band taken at the start of the pass,
                         then applies all displacements together. The order in which bubbles are visited therefore
                         does not affect the result.</li>
-                    <li><strong>Another pitfall:</strong> deformation can leave bubbles too far apart to overlap, or
+                    <li><strong>Note:</strong> deformation can leave bubbles too far apart to overlap, or
                         push one below the minimum radius, for example when a wall is painted across the band
                         mid-episode. Maintenance inserts and deletes bubbles and re-checks validity before the band
                         is used.</li>
@@ -479,7 +479,7 @@ return (v, omega)`}/>
                         움직일 수 있다.</li>
                     <li>이제 유효성을 검사한다. repair 뒤에도 최소 반경에 못 미치는 bubble이 있으면 band를 broken으로
                         선언하고 이번 tick은 정지한다.</li>
-                    <li>front-pruning. 로봇이 이미 지나친 bubble을 버린다. 로봇이 다음 bubble의 원반 안에 있으면 맨
+                    <li>로봇이 이미 지나친 bubble을 제거한다. 로봇이 다음 bubble의 원반 안에 있으면 맨
                         앞 bubble을 지우고 다음 bubble을 새 앞머리로 삼는다. 6단계에서 그 앞머리를 로봇 위치에
                         고정한다.</li>
                     <li>맨 앞 bubble을 로봇이 실제로 도달한 pose에 다시 고정한다. 명령했던 pose가 아니다.</li>
@@ -636,11 +636,11 @@ return (v, omega)`}/>
             <T
                 en={<p>
                     The implementation below follows the algorithm above: repair-then-validate initialization,
-                    front-pruning, Jacobi-style deformation, and overlap maintenance. The code is the repository
+                    removal of passed bubbles, Jacobi-style deformation, and overlap maintenance. The code is the repository
                     source itself.
                 </p>}
                 ko={<p>
-                    아래 구현은 위 알고리즘을 그대로 따른다. repair 후 검증하는 초기화, front-pruning, Jacobi 방식
+                    아래 구현은 위 알고리즘을 그대로 따른다. repair 후 검증하는 초기화, 지나친 bubble 제거, Jacobi 방식
                     변형, overlap maintenance로 이루어진다. 코드는 저장소의 실제 소스다.
                 </p>}
             />
@@ -675,8 +675,8 @@ return (v, omega)`}/>
                     },
                 ]}
                 caption={t(
-                    "Repair-then-validate initialization, front-pruning, Jacobi deformation, and overlap maintenance, embedded from the repository sources",
-                    "repair 후 검증하는 초기화, front-pruning, Jacobi 변형, overlap maintenance. 저장소 소스를 그대로 불러온 것이다",
+                    "Repair-then-validate initialization, removal of passed bubbles, Jacobi deformation, and overlap maintenance, embedded from the repository sources",
+                    "repair 후 검증하는 초기화, 지나친 bubble 제거, Jacobi 변형, overlap maintenance. 저장소 소스를 그대로 불러온 것이다",
                 )}
             />
 

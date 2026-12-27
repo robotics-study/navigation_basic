@@ -45,7 +45,7 @@ const EitStar = () => {
                 </p>}
             />
 
-            <h2>{t("From Cost to Cost and Effort", "비용에 effort를 더하다")}</h2>
+            <h2>{t("The Effort Heuristic", "effort heuristic")}</h2>
             <T
                 en={<>
                     <p>
@@ -84,7 +84,7 @@ const EitStar = () => {
                         ["k(v)", <>the priority key of vertex <InlineMath math="v"/> in the forward queue. Keys compare <strong>lexicographically</strong>: cost first, and effort only when the costs are equal</>],
                         ["g(v)", <>cost-to-come: the cost of the current forward-tree path from the start to <InlineMath math="v"/></>],
                         ["\\hat h(v)", <>reverse cost-to-go at <InlineMath math="v"/> from the distance Dijkstra, the same estimate AIT* uses</>],
-                        ["\\varepsilon(v)", <><strong>the new term</strong>: effort-to-come, the accumulated collision-check segments of the forward-tree path to <InlineMath math="v"/></>],
+                        ["\\varepsilon(v)", <><strong>the new term</strong>: the accumulated effort, i.e. the number of collision-check segments of the forward-tree path to <InlineMath math="v"/></>],
                         ["\\hat e(v)", <><strong>the new term</strong>: reverse effort-to-go at <InlineMath math="v"/> from the effort Dijkstra, the estimated number of checks left to the goal</>],
                     ]}/>
                     <p>
@@ -133,7 +133,7 @@ const EitStar = () => {
                         ["k(v)", <>forward 큐에서 vertex <InlineMath math="v"/>의 우선순위 key. <strong>lexicographic order</strong>로 비교한다. 비용이 먼저이고, effort는 비용이 같을 때만 본다</>],
                         ["g(v)", <>cost-to-come. 시작점에서 <InlineMath math="v"/>까지 현재 forward 트리 경로의 비용</>],
                         ["\\hat h(v)", <><InlineMath math="v"/>에서의 reverse cost-to-go. 거리 Dijkstra로 구하며 AIT*가 쓰는 추정과 같다</>],
-                        ["\\varepsilon(v)", <><strong>새로 추가된 항</strong>. effort-to-come. 시작점에서 <InlineMath math="v"/>까지 forward 트리 경로의 누적 collision checking segment 수</>],
+                        ["\\varepsilon(v)", <><strong>새로 추가된 항</strong>. 누적 effort. 시작점에서 <InlineMath math="v"/>까지 forward 트리 경로의 누적 collision checking segment 수</>],
                         ["\\hat e(v)", <><strong>새로 추가된 항</strong>. <InlineMath math="v"/>에서의 reverse effort-to-go. effort Dijkstra로 구한, goal까지 남은 검사 횟수의 추정치</>],
                     ]}/>
                     <p>
@@ -317,7 +317,7 @@ return best path to goal across all batches`}/>
                         <Terms items={[
                             ["g(v),\\; g(x)", <>cost-to-come of <InlineMath math="v"/> and <InlineMath math="x"/> in the forward tree</>],
                             ["d", <>edge cost <InlineMath math="\lVert v - x \rVert"/></>],
-                            ["\\varepsilon(v),\\; \\varepsilon(x)", <>effort-to-come of <InlineMath math="v"/> and <InlineMath math="x"/> (accumulated collision-check segments)</>],
+                            ["\\varepsilon(v),\\; \\varepsilon(x)", <>accumulated effort of the forward-tree paths to <InlineMath math="v"/> and <InlineMath math="x"/> (collision-check segments)</>],
                             ["e", <>edge effort <InlineMath math="e(v, x)"/>, the new tie-break term</>],
                         ]}/>
                         <p>
@@ -362,7 +362,7 @@ return best path to goal across all batches`}/>
                         <Terms items={[
                             ["g(v),\\; g(x)", <>forward 트리에서 <InlineMath math="v"/>와 <InlineMath math="x"/>의 cost-to-come</>],
                             ["d", <>edge 비용 <InlineMath math="\lVert v - x \rVert"/></>],
-                            ["\\varepsilon(v),\\; \\varepsilon(x)", <><InlineMath math="v"/>와 <InlineMath math="x"/>의 effort-to-come(누적 collision checking segment 수)</>],
+                            ["\\varepsilon(v),\\; \\varepsilon(x)", <><InlineMath math="v"/>와 <InlineMath math="x"/>까지 forward 트리 경로의 누적 effort(collision checking segment 수)</>],
                             ["e", <>edge effort <InlineMath math="e(v, x)"/>. 새로 들어온 tie-break 항이다</>],
                         ]}/>
                         <p>

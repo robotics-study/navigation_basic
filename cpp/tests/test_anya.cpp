@@ -30,7 +30,7 @@ using Pt = std::pair<double, double>;
 
 // Independent ground truth: turning points of a shortest Euclidean path in a
 // blocked-cell domain lie only at convex obstacle corners (grid vertices), so the
-// optimum is an all-pairs corner-visibility Dijkstra with a pinch-aware corner LOS
+// optimum is an all-pairs corner-visibility Dijkstra with a corner LOS that rejects diagonal gaps
 // over the same reachable component the planner observes. A different computation
 // than Anya's interval sweep, so agreement is a real correctness check.
 
@@ -55,7 +55,7 @@ Slab open_slab(double p, double d, double lo, double hi) {
 // (1) analytic Liang-Barsky clip against each blocked cell's OPEN square (positive
 // overlap = real interior crossing; touching an edge is not), (2) no travel along a
 // grid edge with both sides blocked, (3) no corner-cut through a diagonal blocked
-// pinch. Edge-grazing an obstacle corner is allowed (Harabor et al. 2016).
+// gap. Touching an obstacle corner is allowed (Harabor et al. 2016).
 bool seg_clear(const std::unordered_set<Cell>& free, const Pt& p, const Pt& q, double eps = 1e-9) {
   if (p == q) return true;
   double px = p.first, py = p.second, qx = q.first, qy = q.second;
@@ -194,7 +194,7 @@ TEST(Anya, MatchesCornerOptimumOnAsymmetricMap) {
   EXPECT_LE(ra.cost, vis.plan(g, start, goal, nullptr).cost + 1e-9);
 }
 
-// (a') EDGE-GRAZING optimum: a taut leg hugs an obstacle edge without entering its
+// (a') optimum along a cell edge: a taut segment on an obstacle edge without entering its
 // interior. Snapping the on-grid-line line-of-sight sample to one side (floor) would
 // forbid such a leg and inflate the cost. Optimum 1 + sqrt(2) here.
 TEST(Anya, OptimumHugsBlockedCellEdge) {

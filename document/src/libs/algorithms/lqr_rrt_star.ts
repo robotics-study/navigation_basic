@@ -40,7 +40,7 @@ const EPS = 1e-9;
 const NEAREST_CANDIDATES = 16;
 // choose-parent / rewire neighborhood 크기 상한 — 반복당 작업을 유계로 유지한다.
 const MAX_NEIGHBORS = 16;
-// LQR steering 지평선: rest→rest 조절기는 점근 수렴하므로 적분 스텝 수를 캡한다.
+// LQR steering horizon: rest→rest regulator는 점근 수렴하므로 적분 스텝 수를 캡한다.
 const STEER_MAX_STEPS = 200;
 // rest waypoint "도달" 판정 위치/속도 오차 임계.
 const REACH_POS_TOL = 0.05;
@@ -175,7 +175,7 @@ class LqrTree {
         this.cost[child] = this.cost[newParent] + edgeCost;
         this.children[newParent].push(child);
         // 조상 rewire는 edge 비용을 바꾸지 않고 누적합만 이동시키므로, 부분 트리로
-        // 비용 delta를 밀어 후손이 정확한 비용을 유지하게 한다.
+        // 비용 delta를 전파해 후손이 정확한 비용을 유지하게 한다.
         const stack = [child];
         while (stack.length > 0) {
             const u = stack.pop()!;

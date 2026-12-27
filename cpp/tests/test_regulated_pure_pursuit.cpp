@@ -241,7 +241,7 @@ TEST(RegulatedPurePursuit, ZeroLookaheadTimeRejectedAtLoadTime) {
   EXPECT_THROW(ParamSet::from_yaml(bad), std::runtime_error);
 }
 
-// (behavior) reset() leaves no closest_index_ cursor leak across reruns --------
+// (behavior) reset() resets closest_index_ between runs --------
 TEST(RegulatedPurePursuit, RerunAfterImplicitResetIsDeterministic) {
   auto params = real_config();
   auto map = maps::load_map(test::repo_path("maps/grid/clutter01.yaml"));

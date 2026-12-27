@@ -57,7 +57,7 @@ core::PlanResult<Point> BitStarPlanner::plan(SamplingSpace<Point>& space, const 
   };
 
   for (int batch = 0; batch < max_batches; ++batch) {
-    // --- prune samples that can no longer improve the incumbent ----------------
+    // --- prune samples that can no longer improve the current solution ----------------
     if (c_best < kInf) {
       std::set<int> kept;
       for (int x : samples) {
@@ -146,7 +146,7 @@ core::PlanResult<Point> BitStarPlanner::plan(SamplingSpace<Point>& space, const 
       int vm = std::get<1>(q_e.top());
       int xm = std::get<2>(q_e.top());
       q_e.pop();
-      // Best remaining edge cannot improve the incumbent -> end batch.
+      // Best remaining edge cannot improve the current solution -> end batch.
       if (edge_key >= c_best) break;
       double d_vm_xm = space.distance(points[static_cast<size_t>(vm)], points[static_cast<size_t>(xm)]);
       // Can this edge improve the tree cost-to-come of x_m at all?
@@ -181,7 +181,7 @@ core::PlanResult<Point> BitStarPlanner::plan(SamplingSpace<Point>& space, const 
     }
   }
 
-  // --- extract incumbent -----------------------------------------------------
+  // --- extract current solution -----------------------------------------------------
   bool success = in_tree[1] && g_t[1] < kInf;
   std::vector<Point> path;
   if (success) {

@@ -68,7 +68,7 @@ core::PlanResult<Point> EitStarPlanner::plan(SamplingSpace<Point>& space, const 
   const int start_idx = 0, goal_idx = 1;
   std::set<Edge> invalid_edges;
   double c_best = kInf;
-  // Incumbent (cost, effort) and its path. The path is stored because the shrinking
+  // Current solution (cost, effort) and its path. The path is stored because the shrinking
   // RGG radius can drop an edge it uses, so a later batch's tree may only reach a
   // worse one.
   std::pair<double, double> best{kInf, kInf};

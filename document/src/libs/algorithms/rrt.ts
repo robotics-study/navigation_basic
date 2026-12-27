@@ -227,11 +227,11 @@ export function runRRTConnect(opts: RRTConnectOptions): TraceEvent[] {
         const newIdx = extend(ta, qRand)
         if (newIdx !== null) {
             const tbIdx = connect(tb, ta.points[newIdx])
-            // 연결 두 노드 사이 최대 goal_tol 구간(bridge)을 명시적으로 collision checking한다.
+            // 연결 두 노드 사이 최대 goal_tol 구간을 명시적으로 collision checking한다.
             if (tbIdx !== null
                 && space.isMotionValid(ta.points[newIdx], tb.points[tbIdx])) {
-                const bridge = [...ta.pathTo(newIdx), ...tb.pathTo(tbIdx).reverse()]
-                path = ta === treeStart ? bridge : bridge.reverse()
+                const joined = [...ta.pathTo(newIdx), ...tb.pathTo(tbIdx).reverse()]
+                path = ta === treeStart ? joined : joined.reverse()
                 emit({event: "path_found", path: path.map((p) => [p[0], p[1]]),
                       cost: pathLength(space, path)})
                 break

@@ -59,7 +59,7 @@ export function runMpc(opts: MpcOptions): TraceEvent[] {
     })
 
     // tick 간 warm-start를 위해 이어지는 control sequence U. 비어 있으면 cold start(첫 tick / reset
-    // 직후)로 zero 제어 H개를 시드한다 (py MpcPlanner._controls 미러).
+    // 직후)로 zero 제어 H개를 초기화한다 (py MpcPlanner._controls 미러).
     let controls: Controls = []
 
     const warmStart = (): Controls => {
