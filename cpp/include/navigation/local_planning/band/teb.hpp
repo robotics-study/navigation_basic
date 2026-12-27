@@ -9,7 +9,7 @@
 // Timed Elastic Band (Rösmann, Feiten, Wösch, Hoffmann & Bertram, ROBOTIK
 // 2012; extended in Rösmann et al., Robotics and Autonomous Systems
 // 88:142-153, 2017, DOI 10.1016/j.robot.2016.11.007): augments an Elastic-
-// Bands-style pose chain with a per-segment time interval dT_i and optimizes
+// Bands-style pose sequence with a per-segment time interval dT_i and optimizes
 // both jointly against a multi-objective soft-constraint cost (reference
 // tracking, obstacle clearance, velocity/acceleration limits, time-
 // optimality, and a nonholonomic two-pose-arc constraint) via a fixed number
@@ -30,7 +30,7 @@ class TebPlanner final : public core::ObstacleLocalPlanner {
   void reset() override {
     poses_.clear();
     dts_.clear();
-    progress_index_ = 0;
+    closest_index_ = 0;
   }
 
   core::VelocityCommand compute_command(core::ObstacleQuery& space, const core::RobotState& state,
@@ -104,10 +104,10 @@ class TebPlanner final : public core::ObstacleLocalPlanner {
   // (first tick / after reset()), forcing re-initialization.
   std::vector<core::Pose> poses_;
   std::vector<double> dts_;
-  // Reference-path segment cursor for the monotonic forward projection
-  // (advance_progress_index) -- distinct from the band's own internal
-  // warm-start cursor, which tracks the band's first edge, not the path's.
-  int progress_index_ = 0;
+  // Reference-path segment index for the monotonic forward projection
+  // (advance_closest_index) -- distinct from the band's own internal
+  // warm-start index, which tracks the band's first edge, not the path's.
+  int closest_index_ = 0;
 };
 
 }  // namespace navigation::local_planning

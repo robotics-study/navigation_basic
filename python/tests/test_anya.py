@@ -65,7 +65,7 @@ def _seg_clear(cells: set[Cell], p: _Pt, q: _Pt, eps: float = 1e-9) -> bool:
     Liang-Barsky clip against each cell's OPEN square — a positive-length overlap is a
     real interior crossing; touching an edge is not), (2) it does not run along a grid
     edge whose two sides are both blocked, and (3) it does not corner-cut through a
-    pinch of two diagonally blocked cells. Edge-grazing an obstacle corner is allowed,
+    gap between two diagonally blocked cells. Touching an obstacle corner is allowed,
     matching the true continuous Euclidean model (Harabor et al. 2016)."""
     px, py = p
     qx, qy = q
@@ -98,7 +98,7 @@ def _seg_clear(cells: set[Cell], p: _Pt, q: _Pt, eps: float = 1e-9) -> bool:
             if xlo < col + 1 and xhi > col and not _free(cells, col, yi - 1) \
                     and not _free(cells, col, yi):
                 return False
-    # (3) pinch (corner-cutting) at an interior lattice corner of a diagonal segment
+    # (3) corner-cutting at an interior lattice corner of a diagonal segment
     if dx != 0.0 and dy != 0.0:
         for ix in range(math.ceil(xlo), math.floor(xhi) + 1):
             t = (ix - px) / dx
@@ -196,7 +196,7 @@ def test_anya_matches_corner_optimum_on_asymmetric_map() -> None:
     assert res.cost <= vis.cost + 1e-9
 
 
-# (a') EDGE-GRAZING optimum: a taut leg that hugs an obstacle edge --------------
+# (a') optimum along a cell edge: a taut segment on an obstacle edge --------------
 # These are the instances where snapping the on-grid-line line-of-sight sample to one
 # side (floor) forbids a legal edge-grazing leg and inflates the cost. The optimum is
 # only reachable if a segment that runs exactly along a blocked cell's boundary (but

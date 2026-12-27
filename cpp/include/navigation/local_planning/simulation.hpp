@@ -45,7 +45,7 @@ struct SimResult {
 // solution for constant (v, omega) held over dt, not a first-order Euler
 // step -- so dt size never leaks discretization error into the executed
 // path (that error would otherwise mix with an algorithm's own
-// characteristic behavior, e.g. PF oscillation or PP tracking offset), and
+// characteristic behavior, e.g. oscillation in Potential Fields or PP tracking offset), and
 // the fixed operation count keeps both language ports mirrorable tick for
 // tick.
 core::Pose integrate_unicycle(const core::Pose& pose, const core::VelocityCommand& cmd, double dt);

@@ -5,9 +5,9 @@ import {EmitFn} from "./local_sim";
 import {commandWithNeighbors, selectSampledVelocity} from "./velocity_obstacle";
 
 // Velocity Obstacle(Fiorini & Shiller 1998, DOI 10.1177/027836499801700706) 브라우저
-// 라이브 엔진. 저장소 velocity/vo.py를 그대로 미러한다 -- 매 tick 가까운
+// live 엔진. 저장소 velocity/vo.py를 그대로 미러한다 -- 매 tick 가까운
 // obstacle마다 apex를 그 obstacle 자신의 속도에 두는 truncated cone을 만들고,
-// 모든 원뿔 밖에 있는 후보 중 선호 속도에 가장 가까운 것을 고른다.
+// 모든 cone 밖에 있는 후보 중 preferred velocity에 가장 가까운 것을 고른다.
 export interface VoOptions {
     map: GridMap;
     agents: AgentSpec[];

@@ -12,19 +12,19 @@ params:
     default: 4.0
     min: 0.01
     max: 20.0
-    description: 최대 각속도 (rad/s). 선택 속도벡터를 즉시 그 방향으로 돌릴 수 있다는 holonomic 근사를 위해 높게 잡는다 -- ORCA 가 실제로는 지키지 못하는 가정이라는 정직한 한계.
+    description: 최대 angular velocity (rad/s). 선택 속도벡터를 즉시 그 방향으로 돌릴 수 있다는 holonomic 근사를 위해 높게 잡는다 -- ORCA 가 실제로는 지키지 못하는 가정이라는 정직한 한계.
   - name: heading_gain
     type: float
     default: 6.0
     min: 0.01
     max: 50.0
-    description: 선택 속도벡터 방향으로의 turn-rate 비례 게인.
+    description: 선택 속도벡터 방향으로의 turn-rate 비례 gain.
   - name: agent_radius
     type: float
     default: 0.3
     min: 0.01
     max: 5.0
-    description: 이 로봇의 충돌 반경 (meters). 이웃/장애물 반경과 합산해 결합 반경을 만든다.
+    description: 이 로봇의 충돌 반경 (meters). 이웃/장애물 반경과 합산해 combined radius를 만든다.
   - name: neighbor_dist
     type: float
     default: 4.0
@@ -36,13 +36,13 @@ params:
     default: 1.0
     min: 0.05
     max: 20.0
-    description: 동적 이웃에 대한 ORCA half-plane 의 시간 지평 tau (seconds). (van den Berg et al. 2011)
+    description: 동적 이웃에 대한 ORCA half-plane 의 time horizon tau (seconds). (van den Berg et al. 2011)
   - name: time_horizon_obst
     type: float
     default: 1.0
     min: 0.05
     max: 20.0
-    description: 정적 장애물 원판에 대한 ORCA half-plane 의 시간 지평 (seconds). 벽은 이웃보다 짧은 지평으로 더 이르게 반응한다.
+    description: 정적 장애물 원판에 대한 ORCA half-plane 의 time horizon (seconds). 벽은 이웃보다 짧은 지평으로 더 이르게 반응한다.
   - name: obstacle_radius
     type: float
     default: 0.25

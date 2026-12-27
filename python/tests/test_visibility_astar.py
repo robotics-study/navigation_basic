@@ -92,7 +92,7 @@ def test_visibility_astar_returns_straight_line_when_visible() -> None:
 def test_visibility_astar_matches_visibility_optimum_around_obstacle() -> None:
     # A blocker hides the goal, forcing a bend. The cost must equal the cell-centre
     # visibility-graph optimum and never exceed Theta*, which only relaxes toward
-    # its grandparent and can leave the string slightly slack.
+    # parent(s) and can leave the path not quite taut.
     grid = grid_from([".....", ".....", "..#..", "..#..", "....."])
     start, goal = (4, 0), (0, 4)
     res = VisibilityAStarPlanner(config("visibility_astar")).plan(grid, start, goal)

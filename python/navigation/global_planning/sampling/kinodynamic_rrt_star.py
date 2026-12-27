@@ -351,7 +351,7 @@ class KinodynamicRRTStar(GlobalPlanner[Point, "SamplingSE2Space[Point]"]):
 
         A goal-biased sample lands x_new *on* the goal, whose self-connection is
         degenerate (τ*=0): the node itself is the arrival, so the trajectory is empty
-        and the cost is its cumulative tree cost. Otherwise fly the optimal edge to
+        and the cost is its cumulative tree cost. Otherwise follow the optimal edge to
         the goal rest-state and require it collision-free."""
         if (
             abs(x_new[0] - x_goal[0]) <= _EPS

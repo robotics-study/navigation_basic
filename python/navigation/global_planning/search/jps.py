@@ -3,7 +3,7 @@
 Harabor & Grastien (2011). On a uniform-cost 8-connected grid, most of A*'s
 expansions are wasted on symmetric permutations of the same path. JPS breaks that
 symmetry: instead of every neighbour, a node's successors are the *jump points*
-reached by scanning each canonical direction until an obstacle / the goal / a cell
+reached by scanning each grid direction until an obstacle / the goal / a cell
 that has a *forced neighbour* (a neighbour reachable optimally only through the
 current cell because of an adjacent obstacle). It returns a path of the same
 optimal cost as 8-connected A* while expanding far fewer nodes.
@@ -41,7 +41,7 @@ from navigation.core.types import Cell, PlanResult, PlanStats
 from ._discrete import emit_finish
 
 _SQRT2 = math.sqrt(2.0)
-# The eight canonical directions, orthogonals before diagonals — the same order as
+# The eight grid directions, orthogonals before diagonals — the same order as
 # OccupancyGrid2D.neighbors, so the start node (which explores all directions)
 # settles ties identically to A*.
 _DIRS_8 = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]

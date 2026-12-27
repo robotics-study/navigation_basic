@@ -8,8 +8,8 @@ import {
 } from "./velocity_obstacle";
 
 // Optimal Reciprocal Collision Avoidance(van den Berg, Guy, Lin & Manocha 2011,
-// DOI 10.1007/978-3-642-19457-3_1) 브라우저 라이브 엔진. 저장소 velocity/orca.py를
-// 그대로 미러한다 -- VO/RVO의 표본 격자 대신 obstacle마다 정확한 half-plane을
+// DOI 10.1007/978-3-642-19457-3_1) 브라우저 live 엔진. 저장소 velocity/orca.py를
+// 그대로 미러한다 -- VO/RVO의 sample grid 대신 obstacle마다 정확한 half-plane을
 // 만들고 결정적 2D 선형계획(RVO2의 linearProgram1/2)으로 푼다. 제약이 함께
 // infeasible이면 침투 최소화 3D fallback으로 넘어간다. 정적 장애물은 time horizon을
 // 따로 두고, 벽은 피해 주지 않으므로 회피를 agent가 전부 맡는다.

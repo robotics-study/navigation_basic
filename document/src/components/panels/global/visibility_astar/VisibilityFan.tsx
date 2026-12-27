@@ -75,7 +75,7 @@ const Scene = () => {
             <div className="text-xs text-muted text-center tabular-nums">
                 {t("visible cells", "보이는 셀")}{" "}
                 <span className="font-semibold" style={{color: "var(--accent)"}}>{visible.length}</span>
-                {" · "}{t("click or drag to move the source", "클릭/드래그로 소스를 옮겨 보라")}
+                {" · "}{t("click or drag to move the source", "클릭/드래그로 소스를 옮길 수 있다")}
             </div>
         </div>
     )
@@ -85,8 +85,8 @@ const VisibilityFan = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "The successor set of one expansion. Every cell with line of sight becomes a neighbor at straight-line cost. Cells in the shadow of a wall cannot be reached in one step",
-            "확장 한 번의 successor 집합. line of sight가 있는 모든 셀이 직선거리 비용의 이웃이 된다. 벽 뒤 그림자에 있는 셀은 한 스텝에 갈 수 없다",
+            "The successor set of one expansion. Every cell with line of sight becomes a neighbor at straight-line cost. Cells hidden behind a wall cannot be reached in one step",
+            "확장 한 번의 successor 집합. line of sight가 있는 모든 셀이 직선거리 비용의 이웃이 된다. 벽에 가려진 셀은 한 스텝에 갈 수 없다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

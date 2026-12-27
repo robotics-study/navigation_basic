@@ -41,7 +41,7 @@ double octile(const Cell& a, const Cell& b) {
   return static_cast<double>(hi - lo) + std::sqrt(2.0) * static_cast<double>(lo);
 }
 
-// The whole improve -> move -> sense -> repair simulation. Holds g/rhs, the belief
+// The whole improve -> move -> sense -> repair simulation. Holds g/rhs, the known map
 // (blocked set), the k_m offset, and the ARA* CLOSED/INCONS bookkeeping across the run;
 // plan() drives run() once.
 struct AdStarSearch {
@@ -59,7 +59,7 @@ struct AdStarSearch {
   Cell s_start{};  // set to `start` in run(); default here silences aggregate-init warnings
   Cell s_last{};
   double k_m = 0.0;
-  std::set<Cell> blocked{};              // belief: known blocked cells (empty = freespace)
+  std::set<Cell> blocked{};              // known blocked cells (empty = freespace)
   std::unordered_map<Cell, double> g{};
   std::unordered_map<Cell, double> rhs{};
   std::unordered_map<Cell, Key> key_of{};  // OPEN membership + current key of each vertex
@@ -145,7 +145,7 @@ struct AdStarSearch {
         queue_insert(u, calc_key(u));
       } else {
         // Already expanded this pass: defer to the next reopen instead of re-expanding
-        // now (the ARA* INCONS trick, carried into AD*).
+        // now (the INCONS list of ARA*).
         incons.insert(u);
       }
     }
@@ -243,7 +243,7 @@ struct AdStarSearch {
   }
 
   // Sense the Euclidean disk of radius `sensor_radius` (cells) around `robot`, reveal
-  // newly blocked in-bounds cells into the belief, and return the vertices whose rhs
+  // newly blocked in-bounds cells into the known map, and return the vertices whose rhs
   // must be repaired. Deterministic scan order (dr outer, dc inner). The immediate
   // 8-neighbourhood is ALWAYS sensed even at radius 1 (whose disk omits diagonals): the
   // robot may step diagonally next, so every reachable cell must be detectable.
@@ -267,7 +267,8 @@ struct AdStarSearch {
     return to_update;
   }
 
-  // One belief-optimal move: argmin over successors of edge + g (first-min tie-break).
+  // One move that is optimal on the known map: argmin over successors of edge + g (first-min
+  // tie-break).
   bool greedy_step(Cell& out_next, double& out_cost) {
     double best = kInf;
     Cell nxt{};
@@ -295,7 +296,7 @@ struct AdStarSearch {
     rhs[goal] = 0.0;  // goal is the backward-search root
     queue_insert(goal, calc_key(goal));
 
-    // Fold obstacles visible from the spawn cell into the belief before the first plan
+    // Fold obstacles visible from the spawn cell into the known map before the first plan
     // (setup — not a replan).
     for (const Cell& v : sense(s_start)) update_state(v);
     bool capped = !compute_or_improve_path();
@@ -309,7 +310,7 @@ struct AdStarSearch {
     while (!reached && !capped) {
       if (eps > eps_final) {
         // Anytime improvement: tighten ε, reopen INCONS∪OPEN, repair. No motion — the
-        // robot waits for a belief-optimal plan before stepping.
+        // robot waits for a plan that is optimal on the known map before stepping.
         eps = std::max(eps_final, eps - eps_step);
         reopen();
         capped = !compute_or_improve_path();
@@ -317,11 +318,11 @@ struct AdStarSearch {
         continue;
       }
 
-      // ε == eps_final: the plan is optimal for the current belief → take one step.
-      if (get_g(s_start) == kInf) break;  // goal unreachable under the current belief
+      // ε == eps_final: the plan is optimal for the known map → take one step.
+      if (get_g(s_start) == kInf) break;  // goal unreachable on the known map
       Cell next{};
       double step_cost = 0.0;
-      if (!greedy_step(next, step_cost)) break;  // boxed in
+      if (!greedy_step(next, step_cost)) break;  // no passable successor
       s_start = next;
       realized_cost += step_cost;
       trajectory.push_back(s_start);

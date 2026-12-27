@@ -74,7 +74,7 @@ std::optional<Cell> scan(const Oracle& o, int r, int c, int dr, int dc, const Ce
 }
 
 // Directions to jump from u given how it was reached. Start (no parent) explores all
-// eight; otherwise natural continuation + forced-neighbour branches. Illegal branches
+// eight; otherwise natural continuation + forced neighbours. Illegal directions
 // simply yield no jump point, so a slightly liberal set never costs correctness.
 std::vector<std::pair<int, int>> successor_dirs(const Oracle& o, const Cell& u,
                                                 const std::optional<Cell>& parent) {

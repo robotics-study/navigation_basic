@@ -3,13 +3,13 @@ import {TraceEvent} from "../trace/types";
 import {occupiedWithin} from "./obstacle_grid";
 import {EmitFn, Pose, RobotState3, VelocityCommand, headingCommand, runClosedLoop, wrapToPi} from "./local_sim";
 
-// Vector Field Histogram (Borenstein & Koren 1991) 브라우저 라이브 엔진. 저장소
+// Vector Field Histogram (Borenstein & Koren 1991) 브라우저 live 엔진. 저장소
 // reactive/vfh.py를 그대로 미러한다 — valley 선택의 폭 tie-break, target-inside-valley
 // 진입 판정(margin), wide/narrow 조향 규칙까지 포함해 python과 동일한 결정을 낸다
 // (parity 전제 — tick 순서·occupied_within 열거 순서는 local_sim/obstacle_grid가 이미
 // python과 일치하게 만들어 두었다).
 
-// (startSector, endSector, width): 스무딩된 히스토그램이 threshold 미만인 극대 원형
+// (startSector, endSector, width): smoothing된 histogram이 threshold 미만인 극대 원형
 // 연속 구간. endSector는 startSector에서 +1(mod n)을 width번 걸어 도달하므로,
 // 구간이 sector n-1에서 0으로 넘어갈 수 있어 start<=end가 보장되지 않는다.
 type Valley = [start: number, end: number, width: number];
@@ -132,11 +132,11 @@ export function runVfh(opts: VfhOptions): TraceEvent[] {
         // 모든 sector가 열려 있으면 valley에 경계가 없다. start/end는 원형 배열을 자른
         // 위치일 뿐이다.
         if (width === n) return goalDir
-        // wide-valley 임계값의 절반이 target bearing을 "goal 직진 신뢰"로 받아들이기
-        // 위한 최소 border standoff도 겸한다 — 막힌 이웃 바로 옆 target sector는
+        // wide-valley threshold의 절반이 target bearing을 "goal 직진 신뢰"로 받아들이기
+        // 위한 경계까지의 최소 거리도 겸한다 — 막힌 이웃 바로 옆 target sector는
         // 로봇의 다음 위치 갱신 한 번으로 valley 밖으로 밀려날 수 있어(장애물 경계는
         // 로봇의 이산화와 함께 움직이지 않는다), valley 밖 target과 같은
-        // border-hugging 취급을 받는다.
+        // 경계에서 떨어진 방향을 쓴다.
         const margin = Math.min(Math.floor(opts.wideValleySectors / 2), Math.floor((width - 1) / 2))
         if (valleyContains(valley, kTarget)
             && Math.min(circularDist(start, kTarget), circularDist(end, kTarget)) >= margin) {
@@ -144,7 +144,7 @@ export function runVfh(opts: VfhOptions): TraceEvent[] {
         }
         if (width >= opts.wideValleySectors) {
             // Wide (Borenstein & Koren 1991 §IV): 폭 전체의 중심이 아니라, goal
-            // bearing에 가까운 border에서 wide-valley 임계값의 절반만큼 안쪽을
+            // bearing에 가까운 border에서 wide-valley threshold의 절반만큼 안쪽을
             // 조향점으로 잡아 opening 쪽으로 붙는다.
             const offset = Math.floor(opts.wideValleySectors / 2)
             const idx = circularDist(start, kTarget) <= circularDist(end, kTarget) ? start + offset : end - offset
@@ -160,8 +160,8 @@ export function runVfh(opts: VfhOptions): TraceEvent[] {
         const smoothed = smooth(h)
         const below = smoothed.map((v) => v < opts.threshold)
         let valleys = findValleys(below)
-        // 스무딩 커널보다 좁은 run은 히스토그램 자체 해상도보다 미세해(이동평균이
-        // 스무딩 잔물결과 구분 못 함) 노이즈로 버린다 — 유일한 opening이면 예외적으로
+        // smoothing 커널보다 좁은 run은 histogram 자체 해상도보다 미세해(이동평균이
+        // smoothing 잔물결과 구분 못 함) noise로 버린다 — 유일한 opening이면 예외적으로
         // 그대로 보고하는 편이 전 sector 폐색 선언보다 낫다.
         const wideEnough = valleys.filter((v) => v[2] >= opts.smoothingWindow)
         if (wideEnough.length > 0) valleys = wideEnough
@@ -171,7 +171,7 @@ export function runVfh(opts: VfhOptions): TraceEvent[] {
         if (valleys.length === 0) {
             // 전 sector가 threshold 이상: 실행 가능한 방향이 없다. cos-gate는
             // theta_err=0일 수도 있어 저절로 발동하지 않으므로 여기서 명시적으로
-            // 로봇을 세워 시뮬레이터의 정체 판정이 에피소드를 끝내게 한다.
+            // 로봇을 세워 시뮬레이터의 stall 판정이 에피소드를 끝내게 한다.
             emitEv({
                 event: "histogram_updated", state: [x, y, theta], bins: smoothed,
                 data: {threshold: opts.threshold, target_direction: goalDir, selected_direction: goalDir},

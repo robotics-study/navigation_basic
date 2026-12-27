@@ -1,7 +1,7 @@
 import {emptyGrid, GridMap} from "../../../../libs/grid";
 import {Point} from "../../../../libs/algorithms/sampling_space";
 
-// RRT 전용: bug trap. 시작이 오른쪽이 막힌 C자 함정 안에 있어, 트리가 입구를
+// RRT 전용: bug trap. 시작이 오른쪽이 막힌 C자 trap 안에 있어, 트리가 입구를
 // 찾아 왼쪽으로 빠져나온 뒤 goal로 돌아가야 한다. goal 쪽 직진은 벽에 막히므로
 // 탐색(Voronoi bias)이 일하는 모습이 잘 보인다 (8 seed 실측: bias 0 → 평균
 // 2100 반복, bias 0.05 → 850 반복).

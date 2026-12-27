@@ -94,7 +94,7 @@ const AdScene = ({panel = 640}: {panel?: number}) => {
                         <span className="font-semibold" style={{color: "var(--accent)"}}>{adTotal}</span>
                         {" vs "}D* Lite{" "}
                         <span className="font-semibold">{dliteTotal}</span>
-                        {" · "}{t("publications", "발표")}{" "}
+                        {" · "}{t("publications", "publish")}{" "}
                         <span className="font-semibold" style={{color: "var(--accent)"}}>{publications}</span>
                         {" · "}replan{" "}
                         <span className="font-semibold" style={{color: "var(--accent)"}}>{replans}</span>
@@ -110,7 +110,7 @@ const AdStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live AD* on the same unknown maps as D* Lite. Each time a wall is found, ε goes back up for a quick provisional plan and is then lowered again",
-            "라이브 AD*. D* Lite와 같은 모르는 지도를 주행한다. 벽을 발견할 때마다 ε을 다시 올려 임시 계획을 빨리 얻고, 이어서 ε을 줄여 간다",
+            "live AD*. D* Lite와 같은 모르는 지도를 주행한다. 벽을 발견할 때마다 ε을 다시 올려 임시 계획을 빨리 얻고, 이어서 ε을 줄여 간다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<AdScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

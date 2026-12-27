@@ -1,5 +1,5 @@
 """Band local planners: continuously deform a polyline against the obstacle
-field each tick (Elastic Bands bubble chain, TEB timed pose chain).
+field each tick (the series of bubbles in Elastic Bands, the timed pose sequence in TEB).
 
 `_band.py` holds the arc-length polyline resampling this family's planners
 share, mirroring the `tracking/_path.py` precedent for per-family shared

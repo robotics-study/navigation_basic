@@ -7,8 +7,8 @@ import {Pose} from "../../../../libs/algorithms/local_sim";
 import {GridMap, parseGridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 
-// 저장소 maps/grid/open01.yaml을 그대로 인라인한 프리셋 -- open01_s4(start (1.5,1.5), goal
-// (8,8))는 벽 penalty zone 밖 내부 goal이라 goal-seeking MPC가 폐루프로 안정 도달하는
+// 저장소 maps/grid/open01.yaml을 그대로 인라인한 preset -- open01_s4(start (1.5,1.5), goal
+// (8,8))는 벽 penalty zone 밖 내부 goal이라 goal-seeking MPC가 closed loop로 안정 도달하는
 // reach 시나리오다(parity fixture와 같은 맵/시작/목표).
 const OPEN01_ROWS = [
     "####################", "#..................#", "#..................#", "#..................#",
@@ -96,18 +96,18 @@ const MpcScene = ({panel = 640}: {panel?: number}) => {
                             "horizon: 매 tick 예측하는 스텝 수 H. 길수록 멀리 내다보지만 tick당 계산이 늘어난다",
                         )}</span>
                         <span>{t(
-                            "w_obstacle — weight of the obstacle term. Raise it and the predicted chain bends further from the blocks",
-                            "w_obstacle: 장애물 항의 가중치. 올리면 예측 사슬이 블록에서 더 멀리 휜다",
+                            "w_obstacle — weight of the obstacle term. Raise it and the predicted trajectory bends further from the blocks",
+                            "w_obstacle: 장애물 항의 가중치. 올리면 예측 trajectory가 블록에서 더 멀리 휜다",
                         )}</span>
                         <span>{t(
-                            "iterations — number of gradient-descent steps per tick. More steps bring the chain closer to a minimum of the cost",
-                            "iterations: tick당 경사하강 반복 수. 많을수록 사슬이 비용의 최소점에 가까워진다",
+                            "iterations — number of gradient-descent steps per tick. More steps bring the sequence closer to a minimum of the cost",
+                            "iterations: tick당 gradient descent 반복 수. 많을수록 해가 비용의 최소점에 가까워진다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center max-w-[24rem]">
                         {t(
-                            "blue chain = predicted horizon, re-optimized every tick; only its first control is executed · gray trail = where the robot went",
-                            "파란 사슬 = 매 tick 다시 최적화되는 예측 horizon, 첫 제어만 실행한다 · 회색 trail = 로봇이 지나간 자취",
+                            "blue line = predicted horizon, re-optimized every tick; only its first control is executed · gray trail = where the robot went",
+                            "파란 선 = 매 tick 다시 최적화되는 예측 horizon, 첫 제어만 실행한다 · 회색 trail = 로봇이 지나간 자취",
                         )}
                     </div>
                 </div>
@@ -120,8 +120,8 @@ const MpcSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live MPC. The blue chain is the H-step horizon optimized this tick by projected gradient descent. Only its first control is executed, and the sequence is optimized again on the next tick. Raising w_obstacle moves the chain away from the blocks",
-            "라이브 MPC. 파란 사슬은 이번 tick에 투영 경사하강으로 최적화한 H-스텝 horizon이다. 첫 제어만 실행하고 다음 tick에 다시 최적화한다. w_obstacle을 올리면 사슬이 블록에서 멀어진다",
+            "Live MPC. The blue line is the H-step horizon optimized this tick by projected gradient descent. Only its first control is executed, and the sequence is optimized again on the next tick. Raising w_obstacle moves the trajectory away from the blocks",
+            "live MPC. 파란 선은 이번 tick에 projected gradient descent로 최적화한 H-스텝 horizon이다. 첫 제어만 실행하고 다음 tick에 다시 최적화한다. w_obstacle을 올리면 예측 trajectory가 블록에서 멀어진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<MpcScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

@@ -4,7 +4,7 @@
 
 ### 🌐 [robotics-study.github.io/navigation_basic](https://robotics-study.github.io/navigation_basic/)
 
-문서 사이트에서 알고리즘별 유도와 증명, 라이브 데모를 볼 수 있다. (한국어/English)
+문서 사이트에서 알고리즘별 유도와 증명, live demo를 볼 수 있다. (한국어/English)
 
 **단일 로봇 navigation planning 알고리즘을 C++과 Python으로 각각 구현한 스터디**
 
@@ -40,13 +40,13 @@ in-browser demos, and a benchmark matrix. Multi-agent planning (MAPF) lives in t
 - **🪞 언어 미러링**: C++과 Python이 설계, 파라미터, trace 이벤트를 공유하고 코드는 각 언어의 관용을 따른다. 스키마(`spec/`), 파라미터(`configs/`), 맵(`maps/`)은 양쪽이 같은 파일을 읽는다.
 - **🎬 Trace 기반 시각화**: 알고리즘은 탐색 과정을 JSON Lines 이벤트로 남기고, `tools/viz/replay.py`가 두 언어의 trace를 모두 재생한다. GIF와 PNG 스냅샷으로 저장할 수 있다.
 - **📊 벤치마크 매트릭스**: `tools/bench/run_matrix.py`가 (scenario × algorithm) 전 조합을 실행해 성공 여부, runtime, path cost, expanded/samples를 리포트로 정리한다. C++과 Python의 비교도 포함한다.
-- **🌐 브라우저 데모**: 벽을 그리고, start/goal을 옮기고, 파라미터를 조절하면 TypeScript로 옮긴 엔진이 바로 다시 계획한다. 같은 seed에서 Python과 표본·트리가 일치하는지 parity 스크립트로 검증한다.
+- **🌐 브라우저 데모**: 벽을 그리고, start/goal을 옮기고, 파라미터를 조절하면 TypeScript로 옮긴 엔진이 바로 다시 계획한다. 같은 seed에서 Python과 sample·트리가 일치하는지 parity 스크립트로 검증한다.
 
 ## 📚 문서 사이트
 
 **[📖 robotics-study.github.io/navigation_basic](https://robotics-study.github.io/navigation_basic/)** (우상단 토글로 한국어/English 전환)
 
-페이지마다 개념 유도, 성질(완전성·최적성·복잡도) 증명, pseudocode 해설, 데모,
+페이지마다 개념 유도, 성질(completeness·최적성·복잡도) 증명, pseudocode 해설, 데모,
 C++/Python 소스, 원 논문 링크가 있다. 아래는 global planning 페이지다.
 
 | | | |
@@ -167,7 +167,7 @@ python tools/bench/run_matrix.py --out out/report.md
 
 | algorithm | path cost | 탐색량 | 특성 |
 |---|---|---|---|
-| BFS | 28.73 | 221 expanded | 간선 수 최소 |
+| BFS | 28.73 | 221 expanded | edge 수 최소 |
 | Dijkstra | 28.73 | 211 expanded | 비용 최적 |
 | A* | 28.73 | **108 expanded** | 비용 최적 + heuristic |
 | RRT | 18.41 | 229 samples | 첫 feasible 해 |

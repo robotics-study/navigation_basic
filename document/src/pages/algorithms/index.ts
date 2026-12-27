@@ -4,7 +4,7 @@ import {IAlgoData} from "../../../types/global";
 // 알고리즘 메타데이터는 여기서만 관리한다. 콘텐츠 모듈은 lazy import로 분리해
 // 홈/목록 화면에서는 불러오지 않는다 (초기 번들 축소).
 // sections의 en/ko 문자열은 각 언어로 렌더된 본문 h2 헤딩과 정확히 일치해야
-// 사이드바/TOC/검색 앵커(slug)가 맞는다.
+// 사이드바/TOC/검색 anchor(slug)가 맞는다.
 // 배열 순서가 사이드바·pager의 진행 순서다 — 계보순. sampling 은 roadmap(PRM 계열) →
 // 트리(RRT 계열) → 최적 트리(RRT* 계열) → batch(FMT*→BIT*→…→FCIT*) → kinodynamic
 // (SST→Kinodynamic→LQR) 순 — LQR 이 SST 를 전제하므로 kinodynamic 그룹을 뒤에 묶는다.
@@ -23,7 +23,7 @@ const data: IAlgoData[] = [
             {en: "The Idea", ko: "아이디어"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "When Hops Lie", ko: "최소 hop이 최단이 아닐 때"},
+            {en: "Minimum Hops vs. Minimum Cost", ko: "최소 hop이 최단이 아닐 때"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -36,10 +36,10 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/Dijkstra")),
         sections: [
-            {en: "From BFS to Dijkstra", ko: "BFS에서 Dijkstra로"},
+            {en: "Expansion in Order of Path Cost", ko: "경로 비용 순서의 확장"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "Why Greedy Works", ko: "Greedy가 왜 통하는가"},
+            {en: "Why the Greedy Choice Is Correct", ko: "Greedy 선택이 옳은 이유"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -52,7 +52,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/Astar")),
         sections: [
-            {en: "From Dijkstra to A*", ko: "Dijkstra에서 A*로"},
+            {en: "The Evaluation Function f = g + h", ko: "평가 함수 f = g + h"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Heuristics", ko: "Heuristic"},
@@ -69,7 +69,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/Jps")),
         sections: [
-            {en: "Symmetry Is the Enemy", ko: "대칭 경로가 문제다"},
+            {en: "Path Symmetry", ko: "Path symmetry"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -84,7 +84,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/ThetaStar")),
         sections: [
-            {en: "Grids Lie About Distance", ko: "격자는 거리를 왜곡한다"},
+            {en: "Grid-Constrained Paths Are Longer", ko: "grid 경로가 실제 최단 경로보다 긴 이유"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -99,7 +99,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/LazyThetaStar")),
         sections: [
-            {en: "Assume First, Verify at Expansion", ko: "일단 가정하고, 확장할 때 확인한다"},
+            {en: "Delayed Line-of-Sight Checks", ko: "line-of-sight 검사를 확장 시점으로 미룬다"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -114,10 +114,10 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/VisibilityAstar")),
         sections: [
-            {en: "From Shortcut to Successor", ko: "지름길에서 successor로"},
+            {en: "The Cell-Centre Visibility Graph", ko: "셀 중심 visibility graph"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "Not the True Optimum", ko: "참 최적은 아니다"},
+            {en: "Gap to the True Shortest Path", ko: "실제 최단 경로와의 차이"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -146,10 +146,10 @@ const data: IAlgoData[] = [
         contents: lazy(() => import("./global/search/LpaStar")),
         sections: [
             {en: "When the Known Map Changes", ko: "알고 있는 지도가 바뀔 때"},
-            {en: "Forward Search and the g/rhs Pair", ko: "Forward 탐색과 g/rhs"},
+            {en: "Forward Search and the g/rhs Pair", ko: "Forward search와 g/rhs"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "Why the Repaired g Is Optimal", ko: "수리된 g가 최적인 이유"},
+            {en: "Why the Repaired g Is Optimal", ko: "repair된 g가 최적인 이유"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -163,10 +163,10 @@ const data: IAlgoData[] = [
         contents: lazy(() => import("./global/search/DstarLite")),
         sections: [
             {en: "Planning Without a Map", ko: "지도 없이 계획하기"},
-            {en: "Backward Search and the g/rhs Pair", ko: "Backward 탐색과 g/rhs"},
+            {en: "Backward Search and the g/rhs Pair", ko: "Backward search와 g/rhs"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "Why Repair Is Cheap", ko: "수리가 싼 이유"},
+            {en: "Why Repair Is Cheap", ko: "repair가 싼 이유"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -179,10 +179,10 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/AraStar")),
         sections: [
-            {en: "From Weighted A* to Anytime", ko: "Weighted A*에서 Anytime으로"},
+            {en: "Weighted A* with a Decreasing Inflation Factor", ko: "inflation factor를 줄여 가는 Weighted A*"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "Why the Bound Holds", ko: "한계가 성립하는 이유"},
+            {en: "Why the Bound Holds", ko: "suboptimality bound가 성립하는 이유"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -195,7 +195,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/AdStar")),
         sections: [
-            {en: "Two Axes, One Planner", ko: "두 축, 하나의 planner"},
+            {en: "Anytime and Incremental Search Combined", ko: "anytime 탐색과 incremental 탐색의 결합"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -210,7 +210,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/search/HybridAstar")),
         sections: [
-            {en: "Leaving the Grid", ko: "격자를 떠나며"},
+            {en: "Continuous States and Motion Primitives", ko: "연속 상태와 motion primitive"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -226,7 +226,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/Prm")),
         sections: [
-            {en: "Sample, Connect, Query", ko: "표본 추출, 연결, 질의"},
+            {en: "Sample, Connect, Query", ko: "sampling, 연결, query"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -241,7 +241,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/PrmStar")),
         sections: [
-            {en: "The Radius That Knows n", ko: "n에 따라 줄어드는 반경"},
+            {en: "A Connection Radius That Shrinks with n", ko: "n에 따라 줄어드는 반경"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -256,7 +256,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/Rrt")),
         sections: [
-            {en: "Pulled by the Void", ko: "빈 공간 쪽으로 자라는 이유"},
+            {en: "Voronoi Bias", ko: "Voronoi bias"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -271,7 +271,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/RrtConnect")),
         sections: [
-            {en: "Extend Meets Connect", ko: "EXTEND와 CONNECT"},
+            {en: "EXTEND and CONNECT", ko: "EXTEND와 CONNECT"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -301,7 +301,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/InformedRrtStar")),
         sections: [
-            {en: "From Everywhere to the Ellipse", ko: "전체 공간에서 타원으로"},
+            {en: "The Informed Subset", ko: "informed subset"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -316,7 +316,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/FastRrt")),
         sections: [
-            {en: "Three Accelerations on the RRT* Tree", ko: "RRT*에 더한 세 가지 가속"},
+            {en: "Three Additions to RRT*", ko: "RRT*에 더한 세 가지 기법"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -331,7 +331,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/FmtStar")),
         sections: [
-            {en: "From Rewiring to Marching Order", ko: "rewire 대신 cost 순서로"},
+            {en: "Lazy Dynamic Programming Recursion", ko: "lazy dynamic programming recursion"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -346,7 +346,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/BitStar")),
         sections: [
-            {en: "From Informed Samples to an Edge Queue", ko: "informed 표본에서 간선 큐로"},
+            {en: "The Edge Queue", ko: "edge 큐"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -361,7 +361,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/AbitStar")),
         sections: [
-            {en: "Rushing the Batch, Then Tightening", ko: "빠른 첫 해, 그다음 개선"},
+            {en: "Inflation and Truncation", ko: "inflation과 truncation"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -376,7 +376,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/AitStar")),
         sections: [
-            {en: "From a Straight Line to a Reverse Search", ko: "직선에서 역방향 탐색으로"},
+            {en: "The Adaptive Heuristic", ko: "adaptive heuristic"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -391,7 +391,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/EitStar")),
         sections: [
-            {en: "From Cost to Cost and Effort", ko: "비용에 effort를 더하다"},
+            {en: "The Effort Heuristic", ko: "effort heuristic"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -406,7 +406,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/FcitStar")),
         sections: [
-            {en: "From a Radius Graph to a Complete Graph", ko: "반경 그래프에서 완전 그래프로"},
+            {en: "The Fully Connected Graph", ko: "fully connected graph"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -421,7 +421,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/Sst")),
         sections: [
-            {en: "Growing Without a Steering Function", ko: "steer 없이 트리를 키운다"},
+            {en: "Forward Propagation Without a Steering Function", ko: "steering function 없는 forward propagation"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -436,7 +436,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./global/sampling/KinodynamicRrtStar")),
         sections: [
-            {en: "From Straight Edges to Optimal Trajectories", ko: "직선 간선에서 최적 궤적으로"},
+            {en: "Fixed-Final-State, Free-Final-Time Controller", ko: "fixed-final-state, free-final-time controller"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Demo", ko: "Demo"},
@@ -460,10 +460,10 @@ const data: IAlgoData[] = [
         ],
     },
     // ---- Local planning ----
-    // 계보순: 반응형 힘장(potential_fields) → 히스토그램 조향(vfh) → 명령 공간 sampling
+    // 계보순: reactive 힘장(potential_fields) → histogram 조향(vfh) → 명령 공간 sampling
     // (dwa) → 속도 공간 회피(vo → rvo → orca) → 기하학적 경로 추종(pure_pursuit) → 오차
-    // 기반 조향(stanley) → 실무형 규제 추종(regulated_pure_pursuit) → 탄성 밴드
-    // (elastic_bands) → 시간 밴드(teb) → 모델 예측 제어(mpc) → 경로적분 sampling(mppi).
+    // 기반 조향(stanley) → 실무형 규제 추종(regulated_pure_pursuit) → 탄성 band
+    // (elastic_bands) → 시간 band(teb) → 모델 예측 제어(mpc) → 경로적분 sampling(mppi).
     {
         slug: "potential_fields",
         title: {en: "Potential Fields", ko: "Potential Fields"},
@@ -471,10 +471,10 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/PotentialFields")),
         sections: [
-            {en: "The Goal Pulls, the Walls Push", ko: "목표가 끌고, 벽이 민다"},
+            {en: "Attractive and Repulsive Potentials", ko: "attractive potential과 repulsive potential"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "The Local Minimum Trap", ko: "Local minimum 함정"},
+            {en: "Trap Situations Due to Local Minima", ko: "Local minimum에 의한 trap situation"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -487,10 +487,10 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Vfh")),
         sections: [
-            {en: "From Forces to a Histogram", ko: "힘에서 히스토그램으로"},
+            {en: "The Polar Histogram", ko: "polar histogram"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "Valleys, Wide and Narrow", ko: "넓은 valley, 좁은 valley"},
+            {en: "Wide and Narrow Valleys", ko: "넓은 valley, 좁은 valley"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -503,7 +503,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Dwa")),
         sections: [
-            {en: "Sampling the Velocity Space", ko: "속도 공간을 샘플링한다"},
+            {en: "Sampling the Velocity Space", ko: "속도 공간의 sampling"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "The Admissible Velocity Bound", ko: "Admissible 속도의 유도"},
@@ -522,7 +522,7 @@ const data: IAlgoData[] = [
             {en: "A Forbidden Region in Velocity Space", ko: "속도 공간에 생기는 금지 영역"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "The Reciprocal Dance", ko: "상호 회피의 진동"},
+            {en: "Oscillation Between Reacting Agents", ko: "상호 회피의 oscillation"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -535,10 +535,10 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Rvo")),
         sections: [
-            {en: "Splitting the Avoidance in Half", ko: "회피 책임을 절반씩 나눈다"},
+            {en: "Definition of the Reciprocal Velocity Obstacle", ko: "Reciprocal Velocity Obstacle의 정의"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "The Crowded Deadlock", ko: "밀집 환경의 교착"},
+            {en: "Deadlock in Dense Scenes", ko: "밀집 환경의 deadlock"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -551,10 +551,10 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Orca")),
         sections: [
-            {en: "From Cones to Half-Planes", ko: "원뿔에서 half-plane으로"},
+            {en: "Half-Planes of Permitted Velocities", ko: "허용 속도의 half-plane"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "The Holonomic Assumption", ko: "홀로노믹 가정의 한계"},
+            {en: "The Holonomic Assumption", ko: "holonomic 가정의 한계"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -567,7 +567,7 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/PurePursuit")),
         sections: [
-            {en: "Chasing a Point on the Path", ko: "경로 위의 점을 쫓는다"},
+            {en: "Pursuing a Goal Point on the Path", ko: "경로 위의 lookahead point"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "The Lookahead Circle", ko: "Lookahead 원의 기하"},
@@ -583,8 +583,8 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Stanley")),
         sections: [
-            {en: "Two Errors, One Steering Law", ko: "두 오차, 하나의 조향 법칙"},
-            {en: "From Bicycle to Unicycle", ko: "자전거 모델에서 차동 구동으로"},
+            {en: "Heading and Crosstrack Errors", ko: "heading 오차와 crosstrack 오차"},
+            {en: "The Kinematic Bicycle Model", ko: "kinematic bicycle model"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
             {en: "Why the Crosstrack Error Converges", ko: "Crosstrack 오차의 수렴 증명"},
@@ -600,11 +600,11 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/RegulatedPurePursuit")),
         sections: [
-            {en: "Pure Pursuit Meets the Real World", ko: "Pure Pursuit의 실전 한계 손보기"},
-            {en: "The Three Regulations", ko: "세 가지 규제"},
+            {en: "Limits of Pure Pursuit in Practice", ko: "실제 환경에서 Pure Pursuit의 한계"},
+            {en: "Adaptive Lookahead and Regulation Heuristics", ko: "adaptive lookahead와 regulation heuristic"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "Where the Curvature Bound Comes From", ko: "곡률 규제식의 유도"},
+            {en: "Derivation of the Curvature Bound", ko: "곡률 상한식의 유도"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -617,11 +617,11 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/ElasticBands")),
         sections: [
-            {en: "Bubbles and the Band", ko: "Bubble과 밴드"},
-            {en: "Forces on the Band", ko: "밴드에 작용하는 힘"},
+            {en: "Bubbles and the Band", ko: "Bubble과 band"},
+            {en: "Forces on the Band", ko: "band에 작용하는 힘"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "The Symmetry Stall", ko: "대칭 정체"},
+            {en: "Force Cancellation on Symmetric Obstacles", ko: "대칭 장애물에서의 힘 상쇄"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -634,11 +634,11 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Teb")),
         sections: [
-            {en: "Adding Time to the Band", ko: "밴드에 시간을 더하다"},
+            {en: "Adding Time to the Band", ko: "band에 시간 간격을 추가한다"},
             {en: "Cost Terms", ko: "비용 항"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "The Homotopy Trap", ko: "Homotopy 함정"},
+            {en: "Restriction to One Homotopy Class", ko: "homotopy class를 벗어나지 못하는 한계"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -651,11 +651,11 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Mpc")),
         sections: [
-            {en: "From Poses to Controls", ko: "pose에서 control로"},
+            {en: "Optimizing the Control Sequence", ko: "control sequence의 최적화"},
             {en: "The Receding-Horizon Cost", ko: "Receding-horizon 비용"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "The Nonconvex Trap", ko: "비볼록 함정"},
+            {en: "Nonconvexity and Local Minima", ko: "nonconvexity와 local minimum"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},
@@ -668,11 +668,11 @@ const data: IAlgoData[] = [
         supportedExample: {python: true, "c++": true},
         contents: lazy(() => import("./local/Mppi")),
         sections: [
-            {en: "From Gradients to Samples", ko: "gradient에서 표본으로"},
-            {en: "The Path-Integral Weights", ko: "경로적분 가중치"},
+            {en: "Sampling Control Sequences", ko: "control sequence의 sampling"},
+            {en: "The Path-Integral Weights", ko: "path integral 가중치"},
             {en: "Properties and Complexity", ko: "성질과 복잡도"},
             {en: "The Algorithm", ko: "알고리즘"},
-            {en: "The Temperature Knife-Edge", ko: "온도 λ의 영향"},
+            {en: "Sensitivity to the Temperature", ko: "temperature λ의 영향"},
             {en: "Demo", ko: "Demo"},
             {en: "Implementation", ko: "Implementation"},
             {en: "References", ko: "References"},

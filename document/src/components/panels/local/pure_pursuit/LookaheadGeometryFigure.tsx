@@ -5,14 +5,14 @@ import {useTr} from "../../../../libs/i18n";
 
 // Coulter (1992) 접선-현 각(tangent-chord angle) 구성을 고정 예시(α=35°)로 그린 정적
 // figure -- The Lookahead Circle 절의 유도(현·호 기하 → 원 유일성 → 곡률)를 눈으로
-// 따라가게 한다. sandbox와 달리 라이브 데이터가 아니라 기하 관계 자체를 보여주는
+// 따라가게 한다. sandbox와 달리 live 데이터가 아니라 기하 관계 자체를 보여주는
 // 고정 다이어그램이라 world 좌표 변환 없이 canvas 픽셀 좌표로 직접 그린다.
 const PANEL = 320;
 const ALPHA_DEG = 35;
 const LD_PX = 150;
 
-// a1에서 a2까지 |π| 이하의 최단 방향으로 스윕하는 원호를 그린다 (ctx.arc 표준 각도:
-// 0=+x, 시계방향 증가). 두 원호(α 표시 호, 곡률 호) 모두 이 한 헬퍼를 공유한다.
+// a1에서 a2까지 |π| 이하의 최단 방향으로 스윕하는 arc를 그린다 (ctx.arc 표준 각도:
+// 0=+x, 시계방향 증가). 두 arc(α 표시 호, 곡률 호) 모두 이 한 헬퍼를 공유한다.
 const drawMinorArc = (
     ctx: {arc: (x: number, y: number, r: number, a1: number, a2: number, ccw: boolean) => void},
     cx: number, cy: number, r: number, a1: number, a2: number,
@@ -58,7 +58,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                 {/* lookahead 원 (로봇 중심, 반지름 L_d) */}
                 <Circle x={robot[0]} y={robot[1]} radius={LD_PX} stroke={colors.accent}
                         strokeWidth={1.5} dash={[4, 4]} opacity={0.55}/>
-                {/* 곡률 원호 (로봇→target, heading에 접하는 원) */}
+                {/* 곡률 arc (로봇→target, heading에 접하는 원) */}
                 <Shape listening={false} sceneFunc={(ctx, shape) => {
                     ctx.beginPath()
                     drawMinorArc(ctx, center[0], center[1], radius, angleToRobot, angleToTarget)

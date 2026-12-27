@@ -2,8 +2,8 @@
 
 Grow two trees, one rooted at start and one at goal. Each iteration EXTEND one
 tree one step toward a uniform random sample, then greedily CONNECT the other
-tree toward that new node; when CONNECT reaches it the trees meet and the path
-is spliced. Bidirectional growth already targets the opposite tree, so no goal
+tree toward that new node; when CONNECT reaches it the trees meet and the two
+paths are joined. Bidirectional growth already targets the opposite tree, so no goal
 bias is used. Feasible, not optimal.
 """
 
@@ -40,7 +40,7 @@ class RRTConnect(_SamplingPlanner["SamplingSpace[Point]"]):
         tree_goal = Tree(goal)
         # ta extends toward the sample; tb connects toward ta's new node. They swap
         # every iteration so both trees grow (Kuffner & LaValle 2000). Object identity
-        # against tree_start decides splice orientation regardless of the swap parity.
+        # against tree_start decides the direction of the path regardless of the swap parity.
         ta, tb = tree_start, tree_goal
         path: list[Point] = []
         iterations = 0
@@ -54,15 +54,15 @@ class RRTConnect(_SamplingPlanner["SamplingSpace[Point]"]):
                 tb_idx = self._connect(space, tb, ta.points[new_idx], step_size, goal_tol, recorder)
                 # CONNECT stops once tb is within the goal tolerance of q_new, which
                 # leaves a gap of up to that length between the two trees. Without this
-                # explicit check of the bridge, a path through a thin wall could be
+                # explicit check of the connecting segment, a path through a thin wall could be
                 # reported as a success (Kuffner & LaValle 2000).
                 if tb_idx is not None and space.is_motion_valid(
                     ta.points[new_idx], tb.points[tb_idx]
                 ):
-                    bridge = ta.path_to(new_idx) + list(reversed(tb.path_to(tb_idx)))
-                    # bridge runs root(ta)->...->root(tb); reverse it when goal is the
+                    joined = ta.path_to(new_idx) + list(reversed(tb.path_to(tb_idx)))
+                    # the joined path runs root(ta)->...->root(tb); reverse it when goal is the
                     # extending tree so the returned path always begins at start.
-                    path = bridge if ta is tree_start else list(reversed(bridge))
+                    path = joined if ta is tree_start else list(reversed(joined))
                     if recorder is not None:
                         recorder.path_found(path)
                     break

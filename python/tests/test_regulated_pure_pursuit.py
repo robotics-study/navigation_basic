@@ -194,11 +194,11 @@ def test_zero_lookahead_time_rejected_at_load_time(tmp_path: Path) -> None:
         ParamSet.from_yaml(bad)
 
 
-# --- (behavior) reset() leaves no _progress_index cursor leak across reruns ------
+# --- (behavior) reset() resets _closest_index between runs ------
 def test_rerun_after_implicit_reset_is_deterministic() -> None:
     # simulate() calls planner.reset() itself at the top of every episode --
-    # this proves that call actually clears _progress_index rather than the
-    # planner silently resuming from wherever the first run's cursor stopped.
+    # this proves that call actually clears _closest_index rather than the
+    # planner silently resuming from wherever the first run's index stopped.
     _, start, task, config = _real_setup()
     grid = load_map(_MAP)
     planner = RegulatedPurePursuit(_real_params())

@@ -9,7 +9,7 @@ import {emptyGrid, GridMap, gridFromPgmRows} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 import cn from "../../../../libs/cn";
 
-// "hairpin" 프리셋: 벽 없는 빈 맵 위에 90도 급코너 3개를 긴 직선 구간(4~6m)으로
+// "hairpin" preset: 벽 없는 빈 맵 위에 90도 급코너 3개를 긴 직선 구간(4~6m)으로
 // 띄엄띄엄 배치한 경로 -- 장애물의 간섭 없이 곡률 규제(regulated_min_radius)만
 // 순수하게 보여주기 위한 기하 데모다. 직선 구간이 넉넉해 로봇이 코너 사이마다
 // 최고 속도로 회복했다가 다음 코너에서 다시 감속하는 모습이 뚜렷이 보인다. 벽이 없어
@@ -21,7 +21,7 @@ const HAIRPIN_START: Pose = [1.2, 1.2, 0]
 const HAIRPIN_GOAL: [number, number] = [7.8, 1.2]
 const hairpinMap = (): GridMap => emptyGrid("hairpin", 9, 9)
 
-// "narrow gap" 프리셋: 열린 맵 한가운데에 위/아래 장애물 블록으로 좁은 통로(폭 1.6m)를
+// "narrow gap" preset: 열린 맵 한가운데에 위/아래 장애물 블록으로 좁은 통로(폭 1.6m)를
 // 만든 gate 맵. 직선 경로가 그 틈을 그대로 통과한다 -- 곡률이 거의 0이라 곡률 규제는
 // 걸리지 않고 근접 규제(proximity_distance)만 순수하게 발동한다. footprint 0.3 기준
 // 통로 중앙에서 clearance가 약 0.2m라 근접 규제가 확실히 발동하며, 통로 밖에서는
@@ -63,10 +63,10 @@ interface Preset {
     path: Point[];
     start: Pose;
     goal: [number, number];
-    // 프리셋 전환 시 규제 슬라이더의 초기값 -- "plain pursuit"는 두 슬라이더 모두
-    // yaml 선언 최소값 근방으로 낮춰 규제가 사실상 발동하지 않게 한다(threshold를
+    // preset 전환 시 규제 슬라이더의 초기값 -- "plain pursuit"는 두 슬라이더 모두
+    // yaml 선언 최소값 neighborhood로 낮춰 규제가 사실상 발동하지 않게 한다(threshold를
     // hairpin 경로의 실제 회전 반경보다 한참 작게 두면 "r < threshold" 조건이 결코
-    // 참이 되지 않는다는 뜻 -- 규제식 자체는 그대로 두고 문턱만 끈다).
+    // 참이 되지 않는다는 뜻 -- 규제식 자체는 그대로 두고 threshold만 끈다).
     regulatedMinRadius: number;
     proximityDistance: number;
 }
@@ -86,7 +86,7 @@ const PRESETS: Record<PresetId, Preset> = {
     },
 }
 
-// configs/local_planning/regulated_pure_pursuit.yaml의 공유 폐루프 시뮬레이터 블록 +
+// configs/local_planning/regulated_pure_pursuit.yaml의 공유 closed loop 시뮬레이터 블록 +
 // 슬라이더로 노출하지 않는 알고리즘 파라미터는 이 값으로 고정한다. max_steps는 yaml
 // 기본(1000)보다 낮춰 sandbox 재생 이벤트 수를 억제한다(다른 local sandbox와 같은 관례).
 // footprintRadius는 0.3으로 둔다 -- narrow_gap의 gate 통로(폭 1.6m)와 시작점(벽에서 0.5m)이
@@ -176,7 +176,7 @@ const RegulatedPurePursuitScene = ({panel = 640}: {panel?: number}) => {
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t("the trail fades where the robot slows: at the corners in \"sharp corners\", at the gap in \"narrow gap\". \"plain pursuit\" turns both speed regulations off for comparison",
-                            "감속하는 구간은 궤적 색이 옅다. 급코너 프리셋은 코너에서, 좁은 통로 프리셋은 통로에서 감속한다. plain pursuit은 비교를 위해 두 속도 규제를 껐다")}
+                            "감속하는 구간은 trajectory 색이 옅다. 급코너 preset은 코너에서, 좁은 통로 preset은 통로에서 감속한다. plain pursuit은 비교를 위해 두 속도 regulation을 껐다")}
                     </div>
                 </div>
             }
@@ -189,7 +189,7 @@ const RegulatedPurePursuitSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live Regulated Pure Pursuit. Raise r_min or d_prox and the robot slows more in corners and near obstacles. The trail fades where it slows, and the plain pursuit preset turns both speed regulations off for comparison",
-            "라이브 Regulated Pure Pursuit. r_min이나 d_prox를 올리면 코너와 장애물 근처에서 더 크게 감속한다. 감속하는 구간은 궤적 색이 옅고, plain pursuit 프리셋은 비교를 위해 두 속도 규제를 껐다",
+            "live Regulated Pure Pursuit. r_min이나 d_prox를 올리면 코너와 장애물 근처에서 더 크게 감속한다. 감속하는 구간은 trajectory 색이 옅고, plain pursuit preset은 비교를 위해 두 속도 regulation을 껐다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<RegulatedPurePursuitScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

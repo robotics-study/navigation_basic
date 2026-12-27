@@ -154,7 +154,7 @@ class VisibilityAStarPlanner(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
         relaxation is emitted as an any-angle
         ``root -> cell`` edge, so the replayer draws the fan of visible intervals
         (its parent-link straight-line rendering already handles non-adjacent
-        edges, as with Theta*'s grandparent shortcut)."""
+        edges, as with Theta*'s Path 2)."""
         g_root = g[root]
         for row in sorted(by_row):
             cols = by_row[row]

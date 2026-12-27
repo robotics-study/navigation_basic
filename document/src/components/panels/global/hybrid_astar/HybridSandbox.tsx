@@ -100,7 +100,7 @@ const HybridScene = ({panel = 640}: {panel?: number}) => {
                             : <span className="font-semibold">{t("no path", "경로 없음")}</span>}
                         {" · "}{t("drag the endpoints to move them (headings stay fixed)",
                             "원을 끌면 시작·목표가 움직인다 (heading은 고정)")}
-                        {" · "}{t("draw walls to reshape the lot", "벽을 그려 주차장을 바꿔 보라")}
+                        {" · "}{t("draw walls to reshape the lot", "벽을 그려 주차장을 바꿀 수 있다")}
                     </div>
                 </div>
             }
@@ -113,7 +113,7 @@ const HybridSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live Hybrid A* parking. The search tree is made of arcs, and the path enters the bay with the required heading. Try changing the turn radius, the start, and whether reverse is allowed",
-            "라이브 Hybrid A* 주차. 탐색 트리는 arc로 이루어지고, 경로는 정해진 heading으로 베이에 들어간다. 회전 반경, 시작점, 후진 허용 여부를 바꿔 볼 수 있다",
+            "live Hybrid A* 주차. 탐색 트리는 arc로 이루어지고, 경로는 정해진 heading으로 베이에 들어간다. 회전 반경, 시작점, 후진 허용 여부를 바꿔 볼 수 있다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<HybridScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

@@ -1,7 +1,7 @@
 import {GridMap, isOccupied} from "../grid";
 import {Cell} from "../trace/timeline";
 
-// 격자 탐색 엔진들이 함께 쓰는 이웃 열거와 거리. python 쪽은 같은 일을
+// grid 탐색 엔진들이 함께 쓰는 이웃 열거와 거리. python 쪽은 같은 일을
 // OccupancyGrid2D가 한다.
 export const SQRT2 = Math.SQRT2;
 

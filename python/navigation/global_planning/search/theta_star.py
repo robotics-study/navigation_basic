@@ -65,7 +65,7 @@ class ThetaStar(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
             return w * _euclid(c, goal)
 
         g: dict[Cell, float] = {start: 0.0}
-        parent: dict[Cell, Cell] = {start: start}  # self-parent: grandparent + reconstruct stop
+        parent: dict[Cell, Cell] = {start: start}  # self-parent: parent(s) + reconstruct stop
         closed: set[Cell] = set()
         counter = itertools.count()  # stable tie-break, keeps heap entries comparable
         frontier: list[tuple[float, int, Cell]] = [(h(start), next(counter), start)]
@@ -87,7 +87,7 @@ class ThetaStar(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
                 if s2 in closed:
                     continue
                 if space.line_of_sight(p, s2):
-                    # Path 2 — any-angle shortcut straight from the grandparent.
+                    # Path 2 — any-angle shortcut straight from parent(s).
                     ecost = _euclid(p, s2)
                     cand = g[p] + ecost
                     par = p

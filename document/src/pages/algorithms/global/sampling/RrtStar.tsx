@@ -35,7 +35,7 @@ const RrtStar = () => {
                 ko={<p>
                     RRT는 경로를 한 번 찾으면 더 개선하지 않는다. 첫 가지가 지나간 삐죽삐죽한
                     길이 그대로 최종 답이 된다. RRT*(Karaman &amp; Frazzoli, 2011)는 같은 성장
-                    루프에 국소적인 단계 둘을 더한다. 새 노드는 먼저 근방에서 비용이 가장 낮은
+                    루프에 국소적인 단계 둘을 더한다. 새 노드는 먼저 neighborhood에서 비용이 가장 낮은
                     부모를 <em>고른다</em>. 그다음 자신을 거치면 더 싸지는 주변 노드가 있으면
                     그 노드의 부모가 된다. 이 두 단계를 반복하면 경로 비용이 최적으로
                     수렴한다.
@@ -68,19 +68,19 @@ const RrtStar = () => {
                 ko={<>
                     <p>
                         RRT와 같은 sample–nearest–steer 단계로{" "}
-                        <InlineMath math="q_{\text{new}}"/>를 만든 뒤, RRT*는 근방 반경 안의
+                        <InlineMath math="q_{\text{new}}"/>를 만든 뒤, RRT*는 neighborhood 반경 안의
                         트리 노드를 모두 살펴 두 단계를 차례로 수행한다:
                     </p>
                     <BlockMath math="\begin{gathered} \text{parent}(q_{\text{new}}) = \arg\min_{v \in N} \bigl(\mathrm{cost}(v) + \lVert v - q_{\text{new}} \rVert\bigr) \\[6pt] \mathrm{cost}(u) \leftarrow \mathrm{cost}(q_{\text{new}}) + \lVert q_{\text{new}} - u \rVert \;\;\text{(더 싸지면)} \end{gathered}"/>
                     <Terms items={[
                         ["q_{\\text{new}}", "방금 steer 되어 삽입되는 새 노드"],
-                        ["N", <>근방. <InlineMath math="q_{\text{new}}"/>의 near 반경 안 트리 노드들 (이동이 실행 가능한 것만)</>],
+                        ["N", <>neighborhood. <InlineMath math="q_{\text{new}}"/>의 near 반경 안 트리 노드들 (이동이 실행 가능한 것만)</>],
                         ["\\mathrm{cost}(v)", <>트리를 따라 시작→<InlineMath math="v"/>까지 누적된 경로 비용</>],
                         ["u \\in N", <><strong>새로 추가된 단계</strong> (rewire): <InlineMath math="q_{\text{new}}"/>를 거칠 때 더 싸지는 이웃은 부모를 그쪽으로 바꾼다. 줄어든 비용은 그 부분 트리 전체에 전파된다</>],
                     ]}/>
                     <p>
                         choose-parent는 새 노드를 가능한 한 싸게 연결하고, rewire는 새 노드를
-                        이용해 이미 있던 경로를 개선한다. 두 단계 모두 근방 안만 보지만, 여러
+                        이용해 이미 있던 경로를 개선한다. 두 단계 모두 neighborhood 안만 보지만, 여러
                         번 쌓이면 경로 전체가 펴진다. sandbox에서 예산을 키우면 경로가 짧아지는
                         것을 볼 수 있다.
                     </p>
@@ -112,7 +112,7 @@ const RrtStar = () => {
                         tracked.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>점근 최적</strong>: near 반경이 너무 빨리 줄지 않으면 경로 비용이
+                    <li><strong>asymptotically optimal</strong>: near 반경이 너무 빨리 줄지 않으면 경로 비용이
                         최적으로 수렴한다. Karaman과 Frazzoli(2011)는 반경이{" "}
                         <InlineMath math="(\log n / n)^{1/d}"/>에 비례하면 된다고 했다. 그러나 Solovey
                         et al.(2020)이 그 증명의 빈틈을 찾았고, 더 천천히 줄어드는{" "}
@@ -122,10 +122,10 @@ const RrtStar = () => {
                         반경을 기본값으로 쓴다.</li>
                     <li><strong>Anytime</strong>: 더 싼 연결이 나타날 때마다 goal 경로가
                         갱신된다. 플레이어의 해 카운터로 갱신 횟수를 볼 수 있다.</li>
-                    <li>RRT처럼 <strong>확률적 완전</strong>이다.</li>
-                    <li><strong>비용</strong>: 반복마다 nearest 질의 한 번과 near 집합 스캔이
-                        든다. choose-parent와 rewire는 충돌 검사를 각각 최대{" "}
-                        <InlineMath math="|N|"/>회 더한다. 표본당 계산량이 RRT의 몇 배로
+                    <li>RRT처럼 <strong>probabilistically complete</strong>다.</li>
+                    <li><strong>비용</strong>: 반복마다 nearest query 한 번과 near 집합 스캔이
+                        든다. choose-parent와 rewire는 collision checking을 각각 최대{" "}
+                        <InlineMath math="|N|"/>회 더한다. sample당 계산량이 RRT의 몇 배로
                         늘지만 대신 경로 품질이 좋아진다.</li>
                     <li><strong>goal 처리</strong>: goal은 트리에 넣지 않는다. 넣으면 rewire
                         후보가 되기 때문이다. 최선 부모와 비용만 추적한다.</li>
@@ -169,7 +169,7 @@ repeat max_iterations times:
                         reaching the goal only updates the best solution.</li>
                 </ol>}
                 ko={<ol>
-                    <li>두 단계는 모두 이 근방 안에서 이루어진다. 여기서는 고정 반경을 쓰지만,{" "}
+                    <li>두 단계는 모두 이 neighborhood 안에서 이루어진다. 여기서는 고정 반경을 쓰지만,{" "}
                         <InlineMath math="(\log n / n)^{1/(d+1)}"/>에 비례해 줄어드는 반경을 써도
                         된다.</li>
                     <li>choose-parent: 새 노드는 nearest 노드에서 뻗어 나왔지만, 더 먼 이웃을

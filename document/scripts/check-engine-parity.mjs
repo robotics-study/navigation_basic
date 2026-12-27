@@ -164,7 +164,7 @@ const RUNNERS = {
         steerPenalty: p.steer_penalty, goalPosTolerance: p.goal_pos_tolerance,
         goalHeadingTolerance: p.goal_heading_tolerance,
     }),
-    // 폐루프 local planner 3종: start 는 trace 경로(robot_moved 궤적)의 첫 pose를 그대로
+    // closed loop local planner 3종: start 는 trace 경로(robot_moved trajectory)의 첫 pose를 그대로
     // 쓴다(RobotState 라 hybrid_astar처럼 goal도 포함된 3-tuple) — goal 은 trace에 없으므로
     // 시나리오 yaml 값을 하드코딩한다(sst/lqr_rrt_star와 같은 이유).
     // 시나리오: maps/scenarios/clutter01_s1.yaml (potential_fields·vfh 공용).
@@ -272,7 +272,7 @@ const RUNNERS = {
         stallDistance: p.stall_distance,
     }),
     // 시나리오: maps/scenarios/open01_s4.yaml (goal-seeking reach -- goal만, reference_path
-    // 없음. 벽 penalty zone 밖 내부 goal이라 MPC가 폐루프로 안정 도달한다).
+    // 없음. 벽 penalty zone 밖 내부 goal이라 MPC가 closed loop로 안정 도달한다).
     mpc: (m, s, g, p) => engines.runMpc({
         map: m, startPose: s, goal: [8.0, 8.0],
         horizon: p.horizon, iterations: p.iterations, stepAlpha: p.step_alpha, gradEps: p.grad_eps,
@@ -343,7 +343,7 @@ const CHECKS = [
     {algo: "jps", maps: ["maze01", "open01"], exact: true},
     {algo: "visibility_astar", maps: ["maze01", "open01"], exact: true},
     {algo: "anya", maps: ["maze01", "open01"], exact: true},
-    // sampling 계열: numpy PCG64 RNG를 미러해 표본열까지 동일 → exact.
+    // sampling 계열: numpy PCG64 RNG를 미러해 sample 순서까지 동일 → exact.
     {algo: "prm", maps: ["maze01", "open01"], exact: true},
     {algo: "prm_star", maps: ["maze01", "open01"], exact: true},
     {algo: "rrt", maps: ["maze01", "open01"], exact: true},
@@ -362,11 +362,11 @@ const CHECKS = [
     {algo: "lqr_rrt_star", maps: ["maze01", "open01"], exact: true},
     // sin/cos 가 libm 구현마다 1 ULP 다를 수 있어 비용은 허용 오차로만 비교한다.
     {algo: "hybrid_astar", maps: ["open01", "maze01"], exact: false, costTol: 0.05},
-    // 폐루프 local planner 3종: metricKeys 로 path_cost/expanded_nodes 대신 시뮬레이터
-    // metrics를 비교한다. steps는 valley 선택·stall·goal 판정 등 폐루프의 모든 분기가
+    // closed loop local planner 3종: metricKeys 로 path_cost/expanded_nodes 대신 시뮬레이터
+    // metrics를 비교한다. steps는 valley 선택·stall·goal 판정 등 closed loop의 모든 분기가
     // 반영된 tick 열이라 tol 0(정수 exact)이 성립한다. distance_traveled는 tick마다
-    // sin/cos/atan2를 호출하는 폐루프라 libm/V8 fdlibm 1 ULP가 수백 tick 누적될 수 있어
-    // hybrid_astar의 costTol과 같은 이유로 1e-3을 둔다. pf_trap01(정체 경계가 ULP
+    // sin/cos/atan2를 호출하는 closed loop라 libm/V8 fdlibm 1 ULP가 수백 tick 누적될 수 있어
+    // hybrid_astar의 costTol과 같은 이유로 1e-3을 둔다. pf_trap01(stall 경계가 ULP
     // 민감)은 parity에서 제외 — python 테스트가 그 경계를 담당한다.
     {algo: "potential_fields", maps: ["clutter01"],
      metricKeys: [{key: "steps", tol: 0}, {key: "distance_traveled", tol: 1e-3}]},
@@ -391,7 +391,7 @@ const CHECKS = [
     // 출력도 bit-identical함을 확인했으므로 수식 자체는 정확한 미러다 -- 하지만
     // resize()의 dt_i > 1.5*dt_ref 같은 이산 분기가 tick당 40회 x 최대 40개 pose에
     // 걸쳐 그 1ULP 오차를 반복 통과시키다 보면 어느 tick에서 분기 하나가 반대로
-    // 갈리고, 그 뒤로는 서로 다르지만 둘 다 유효한 궤적으로 갈라진다(둘 다 REACHED,
+    // 갈리고, 그 뒤로는 서로 다르지만 둘 다 유효한 trajectory로 갈라진다(둘 다 REACHED,
     // 스텝 수 근접). tol 0은 이 알고리즘 규모에서 재현 불가능하므로, 무관한 회귀(경로
     // 미도달·스텝 수 급변·NaN)는 잡아내되 이 계층적 ULP 분기는 통과시킬 여유를 둔다.
     {algo: "teb", maps: ["clutter01"],
@@ -401,23 +401,23 @@ const CHECKS = [
     // 몰아 호출한다 -- 하지만 open01_s4는 벽 penalty zone 밖 내부 goal을 향한 깨끗한 reach라
     // TEB의 clutter 미로 같은 이산 분기(resize 등)가 없어, 119 tick 내내 clamp 분기가 ULP
     // 경계에서 뒤집히지 않는다. 실측 py↔TS 차이는 steps 0(정수 exact), distance_traveled 7.3e-11로,
-    // pf/vfh/dwa/pure_pursuit 등 다른 결정론 폐루프 local planner와 같은 steps tol 0 / distance
+    // pf/vfh/dwa/pure_pursuit 등 다른 결정론 closed loop local planner와 같은 steps tol 0 / distance
     // 1e-3을 그대로 유지한다(1e-3은 tick마다의 fdlibm sin/cos 1ULP 누적을 흡수).
     {algo: "mpc", maps: ["open01"],
      metricKeys: [{key: "steps", tol: 0}, {key: "distance_traveled", tol: 1e-3}]},
     // MPPI는 py↔TS가 NumpyRandom(PCG64) + Box-Muller로 bit-identical 균등 스트림을 공유해
-    // 노이즈열이 일치한다. 실행 궤적은 argmin 선택이 아니라 K=200 표본의 softmax 가중 평균이라
+    // 노이즈열이 일치한다. 실행 trajectory는 argmin 선택이 아니라 K=200 sample의 softmax 가중 평균이라
     // 경로 자체엔 ULP를 증폭하는 이산 분기가 없고(selected 플래그만 argmin에 의존하며 trace용),
     // 실측 py↔TS 차이는 steps 0(정수 exact), distance_traveled 5.2e-7로 매우 작다. 다만 이
     // fixture는 이 머신의 Python libm으로 뽑았고 TS는 V8에서 도는 데다, 매 tick exp/log을 K회
-    // 호출하고 폐루프 goal/stall 경계 판정이 tick 수를 ±1 흔들 수 있어, 다른 CI 머신의 libm에서
-    // 궤적이 몇 tick 어긋날 여지가 있다. TEB와 같은 tol(steps 8, distance 0.2)로 그 여지를 덮되
+    // 호출하고 closed loop goal/stall 경계 판정이 tick 수를 ±1 흔들 수 있어, 다른 CI 머신의 libm에서
+    // trajectory가 몇 tick 어긋날 여지가 있다. TEB와 같은 tol(steps 8, distance 0.2)로 그 여지를 덮되
     // 무관한 회귀(미도달·스텝 급변·NaN)는 잡는다.
     {algo: "mppi", maps: ["open01"],
      metricKeys: [{key: "steps", tol: 8}, {key: "distance_traveled", tol: 0.2}]},
-    // 다중 속도장류 3종: open_arena 맵의 head_on 시나리오(두 몸체 모두 planner 구동).
+    // velocity obstacle 계열 3종: open_arena 맵의 head_on 시나리오(두 몸체 모두 planner 구동).
     // metric은 ego 중심(agent 0): steps는 정수 exact, min_pair_clearance는 다른
-    // 폐루프 엔진들과 같은 이유로 1e-3 ULP 여유를 둔다. success는 양쪽 모두 true.
+    // closed loop 엔진들과 같은 이유로 1e-3 ULP 여유를 둔다. success는 양쪽 모두 true.
     {algo: "vo", maps: ["open_arena"], multiBody: true,
      metricKeys: [{key: "steps", tol: 0}, {key: "min_pair_clearance", tol: 1e-3}]},
     {algo: "rvo", maps: ["open_arena"], multiBody: true,

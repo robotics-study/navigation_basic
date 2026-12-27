@@ -21,10 +21,10 @@ export function closestPointOnSegment(p: Point, a: Point, b: Point): Point {
     return [ax + t * dx, ay + t * dy]
 }
 
-// 진행 index를 probe에 가장 가까운 구간으로 옮긴다. 앞쪽으로만 움직이게 해, 자기 자신과
+// index를 probe에 가장 가까운 구간으로 옮긴다. 앞쪽으로만 움직이게 해, 자기 자신과
 // 교차하는 경로에서 이미 지난 구간으로 되돌아가지 않는다. Pure Pursuit는 로봇 중심을,
 // Stanley는 전륜축 점을 probe로 쓴다.
-export function advanceProgressIndex(path: Point[], probe: Point, startIndex: number): number {
+export function advanceClosestIndex(path: Point[], probe: Point, startIndex: number): number {
     if (path.length < 2) return startIndex
     let bestIndex = startIndex
     let bestSqDist = Infinity
@@ -71,7 +71,7 @@ export function lookaheadPoint(path: Point[], startIndex: number, robotXy: Point
     return path[path.length - 1]
 }
 
-// 폴리라인 위 arc-length s 지점(끝에 도달하면 마지막 점으로 clamp).
+// polyline 위 arc-length s 지점(끝에 도달하면 마지막 점으로 clamp).
 export function pointAtArcLength(points: Point[], s: number): Point {
     if (points.length === 1 || s <= 0.0) return points[0]
     let remaining = s
@@ -88,7 +88,7 @@ export function pointAtArcLength(points: Point[], s: number): Point {
     return points[points.length - 1]
 }
 
-// 폴리라인을 균등 arc-length 간격으로 재샘플 (시작/끝점 보존). 구간 수는
+// polyline을 균등 arc-length 간격으로 resampling (시작/끝점 보존). 구간 수는
 // max(1, round(total/spacing))이다.
 export function resamplePolyline(points: Point[], spacing: number): Point[] {
     if (points.length < 2) return points.slice()

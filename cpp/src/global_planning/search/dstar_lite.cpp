@@ -32,7 +32,7 @@ using Key = std::pair<double, double>;
 // Octile distance on integer cell deltas, evaluated in exactly the same operation
 // order — (hi - lo) + sqrt(2)*lo, sqrt NOT hypot — as OccupancyGrid2D::heuristic, so
 // keys are bit-identical to the Python mirror and the two traces the bench compares
-// stay in lock-step. Admissible for 8-connected unit/sqrt2 moves.
+// stay identical. Admissible for 8-connected unit/sqrt2 moves.
 double octile(const Cell& a, const Cell& b) {
   int dr = std::abs(a.row - b.row);
   int dc = std::abs(a.col - b.col);
@@ -41,7 +41,7 @@ double octile(const Cell& a, const Cell& b) {
   return static_cast<double>(hi - lo) + std::sqrt(2.0) * static_cast<double>(lo);
 }
 
-// The whole move -> sense -> repair simulation. Holds the g/rhs values, the belief
+// The whole move -> sense -> repair simulation. Holds the g/rhs values, the known map
 // (blocked set), and the k_m offset across replans; plan() drives run() once.
 struct DStarLiteSearch {
   DynamicGridSpace<Cell>& space;
@@ -53,7 +53,7 @@ struct DStarLiteSearch {
   Cell s_start{};  // set to `start` in run(); default here silences aggregate-init warnings
   Cell s_last{};
   double k_m = 0.0;
-  std::set<Cell> blocked{};              // belief: known blocked cells (empty = freespace)
+  std::set<Cell> blocked{};              // known blocked cells (empty = freespace)
   std::unordered_map<Cell, double> g{};
   std::unordered_map<Cell, double> rhs{};
   std::unordered_map<Cell, Key> key_of{};  // current key of each vertex in the queue
@@ -168,11 +168,11 @@ struct DStarLiteSearch {
   }
 
   // Sense the Euclidean disk of radius `sensor_radius` (cells) around `robot`, reveal
-  // newly blocked in-bounds cells into the belief, and return the vertices whose
+  // newly blocked in-bounds cells into the known map, and return the vertices whose
   // rhs must be repaired. Deterministic scan order (dr outer, dc inner).
   // The immediate 8-neighbourhood is ALWAYS sensed even when radius=1 (whose Euclidean
   // disk omits the diagonals): the robot may step diagonally next, so every cell it can
-  // move into must be detectable or it could walk into a real obstacle believed free.
+  // move into must be detectable or it could walk into a real obstacle assumed free.
   std::vector<Cell> sense(const Cell& robot) {
     std::vector<Cell> to_update;
     int r = sensor_radius;
@@ -201,7 +201,7 @@ struct DStarLiteSearch {
     rhs[goal] = 0.0;  // Initialize(): goal is the backward-search root
     queue_insert(goal, calc_key(goal));
 
-    // Fold obstacles visible from the spawn cell into the initial belief before the
+    // Fold obstacles visible from the spawn cell into the initial known map before the
     // first plan (setup — not a replan).
     for (const Cell& v : sense(s_start)) update_vertex(v);
     compute_shortest_path();
@@ -212,7 +212,7 @@ struct DStarLiteSearch {
 
     bool reached = (s_start == goal);
     while (!reached) {
-      if (get_g(s_start) == kInf) break;  // goal unreachable under the current belief
+      if (get_g(s_start) == kInf) break;  // goal unreachable on the known map
       // Greedy step: argmin over successors of edge + g (deterministic first-min tie-break).
       double best = kInf;
       Cell next{};
@@ -227,7 +227,7 @@ struct DStarLiteSearch {
           has = true;
         }
       }
-      if (!has || best == kInf) break;  // boxed in
+      if (!has || best == kInf) break;  // no passable successor
 
       s_start = next;
       realized_cost += step_cost;

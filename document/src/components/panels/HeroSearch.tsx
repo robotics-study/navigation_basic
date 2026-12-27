@@ -1,11 +1,11 @@
 import {lazy, Suspense} from "react";
 import {useTr} from "../../libs/i18n";
 
-// 히어로의 라이브 엔진은 lazy import로 분리한다 — 첫 페인트를 막지 않도록 알고리즘
+// 히어로의 live 엔진은 lazy import로 분리한다 — 첫 페인트를 막지 않도록 알고리즘
 // 코드와 실행을 초기 번들 밖으로 뺀다.
 const TwinDemo = lazy(() => import("./home/TwinDemo"));
 
-// 홈 히어로 — 같은 문제를 A*(이산 탐색)와 RRT*(sampling)가 나란히 푸는 라이브 데모를
+// 홈 히어로 — 같은 문제를 A*(이산 탐색)와 RRT*(sampling)가 나란히 푸는 live demo를
 // 그대로 노출한다. 정적 GIF 대신 "이 사이트의 페이지가 이런 식으로 동작한다"를 첫
 // 화면에서 바로 만지게 한다.
 const HeroSearch = () => {
@@ -22,7 +22,7 @@ const HeroSearch = () => {
                 <Suspense fallback={
                     <div style={{minHeight: panel + 96}}
                          className="flex items-center justify-center text-sm text-muted">
-                        {t("loading live demo…", "라이브 데모 로딩 중…")}
+                        {t("loading live demo…", "live demo 로딩 중…")}
                     </div>
                 }>
                     <TwinDemo panel={panel}/>

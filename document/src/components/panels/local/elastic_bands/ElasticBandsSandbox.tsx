@@ -9,7 +9,7 @@ import {GridMap} from "../../../../libs/grid";
 import {useTr} from "../../../../libs/i18n";
 import cn from "../../../../libs/cn";
 
-// 두 프리셋 모두 20x20 @ 0.5m 해상도(10m x 10m 방) -- 경계 한 칸은 항상 벽이고, 내부
+// 두 preset 모두 20x20 @ 0.5m 해상도(10m x 10m 방) -- 경계 한 칸은 항상 벽이고, 내부
 // 장애물은 world 좌표 술어로 직접 찍는다(DwaSandbox의 sudden_wall처럼 GridMap을 손으로
 // 짓는 관례). footprintRadius 0.3(지름 0.6) 규칙에 맞춰 모든 통로 폭을 0.9m 이상으로
 // 잡는다.
@@ -35,7 +35,7 @@ const buildGrid = (name: string, width: number, height: number, isWall: (x: numb
 // 블록(1m x 1m)을 곧장 관통시키면 bubble 여럿이 한꺼번에 내부에 갇혀 repair 반복으로도
 // 못 빠져나오는 것을 실행 검증으로 확인했다(밀도 높은 solid 구간이 길수록 이웃
 // bubble끼리 서로 다시 끌어당겨 탈출을 방해한다). 블록을 y로 대칭이 아니라 위로
-// 치우치게 걸쳐 놓는다 -- 정확히 대칭으로 관통하면 합산 반발력이 블록 중심에서
+// 치우치게 걸쳐 놓는다 -- 정확히 대칭으로 관통하면 합산 repulsive force가 블록 중심에서
 // 상쇄되어 정지점이 생기므로, 비대칭 배치가 첫 반복부터 아래쪽으로 밀리게 한다.
 // 시작/목표는 경계 벽에서 안쪽으로 두 칸(1.25m, 벽면까지 0.75m 여유) 떨어뜨린다 --
 // 한 칸(0.75m, 벽면까지 0.25m)이면 footprintRadius 0.3보다 벽까지 여유가 좁아 첫
@@ -160,17 +160,17 @@ const ElasticBandsScene = ({panel = 640}: {panel?: number}) => {
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
                             "k_repulsion: how hard obstacles push the bubbles away. Raise it and the band bends farther from walls",
-                            "k_repulsion: bubble을 장애물에서 밀어내는 힘의 세기. 올리면 밴드가 벽에서 더 멀리 휜다",
+                            "k_repulsion: bubble을 장애물에서 밀어내는 힘의 세기. 올리면 band가 벽에서 더 멀리 휜다",
                         )}</span>
                         <span>{t(
                             "rho_influence: how far that push reaches. Increase it and more distant walls also bend the band",
-                            "rho_influence: 반발력이 미치는 거리. 늘리면 더 먼 벽에도 밴드가 반응해 휜다",
+                            "rho_influence: repulsive force가 미치는 거리. 늘리면 더 먼 벽에도 band가 반응해 휜다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
                             "Draw a wall across the band during replay to see it deform, then erase the wall to see it recover",
-                            "재생 중에 밴드 위로 벽을 그리면 밴드가 밀려나고, 벽을 지우면 다시 회복한다",
+                            "재생 중에 band 위로 벽을 그리면 band가 밀려나고, 벽을 지우면 다시 회복한다",
                         )}
                     </div>
                 </div>
@@ -183,8 +183,8 @@ const ElasticBandsSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Elastic Bands running live. The translucent chain of bubbles is the band after this tick's deformation. Raise k_repulsion to push it farther from obstacles, or paint a wall across it during replay to see the band move aside",
-            "Elastic Bands 실시간 실행. 반투명한 bubble 사슬이 이번 tick에 변형된 밴드다. k_repulsion을 올리면 장애물에서 더 멀리 밀려나고, 재생 도중 밴드 위에 벽을 그리면 밴드가 옆으로 비켜난다",
+            "Elastic Bands running live. The translucent series of bubbles is the band after this tick's deformation. Raise k_repulsion to push it farther from obstacles, or paint a wall across it during replay to see the band move aside",
+            "Elastic Bands 실시간 실행. 반투명한 bubble 열이 이번 tick에 변형된 band다. k_repulsion을 올리면 장애물에서 더 멀리 밀려나고, 재생 도중 band 위에 벽을 그리면 band가 옆으로 비켜난다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<ElasticBandsScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

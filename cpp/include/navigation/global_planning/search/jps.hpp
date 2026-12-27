@@ -8,7 +8,7 @@
 namespace navigation::global_planning {
 
 // Jump Point Search (Harabor & Grastien 2011): A* over grid "jump points". On a
-// uniform-cost 8-connected grid it breaks path symmetry by scanning each canonical
+// uniform-cost 8-connected grid it breaks path symmetry by scanning each grid
 // direction until an obstacle / the goal / a cell with a forced neighbour, so a
 // node's successors are those jump points instead of every neighbour. Returns a path
 // of the same optimal cost as 8-connected A* while expanding far fewer nodes.

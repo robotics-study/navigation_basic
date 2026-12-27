@@ -35,16 +35,16 @@ const Prm = () => {
                     many start–goal queries.
                 </p>}
                 ko={<p>
-                    지금까지의 planner는 맵에서 만든 구조물, 곧 셀 격자나 장애물 모서리 위를
+                    지금까지의 planner는 맵에서 만든 구조물, 곧 셀 grid나 장애물 모서리 위를
                     탐색했다. PRM(Kavraki, Švestka, Latombe &amp; Overmars, 1996)은 sampling
                     기반 계열에 속한다. free 공간에서 <em>무작위 점을 뽑고</em>, 서로 보이는
-                    점끼리 잇고, 나머지는 그래프 탐색에 맡긴다. 격자가 필요 없어서 고차원
-                    공간에도 쓸 수 있다. 한 번 만든 roadmap은 여러 시작–목표 질의에 재사용할 수
+                    점끼리 잇고, 나머지는 그래프 탐색에 맡긴다. grid가 필요 없어서 고차원
+                    공간에도 쓸 수 있다. 한 번 만든 roadmap은 여러 시작–목표 query에 재사용할 수
                     있다.
                 </p>}
             />
 
-            <h2>{t("Sample, Connect, Query", "표본 추출, 연결, 질의")}</h2>
+            <h2>{t("Sample, Connect, Query", "sampling, 연결, query")}</h2>
             <T
                 en={<>
                     <p>
@@ -81,24 +81,24 @@ const Prm = () => {
                         상태를 뽑아 충돌 없는 것만 roadmap 노드로 남긴다.{" "}
                         <strong>Connect</strong>: 각 노드를 고정 반경 <InlineMath math="r"/>{" "}
                         안에 있는 앞선 노드들과 직선으로 이어 보고 충돌을 검사한다. 통과한
-                        쌍은 유클리드 길이를 가중치로 갖는 무향 간선이 된다.{" "}
+                        쌍은 유클리드 길이를 가중치로 갖는 무향 edge가 된다.{" "}
                         <strong>Query</strong>: 시작과 목표를 노드로 넣고 roadmap 위에서
                         Dijkstra를 돌린다.
                     </p>
                     <p>
-                        표본이 무작위이므로, roadmap이 두 방을 이어 주는지는 표본이 문 양쪽에
+                        sample이 무작위이므로, roadmap이 두 방을 이어 주는지는 sample이 문 양쪽에
                         떨어졌는지에 달려 있다:
                     </p>
                     <BlockMath math="\Pr[\text{영역 } V \text{에 노드 없음}] \;=\; \left(1 - \frac{\mu(V)}{\mu(C_{\text{free}})}\right)^{\!n}"/>
                     <Terms items={[
-                        ["V", "연결되려면 표본이 꼭 떨어져야 하는 영역. 예를 들어 좁은 문 주변"],
+                        ["V", "연결되려면 sample이 꼭 떨어져야 하는 영역. 예를 들어 좁은 문 주변"],
                         ["\\mu(\\cdot)", "영역의 넓이(부피)"],
-                        ["C_{\\text{free}}", "상태 공간의 충돌 없는 부분. 표본은 여기서 균일하게 뽑힌다"],
-                        ["n", "roadmap의 표본 수"],
+                        ["C_{\\text{free}}", "상태 공간의 충돌 없는 부분. sample은 여기서 균일하게 뽑힌다"],
+                        ["n", "roadmap의 sample 수"],
                     ]}/>
                     <p>
                         실패 확률은 <InlineMath math="n"/>에 대해 지수적으로 줄어든다. 그래서
-                        PRM은 확률적 완전하다. 다만 감쇠율이 통로의 부피에 비례하므로 좁은
+                        PRM은 probabilistically complete하다. 다만 감쇠율이 통로의 부피에 비례하므로 좁은
                         통로에는 약하다. 아래 sandbox는 좁은 통로가 하나 있는 맵이다.
                     </p>
                 </>}
@@ -129,24 +129,24 @@ const Prm = () => {
                         Dijkstra.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>확률적 완전</strong>: 경로가 존재하면 찾을 확률이{" "}
+                    <li><strong>probabilistically complete</strong>: 경로가 존재하면 찾을 확률이{" "}
                         <InlineMath math="n"/>이 커질수록 1로 간다. 유한한 roadmap은 여전히
-                        놓칠 수 있다 (sandbox에서 표본을 다시 뽑아 보라).</li>
+                        놓칠 수 있다 (sandbox에서 sample을 다시 뽑을 수 있다).</li>
                     <li><strong>유한한 <InlineMath math="n"/>에서는 최적이 아니다</strong>:
                         답은 <em>roadmap 안에서의</em> 최단 경로, 곧 무작위 점을 지나는
-                        폴리라인이다. 여기 구현은 고정 반경 <InlineMath math="r"/> 안의 모든
+                        polyline이다. 여기 구현은 고정 반경 <InlineMath math="r"/> 안의 모든
                         쌍을 잇기 때문에, <InlineMath math="n"/>이 커지면 비용이 최적으로
                         수렴한다 (Karaman &amp; Frazzoli, 2011. 이 논문은 이 변형을 sPRM이라
-                        부른다). 1996년의 원래 알고리즘은 이미 연결된 성분 안의 간선을
+                        부른다). 1996년의 원래 알고리즘은 이미 연결된 성분 안의 edge를
                         생략하므로 이 성질이 없다.</li>
-                    <li><strong>Multi-query</strong>: 표본 추출과 연결은 시작·목표와
-                        무관하므로 roadmap 하나를 여러 질의에 쓸 수 있다. RRT 계열은
+                    <li><strong>Multi-query</strong>: sampling과 연결은 시작·목표와
+                        무관하므로 roadmap 하나를 여러 query에 쓸 수 있다. RRT 계열은
                         single-query다.</li>
                     <li><strong>비용</strong>: 단순한 연결 방식은 거리 계산이{" "}
-                        <InlineMath math="O(n^2)"/>이고, 가까운 쌍마다 충돌 검사가 붙는다.{" "}
-                        <InlineMath math="r"/>이 고정이면 간선 수도{" "}
+                        <InlineMath math="O(n^2)"/>이고, 가까운 쌍마다 collision checking이 붙는다.{" "}
+                        <InlineMath math="r"/>이 고정이면 edge 수도{" "}
                         <InlineMath math="\Theta(n^2)"/>으로 는다. 다음 페이지의 PRM*는 반경을
-                        줄여 간선을 줄인다. 질의 자체는 평범한 Dijkstra다.</li>
+                        줄여 edge를 줄인다. query 자체는 평범한 Dijkstra다.</li>
                 </ul>}
             />
 
@@ -158,7 +158,7 @@ const Prm = () => {
                 </p>}
                 ko={<p>
                     이 저장소는 single-query 형태를 쓴다. 시작·목표를 연결 전에 roadmap에
-                    넣으므로 한 번 실행하면 질의 하나에 답한다:
+                    넣으므로 한 번 실행하면 query 하나에 답한다:
                 </p>}
             />
             <Pseudocode code={`nodes ← [start, goal]
@@ -186,16 +186,16 @@ return dijkstra(nodes, edges, start, goal)                   # 4`}/>
                     <li>rejection sampling이다. 상태를 뽑아 검사하고, 충돌이 없으면 남긴다.
                         시도 횟수에 상한을 두어, 거의 가득 찬 맵에서 무한 루프에 빠지지 않게
                         한다.</li>
-                    <li>각 노드를 <em>앞선</em> 노드와만 이으면 무향 간선이 한 번씩만
+                    <li>각 노드를 <em>앞선</em> 노드와만 이으면 무향 edge가 한 번씩만
                         들어간다.</li>
                     <li>모든 노드에 같은 고정 반경 <InlineMath math="r"/>을 쓴다. PRM*는 이
                         상수를 <InlineMath math="n"/>에 따라 줄어드는 반경으로 바꾼다.</li>
-                    <li>질의는 평범한 그래프 탐색이다. Graph Search 섹션의 어떤 최단 경로
+                    <li>query는 평범한 그래프 탐색이다. Graph Search 섹션의 어떤 최단 경로
                         알고리즘을 써도 된다.</li>
                 </ol>}
             />
             <Proof title={t("Why more samples help (probabilistic completeness sketch)",
-                "표본이 늘면 성공 확률이 1로 가는 이유 (확률적 완전성 스케치)")}>
+                "sample이 늘면 성공 확률이 1로 가는 이유 (probabilistic completeness 스케치)")}>
                 <T
                     en={<>
                         <p>
@@ -222,22 +222,22 @@ return dijkstra(nodes, edges, start, goal)                   # 4`}/>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 여유 간격 <InlineMath math="\delta > 0"/>을
+                            <strong>가정.</strong> clearance <InlineMath math="\delta > 0"/>을
                             가진 실행 가능 경로 <InlineMath math="\sigma"/>가 존재한다. 이
                             경로를 반지름 <InlineMath math="\delta/2"/>짜리 공{" "}
-                            <InlineMath math="k"/>개로 덮되, 공마다 표본 하나씩만 있으면
-                            이웃 표본끼리 서로 보이고 <InlineMath math="r"/> 안에 들도록
+                            <InlineMath math="k"/>개로 덮되, 공마다 sample 하나씩만 있으면
+                            이웃 sample끼리 서로 보이고 <InlineMath math="r"/> 안에 들도록
                             간격을 잡는다.
                         </p>
                         <BlockMath math="\Pr[\text{실패}] \;\le\; \sum_{i=1}^{k} \Pr[B_i \text{ 비어 있음}] \;=\; k\left(1 - \tfrac{\mu(B)}{\mu(C_{\text{free}})}\right)^{\!n} \;\xrightarrow[n \to \infty]{}\; 0"/>
                         <Terms items={[
-                            ["\\sigma,\\ \\delta", "실행 가능 경로와 그 여유 간격. 장애물과 유지하는 거리다"],
+                            ["\\sigma,\\ \\delta", "실행 가능 경로와 그 clearance. 장애물과 유지하는 거리다"],
                             ["B_i,\\ k", <><InlineMath math="\sigma"/>를 덮는 반지름 <InlineMath math="\delta/2"/> 공들과 그 개수</>],
                             ["\\mu(B)", "공 하나의 넓이. 고정된 양수라서 지수 감쇠를 만든다"],
-                            ["n", "표본 수"],
+                            ["n", "sample 수"],
                         ]}/>
                         <p>
-                            공마다 표본이 하나씩만 있으면 roadmap 경로가 이어지므로, 실패는
+                            공마다 sample이 하나씩만 있으면 roadmap 경로가 이어지므로, 실패는
                             어떤 공이 비어 있어야만 가능하다. 그 확률은 지수적으로 사라진다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
@@ -255,17 +255,17 @@ return dijkstra(nodes, edges, start, goal)                   # 4`}/>
                     three phases in order: dots, edges, then Dijkstra over the roadmap.
                 </p>}
                 ko={<p>
-                    sandbox는 시작과 목표 사이에 좁은 문이 있는 맵이다. 표본이 60개면 두 방이
-                    거의 이어지지 않고, 300개면 거의 항상 이어진다. 그 사이에서는 뽑힌 표본에
+                    sandbox는 시작과 목표 사이에 좁은 문이 있는 맵이다. sample이 60개면 두 방이
+                    거의 이어지지 않고, 300개면 거의 항상 이어진다. 그 사이에서는 뽑힌 sample에
                     따라 결과가 갈린다. 다시 뽑기 버튼으로 확인할 수 있다. 아래 replay는 벤치마크
-                    맵에서 돌린 저장소 demo다. 점, 간선, roadmap 위의 Dijkstra 순서로 세 단계가
+                    맵에서 돌린 저장소 demo다. 점, edge, roadmap 위의 Dijkstra 순서로 세 단계가
                     나타난다.
                 </p>}
             />
             <PrmSandbox/>
             <TraceReplay algo="prm" maps={["open01", "maze01"]} label={t(
                 "Traces from the repository's PRM demo. Samples are drawn, the roadmap is connected, then Dijkstra answers the query over it",
-                "저장소 PRM demo의 trace. 표본을 뽑고, roadmap을 연결하고, 그 위에서 Dijkstra가 질의에 답한다",
+                "저장소 PRM demo의 trace. sample을 뽑고, roadmap을 연결하고, 그 위에서 Dijkstra가 query에 답한다",
             )}/>
 
             <h2>Implementation</h2>
@@ -276,8 +276,8 @@ return dijkstra(nodes, edges, start, goal)                   # 4`}/>
                     radius. The full source follows.
                 </p>}
                 ko={<p>
-                    roadmap 컨테이너, 연결 단계, Dijkstra 질의는 PRM*와 공유하는 모듈에 있다.
-                    PRM 자체는 표본 추출 루프와 고정 반경 연결로 이루어진다. 전체 코드는 아래에
+                    roadmap 컨테이너, 연결 단계, Dijkstra query는 PRM*와 공유하는 모듈에 있다.
+                    PRM 자체는 sampling 루프와 고정 반경 연결로 이루어진다. 전체 코드는 아래에
                     있다.
                 </p>}
             />

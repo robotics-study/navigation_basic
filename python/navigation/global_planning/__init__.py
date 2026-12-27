@@ -1,6 +1,6 @@
 """Global planning algorithms. Depend on `core` abstractions only.
 
-Organised by lineage into two sub-packages:
+Organised by method into two sub-packages:
 - `search` — graph-search planners: BFS, Dijkstra, A* (`DiscreteSpace`), Theta*
   (`LineOfSightSpace`), LPA* and D* Lite (`DynamicGridSpace`).
 - `sampling` — sampling-based planners (`SamplingSpace`): RRT family, PRM

@@ -49,8 +49,8 @@ export const SandboxScene = ({panel = 640}: {panel?: number}) => {
                         <ParamSlider label="w" value={weight} min={0} max={3} step={0.25} onCommit={setWeight}/>
                         <span className="font-semibold">
                             {weight === 0 ? "Dijkstra" : weight === 1 ? "A*"
-                                : weight < 1 ? t("under-weighted", "가중치 1 미만")
-                                : t("weighted (greedier)", "weighted (더 탐욕적)")}
+                                : weight < 1 ? "weighted A*, w < 1"
+                                : "weighted A*, w > 1"}
                         </span>
                         <span className="mx-1" aria-hidden="true">·</span>
                         {([4, 8] as const).map((c) => (
@@ -67,7 +67,7 @@ export const SandboxScene = ({panel = 640}: {panel?: number}) => {
                     </div>
                     <div className="text-xs text-muted text-center">
                         {t("drag cells to draw walls · drag the endpoints to move start/goal",
-                            "셀을 드래그해 벽을 그리고, 원을 끌어 시작/목표를 옮겨 보라")}
+                            "셀을 드래그해 벽을 그리고, 원을 끌어 시작/목표를 옮길 수 있다")}
                     </div>
                 </div>
             }
@@ -80,7 +80,7 @@ const AStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live A* sandbox with f = g + w·h. Compare how many cells Dijkstra (w = 0), A* (w = 1), and weighted A* (w > 1) expand on the same problem",
-            "라이브 A* sandbox (f = g + w·h). 같은 문제에서 Dijkstra (w = 0), A* (w = 1), weighted A* (w > 1)가 각각 몇 칸을 확장하는지 비교해 보라",
+            "live A* sandbox (f = g + w·h). 같은 문제에서 Dijkstra (w = 0), A* (w = 1), weighted A* (w > 1)가 각각 몇 칸을 확장하는지 비교할 수 있다",
         )}
         tight
         bodyClassName="w-fit"

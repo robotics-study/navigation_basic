@@ -4,7 +4,7 @@ Harabor, Grastien, Öz & Aksakalli, "Optimal Any-Angle Pathfinding In Practice",
 JAIR 56 (2016), 89-118. Unlike Theta*/Visibility A* (which pin turning points to
 cell CENTRES and are therefore only any-angle *approximations*), Anya searches
 over (root, interval) nodes whose turning points are grid **corners (vertices)**.
-Because a shortest Euclidean path in a polygonal domain is a taut string that
+Because a shortest Euclidean path in a polygonal domain is a taut path that
 bends only at convex obstacle corners, allowing roots to sit exactly on those
 corners lets Anya return the **true continuous Euclidean shortest any-angle path**,
 not a cell-centre approximation.
@@ -27,7 +27,7 @@ Occupancy is observed only through the ``LineOfSightSpace`` capability's
 ``neighbors()`` (the reachable free component); cells outside it are treated as
 blocked. No concrete map class is referenced, and the corner-level line-of-sight /
 projection is computed here (the capability's ``line_of_sight`` answers only
-cell-centre pairs, which cannot express corner-hugging turns).
+cell-centre pairs, which cannot express turns at grid corners).
 """
 
 from __future__ import annotations
@@ -81,13 +81,13 @@ def _proj_x(rx: float, ry: float, x0: float, y0: float, yn: float) -> float:
 def _seg_clear(free: frozenset[Cell], p: _Point, q: _Point, eps: float) -> bool:
     """True iff the open segment p->q is a valid any-angle move: it enters no blocked
     cell interior, does not travel along a grid edge whose two sides are both blocked,
-    and does not squeeze through a blocked pinch corner (corner-cutting forbidden).
+    and does not pass diagonally between two blocked cells (corner-cutting forbidden).
 
     A segment lying exactly on an integer grid line only grazes cell boundaries (zero
-    interior overlap), so it stays valid as long as ONE adjacent side is free — an
-    obstacle corner may be hugged (Harabor et al. 2016, "taut" any-angle paths bend
+    interior overlap), so it stays valid as long as ONE adjacent side is free — a
+    path may touch an obstacle corner (Harabor et al. 2016, "taut" any-angle paths bend
     at convex corners). Snapping the on-line sample to one side with ``floor`` would
-    wrongly forbid such edge-grazing legs, breaking Euclidean optimality; instead the
+    wrongly forbid such segments along a cell edge, breaking Euclidean optimality; instead the
     two straddling cells are tested and a free side suffices. Corner-level visibility
     primitive used by the interval sweep — the capability's cell-centre
     ``line_of_sight`` cannot answer corner endpoints."""
@@ -117,22 +117,22 @@ def _seg_clear(free: frozenset[Cell], p: _Point, q: _Point, eps: float) -> bool:
         mx = px + tm * dx
         my = py + tm * dy
         if dx == 0.0 and abs(mx - round(mx)) < eps:
-            # Vertical segment on grid column x=round(mx): edge-graze the two cells it
-            # straddles; blocked only if BOTH are solid.
+            # Vertical segment on grid column x=round(mx): it lies on the edge
+            # shared by two cells; blocked only if BOTH are solid.
             xi = round(mx)
             row = math.floor(my)
             if not _cell_free(free, xi - 1, row) and not _cell_free(free, xi, row):
                 return False
         elif dy == 0.0 and abs(my - round(my)) < eps:
-            # Horizontal segment on grid row y=round(my): same edge-graze rule.
+            # Horizontal segment on grid row y=round(my): same rule for a segment along a cell edge.
             yi = round(my)
             col = math.floor(mx)
             if not _cell_free(free, col, yi - 1) and not _cell_free(free, col, yi):
                 return False
         elif not _cell_free(free, math.floor(mx), math.floor(my)):
             return False
-    # Pinch: a diagonal segment passing exactly through an interior lattice corner
-    # is blocked when the two cells it would squeeze between are both blocked.
+    # Diagonal gap: a diagonal segment passing exactly through an interior lattice corner
+    # is blocked when the two cells it would pass between are both blocked.
     if dx != 0.0 and dy != 0.0:
         for t in ordered:
             if t <= eps or t >= 1.0 - eps:
@@ -194,7 +194,7 @@ class Anya(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
     def __init__(self, params: ParamSet) -> None:
         super().__init__(params)
         # Float tolerance for treating a projected coordinate as landing on a grid
-        # vertex / for the pinch test. Anya has no behavioural tuning knob (it is
+        # vertex / for the diagonal-gap test. Anya has no tuning parameter (it is
         # exact); this is the only declared parameter.
         self._eps = params.get_float("vertex_epsilon")
 

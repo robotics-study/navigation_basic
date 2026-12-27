@@ -20,7 +20,8 @@ namespace navigation::global_planning {
 // paper's key(s)); (2) a vertex made inconsistent after it was already expanded goes to
 // INCONS instead of back into OPEN, and INCONS union OPEN is reopened with recomputed
 // keys whenever ε is lowered or an edge cost changes. The robot steps only once ε has
-// reached eps_final (belief-optimal plan), so the executed trajectory matches D* Lite.
+// reached eps_final (the plan is optimal on the known map), so the executed trajectory matches D*
+// Lite.
 class AdStarPlanner final : public core::DynamicGridPlanner {
  public:
   explicit AdStarPlanner(core::ParamSet params)

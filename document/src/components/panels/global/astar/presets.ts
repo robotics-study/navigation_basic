@@ -7,7 +7,7 @@ export const SANDBOX_GOAL: Cell = [1, SANDBOX_N - 2];
 
 // sandbox/히어로 기본 벽: 시작→목표 대각선을 막아서는 ⌐ 모양 pocket.
 // 입구가 시작점 쪽으로 열려 있어 과대평가 heuristic(greedy)은 안으로 뛰어들었다가
-// 더 긴 경로를 내놓는다 — heuristic 별 차이가 한눈에 보이는 배치다.
+// 더 긴 경로를 내놓는다 — heuristic별 차이가 드러나는 배치다.
 export function pocketMap(): GridMap {
     const map = emptyGrid("sandbox", SANDBOX_N, SANDBOX_N)
     const set = (row: number, col: number) => {

@@ -62,7 +62,7 @@ const PrmScene = ({panel = 640}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5">
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
-                        <ParamSlider label={t("samples", "표본")} value={numSamples} min={30} max={400} step={10} onCommit={setNumSamples}/>
+                        <ParamSlider label={t("samples", "sample")} value={numSamples} min={30} max={400} step={10} onCommit={setNumSamples}/>
                         <ParamSlider label="r" value={radius} min={1.2} max={3.5} step={0.1} onCommit={setRadius}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
@@ -79,9 +79,9 @@ const PrmScene = ({panel = 640}: {panel?: number}) => {
                             </>
                             : <span className="font-semibold">
                                 {t("roadmap disconnected. Add samples or resample",
-                                    "roadmap이 끊겼다. 표본을 늘리거나 다시 뽑아 보라")}
+                                    "roadmap이 끊겼다. sample을 늘리거나 다시 뽑을 수 있다")}
                             </span>}
-                        {" · "}{t("edges", "간선")} <span className="font-semibold">{edgeCount}</span>
+                        {" · "}{t("edges", "edge")} <span className="font-semibold">{edgeCount}</span>
                         {" · seed "}{seed}
                     </div>
                 </div>
@@ -95,7 +95,7 @@ const PrmSandbox = () => {
     return <CanvasFigure
         label={t(
             "PRM at a narrow gate. With few samples the two rooms rarely connect through the door. Raise the sample count or resample to connect the roadmap",
-            "좁은 문 앞의 PRM. 표본이 적으면 두 방이 문을 통해 이어지는 일이 드물다. 표본 수를 늘리거나 표본을 다시 뽑으면 roadmap이 이어진다",
+            "좁은 문 앞의 PRM. sample이 적으면 두 방이 문을 통해 이어지는 일이 드물다. sample 수를 늘리거나 sample을 다시 뽑으면 roadmap이 이어진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<PrmScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

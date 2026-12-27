@@ -3,7 +3,7 @@
 Both settle nodes from a g-ordered priority queue with edge relaxation and differ
 only in the priority key: Dijkstra uses f = g (Dijkstra 1959); A* uses
 f = g + w*h with an admissible heuristic (Hart, Nilsson & Raphael 1968; the
-weight w generalizes to weighted A*, Pohl 1970). A lazy queue (stale entries
+weight w generalizes to weighted A*, Pohl 1970). Lazy deletion (stale entries
 skipped on pop) avoids a decrease-key structure.
 """
 

@@ -24,7 +24,7 @@ params:
     default: 1.2
     min: 0.01
     max: 100.0
-    description: BestNear 반경 δ_BN — s_sample 근방에서 최소 cost active 노드를 고르는 반경 (Li, Littlefield & Bekris 2016).
+    description: BestNear 반경 δ_BN — s_sample neighborhood에서 최소 cost active 노드를 고르는 반경 (Li, Littlefield & Bekris 2016).
   - name: delta_s
     type: float
     default: 0.5
@@ -36,13 +36,13 @@ params:
     default: 1.5
     min: 0.01
     max: 100.0
-    description: 전진 속도 v 의 상한 (m/s). 매 propagation 마다 [0, max_velocity] 에서 랜덤 샘플.
+    description: 전진 속도 v 의 상한 (m/s). 매 propagation 마다 [0, max_velocity] 에서 random sample.
   - name: max_omega
     type: float
     default: 1.5
     min: 0.0
     max: 100.0
-    description: 각속도(yaw rate) ω 의 상한 (rad/s). 매 propagation 마다 [-max_omega, max_omega] 에서 랜덤 샘플.
+    description: angular velocity(yaw rate) ω 의 상한 (rad/s). 매 propagation 마다 [-max_omega, max_omega] 에서 random sample.
   - name: prop_duration_min
     type: float
     default: 0.2

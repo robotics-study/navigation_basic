@@ -53,7 +53,7 @@ const LocalPlanning = () => {
                             있고, nonholonomic 제약이 있는 경우도 많다. differential-drive 로봇은 옆으로
                             움직여 경로에 올라설 수 없다.</li>
                         <li><strong>시간.</strong> 제어는 10–100 Hz로 돈다. 계획 대부분이 아직 유효한데 그
-                            주기로 전역 재계획을 하는 것은 낭비다.</li>
+                            주기로 global replanning을 하는 것은 낭비다.</li>
                     </ul>
                     <p>
                         그래서 역할을 둘로 나눈다. global planner는 가끔 실행되어 멀리까지 계획하고, local
@@ -75,7 +75,7 @@ const LocalPlanning = () => {
                 ko={<p>
                     매 제어 주기의 입력은 현재 상태(자세, 속도), 최신 센서로 본 주변 장애물, 참조 경로다.
                     planner는 여기서 명령 <InlineMath math="(v, \omega)"/>을 고른다. 이 명령은 (1) 경로를 따라
-                    전진하고, (2) 짧은 horizon 안에서 충돌을 피하고, (3) 플랫폼의 기구학·동역학 한계를 지켜야
+                    전진하고, (2) 짧은 horizon 안에서 충돌을 피하고, (3) 플랫폼의 kinematics·dynamics 한계를 지켜야
                     한다. 답은 제어 주기 안에 나와야 한다. 그래서 늦게 나오는 최적해보다 제때 나오는 충분히
                     좋은 명령이 낫다.
                 </p>}
@@ -116,20 +116,20 @@ const LocalPlanning = () => {
                     <ul>
                         <li>
                             <strong>명령 공간 sampling</strong>: 실행 가능한 명령을 나열하고 각각을 짧은
-                            horizon 동안 시뮬레이션한다. 그 궤적을 전진 정도, 여유 거리, 속도로 채점해 가장
+                            horizon 동안 시뮬레이션한다. 그 trajectory를 전진 정도, clearance, 속도로 채점해 가장
                             좋은 것을 고른다. 대표적인 예가 DWA다.
                         </li>
                         <li>
                             <strong>기하학적 경로 추종</strong>: 경로가 괜찮다고 가정하고 그 위의 점을
-                            쫓는다. Pure Pursuit은 lookahead 점을 향해 원호 하나로 조향한다. 단순하고
+                            쫓는다. Pure Pursuit은 lookahead 점을 향해 arc 하나로 조향한다. 단순하고
                             빠르지만 장애물을 보지 못하므로, 장애물을 보는 다른 계층과 함께 쓴다.
                         </li>
                         <li>
-                            <strong>센서 히스토그램 기반 반응 조향</strong>: VFH는 로봇 주변의 장애물 밀도를
+                            <strong>센서 histogram 기반 반응 조향</strong>: VFH는 로봇 주변의 장애물 밀도를
                             극좌표로 만들고 가장 좋은 열린 sector를 고른다.
                         </li>
                         <li>
-                            <strong>궤적 최적화</strong>: 전진·여유 거리·동역학을 비용이나 제약으로 나타내고
+                            <strong>trajectory 최적화</strong>: 전진·clearance·dynamics를 비용이나 제약으로 나타내고
                             매 주기 푼다. MPC는 receding-horizon 최적 제어 문제를 풀고, TEB는 시간 간격까지
                             포함한 elastic band를 변형한다. 여러 요구를 함께 다룰 수 있지만 계산량이 가장
                             많다.
@@ -138,7 +138,7 @@ const LocalPlanning = () => {
                 </>}
             />
 
-            <h2>{t("Two Geometries Up Close", "두 방법의 기하")}</h2>
+            <h2>{t("Geometry of DWA and Pure Pursuit", "DWA와 Pure Pursuit의 기하")}</h2>
             <T
                 en={<p>
                     The arc fan above is drawn in the <em>workspace</em>: it shows paths the robot could
@@ -150,7 +150,7 @@ const LocalPlanning = () => {
                     enough for real time.
                 </p>}
                 ko={<p>
-                    위의 부채꼴 원호들은 <em>작업 공간</em>, 곧 로봇이 바닥에 그릴 수 있는 경로를 나타낸다.
+                    위의 부채꼴 arc들은 <em>작업 공간</em>, 곧 로봇이 바닥에 그릴 수 있는 경로를 나타낸다.
                     DWA는 속도 <InlineMath math="(v, \omega)"/>의 평면인 <em>명령 공간</em>에서 고른다. 이때
                     모든 속도를 보지는 않는다. 한 제어 주기에 도달할 수 있는 속도는 현재 속도 주변의 작은
                     상자뿐이고, 그 크기는 가속 한계가 정한다. 이 상자가 <strong>dynamic window</strong>다. 탐색을
@@ -162,11 +162,11 @@ const LocalPlanning = () => {
                 ["V_d", t("the dynamic window: velocities reachable within one cycle",
                     "dynamic window, 한 주기에 도달 가능한 속도 집합")],
                 ["v,\\ \\omega", t("a candidate translational / angular velocity",
-                    "후보 병진 속도 / 각속도")],
+                    "후보 translational velocity / angular velocity")],
                 ["v_c,\\ \\omega_c", t("the robot's current translational / angular velocity",
-                    "로봇의 현재 병진 속도 / 각속도")],
+                    "로봇의 현재 translational velocity / angular velocity")],
                 ["a_v,\\ a_\\omega", t("translational / angular acceleration limits",
-                    "병진 / 각 가속 한계")],
+                    "translational / angular 가속 한계")],
                 ["\\Delta t", t("one control cycle", "한 제어 주기")],
             ]}/>
             <LocalVelocityWindow/>
@@ -182,15 +182,15 @@ const LocalPlanning = () => {
                 ko={<p>
                     Pure Pursuit은 탐색을 하지 않는다. 참조 경로가 좋다고 가정하고, 그쪽으로 어떻게 조향할지만
                     정한다. 로봇을 중심으로 반경 <InlineMath math="L_a"/>의 원을 그려 경로와 만나는 점을 잡는다.
-                    현재 heading에 접하면서 그 점을 지나는 원호는 하나뿐이고, 로봇은 그 원호를 따라간다. 따라서
+                    현재 heading에 접하면서 그 점을 지나는 arc는 하나뿐이고, 로봇은 그 arc를 따라간다. 따라서
                     출력은 곡률 하나로 정해진다.
                 </p>}
             />
             <BlockMath math="\kappa = \frac{2\,\sin\alpha}{L_a}, \qquad R = \frac{1}{\kappa}"/>
             <Terms items={[
                 ["\\kappa", t("curvature of the arc the robot follows",
-                    "로봇이 따라가는 원호의 곡률")],
-                ["R", t("radius of that arc (= 1/\\kappa)", "그 원호의 반경 (= 1/κ)")],
+                    "로봇이 따라가는 arc의 곡률")],
+                ["R", t("radius of that arc (= 1/\\kappa)", "그 arc의 반경 (= 1/κ)")],
                 ["L_a", t("lookahead distance, the radius of the lookahead circle",
                     "lookahead 거리, lookahead 원의 반경")],
                 ["\\alpha", t("angle between the robot's heading and the lookahead point",
@@ -212,13 +212,13 @@ const LocalPlanning = () => {
                     outside the scope of this site and is covered in the sibling MRMP study.
                 </p>}
                 ko={<p>
-                    이어지는 페이지는 다섯 묶음이다. 반응형 planner로 <strong>Potential Fields</strong>,{" "}
+                    이어지는 페이지는 다섯 묶음이다. reactive planner로 <strong>Potential Fields</strong>,{" "}
                     <strong>VFH</strong>, <strong>DWA</strong>를 다룬다. <strong>VO</strong>,{" "}
                     <strong>RVO</strong>, <strong>ORCA</strong>는 움직이는 장애물을 속도 공간에서 피한다. 경로
                     추종에는 <strong>Pure Pursuit</strong>, <strong>Stanley</strong>,{" "}
                     <strong>Regulated Pure Pursuit</strong>이 있다. <strong>Elastic Bands</strong>와{" "}
-                    <strong>Timed Elastic Band</strong>는 밴드를 변형하고, <strong>MPC</strong>와{" "}
-                    <strong>MPPI</strong>는 제어열을 최적화한다. 여러 로봇의 조율은 이 사이트의 범위가 아니며,
+                    <strong>Timed Elastic Band</strong>는 band를 변형하고, <strong>MPC</strong>와{" "}
+                    <strong>MPPI</strong>는 control sequence를 최적화한다. 여러 로봇의 조율은 이 사이트의 범위가 아니며,
                     자매 저장소 MRMP에서 다룬다.
                 </p>}
             />

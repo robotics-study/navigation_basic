@@ -4,10 +4,10 @@ import {NumpyRandom} from "./numpy_rng";
 import {discCollides, Point, SamplingGrid} from "./sampling_space";
 import {biasedSample, pathLength} from "./rrt";
 
-// 브라우저 라이브 데모용 SST (Li, Littlefield & Bekris 2016). 저장소 구현을 그대로
-// 미러한다: goal-bias 표본 → BestNear(δ_BN 안 최소 cost active 노드) → 랜덤 control을
-// 정방향 전파(unicycle)한 호 → witness 반경 δ_s로 지역 최고만 active로 남기고 나머지는
-// 가지치기. planner RNG와 map RNG가 같은 seed의 독립 numpy 스트림이고, propagation의
+// 브라우저 live demo용 SST (Li, Littlefield & Bekris 2016). 저장소 구현을 그대로
+// 미러한다: goal-bias sample → BestNear(δ_BN 안 최소 cost active 노드) → random control을
+// forward propagation(unicycle)한 arc → witness 반경 δ_s로 locally best만 active로 남기고 나머지는
+// pruning. planner RNG와 map RNG가 같은 seed의 독립 numpy 스트림이고, propagation의
 // draw 순서(v → ω → duration)까지 미러하므로 같은 seed면 python demo와 확장 수·비용까지
 // 일치한다.
 export interface SSTOptions {
@@ -28,8 +28,8 @@ export interface SSTOptions {
     seed: number;
 }
 
-// 호 충돌 검사용 waypoint 간격 (m). 직선 chord가 한 셀보다 작아 supercover 검사가 곡선
-// 호가 지나는 장애물을 놓치지 않는다 (저장소 구현과 동일 값).
+// arc collision checking용 waypoint 간격 (m). 직선 chord가 한 셀보다 작아 supercover 검사가 곡선
+// arc가 지나는 장애물을 놓치지 않는다 (저장소 구현과 동일 값).
 const ARC_WAYPOINT_SPACING = 0.2;
 // SST* 반경 감쇠 (반복 수 doubling마다). 초기엔 넓게 탐색하고 이후 조여 최적으로 수렴시킨다
 // (Li, Littlefield & Bekris 2016 §V).
@@ -52,7 +52,7 @@ export function runSST(opts: SSTOptions): TraceEvent[] {
                  prop_duration_max: propDurationMax, footprint_radius: footprintRadius, sst_star: sstStar, seed},
     })
 
-    // 병렬 배열 트리 — SST는 shared Tree가 모르는 active/witness/가지치기 장부가 필요해
+    // 병렬 배열 트리 — SST는 shared Tree가 모르는 active/witness/pruning 장부가 필요해
     // 자체 노드 배열을 든다.
     const pt: Point[] = [start]
     // 루트 heading은 goal을 향해 초기 전파가 생산적이게 한다.
@@ -60,11 +60,11 @@ export function runSST(opts: SSTOptions): TraceEvent[] {
     const parent: number[] = [-1]
     const cost: number[] = [0]
     const children: number[][] = [[]]
-    // 노드로 들어오는 dense 호 (부모 제외 .. 노드 포함); 루트는 [].
+    // 노드로 들어오는 dense arc (부모 제외 .. 노드 포함); 루트는 [].
     const arc: Point[][] = [[]]
     const activeIds = new Set<number>([0])
 
-    // witness 집합: witness 점 + 그 active 대표 노드 index.
+    // witness 집합: witness 점 + 그 active representative 노드 index.
     const wpt: Point[] = [start]
     const wrep: number[] = [0]
 
@@ -75,7 +75,7 @@ export function runSST(opts: SSTOptions): TraceEvent[] {
         return [deltaBn * scale, deltaS * scale]
     }
 
-    // BestNear: 표본의 δ_BN 안 최소 cost active 노드. 공이 비면 가장 가까운 active 노드로
+    // BestNear: sample의 δ_BN 안 최소 cost active 노드. 공이 비면 가장 가까운 active 노드로
     // 후퇴한다 (Li, Littlefield & Bekris 2016).
     const bestNear = (s: Point, dbn: number): number => {
         let best = -1
@@ -112,8 +112,8 @@ export function runSST(opts: SSTOptions): TraceEvent[] {
         return [best, bestD]
     }
 
-    // unicycle (x, y, theta)을 랜덤 상수 control (v, ω)로 랜덤 시간만큼 정방향 전파(Euler).
-    // 모든 waypoint를 (x, y) 투영으로 충돌 검사하고 직전 점과의 chord를 supercover 검사한다.
+    // unicycle (x, y, theta)을 random 상수 control (v, ω)로 random 시간만큼 forward propagation(Euler).
+    // 모든 waypoint를 (x, y) projection으로 collision checking하고 직전 점과의 chord를 supercover 검사한다.
     const propagate = (fromIdx: number): {theta: number; waypoints: Point[]} | null => {
         const v = rng.uniform(0, maxVelocity)
         const omega = rng.uniform(-maxOmega, maxOmega)
@@ -130,7 +130,7 @@ export function runSST(opts: SSTOptions): TraceEvent[] {
             x += v * Math.cos(theta) * dt
             y += v * Math.sin(theta) * dt
             const p: Point = [x, y]
-            // 웨이포인트 간격(0.2 m)이 footprint 반경 이하라 disc 사슬이 chord를 덮지만,
+            // 웨이포인트 간격(0.2 m)이 footprint 반경 이하라 disc chain이 chord를 덮지만,
             // 얇은 벽 corner-cut은 supercover chord 검사로 함께 막는다.
             if (discCollides(map, footprintRadius, x, y)) return null
             if (!space.isStateValid(p) || !space.isMotionValid(prev, p)) return null
@@ -153,7 +153,7 @@ export function runSST(opts: SSTOptions): TraceEvent[] {
         return idx
     }
 
-    // 지배당한 대표를 비활성화하고, 그 노드 + 비활성 leaf 조상을 트리에서 떼어내 active
+    // dominated representative를 비활성화하고, 그 노드 + 비활성 leaf 조상을 트리에서 떼어내 active
     // 집합을 유계로 유지한다 ("sparse").
     const pruneLeafChain = (node: number): void => {
         activeIds.delete(node)
@@ -197,7 +197,7 @@ export function runSST(opts: SSTOptions): TraceEvent[] {
         const newPt = waypoints[waypoints.length - 1]
         const newCost = cost[selected] + pathLength(space, [pt[selected], ...waypoints])
 
-        // IsNodeLocallyBest: 지배 witness를 찾거나 만들고, 그 witness의 현재 대표를 이겨야
+        // IsNodeLocallyBest: 담당 witness를 찾거나 만들고, 그 witness의 현재 representative를 이겨야
         // 노드를 남긴다.
         let [wi, wd] = nearestWitness(newPt)
         if (wd > ds) {
@@ -218,8 +218,8 @@ export function runSST(opts: SSTOptions): TraceEvent[] {
         }
         wrep[wi] = ci
         if (peer !== -1) {
-            // rewire는 witness 대표가 더 싼 노드로 옮겨감을 표시한다 (viz가 sparsification —
-            // 옛 가지가 가지치기되는 것 — 을 보이게).
+            // rewire는 witness representative가 더 싼 노드로 옮겨감을 표시한다 (viz가 sparsification —
+            // 옛 가지가 pruning되는 것 — 을 보이게).
             emit({event: "rewire", state: [newPt[0], newPt[1]],
                   parent: [pt[peer][0], pt[peer][1]]})
             pruneLeafChain(peer)

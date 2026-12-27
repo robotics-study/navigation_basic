@@ -47,7 +47,7 @@ _EXPANDED_RAMP = ("#fef08a", "#ea580c", "#7c2d12")  # yellow -> orange -> dark b
 _SAMPLE_RAMP = ("#4ade80", "#14532d")  # green
 _EDGE_RAMP = ("#7dd3fc", "#075985")  # sky
 # Dynamic replanning (D* Lite): robot trail teal (clear of every ramp + the path
-# gradient), sensed obstacles fog in as dark squares over the all-free belief. CVD-safe.
+# gradient), sensed obstacles appear as dark squares over the all-free known map. CVD-safe.
 _ROBOT_COLOR = "#0d9488"
 # Local planning problem definition (Pure Pursuit reference path / every algorithm's
 # goal): slate gray + the path ramp's own goal red, so a failed run (no path_found)
@@ -67,7 +67,7 @@ _FORCE_MAX_RADIUS_CELLS = 3.0
 _HIST_COLOR_OPEN = "#94a3b8"
 _HIST_COLOR_BLOCKED = "#334155"
 _HIST_MAX_RADIUS_CELLS = 6.0
-# Candidate markers (Pure Pursuit lookahead point / VFH valley probes): amber, clear
+# Candidate markers (Pure Pursuit lookahead point / VFH valley candidates): amber, clear
 # of every other mark color in this file.
 _CANDIDATE_COLOR = "#f59e0b"
 # DWA candidate rollouts: unselected arcs in slate (same hue family as the reference
@@ -168,7 +168,7 @@ class Scene:
     revealed: list[Point] = field(default_factory=list)
     revealed_orders: list[int] = field(default_factory=list)
     # Lifelong replanning (LPA*): cells whose occupancy flipped mid-run (obstacle_changed,
-    # with the post-flip state). Unlike D* Lite's fog-in, the background stays the
+    # with the post-flip state). Unlike D* Lite's gradual reveal, the background stays the
     # ground-truth map — LPA* knows it from round 0 — and each flip repaints its cell.
     changes: list[tuple[Point, bool]] = field(default_factory=list)  # (pos, now_blocked)
     change_orders: list[int] = field(default_factory=list)
@@ -188,7 +188,7 @@ class Scene:
     bands: list[list[list[float]]] = field(default_factory=list)
     band_orders: list[int] = field(default_factory=list)
     # Local planning (Pure Pursuit lookahead point / VFH valley candidates). Global
-    # search's own candidate_evaluated flood is excluded in build_scene (see there),
+    # search's own candidate_evaluated events are excluded in build_scene (see there),
     # so this stays empty for every non-local trace.
     candidates: list[Point] = field(default_factory=list)
     candidate_orders: list[int] = field(default_factory=list)
@@ -293,7 +293,7 @@ def build_scene(
     to_world = _to_world_fn(grid)
     scene = Scene(grid=grid, extent=_world_extent(grid))
     # Global search planners also emit candidate_evaluated (e.g. A*'s per-neighbor
-    # scoring) in bulk; that flood must stay ignored as before. Only local planning's
+    # scoring) in bulk; those events must stay ignored as before. Only local planning's
     # closed-loop tick (Pure Pursuit lookahead / VFH valleys) also emits robot_moved,
     # so gating candidate collection on robot_moved's presence tells the two apart.
     is_local_trace = any(ev.get("event") == "robot_moved" for ev in events)
@@ -407,13 +407,13 @@ def _draw(
     from matplotlib.collections import LineCollection
 
     ax.clear()
-    # D* Lite starts blind (freespace belief) and reveals obstacles as it senses them,
-    # so its background is all-free and the true walls fog in cell by cell. Local
+    # D* Lite starts blind (freespace assumption) and reveals obstacles as it senses them,
+    # so its background is all-free and the true walls appear cell by cell. Local
     # planners execute on a KNOWN map, so robot_moved alone (no reveals) must NOT flip
     # the background — only a planner that actually senses obstacles (obstacle_revealed,
-    # D* Lite family) has belief != ground truth. LPA* traces have neither: its model IS
-    # the ground truth from round 0, and obstacle_changed flips repaint single cells via
-    # the change overlay below instead.
+    # D* Lite family) has a known map that differs from the ground truth. LPA* traces have neither:
+    # its model IS the ground truth from round 0, and obstacle_changed flips repaint single cells
+    # via the change overlay below instead.
     dynamic = bool(scene.revealed)
     if dynamic:
         ax.imshow(
@@ -476,7 +476,7 @@ def _draw(
         colors = [
             expanded_cmap(_quantize(scene.expanded_orders[i] / denom)) for i in range(n_expanded)
         ]
-        # Expanded nodes are the time map's protagonist: larger, near-opaque, on top.
+        # Expanded nodes are the main mark: larger, near-opaque, on top.
         sc = ax.scatter(
             [p[0] for p in pts], [p[1] for p in pts], s=12, c=colors, alpha=0.9, zorder=4
         )
@@ -485,7 +485,7 @@ def _draw(
     if dynamic:
         n_revealed = bisect_right(scene.revealed_orders, cutoff)
         if n_revealed:
-            # Fog obstacles in as exact dark cells the moment the robot senses them.
+            # Draw obstacles as exact dark cells the moment the robot senses them.
             overlay = np.full(scene.grid.free_mask().shape, np.nan)
             for p in scene.revealed[:n_revealed]:
                 row, col = scene.grid.world_to_cell(p[0], p[1])
@@ -510,7 +510,7 @@ def _draw(
         )
     # Executed trail: D* Lite (dynamic background above) and every local planner (known,
     # static background) both walk one cell/pose per robot_moved, so this no longer
-    # nests under `dynamic` — only the fog overlay above is background-mode-specific.
+    # nests under `dynamic` — only the obstacle overlay above is background-mode-specific.
     n_robot = bisect_right(scene.robot_orders, cutoff)
     if n_robot:
         trail = scene.robot[:n_robot]
@@ -646,7 +646,7 @@ def _draw(
                 s=10, color=_BAND_COLOR, edgecolors="white", linewidths=0.4, zorder=5.3,
             )
     # Current-tick candidates only (those emitted since the previous robot move), so a
-    # long PP/VFH run doesn't smear every historical probe on top of each other.
+    # long PP/VFH run doesn't smear every earlier candidate on top of each other.
     tick_candidates: list[Point] = []
     rollouts_shown = False
     if scene.candidates:

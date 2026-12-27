@@ -36,7 +36,7 @@ const Anya = () => {
                 ko={<p>
                     Theta*와 Visibility A*는 셀 중심에서만 꺾이므로 실제 최단 경로를 놓칠 수 있다.
                     Anya(Harabor, Grastien, Öz &amp; Aksakalli, 2016)는 이 제약을 없앤다. turning
-                    point를 장애물 경계가 꺾이는 격자점, 즉 <em>grid corner</em>에 둔다. 셀을 하나씩
+                    point를 장애물 경계가 꺾이는 grid point, 즉 <em>grid corner</em>에 둔다. 셀을 하나씩
                     열거하지 않고, 보이는 구간(interval)을 행 단위로 sweep 한다. 그 결과 유클리드
                     거리 기준으로 가장 짧은 any-angle 경로를 찾는다.
                 </p>}
@@ -46,10 +46,9 @@ const Anya = () => {
             <T
                 en={<>
                     <p>
-                        Imagine a string pulled tight between start and goal around the obstacles. The
-                        taut string is a shortest path among those that go around the obstacles the
-                        same way. It bends only where an obstacle keeps it from
-                        straightening, that is, at <em>convex obstacle corners</em>. On a grid map those
+                        A path is <em>taut</em> when it cannot be shortened by straightening it at any of
+                        its turning points. A shortest path is always taut, and a taut path turns only where
+                        an obstacle blocks the straightening, that is, at <em>convex obstacle corners</em>. On a grid map those
                         corners are lattice points, integer <InlineMath math="(x, y)"/> vertices where
                         free and blocked cells meet. No cell centre sits on a corner, so a path limited
                         to cell centres is usually slightly longer.
@@ -67,34 +66,33 @@ const Anya = () => {
                     <p>
                         Anya differs from a plain corner-graph search in{" "}
                         <em>how successors are generated</em>. It does not test every pair of corners
-                        for visibility. An expansion sweeps the root's view row by row as contiguous{" "}
+                        for visibility. An expansion covers the region visible from the root one row at a time, as contiguous{" "}
                         <em>intervals</em>, projecting each interval to the next row and splitting it at
                         obstacle walls. Only corners inside these intervals become successors.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        시작과 목표 사이에 실을 걸고 장애물에 감아 팽팽히 당긴다고 생각해 보자. 팽팽한
-                        실은 장애물을 같은 방향으로 도는 경로 중 가장 짧다. 실은 장애물에 걸려 더 펴지지
-                        못하는 지점, 즉 <em>볼록한 장애물 모서리</em>에서만 꺾인다. grid 맵에서 그
+                        어느 turning point에서도 펴서 더 짧게 만들 수 없는 경로를 <em>taut</em> path라 한다. 최단 경로는 항상 taut하다.
+                        taut path는 장애물 때문에 더 펴지지 않는 지점, 즉 <em>convex한 장애물 모서리</em>에서만 꺾인다. grid 맵에서 그
                         모서리는 free 셀과 blocked 셀이 만나는 정수 <InlineMath math="(x, y)"/>{" "}
-                        격자점이다. 셀 중심은 모서리 위에 있지 않으므로, 셀 중심만 쓰는 planner의 경로는
+                        grid point다. 셀 중심은 모서리 위에 있지 않으므로, 셀 중심만 쓰는 planner의 경로는
                         대개 조금 더 길다.
                     </p>
                     <p>
-                        따라서 필요한 정점은 시작, 목표, 장애물 모서리다. Anya는 이 집합을 A*로
+                        따라서 필요한 vertex는 시작, 목표, 장애물 모서리다. Anya는 이 집합을 A*로
                         탐색하며, 다음 값을 우선순위로 쓴다:
                     </p>
                     <BlockMath math="f(r) \;=\; g(r) + \lVert r - \text{goal} \rVert"/>
                     <Terms items={[
                         ["r", <><strong>새로운 노드 타입</strong>: root. 셀이 아니라 장애물 모서리(또는 시작점)다</>],
-                        ["g(r)", <>지금까지 찾은 가장 짧은 시작→<InlineMath math="r"/> 폴리라인의 유클리드 길이</>],
+                        ["g(r)", <>지금까지 찾은 가장 짧은 시작→<InlineMath math="r"/> polyline의 유클리드 길이</>],
                         ["\\lVert r - \\text{goal} \\rVert", "목표까지의 직선거리. 직선보다 짧은 경로는 없으므로 admissible이다"],
                     ]}/>
                     <p>
                         Anya는 <em>successor를 만드는 방식</em>에서 단순한 corner graph 탐색과 다르다.
                         모든 모서리 쌍의 가시성을 검사하지 않는다. 확장할 때 root에서 보이는 영역을 행
-                        단위의 연속된 <em>interval</em>로 sweep 한다. interval을 다음 행으로 투영하고
+                        단위의 연속된 <em>interval</em>로 sweep 한다. interval을 다음 행으로 projection하고
                         장애물 벽에서 나눈다. 이 interval 안에 있는 모서리만 successor가 된다.
                     </p>
                 </>}
@@ -113,7 +111,7 @@ const Anya = () => {
                         each one runs an interval sweep across the map. As in Visibility A*, queue work
                         is replaced by geometric computation.</li>
                     <li><strong>No tuning parameter</strong>: the only parameter is a floating-point
-                        tolerance for corner and pinch tests. It is not meant to affect
+                        tolerance for the corner test and the test for passing between two diagonal blocked cells. It is not meant to affect
                         optimality.</li>
                     <li>This repository uses corners as the search nodes and the interval sweep for
                         successor generation. The paper's Anya uses (interval, root) pairs as the nodes,
@@ -128,8 +126,8 @@ const Anya = () => {
                     <li><strong>비용</strong>: 모서리만 확장하므로 확장 수가 적다. 대신 확장할 때마다
                         맵을 가로질러 interval sweep을 한다. Visibility A*처럼 큐 연산을 줄이고 기하
                         계산을 늘린 셈이다.</li>
-                    <li><strong>튜닝할 파라미터가 없다</strong>: 유일한 파라미터는 corner/pinch
-                        판정에 쓰는 부동소수점 허용오차다. 최적성에 영향을 주려고 둔 값이 아니다.</li>
+                    <li><strong>튜닝할 파라미터가 없다</strong>: 유일한 파라미터는 모서리 판정과 대각으로 맞닿은 blocked 셀 사이의 통과 판정에 쓰는
+                    부동소수점 허용오차다. 최적성에 영향을 주려고 둔 값이 아니다.</li>
                     <li>이 저장소의 구현은 모서리를 탐색 노드로 삼고, interval sweep은 successor를
                         만드는 데 쓴다. 논문의 Anya는 (interval, root) 쌍을 노드로 삼으므로, root에서
                         보이는 모서리를 모두 열거할 필요도 없다.</li>
@@ -140,11 +138,11 @@ const Anya = () => {
             <T
                 en={<p>
                     The search is A* over corner roots. The main difference is the successor sweep,
-                    which pushes a beam of visibility away from the root row by row:
+                    which projects the visible intervals away from the root one row at a time:
                 </p>}
                 ko={<p>
-                    corner root 위에서 A*를 돌린다. 특징은 successor sweep이다. root에서 시작한 가시성
-                    beam을 행 단위로 밀고 나간다:
+                    corner root 위에서 A*를 돌린다. 특징은 successor sweep이다. root에서 보이는 interval을 한 행씩 바깥쪽으로
+                    projection한다:
                 </p>}
             />
             <Pseudocode code={`g[start] ← 0;  push start with key h(start)
@@ -154,10 +152,10 @@ while OPEN is not empty:
     settle r
     if segment r → goal is clear:  update best goal cost         # 2
     for each sweep direction (up, down):
-        beam ← visible intervals of the adjacent row             # 3
-        while beam is not empty:
-            collect obstacle corners inside beam as successors   # 4
-            project beam to the next row; split at walls         # 5
+        I ← visible intervals of the adjacent row                # 3
+        while I is not empty:
+            collect obstacle corners inside I as successors      # 4
+            project I to the next row; split at walls            # 5
     also walk r's own row to its flat corner successors          # 6
     for each successor corner c:
         relax g[c] ← min(g[c], g[r] + euclidean(r, c))`}/>
@@ -168,13 +166,13 @@ while OPEN is not empty:
                         a goal reached by a final straight segment.</li>
                     <li>If a settled corner can see the goal, one straight segment completes a
                         candidate path.</li>
-                    <li>An interval is a maximal visible run of a row. The first beam is the
-                        row just above (or below) the root.</li>
+                    <li>An interval is a maximal visible run of a row. The first intervals lie on the row
+                    just above (or below) the root.</li>
                     <li>Only corners inside the visible region become successors. There is no need to
                         test line of sight for every pair of corners on the map.</li>
                     <li>The interval is projected to the next row along the rays from the root through
-                        its endpoints. Walls split it, shadows shrink it, and the sweep ends when the
-                        beam is empty.</li>
+                        its endpoints. Walls split it, the parts hidden behind them are removed, and the
+                        sweep ends when no interval is left.</li>
                     <li>Corners on the root's own row are reached by a horizontal segment, and the
                         row-by-row sweep does not cover them. They are found separately by walking along
                         the row.</li>
@@ -185,17 +183,16 @@ while OPEN is not empty:
                         목표에 닿는 경우에 맞춘 것이다.</li>
                     <li>settle 된 모서리에서 목표가 보이면 직선 구간 하나를 더해 후보 경로를
                         완성한다.</li>
-                    <li>interval은 한 행에서 이어져 보이는 최대 구간이다. 첫 beam은 root 바로 위(또는
-                        아래) 행이다.</li>
+                    <li>interval은 한 행에서 이어져 보이는 최대 구간이다. 첫 interval은 root 바로 위(또는 아래) 행에 있다.</li>
                     <li>보이는 영역 안의 모서리만 successor가 된다. 맵에 있는 모든 모서리 쌍의 line of
                         sight를 검사할 필요가 없다.</li>
-                    <li>interval은 root에서 양 끝점으로 뻗은 광선을 따라 다음 행으로 투영된다. 벽을
-                        만나면 나뉘고 그림자가 지면 줄어든다. beam이 비면 sweep이 끝난다.</li>
+                    <li>interval은 root에서 양 끝점으로 뻗은 광선을 따라 다음 행으로 projection된다. 벽을 만나면 나뉘고, 벽에 가려진 부분은 빠진다.
+                    남은 interval이 없으면 sweep이 끝난다.</li>
                     <li>root와 같은 행에 있는 모서리는 수평 구간으로 닿으며, 행 단위 sweep에는 포함되지
                         않는다. 그래서 행을 따라가며 따로 찾는다.</li>
                 </ol>}
             />
-            <Proof title={t("Why corners suffice (taut-string argument)", "모서리만으로 충분한 이유 (taut string 논증)")}>
+            <Proof title={t("Why corners suffice (taut-path argument)", "모서리만으로 충분한 이유 (taut path 논증)")}>
                 <T
                     en={<>
                         <p>
@@ -221,7 +218,7 @@ while OPEN is not empty:
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 최단 경로 <InlineMath math="\pi"/>에 볼록한 장애물
+                            <strong>가정.</strong> 최단 경로 <InlineMath math="\pi"/>에 convex한 장애물
                             모서리가 <em>아닌</em> 내부 꺾임점 <InlineMath math="b"/>가 있다고 하자.{" "}
                             <InlineMath math="\pi"/> 위에서 <InlineMath math="b"/> 직전과 직후의
                             점 <InlineMath math="u, v"/>를 잡으면 다음이 성립한다.
@@ -235,7 +232,7 @@ while OPEN is not empty:
                         <p>
                             <InlineMath math="u \to b \to v"/>를 <InlineMath math="\overline{uv}"/>로
                             바꾸면 <InlineMath math="\pi"/>가 짧아지므로 모순이다. 따라서 최단 경로는
-                            볼록한 장애물 모서리에서만 꺾이고, 시작 ∪ 모서리 ∪ 목표만 탐색하면
+                            convex한 장애물 모서리에서만 꺾이고, 시작 ∪ 모서리 ∪ 목표만 탐색하면
                             충분하다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -279,7 +276,7 @@ while OPEN is not empty:
                     start.
                 </p>}
                 ko={<p>
-                    corner 기하(선분 통과 검사, interval 투영, 분할)를 A* 루프와 함께 구현했다.
+                    corner 기하(선분 통과 검사, interval projection, 분할)를 A* 루프와 함께 구현했다.
                     occupancy는 시작점에서 도달할 수 있는 셀 집합으로만 판단한다.
                 </p>}
             />

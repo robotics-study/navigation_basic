@@ -71,7 +71,7 @@ class LocalPlanner(ABC, Generic[SpaceT]):
 
     def reset(self) -> None:
         """Reset internal state at the start of an episode. Stateless planners
-        (no internal progress cursor / band) can leave this as a no-op."""
+        (no internal closest-segment index / band) can leave this as a no-op."""
         return None
 
     def requires_reference_path(self) -> bool:

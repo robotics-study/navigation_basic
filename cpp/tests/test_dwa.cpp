@@ -216,7 +216,7 @@ TEST(Dwa, DynamicWindowCapsAccelerationFromAStop) {
 // (f) reset/determinism: identical rerun produces the identical trajectory ------
 TEST(Dwa, RerunAfterImplicitResetIsDeterministic) {
   // simulate() calls planner.reset() itself at the top of every episode; Dwa
-  // carries no cursor to leak, but the deterministic (v outer, omega inner)
+  // carries no index to leak, but the deterministic (v outer, omega inner)
   // sampling grid must still reproduce bit-identical candidate selection.
   auto params = real_config();
   auto map = maps::load_map(test::repo_path("maps/grid/clutter01.yaml"));

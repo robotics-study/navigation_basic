@@ -3,12 +3,12 @@ import {TraceEvent} from "../trace/types";
 import {NumpyRandom} from "./numpy_rng";
 import {discCollides, Point, SamplingGrid} from "./sampling_space";
 
-// 브라우저 라이브 데모용 LQR-RRT* (Perez, Platt, Konidaris, Kaelbling &
+// 브라우저 live demo용 LQR-RRT* (Perez, Platt, Konidaris, Kaelbling &
 // Lozano-Pérez 2012). 저장소 python 구현을 그대로 미러한다. RRT*의 거리 metric과
 // steering을 손으로 짜지 않고, double integrator를 선형화한 뒤 이차 비용
 // J=∫(xᵀQx+uᵀRu)dt의 LQR 해에서 자동으로 끌어낸다. 거리 = LQR 이차형식
-// dist(a,b)=(a−b)ᵀS(a−b), steering = 피드백 u=−K(x−ref)를 정방향 적분한 rest→rest
-// 궤적이다. numpy PCG64 RNG(표본)와 2×2 Riccati/궤적 적분의 연산 순서까지 미러하므로,
+// dist(a,b)=(a−b)ᵀS(a−b), steering = feedback u=−K(x−ref)를 정방향 적분한 rest→rest
+// trajectory다. numpy PCG64 RNG(sample)와 2×2 Riccati/trajectory 적분의 연산 순서까지 미러하므로,
 // 같은 seed면 python demo와 확장 수·비용까지 일치한다.
 export interface LQRRRTStarOptions {
     map: GridMap;
@@ -30,7 +30,7 @@ export interface LQRRRTStarOptions {
     seed: number;
 }
 
-// double integrator 계획 상태: world 위치 + 속도 (x, y, vx, vy). (x, y) 투영만
+// double integrator 계획 상태: world 위치 + 속도 (x, y, vx, vy). (x, y) projection만
 // SamplingSpace 맵에 넘어간다 (맵은 속도를 모른다).
 type State4 = [number, number, number, number];
 
@@ -38,9 +38,9 @@ const EPS = 1e-9;
 // LQR-metric 비교 전, 위치 유클리드로 K개 후보만 추리는 prefilter
 // (k-nearest RRT* 변형, Karaman & Frazzoli 2011).
 const NEAREST_CANDIDATES = 16;
-// choose-parent / rewire 근방 크기 상한 — 반복당 작업을 유계로 유지한다.
+// choose-parent / rewire neighborhood 크기 상한 — 반복당 작업을 유계로 유지한다.
 const MAX_NEIGHBORS = 16;
-// LQR steering 지평선: rest→rest 조절기는 점근 수렴하므로 적분 스텝 수를 캡한다.
+// LQR steering horizon: rest→rest regulator는 점근 수렴하므로 적분 스텝 수를 캡한다.
 const STEER_MAX_STEPS = 200;
 // rest waypoint "도달" 판정 위치/속도 오차 임계.
 const REACH_POS_TOL = 0.05;
@@ -52,7 +52,7 @@ const DARE_TOL = 1e-12;
 type Mat2 = [number, number, number, number]; // [00, 01, 10, 11]
 
 // 축별 이산 LQR (double integrator)을 Riccati(DARE) 반복으로 푼다. S(2×2 cost-to-go)와
-// K(1×2 피드백)을 반환한다 (Perez et al. 2012). LTI + 대각 Q라 두 축이 이 값을 공유한다.
+// K(1×2 feedback)을 반환한다 (Perez et al. 2012). LTI + 대각 Q라 두 축이 이 값을 공유한다.
 // numpy 행렬 연산 순서를 손으로 푼 산술로 그대로 재현한다 — S/K가 모든 roll에 쓰이므로
 // 여기서 1비트라도 어긋나면 parity가 깨진다.
 export function solveDLQR(
@@ -128,8 +128,8 @@ export function lqrCostToGo(a: State4, b: State4, s: Mat2): number {
 }
 
 // double integrator rest 상태 위 탐색 트리 (병렬 배열). 각 노드는 들어오는 edge 비용과
-// LQR roll의 dense (x, y) 궤적을 들어, rewire가 부분 트리 비용을 re-steer 없이 전파하고
-// 경로 복원이 roll 궤적을 그대로 방출한다.
+// LQR roll의 dense (x, y) trajectory를 들어, rewire가 부분 트리 비용을 re-steer 없이 전파하고
+// 경로 복원이 roll trajectory를 그대로 방출한다.
 class LqrTree {
     states: State4[];
     parent: number[];
@@ -175,7 +175,7 @@ class LqrTree {
         this.cost[child] = this.cost[newParent] + edgeCost;
         this.children[newParent].push(child);
         // 조상 rewire는 edge 비용을 바꾸지 않고 누적합만 이동시키므로, 부분 트리로
-        // 비용 delta를 밀어 후손이 정확한 비용을 유지하게 한다.
+        // 비용 delta를 전파해 후손이 정확한 비용을 유지하게 한다.
         const stack = [child];
         while (stack.length > 0) {
             const u = stack.pop()!;
@@ -233,7 +233,7 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
     const tree = new LqrTree(xStart);
 
     // goal-bias는 goal rest 상태를 직접 뽑고(LaValle 1998), 아니면 자유 위치 +
-    // 랜덤 속도라 LQR nearest metric이 full-state가 된다. draw 순서: 동전(planner rng)
+    // random 속도라 LQR nearest metric이 full-state가 된다. draw 순서: 동전(planner rng)
     // → space.sample(map rng x,y) → vx, vy(planner rng)까지 python과 동일.
     const sample = (): State4 => {
         if (rng.random() < goalBias) return [xGoal[0], xGoal[1], xGoal[2], xGoal[3]];
@@ -244,7 +244,7 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
     };
 
     // sample 위치 방향으로 최대 step_size 떨어진 rest waypoint (RRT* eta 캡). 속도 0이라
-    // LQR 피드백의 평형점이다.
+    // LQR feedback의 평형점이다.
     const restTarget = (xFrom: State4, s2: State4): State4 => {
         const dx = s2[0] - xFrom[0], dy = s2[1] - xFrom[1];
         const dist = Math.hypot(dx, dy);
@@ -253,8 +253,8 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
         return [xFrom[0] + dx * scale, xFrom[1] + dy * scale, 0.0, 0.0];
     };
 
-    // LQR 피드백 u=−K(x−target)를 clamp해 x_from에서 target(rest)까지 적분한다.
-    // 충돌 없이 도달하면 (edge_cost, dense (x, y) 궤적), 아니면 null. edge_cost는 실현
+    // LQR feedback u=−K(x−target)를 clamp해 x_from에서 target(rest)까지 적분한다.
+    // 충돌 없이 도달하면 (edge_cost, dense (x, y) trajectory), 아니면 null. edge_cost는 실현
     // LQR 비용 Σ(xᵀQx+uᵀRu)·dt (Perez et al. 2012).
     const roll = (xFrom: State4, target: State4): {cost: number; traj: Point[]} | null => {
         let px = xFrom[0], py = xFrom[1], vx = xFrom[2], vy = xFrom[3];
@@ -280,7 +280,7 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
             vy = vy + dt * uy;
             const cur: Point = [px, py];
             // disc는 방향 불변이라 theta는 형식상 0. 적분 스텝(≤ v_max·dt ≈ 0.3 m)과
-            // 반경이 같은 자릿수라 disc 사슬이 몸체 여유를 근사한다.
+            // 반경이 같은 자릿수라 disc chain이 몸체 여유를 근사한다.
             if (discCollides(map, footprintRadius, px, py)) return null;
             if (!space.isMotionValid(prev, cur)) return null;
             traj.push(cur);
@@ -345,7 +345,7 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
         return within;
     };
 
-    // choose-parent (Karaman & Frazzoli 2011): 근방에서 최소 비용의 실행 가능 부모.
+    // choose-parent (Karaman & Frazzoli 2011): neighborhood에서 최소 비용의 실행 가능 부모.
     // near_idx의 이미 rolled된 near_edge가 기본값이다.
     const chooseParent = (
         xNew: State4, nearIdx: number, nearEdge: {cost: number; traj: Point[]},
@@ -368,7 +368,7 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
         }
         const edgeCost = bestTotal - tree.cost[bestParent];
         const newIdx = tree.add(xNew, bestParent, edgeCost, bestEdge);
-        // roll 궤적을 chord 사슬로 방출해 궤적이 렌더된다.
+        // roll trajectory를 chord chain으로 방출해 trajectory가 렌더된다.
         let prev: Point = [tree.states[bestParent][0], tree.states[bestParent][1]];
         for (const pt of bestEdge) {
             emit({event: "edge_added", state: [pt[0], pt[1]],
@@ -393,12 +393,12 @@ export function runLQRRRTStar(opts: LQRRRTStarOptions): TraceEvent[] {
     };
 
     // goal은 성장/rewire 노드가 아니다 (Karaman & Frazzoli 2011). 최선 부모 +
-    // 들어오는 궤적만 추적한다.
+    // 들어오는 trajectory만 추적한다.
     const goalArrival = (
         newIdx: number, xNew: State4,
     ): {cost: number; traj: Point[]} | null => {
-        // goal-bias 표본이 x_new를 goal(이미 rest)에 올리면 self-roll이 퇴화한다 —
-        // 노드 자체가 도착(빈 궤적)이다.
+        // goal-bias sample이 x_new를 goal(이미 rest)에 올리면 self-roll이 퇴화한다 —
+        // 노드 자체가 도착(빈 trajectory)이다.
         if (Math.abs(xNew[0] - xGoal[0]) <= EPS
             && Math.abs(xNew[1] - xGoal[1]) <= EPS
             && Math.abs(xNew[2]) <= EPS

@@ -17,7 +17,7 @@ namespace navigation::global_planning {
 // Likhachev & Furcy 2004), simple version — the forward, fixed-start twin of D* Lite:
 // g/rhs estimate the START distance and the heuristic's reference (the goal) never
 // moves, so keys stay comparable across replans without any k_m offset. plan() runs
-// one burst per call; apply_revision() is the paper's Main() loop step — the cost
+// one search per call; apply_revision() is the paper's Main() loop step — the cost
 // change the planner is TOLD about (vs D* Lite sensing it). State persists ACROSS
 // plan() calls: round 0 seeds the model from occupied_cells() and later rounds are
 // repair bursts. The Python mirror (python/.../search/lpa_star.py) is bit-identical
@@ -30,7 +30,7 @@ class LpaStarPlanner final : public core::DynamicGridPlanner {
     return {core::Capability::DYNAMIC_GRID_SPACE};
   }
   // Round 0 seeds the model from the map's full ground truth and runs one full
-  // burst; later rounds re-run ComputeShortestPath after apply_revision calls.
+  // search; later rounds re-run ComputeShortestPath after apply_revision calls.
   // LPA* assumes a fixed start/goal (a moving start is D* Lite): a moved endpoint
   // throws std::invalid_argument, and calling apply_revision before the first
   // plan() (no model to repair yet) throws std::runtime_error.
@@ -78,9 +78,9 @@ class LpaStarPlanner final : public core::DynamicGridPlanner {
                       std::greater<>>
       open_{};
   unsigned long long seq_ = 0;
-  int expanded_ = 0;   // cumulative expansions across every burst (stats.expanded_nodes)
+  int expanded_ = 0;   // cumulative expansions across every search (stats.expanded_nodes)
   int replans_ = 0;    // completed re-plan rounds (stats.iterations)
-  double runtime_ = 0.0;  // cumulative burst seconds across every plan() round
+  double runtime_ = 0.0;  // cumulative search seconds across every plan() round
 };
 
 }  // namespace navigation::global_planning

@@ -31,7 +31,7 @@ const FcitStarScene = ({panel = 640}: {panel?: number}) => {
         })),
         [map, start, goal, numBatches, seed],
     )
-    // 같은 표본 예산(배치 수 × 배치 크기)의 AIT* 비교 — 줄어드는 반경 RGG.
+    // 같은 sample 예산(batch 수 × batch 크기)의 AIT* 비교 — 줄어드는 반경 RGG.
     const ait = useMemo(() => {
         const tl = buildGridTimeline(runAITStar({
             map, start, goal, batchSize: FCIT_BATCH_SIZE, maxBatches: numBatches,
@@ -74,7 +74,7 @@ const FcitStarScene = ({panel = 640}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5">
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
-                        <ParamSlider label={t("batches", "배치")} value={numBatches} min={1} max={6} step={1} onCommit={setNumBatches}/>
+                        <ParamSlider label={t("batches", "batch")} value={numBatches} min={1} max={6} step={1} onCommit={setNumBatches}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
                             {t("resample", "다시 뽑기")}
@@ -99,7 +99,7 @@ const InfoRow = ({success, cost, edges, ait, t}: {
             ? <>
                 FCIT*{" "}
                 <span className="font-semibold">{edges}</span>
-                {" " + t("edges", "간선") + " · "}
+                {" " + t("edges", "edge") + " · "}
                 <span className="font-semibold" style={{color: PATH_COLOR}}>
                     {cost?.toFixed(2)}
                 </span>
@@ -117,7 +117,7 @@ const FcitStarSandbox = () => {
     return <CanvasFigure
         label={t(
             "FCIT* between staggered blocks. The fully connected graph covers the long free stretches with single edges and is close to the optimum in the first batch. AIT* with the same number of samples has to chain radius-limited edges and catches up as batches accumulate",
-            "엇갈린 블록 사이를 지나는 FCIT*. 완전 연결 그래프는 긴 빈 구간을 간선 하나로 지나가 첫 배치부터 최적에 가깝다. 표본 수가 같은 AIT*는 간선 길이가 반경으로 제한되어 중간 표본을 거치고, 배치가 쌓이면서 비용이 비슷해진다",
+            "엇갈린 블록 사이를 지나는 FCIT*. fully connected 그래프는 긴 빈 구간을 edge 하나로 지나가 첫 batch부터 최적에 가깝다. sample 수가 같은 AIT*는 edge 길이가 반경으로 제한되어 중간 sample을 거치고, batch가 쌓이면서 비용이 비슷해진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<FcitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

@@ -31,7 +31,7 @@ constexpr int kNearestCandidates = 16;
 // Cap the choose-parent / rewire neighbourhood so per-iteration work stays bounded.
 constexpr int kMaxNeighbors = 16;
 // LQR steering horizon: a rest->rest regulator converges asymptotically, so cap the
-// integration steps; blocked/non-converged rolls are rejected.
+// integration steps; blocked/non-converged trajectories are rejected.
 constexpr int kSteerMaxSteps = 200;
 // A rest waypoint is "reached" when position and velocity errors fall under these.
 constexpr double kReachPosTol = 0.05;
@@ -106,9 +106,9 @@ double lqr_cost_to_go(const State4& a, const State4& b, const Mat2& s) {
 
 // Search tree over double-integrator rest states (parallel arrays), mirroring the
 // RRT* tree but keyed on LQR cost. Each node stores its incoming edge cost + the
-// dense (x, y) trajectory of the LQR roll so a rewire propagates cumulative cost
+// dense (x, y) trajectory of the LQR simulation so a rewire propagates cumulative cost
 // through a subtree without re-steering, and path reconstruction emits the
-// rolled trajectory. (Duplicated here rather than shared with kinodynamic RRT*: the
+// simulated trajectory. (Duplicated here rather than shared with kinodynamic RRT*: the
 // architecture forbids one algorithm module importing another.)
 struct LqrTree {
   std::vector<State4> states;
@@ -196,7 +196,7 @@ struct LqrParams {
 // Integrate the LQR feedback u = -K(x - target), clamped, from x_from until it
 // reaches target (rest) or the horizon. Returns {edge_cost, dense (x, y) trajectory}
 // if it reaches target collision-free, else nullopt. edge_cost is the realised LQR
-// cost sum(x^T Q x + u^T R u) dt of the roll — the true edge cost (Perez et al. 2012).
+// cost sum(x^T Q x + u^T R u) dt of the trajectory — the true edge cost (Perez et al. 2012).
 std::optional<std::pair<double, std::vector<Point>>> roll(SamplingSpace<Point>& space,
                                                           core::SE2CollisionSpace<core::Pose>& se2,
                                                           const core::Footprint& footprint,
@@ -346,8 +346,8 @@ core::PlanResult<Point> LqrRrtStarPlanner::plan(SamplingSpace<Point>& space, con
     if (!near_roll) continue;
     std::vector<int> nbrs = neighborhood(tree, x_new, neighbor_radius);
 
-    // Choose-parent: near_idx with its already-rolled edge is the default; neighbours
-    // improve only if their LQR roll also reaches x_new collision-free (min cost).
+    // Choose-parent: near_idx with its already simulated edge is the default; neighbours
+    // improve only if their LQR trajectory also reaches x_new collision-free (min cost).
     int best_parent = near_idx;
     std::vector<Point> best_edge = near_roll->second;
     double best_total = tree.cost[near_idx] + near_roll->first;
@@ -366,7 +366,7 @@ core::PlanResult<Point> LqrRrtStarPlanner::plan(SamplingSpace<Point>& space, con
     double edge_cost = best_total - tree.cost[best_parent];
     int new_idx = tree.add(x_new, best_parent, edge_cost, best_edge);
     if (recorder) {
-      // Emit the rolled edge as a chain of chords so the trajectory renders.
+      // Emit the simulated edge as a chain of chords so the trajectory renders.
       Point prev{tree.states[best_parent][0], tree.states[best_parent][1]};
       for (const Point& pt : best_edge) {
         recorder->edge_added(pt, prev);
@@ -374,7 +374,7 @@ core::PlanResult<Point> LqrRrtStarPlanner::plan(SamplingSpace<Point>& space, con
       }
     }
 
-    // Rewire: reroute neighbours through x_new when the LQR roll reaches them cheaper.
+    // Rewire: reroute neighbours through x_new when the LQR trajectory reaches them cheaper.
     for (int j : nbrs) {
       if (j == tree.parent[new_idx] || j == new_idx) continue;
       auto conn = roll(space, *se2, footprint, x_new, tree.states[j], lp);
@@ -389,8 +389,8 @@ core::PlanResult<Point> LqrRrtStarPlanner::plan(SamplingSpace<Point>& space, con
     }
 
     // Goal connection: a goal-biased sample lands x_new on the goal (already at rest),
-    // whose self-roll is degenerate, so the node itself is the arrival; otherwise roll
-    // the LQR edge to the goal rest-state and require it collision-free.
+    // whose trajectory to itself is degenerate, so the node itself is the arrival; otherwise
+    // simulate the LQR edge to the goal rest-state and require it collision-free.
     if (std::hypot(x_new[0] - goal.x, x_new[1] - goal.y) <= goal_tol) {
       double cand = std::numeric_limits<double>::infinity();
       std::vector<Point> traj;

@@ -38,15 +38,15 @@ const LqrRrtStar = () => {
                     boundary-value problem has to be solved.
                 </p>}
                 ko={<p>
-                    SST는 <em>랜덤</em> control을 propagation해 트리를 키우므로 steering function이 필요
-                    없다. 대신 새 상태를 원하는 근방 노드에 이을 수 없는데, RRT*의 choose-parent와 rewire는
+                    SST는 <em>random</em> control을 propagation해 트리를 키우므로 steering function이 필요
+                    없다. 대신 새 상태를 원하는 neighborhood 노드에 이을 수 없는데, RRT*의 choose-parent와 rewire는
                     이 연결을 필요로 한다. RRT*에는 거리 metric과 steering function이 있어야 한다. 기하
-                    맵에서는 둘 다 간단하지만 동역학이 있는 시스템에서는 직접 설계하기 어렵다.
+                    맵에서는 둘 다 간단하지만 dynamics가 있는 시스템에서는 직접 설계하기 어렵다.
                     LQR-RRT*(Perez, Platt, Konidaris, Kaelbling &amp; Lozano-Pérez, 2012)는 이 둘을{" "}
-                    <em>Linear-Quadratic Regulator</em>에서 유도한다. 동역학을 선형화하고 이차 비용을
-                    정하면, LQR cost-to-go를 metric으로 쓰고 LQR 피드백 정책을 앞으로 시뮬레이션해
+                    <em>Linear-Quadratic Regulator</em>에서 유도한다. dynamics를 선형화하고 quadratic cost를
+                    정하면, LQR cost-to-go를 metric으로 쓰고 LQR feedback 정책을 앞으로 시뮬레이션해
                     steering으로 쓸 수 있다. 여기서 쓰는 선형 시스템에서는 planner를 만들 때 Riccati
-                    방정식을 한 번만 풀면 되고, two-point 경계값 문제는 풀지 않는다.
+                    방정식을 한 번만 풀면 되고, two-point boundary value problem은 풀지 않는다.
                 </p>}
             />
 
@@ -113,47 +113,47 @@ const LqrRrtStar = () => {
                         시스템이다. 상태는 <InlineMath math="(x, y, v_x, v_y)"/>, control은 가속도다. 두 축은
                         서로 독립이고 식이 같으므로 아래 내용은 모두 축별{" "}
                         <InlineMath math="2\times 2"/> 문제(<InlineMath math="\dot{x} = Ax + Bu"/>)다. 맵은{" "}
-                        <InlineMath math="(x, y)"/> 투영에 대해 원판 footprint의 충돌만 검사한다. 이차 비용{" "}
+                        <InlineMath math="(x, y)"/> projection에 대해 원판 footprint의 충돌만 검사한다. quadratic cost{" "}
                         <InlineMath math="J = \int (x^\top Q x + u^\top R u)\, dt"/>를 정하면 LQR 해에서
                         metric과 steering을 모두 얻는다.
                     </p>
                     <BlockMath math="\begin{gathered} \mathrm{dist}(a, b) = (a - b)^\top S\,(a - b), \\[6pt] u = -K\,(x - x_{\text{ref}}), \quad K = (R + B^\top P B)^{-1} B^\top P A \end{gathered}"/>
                     <Terms items={[
                         ["a, b", <>거리를 재려는 두 상태 <InlineMath math="(x, y, v_x, v_y)"/></>],
-                        ["x", "피드백 법칙을 적용받는 현재 상태 (축별로 위치와 속도)"],
+                        ["x", "feedback 법칙을 적용받는 현재 상태 (축별로 위치와 속도)"],
                         ["x_{\\text{ref}}", "regulator가 향하는 기준 상태. 여기서는 정지한 waypoint(속도 0)"],
-                        ["u", "피드백 법칙이 주는 control(가속도)"],
+                        ["u", "feedback 법칙이 주는 control(가속도)"],
                         ["A, B", <>double integrator <InlineMath math="\dot{x}=Ax+Bu"/>의 시스템 행렬. 시간에 대해 이산화해 쓴다</>],
                         ["Q, R", <><InlineMath math="J"/>의 상태 비용과 제어 비용 가중치. 여기서는 <InlineMath math="Q=\mathrm{diag}(q_{\text{pos}}, q_{\text{vel}})"/>, <InlineMath math="R=r\,I"/></>],
-                        ["P", <><strong>새로 추가된 항</strong>: 아래 Riccati 방정식의 해. 이차 가치 함수의 행렬</>],
+                        ["P", <><strong>새로 추가된 항</strong>: 아래 Riccati 방정식의 해. quadratic value function의 행렬</>],
                         ["S", <><strong>새로 추가된 항</strong>: 정상 상태의 cost-to-go 행렬(수렴한 <InlineMath math="P"/>). 거리 metric으로 쓴다</>],
-                        ["K", <><strong>새로 추가된 항</strong>: LQR 피드백 이득. <InlineMath math="u=-K(x-x_{\text{ref}})"/>를 앞으로 시뮬레이션한 것이 steering이다</>],
+                        ["K", <><strong>새로 추가된 항</strong>: LQR feedback gain. <InlineMath math="u=-K(x-x_{\text{ref}})"/>를 앞으로 시뮬레이션한 것이 steering이다</>],
                     ]}/>
                     <p>
-                        <InlineMath math="S"/>와 <InlineMath math="K"/>는 모두 이산 대수 Riccati 방정식의 해{" "}
-                        <InlineMath math="P"/>에서 나온다. 시스템이 선형 시불변이라{" "}
+                        <InlineMath math="S"/>와 <InlineMath math="K"/>는 모두 discrete algebraic Riccati 방정식의 해{" "}
+                        <InlineMath math="P"/>에서 나온다. 시스템이 linear time-invariant라{" "}
                         <InlineMath math="P"/>는 상태에 의존하지 않고 두 축이 함께 쓴다. 그래서 planner를 만들 때
                         아래 점화식을 수렴할 때까지 반복해 <em>한 번</em>만 구한다.
                     </p>
                     <BlockMath math="P \;\leftarrow\; Q + A^\top P A - A^\top P B\,(R + B^\top P B)^{-1} B^\top P A"/>
                     <Terms items={[
                         ["P", "반복해서 갱신하는 Riccati 행렬. Q에서 시작해 수렴할 때까지 돌린다"],
-                        ["Q", <>상태 비용 가중치(위치와 속도 페널티), <InlineMath math="Q \succ 0"/></>],
+                        ["Q", <>상태 비용 가중치(위치와 속도 penalty), <InlineMath math="Q \succ 0"/></>],
                         ["R", <>제어 비용 가중치, <InlineMath math="R \succ 0"/></>],
                         ["A, B", "이산화한 double integrator의 시스템 행렬"],
-                        ["A^\\top P B\\,(R + B^\\top P B)^{-1} B^\\top P A", <><strong>새로 추가된 항</strong>: 피드백을 써서 줄어드는 비용. 이 항이 없으면 제어하지 않는 시스템의 Lyapunov 점화식이 되고, double integrator에서는 수렴하지 않는다</>],
+                        ["A^\\top P B\\,(R + B^\\top P B)^{-1} B^\\top P A", <><strong>새로 추가된 항</strong>: feedback을 써서 줄어드는 비용. 이 항이 없으면 제어하지 않는 시스템의 Lyapunov 점화식이 되고, double integrator에서는 수렴하지 않는다</>],
                     ]}/>
                     <p>
                         <InlineMath math="(a-b)^\top S (a-b)"/>는 유클리드 norm과 달리 속도 차이도 반영한다.
                         그래서 nearest 노드를 고를 때 위치 차이만 보지 않고 cost-to-go 추정을 쓴다. 이 구현에서
-                        트리 노드는 모두 정지 상태이고 표본만 랜덤 속도를 가지므로, 속도 항은 표본의 속도에서
+                        트리 노드는 모두 정지 상태이고 sample만 random 속도를 가지므로, 속도 항은 sample의 속도에서
                         나온다.
                     </p>
                     <p>
-                        간선은 시뮬레이션으로 얻은 궤적이다. 피드백은 정지한 waypoint로 향하고, 폐루프가 안정하므로
-                        상태가 그 점으로 수렴한다. 수렴은 점근적이라, 위치와 속도 오차가 작은 허용치 아래로
+                        edge는 시뮬레이션으로 얻은 trajectory다. feedback은 정지한 waypoint로 향하고, closed loop가 안정하므로
+                        상태가 그 점으로 수렴한다. 수렴은 점근적이라, 위치와 속도 오차가 작은 tolerance 아래로
                         내려가면 시뮬레이션을 멈추고 마지막 점을 waypoint에 맞춘다. 정해진 스텝 안에 도착하지
-                        못하거나 중간에 충돌하면 버린다. 따라서 연결은 이 허용치만큼의 오차를 갖는다. Kinodynamic
+                        못하거나 중간에 충돌하면 버린다. 따라서 연결은 이 tolerance만큼의 오차를 갖는다. Kinodynamic
                         RRT*의 two-point 풀이는 목표 상태에 정확히 도달한다는 점이 다르다.
                     </p>
                 </>}
@@ -182,19 +182,19 @@ const LqrRrtStar = () => {
                         The Riccati equation is solved once, not in every iteration.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>Riccati 풀이 한 번으로 metric과 steering을 얻음</strong>: 동역학에 맞는 거리
+                    <li><strong>Riccati 풀이 한 번으로 metric과 steering을 얻음</strong>: dynamics에 맞는 거리
                         함수나 <InlineMath math="\text{steer}()"/>를 직접 설계할 필요가 없다.</li>
                     <li><strong>속도를 포함하는 metric</strong>:{" "}
                         <InlineMath math="(a-b)^\top S(a-b)"/>는 위치만 보는 유클리드 metric과 달리 위치 차이와
                         속도 차이를 함께 반영한다.</li>
-                    <li><strong>동역학적으로 실행 가능한 간선</strong>: 간선은 피드백을 따라 정지한 waypoint로
-                        가고 허용치 안에서 도착한다(폐루프 <InlineMath math="A - BK"/>가 안정하다).
-                        choose-parent와 rewire는 이 궤적을 따라 잰 비용을 쓴다.</li>
+                    <li><strong>dynamics적으로 실행 가능한 edge</strong>: edge는 feedback을 따라 정지한 waypoint로
+                        가고 tolerance 안에서 도착한다(closed loop <InlineMath math="A - BK"/>가 안정하다).
+                        choose-parent와 rewire는 이 trajectory를 따라 잰 비용을 쓴다.</li>
                     <li><strong>점근적인 연결</strong>: 시뮬레이션은 목표에 점근적으로만 다가가고 스텝 수에
                         제한이 있다. 도착하지 못하면 버린다. Kinodynamic RRT*의 two-point 풀이에는 이런 제한이
                         없다.</li>
                     <li><strong>반복당 비용</strong>: 유클리드 거리로 가까운 <InlineMath math="k"/>개를 추려
-                        LQR metric으로 비교하고, 크기가 제한된 근방에서 후보 간선마다 시뮬레이션을 한 번 한다.
+                        LQR metric으로 비교하고, 크기가 제한된 neighborhood에서 후보 edge마다 시뮬레이션을 한 번 한다.
                         Riccati 방정식은 반복마다 풀지 않고 처음에 한 번만 푼다.</li>
                 </ul>}
             />
@@ -209,8 +209,8 @@ const LqrRrtStar = () => {
                 </p>}
                 ko={<p>
                     루프는 RRT*에서 metric과 steering을 LQR에서 얻은 것으로 바꾼 것이다. 위치와 속도를 함께
-                    표본으로 뽑고, cost-to-go metric으로 nearest 노드를 찾고, 정지한 waypoint 쪽으로 피드백을
-                    시뮬레이션한다. 그다음 이 궤적을 간선으로 써서 choose-parent와 rewire를 한다.
+                    sample로 뽑고, cost-to-go metric으로 nearest 노드를 찾고, 정지한 waypoint 쪽으로 feedback을
+                    시뮬레이션한다. 그다음 이 trajectory를 edge로 써서 choose-parent와 rewire를 한다.
                 </p>}
             />
             <Pseudocode code={`solve Riccati once → S (metric), K (feedback)      # 0
@@ -253,29 +253,29 @@ repeat max_iterations times:
                     <li>루프에 들어가기 전에 Riccati 방정식을 한 번 푼다. 여기서 얻은{" "}
                         <InlineMath math="S"/>와 <InlineMath math="K"/>를 모든 metric 비교와 시뮬레이션에
                         쓴다.</li>
-                    <li>표본은 위치와 속도를 모두 갖는 <em>전체</em> 상태다. 확률{" "}
-                        <InlineMath math="p"/>로 정지한 goal을 뽑고, 아니면 빈 위치에 랜덤 속도를
+                    <li>sample은 위치와 속도를 모두 갖는 <em>전체</em> 상태다. 확률{" "}
+                        <InlineMath math="p"/>로 정지한 goal을 뽑고, 아니면 빈 위치에 random 속도를
                         붙인다.</li>
                     <li>nearest는 두 단계로 찾는다. 유클리드 거리로 위치가 가까운{" "}
                         <InlineMath math="k"/>개를 추리고, 그 안에서 LQR metric{" "}
                         <InlineMath math="(q-\cdot)^\top S (q-\cdot)"/>이 가장 작은 노드를 고른다.</li>
-                    <li>확장 목표는 near 노드에서 표본 쪽으로 최대{" "}
-                        <InlineMath math="\text{step\_size}"/> 떨어진 waypoint다. 피드백은 평형점에서만 멈출
+                    <li>확장 목표는 near 노드에서 sample 쪽으로 최대{" "}
+                        <InlineMath math="\text{step\_size}"/> 떨어진 waypoint다. feedback은 equilibrium point에서만 멈출
                         수 있으므로 속도를 0으로 둔다.</li>
                     <li>control을 clamp한 채 <InlineMath math="u=-K(x-x_{\text{new}})"/>를 적분하며
-                        chord마다 충돌 검사를 한다. 충돌하거나 정해진 스텝 안에 waypoint에 닿지 못하면
+                        chord마다 collision checking을 한다. 충돌하거나 정해진 스텝 안에 waypoint에 닿지 못하면
                         버린다.</li>
-                    <li>RRT*와 같은 방식으로 부모를 고른다. <InlineMath math="x_{\text{new}}"/>까지 궤적이
-                        닿는 근방 노드 중 총비용이 가장 작은 곳에 붙인다. 이미 시뮬레이션한 near 노드가
+                    <li>RRT*와 같은 방식으로 부모를 고른다. <InlineMath math="x_{\text{new}}"/>까지 trajectory가
+                        닿는 neighborhood 노드 중 총비용이 가장 작은 곳에 붙인다. 이미 시뮬레이션한 near 노드가
                         기본값이다.</li>
-                    <li><InlineMath math="x_{\text{new}}"/>에서 각 근방 노드로 시뮬레이션해 비용이 줄어드는
+                    <li><InlineMath math="x_{\text{new}}"/>에서 각 neighborhood 노드로 시뮬레이션해 비용이 줄어드는
                         노드의 부모를 바꾼다. 바뀐 비용은 그 아래 부분 트리 전체에 전달한다.</li>
                     <li>새 노드가 goal에서 <InlineMath math="\text{goal\_tol}"/> 이내에 들어오면 정지한
-                        goal까지 궤적을 한 번 더 시도하고, 비용이 줄어들 때만 최선 경로를 바꾼다. 루프는 정해진
+                        goal까지 trajectory를 한 번 더 시도하고, 비용이 줄어들 때만 최선 경로를 바꾼다. 루프는 정해진
                         반복을 모두 쓴다.</li>
                 </ol>}
             />
-            <Proof title={t("Why the feedback reaches the rest waypoint", "피드백이 rest waypoint에 도달하는 이유")}>
+            <Proof title={t("Why the feedback reaches the rest waypoint", "feedback이 rest waypoint에 도달하는 이유")}>
                 <T
                     en={<>
                         <p>
@@ -324,30 +324,30 @@ repeat max_iterations times:
                     </>}
                     ko={<>
                         <p>
-                                <strong>가정.</strong> <InlineMath math="S \succ 0"/>가 이산 Riccati
+                                <strong>가정.</strong> <InlineMath math="S \succ 0"/>가 discrete Riccati
                                 방정식의 해이고, 정지한 waypoint와의 오차를{" "}
                                 <InlineMath math="e = x - x_{\text{ref}}"/>라 하자. control이 clamp되지
-                                않으면 피드백은 <InlineMath math="u = -Ke"/>, 폐루프는{" "}
+                                않으면 feedback은 <InlineMath math="u = -Ke"/>, closed loop는{" "}
                                 <InlineMath math="e^{+} = (A - BK)\,e"/>이다. Lyapunov 함수 후보로{" "}
-                                <InlineMath math="V(e) = e^\top S e"/>를 잡는다. Riccati 방정식은 폐루프
+                                <InlineMath math="V(e) = e^\top S e"/>를 잡는다. Riccati 방정식은 closed loop
                                 형태로 다음과 같이 쓸 수 있다.
                         </p>
                         <BlockMath math="S = Q + K^\top R K + (A - BK)^\top S\,(A - BK)"/>
                         <Terms items={[
                             ["S", "Riccati 방정식의 해. metric과 Lyapunov 행렬로 함께 쓴다"],
                             ["e", <>정지한 waypoint와의 오차 <InlineMath math="x - x_{\text{ref}}"/></>],
-                            ["A - BK", "LQR 피드백을 적용한 폐루프 시스템 행렬"],
+                            ["A - BK", "LQR feedback을 적용한 closed loop 시스템 행렬"],
                             ["Q, R", <>상태 비용과 제어 비용 가중치, <InlineMath math="Q \succ 0"/>, <InlineMath math="R \succ 0"/></>],
                             ["V(e) = e^\\top S e", <><strong>새로 추가된 항</strong>: Lyapunov 함수 후보. 오차의 cost-to-go와 같다</>],
                         ]}/>
                         <p>
-                                한 스텝 동안 <InlineMath math="V"/>의 변화에 폐루프 식을 대입하고 위 식을
+                                한 스텝 동안 <InlineMath math="V"/>의 변화에 closed loop 식을 대입하고 위 식을
                                 쓰면
                         </p>
                         <BlockMath math="V(e^{+}) - V(e) = e^\top\!\big[(A-BK)^\top S (A-BK) - S\big] e = -\,e^\top (Q + K^\top R K)\, e"/>
                         <Terms items={[
-                            ["V(e^{+}) - V(e)", "폐루프로 한 스텝 진행했을 때 Lyapunov 값의 변화"],
-                            ["Q + K^\\top R K", "한 스텝의 총 페널티. 상태 비용과 제어 비용을 합친 것"],
+                            ["V(e^{+}) - V(e)", "closed loop로 한 스텝 진행했을 때 Lyapunov 값의 변화"],
+                            ["Q + K^\\top R K", "한 스텝의 총 penalty. 상태 비용과 제어 비용을 합친 것"],
                         ]}/>
                         <p>
                                 <InlineMath math="Q \succ 0"/>이고{" "}
@@ -356,13 +356,13 @@ repeat max_iterations times:
                         </p>
                         <BlockMath math="V(e^{+}) - V(e) \;\le\; -\,e^\top Q\, e \;<\; 0 \quad (e \neq 0)"/>
                         <Terms items={[
-                            ["e^\\top Q\\, e", <>위치와 속도 페널티. <InlineMath math="e \neq 0"/>이면 양수다</>],
+                            ["e^\\top Q\\, e", <>위치와 속도 penalty. <InlineMath math="e \neq 0"/>이면 양수다</>],
                         ]}/>
                         <p>
                                 따라서 <InlineMath math="V"/>는 매 스텝 적어도{" "}
                                 <InlineMath math="e^\top Q\, e"/>만큼 줄고 0보다 작아지지 않으므로{" "}
-                                <InlineMath math="e \to 0"/>이다. 피드백이 상태를 waypoint로 보내고,
-                                시뮬레이션은 유한한 스텝 안에 도달 허용치 안으로 들어온다.{" "}
+                                <InlineMath math="e \to 0"/>이다. feedback이 상태를 waypoint로 보내고,
+                                시뮬레이션은 유한한 스텝 안에 도달 tolerance 안으로 들어온다.{" "}
                                 <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -384,20 +384,20 @@ repeat max_iterations times:
                     repository demo on the benchmark grids.
                 </p>}
                 ko={<p>
-                    sandbox는 엇갈려 놓인 블록 세 개 사이로 LQR-RRT* 트리를 키우고, 찾은 궤적을 차량이
+                    sandbox는 엇갈려 놓인 블록 세 개 사이로 LQR-RRT* 트리를 키우고, 찾은 trajectory를 차량이
                     주행한다. 버튼은 제어 비용 <InlineMath math="r"/>을 바꾼다.{" "}
                     <InlineMath math="r = 0.2"/>이면 제어가 싸서 크게 가속해 waypoint에 빨리 도착한다(seed
                     1에서 LQR 비용 약 34). <InlineMath math="r = 5"/>이면 제어가 비싸 움직임이 느려지고, 비슷한
-                    크기의 트리에서 비용이 약 57이 된다. 간선은 모두 정지 상태에서 정지 상태로 가고 두 축의
-                    이득이 같으므로 <InlineMath math="(x, y)"/>에서는 직선이다.{" "}
-                    <InlineMath math="r"/>에 따라 달라지는 것은 간선 위의 속도와, 간선을 고를 때 쓰는 비용이다.
+                    크기의 트리에서 비용이 약 57이 된다. edge는 모두 정지 상태에서 정지 상태로 가고 두 축의
+                    gain이 같으므로 <InlineMath math="(x, y)"/>에서는 직선이다.{" "}
+                    <InlineMath math="r"/>에 따라 달라지는 것은 edge 위의 속도와, edge를 고를 때 쓰는 비용이다.
                     아래 replay는 벤치마크 grid에서 저장소 demo를 실행한 기록이다.
                 </p>}
             />
             <LqrRrtStarSandbox/>
             <TraceReplay vehicle algo="lqr_rrt_star" maps={["maze01", "open01"]} label={t(
                 "Traces from the repository's LQR-RRT* demo. Every edge is an LQR feedback trajectory to a waypoint at rest, and the car follows the path found",
-                "저장소 LQR-RRT* demo의 trace. 모든 간선이 정지한 waypoint로 가는 LQR 피드백 궤적이고, 차량은 찾은 경로를 따라간다",
+                "저장소 LQR-RRT* demo의 trace. 모든 edge가 정지한 waypoint로 가는 LQR feedback trajectory고, 차량은 찾은 경로를 따라간다",
             )}/>
 
             <h2>Implementation</h2>
@@ -409,8 +409,8 @@ repeat max_iterations times:
                     again. The full source in both languages follows.
                 </p>}
                 ko={<p>
-                    planner는 생성될 때 이산 Riccati 점화식을 한 번 풀고, 정지 상태 노드의 트리를 자체 노드
-                    배열로 관리한다. 간선마다 LQR 비용과 궤적을 저장해 두므로, rewire할 때 다시 시뮬레이션하지
+                    planner는 생성될 때 discrete Riccati 점화식을 한 번 풀고, 정지 상태 노드의 트리를 자체 노드
+                    배열로 관리한다. edge마다 LQR 비용과 trajectory를 저장해 두므로, rewire할 때 다시 시뮬레이션하지
                     않고 부분 트리에 비용을 전달한다. 두 언어의 전체 코드는 아래에 있다.
                 </p>}
             />

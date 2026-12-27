@@ -6,21 +6,21 @@ import {EmitFn, headingCommand, RobotState3, VelocityCommand, wrapToPi} from "./
 // Berg, Lin & Manocha 2008, DOI 10.1109/ROBOT.2008.4543489 / van den Berg, Guy,
 // Lin & Manocha 2011, DOI 10.1007/978-3-642-19457-3_1)이 공유하는 기하/LP
 // 계산 — 저장소 velocity/_velocity_obstacle.py를 그대로 미러한다. DWA의 명령
-// 공간 롤아웃 채점과 달리, 이 계열은 로봇의 *다음 절대 속도*를 속도 공간에서
-// 바로 고른다: 이웃/장애물마다 금지 영역(원뿔 또는 half-plane)을 하나씩 만들고,
-// 목표를 향하는 선호 속도에 가장 가까운 admissible 속도를 고른다.
+// 공간 rollout 채점과 달리, 이 계열은 로봇의 *다음 절대 속도*를 속도 공간에서
+// 바로 고른다: 이웃/장애물마다 금지 영역(cone 또는 half-plane)을 하나씩 만들고,
+// 목표를 향하는 preferred velocity에 가장 가까운 admissible 속도를 고른다.
 
 export type Point = [number, number];
 
 // 0으로 나누기 방지용 수치 guard — 물리 단위가 없는 튜닝 대상이 아니라서
 // config 값이 아닌 모듈 상수다 (python _EPS 미러).
 export const EPS = 1e-9;
-// infeasible(원뿔/half-plane 위반) 후보 비용에 더하는 페널티 — feasible 후보가
+// infeasible(cone/half-plane 위반) 후보 비용에 더하는 penalty — feasible 후보가
 // v_pref에 아무리 가까운 infeasible 후보보다도 항상 이기게 한다 (python _PENALTY 미러).
 //
-// 이건 극좌표 후보 격자가 우연히 admissible 표본을 하나도 담지 못한 경우(해상도
+// 이건 극좌표 후보 grid가 우연히 admissible sample을 하나도 담지 못한 경우(해상도
 // 문제이지 불가피한 충돌이 아님)에만 채점을 순서대로 정한다. 이미 침투가 일어난
-// 쌍은 채점 자체에 도달하지 않는다 — alreadyOverlapping이 원뿔을 만들기 전에
+// 쌍은 채점 자체에 도달하지 않는다 — alreadyOverlapping이 cone을 만들기 전에
 // 정지로 단락시킨다.
 export const PENALTY = 1e6;
 
@@ -36,8 +36,8 @@ export interface DynamicObstacle {
 // obstacle의 radius 안으로 들어가는 (절대) 속도 집합. left/right는 apex에서
 // 두 접선 방향의 단위 벡터.
 //
-// 원뿔은 겹치지 않은 쌍에 대해서만 만들어진다: dist <= radius에서는 만들 접선이
-// 없고 어떤 상대 속도든 결합 반경 안에 머무르므로, 세 엔진 모두 이 기하를 참조하기
+// cone은 겹치지 않은 쌍에 대해서만 만들어진다: dist <= radius에서는 만들 접선이
+// 없고 어떤 상대 속도든 combined radius 안에 머무르므로, 세 엔진 모두 이 기하를 참조하기
 // 전에 commandWithNeighbors에서 정지로 단락한다(alreadyOverlapping 참고).
 export interface Cone {
     apex: Point;
@@ -65,7 +65,7 @@ export function preferredVelocity(pose: [number, number, number], goal: Point, m
     return [dx / dist * speed, dy / dist * speed]
 }
 
-// 속도 공간에서 고른 목표를 (v, omega)로 투영 — reactive 계열의 제자리 회전 후
+// 속도 공간에서 고른 목표를 (v, omega)로 projection — reactive 계열의 제자리 회전 후
 // 전진 조향 법칙을 재사용한다. 고른 속도의 크기 자체가 그 법칙의 속도 상한이 되고,
 // heading 오차로 cos 게이트가 걸린다.
 export function velocityToCommand(
@@ -82,7 +82,7 @@ export function truncatedVoCone(
     relPos: Point, combinedRadius: number, apexVel: Point, tau: number,
 ): Cone {
     // 겹치지 않은 쌍에 대해서만 호출된다(dist > combinedRadius): 호출자가 겹침에서
-    // 단락하므로 full-원뿔 분기는 존재하지 않는다.
+    // 단락하므로 full-cone 분기는 존재하지 않는다.
     const [px, py] = relPos
     const dist = Math.hypot(px, py)
     const ux = px / dist
@@ -102,7 +102,7 @@ export function inVelocityObstacle(v: Point, cone: Cone): boolean {
     const wproj = wx * cone.axis[0] + wy * cone.axis[1]
     if (wproj <= 0) return false  // obstacle에서 멀어지는 방향
     const cosAng = wproj / wlen
-    if (cosAng < cone.cosHalf) return false  // 원뿔의 각 범위 밖
+    if (cosAng < cone.cosHalf) return false  // cone의 각 범위 밖
     // tau-truncation(근사 평면화): 간격이 tau 안에 닫혀야 한다.
     if (wproj < (cone.dist - cone.radius) / cone.tau) return false
     return true
@@ -117,7 +117,7 @@ export function halfplaneToConstraint(plane: HalfPlane): number[] {
     return [point[0], point[1], normal[0], normal[1]]
 }
 
-// RVO apex(van den Berg et al. 2008): 원뿔의 apex를 상대 obstacle의 속도에서
+// RVO apex(van den Berg et al. 2008): cone의 apex를 상대 obstacle의 속도에서
 // 두 속도의 중점 쪽으로 옮겨, 대칭적인 마주침에서 양쪽이 회피 부담을 절반씩
 // 진다. reciprocity=0은 순수 VO(자신이 전부 피한다), 1은 apex가 자기
 // 속도에 놓인다(상대에게 전부 맡긴다).
@@ -128,9 +128,9 @@ export function rvoApex(vSelf: Point, vOther: Point, reciprocity: number): Point
     ]
 }
 
-// VO/RVO용 결정적 극좌표 후보 격자(난수 없음): speed-외측/angle-내측 순회라
+// VO/RVO용 결정적 극좌표 후보 grid(난수 없음): speed-외측/angle-내측 순회라
 // py/cpp/TS 채점·동률 처리가 bit-identical하게 유지된다. 후보 0은 v_pref
-// 자체(max_speed로 클램프)라, 완전히 열린 tick은 정확히 비용 0으로 모든
+// 자체(max_speed로 clamp)라, 완전히 열린 tick은 정확히 비용 0으로 모든
 // 동률에서 이긴다.
 export function sampleReachableVelocities(
     vPref: Point, maxSpeed: number, speedSamples: number, angleSamples: number,
@@ -163,8 +163,8 @@ const dist = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1]
 
 // obstacle 원판 하나가 agent 자신의 원판과 이미 겹치면 true.
 //
-// 그 거리에서는 알고리즘이 결정할 수 있는 것이 다 떨어진다. VO/RVO의 원뿔은 속도
-// 평면 전체로 붕괴하고(어떤 상대 속도든 결합 반경 안에 머무르니 방향을 정을 접선이
+// 그 거리에서는 알고리즘이 결정할 수 있는 것이 다 떨어진다. VO/RVO의 cone은 속도
+// 평면 전체로 붕괴하고(어떤 상대 속도든 combined radius 안에 머무르니 방향을 정을 접선이
 // 남지 않는다), ORCA의 half-plane 유도는 두 접선을 잃는다 — cutoff 원 분기는 거의
 // 0인 상대 위치에서 만든 축을 따라 밀게 된다. 금지된 집합 전체에서 동률 처리가 임의의
 // 속도를 고르는 대신, 세 엔진 모두 정지를 명령하고 시뮬레이터는 에피소드를 COLLISION으로
@@ -178,8 +178,8 @@ export function alreadyOverlapping(
 
 export type ApexOf = (o: DynamicObstacle) => Point;
 
-// VO와 RVO가 공유하는 후보-격자 속도 선택: 둘의 차이는 오직 각 obstacle의
-// 원뿔 apex를 어디에 두는지(apex_of)뿐이라, 원뿔 구성/스캔/페널티 비용 루프를
+// VO와 RVO가 공유하는 후보-grid 속도 선택: 둘의 차이는 오직 각 obstacle의
+// cone apex를 어디에 두는지(apex_of)뿐이라, cone 구성/스캔/penalty 비용 루프를
 // 여기 한 곳에 둔다(vo.ts/rvo.ts 사이 중복 스캔을 피한다).
 export function selectSampledVelocity(
     vPref: Point, obstacles: DynamicObstacle[], pos: Point, agentRadius: number, neighborDist: number,
@@ -245,7 +245,7 @@ export function orcaHalfPlane(
             } else {
                 // RVO2의 실제 오른쪽 leg 접선은 왼쪽-leg 식을 단순 반전한 것의
                 // 부호를 뒤집은 것이다(Agent.cpp computeNewVelocity) -- 이 flip이
-                // 없으면 유도된 half-plane normal이 충돌 원뿔에서 멀어지는
+                // 없으면 유도된 half-plane normal이 충돌 cone에서 멀어지는
                 // 대신 그 안쪽을 향한다(ORCA LP 유닛 테스트로 확인됨).
                 dirx = -(px * leg + py * r) / distSq
                 diry = (px * r - py * leg) / distSq
@@ -414,8 +414,8 @@ export interface VelocityObstacleOptions {
 }
 
 // VelocityObstaclePlanner.command_with_neighbors 미러: 정적 장애물 수집 +
-// 선호 속도 계산 + strategy 위임(select_velocity) + velocity_obstacle trace
-// 방출 + (v, omega) 투영까지, VO/RVO/ORCA 세 엔진이 공유하는 template method.
+// preferred velocity 계산 + strategy 위임(select_velocity) + velocity_obstacle trace
+// 방출 + (v, omega) projection까지, VO/RVO/ORCA 세 엔진이 공유하는 template method.
 export function commandWithNeighbors(
     selectVelocity: SelectVelocityFn, opts: VelocityObstacleOptions, map: GridMap,
     state: RobotState3, goal: Point, neighbors: DynamicObstacle[], dt: number, emit?: EmitFn,
@@ -424,7 +424,7 @@ export function commandWithNeighbors(
     const statics = staticObstacles(map, [x, y], opts.neighborDist, opts.obstacleRadius)
     const vPref = preferredVelocity(state.pose, goal, opts.maxSpeed)
     if (alreadyOverlapping([...neighbors, ...statics], [x, y], opts.agentRadius)) {
-        // 선택할 것이 없다: constraint 빈 상태로 tick을 방출하고(원뿔/half-plane을
+        // 선택할 것이 없다: constraint 빈 상태로 tick을 방출하고(cone/half-plane을
         // 아예 참조하지 않았다) 정지한다.
         if (emit) {
             emit({

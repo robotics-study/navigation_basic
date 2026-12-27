@@ -3,8 +3,8 @@ import {TraceEvent} from "../trace/types";
 import {NumpyRandom} from "./numpy_rng";
 import {Point, SamplingGrid} from "./sampling_space";
 
-// 브라우저 라이브 데모용 RRT (LaValle 1998). 저장소 구현을 그대로 미러한다:
-// goal-bias 표본 → nearest → steer 한 스텝 → 충돌 검사 → 트리 확장, goal 반경에
+// 브라우저 live demo용 RRT (LaValle 1998). 저장소 구현을 그대로 미러한다:
+// goal-bias sample → nearest → steer 한 스텝 → collision checking → 트리 확장, goal 반경에
 // 들면 종료. planner RNG와 map RNG가 같은 seed의 독립 numpy 스트림이라는 것까지
 // 미러하므로 같은 seed면 python demo와 반복·트리 크기까지 일치한다.
 export interface RRTOptions {
@@ -105,7 +105,7 @@ export const pathLength = (space: SamplingGrid, path: Point[]): number => {
     return total
 }
 
-// goal-bias 표본 (LaValle 1998): planner RNG 동전 → goal 또는 map RNG 균일 표본.
+// goal-bias sample (LaValle 1998): planner RNG 동전 → goal 또는 map RNG 균일 sample.
 export const biasedSample = (
     space: SamplingGrid, goal: Point, goalBias: number, rng: NumpyRandom,
 ): Point => rng.random() < goalBias ? goal : space.sample()
@@ -178,7 +178,7 @@ export interface RRTConnectOptions {
 }
 
 // RRT-Connect (Kuffner & LaValle 2000): 시작/goal 양쪽에서 트리를 키워, 한쪽이
-// EXTEND 한 새 노드로 다른 쪽이 greedy CONNECT 한다. goal bias 없이 균일 표본만
+// EXTEND 한 새 노드로 다른 쪽이 greedy CONNECT 한다. goal bias 없이 균일 sample만
 // 쓰므로 재현성은 map RNG의 seed가 가진다.
 export function runRRTConnect(opts: RRTConnectOptions): TraceEvent[] {
     const {map, start, goal, maxIterations, stepSize, goalTolerance, seed} = opts
@@ -227,11 +227,11 @@ export function runRRTConnect(opts: RRTConnectOptions): TraceEvent[] {
         const newIdx = extend(ta, qRand)
         if (newIdx !== null) {
             const tbIdx = connect(tb, ta.points[newIdx])
-            // 접합 두 노드 사이 최대 goal_tol 구간(bridge)을 명시적으로 충돌 검사한다.
+            // 연결 두 노드 사이 최대 goal_tol 구간을 명시적으로 collision checking한다.
             if (tbIdx !== null
                 && space.isMotionValid(ta.points[newIdx], tb.points[tbIdx])) {
-                const bridge = [...ta.pathTo(newIdx), ...tb.pathTo(tbIdx).reverse()]
-                path = ta === treeStart ? bridge : bridge.reverse()
+                const joined = [...ta.pathTo(newIdx), ...tb.pathTo(tbIdx).reverse()]
+                path = ta === treeStart ? joined : joined.reverse()
                 emit({event: "path_found", path: path.map((p) => [p[0], p[1]]),
                       cost: pathLength(space, path)})
                 break

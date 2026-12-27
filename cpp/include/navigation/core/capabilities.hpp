@@ -55,18 +55,18 @@ class SamplingSpace {
 
 // Dynamic-replanning search view for D* Lite (Koenig & Likhachev 2002) and LPA*
 // (Koenig, Likhachev & Furcy 2004). Standalone (NOT a DiscreteSpace): its neighbor
-// query takes a belief — the planner's own set of currently-known blocked cells —
+// query takes a known map — the planner's own set of currently-known blocked cells —
 // instead of reading ground truth, so it cannot share the truth-baked neighbors()
 // of DiscreteSpace. Only maps with real occupancy + geometry can answer it
 // (GraphMap/TopologyMap have none). The two consumers differ only in how their
-// model gets its cells: D* Lite grows an initially-empty belief by sensing
+// model gets its cells: D* Lite grows an initially empty known map by sensing
 // (is_blocked), LPA* seeds a complete model from occupied_cells() at plan time
 // and flips single cells as costs change.
 template <class State>
 class DynamicGridSpace {
  public:
   virtual ~DynamicGridSpace() = default;
-  // In-bounds 8-connected moves that are traversable under the BELIEF `blocked`
+  // In-bounds 8-connected moves that are traversable under the known map `blocked`
   // (not ground truth): a cell counts free iff it is in bounds and not in `blocked`,
   // using the same corner-cut-forbidden rule as neighbors(). The map owns the move
   // table + corner rule so the planner never reimplements grid geometry.

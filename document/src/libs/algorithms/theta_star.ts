@@ -3,7 +3,7 @@ import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 import {euclid, mapNeighbors8} from "./grid_moves";
 
-// 브라우저 라이브 데모용 Theta* / Lazy Theta*. 저장소 구현과 같은 연산(유클리드 sqrt,
+// 브라우저 live demo용 Theta* / Lazy Theta*. 저장소 구현과 같은 연산(유클리드 sqrt,
 // supercover LOS, FIFO tie-break, 이웃 순서)을 그대로 미러해 trace 이벤트·확장 수가
 // python demo와 일치한다 (Nash, Daniel, Koenig & Felner 2007; Nash, Koenig & Tovey 2010).
 export interface ThetaStarOptions {
@@ -110,7 +110,7 @@ const run = (opts: ThetaStarOptions, lazy: boolean): TraceEvent[] => {
     const startI = idx(start)
     const goalI = idx(goal)
     ctx.g.set(startI, 0)
-    ctx.parent.set(startI, startI)   // self-parent: 조부모 조회와 재구성 종료 지점
+    ctx.parent.set(startI, startI)   // self-parent: parent(s) 조회와 재구성 종료 지점
     push(startI, h(start))
     let expanded = 0
     let found = false
@@ -123,8 +123,8 @@ const run = (opts: ThetaStarOptions, lazy: boolean): TraceEvent[] => {
         let p = cellOf(ctx.parent.get(si)!)
 
         if (lazy && ctx.parent.get(si) !== si && !los(p, s)) {
-            // set_vertex — 낙관적 조부모가 실제로는 안 보였다면, 이미 settle 된 grid
-            // 이웃 중 가장 싼 것으로 부모를 수리한다 (생성자는 항상 유효한 fallback).
+            // set_vertex — 가정한 parent(s)가 실제로는 안 보였다면, 이미 settle 된 grid
+            // 이웃 중 가장 싼 것으로 부모를 repair한다 (생성자는 항상 유효한 fallback).
             let bestG = Infinity
             let bestPar = ctx.parent.get(si)!
             let bestCost = 0
@@ -160,12 +160,12 @@ const run = (opts: ThetaStarOptions, lazy: boolean): TraceEvent[] => {
             let parI: number
             let ecost: number
             if (lazy) {
-                // Lazy Path 2: LOS 검사 없이 조부모 가시를 낙관 가정 (검사는 pop 시로 연기).
+                // Lazy Path 2: LOS 검사 없이 parent(s)가 보인다고 가정 (검사는 pop 시로 연기).
                 ecost = euclid(p, s2)
                 cand = ctx.g.get(idx(p))! + ecost
                 parI = idx(p)
             } else if (los(p, s2)) {
-                // Path 2 — 조부모에서 직선 지름길.
+                // Path 2 — parent(s)에서 직선 shortcut.
                 ecost = euclid(p, s2)
                 cand = ctx.g.get(idx(p))! + ecost
                 parI = idx(p)

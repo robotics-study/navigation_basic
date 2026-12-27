@@ -57,7 +57,7 @@ core::PlanResult<Point> RrtConnectPlanner::plan(SamplingSpace<Point>& space, con
   tree_goal.add(goal, -1, 0.0);
   // ta extends toward the sample; tb connects toward ta's new node. They swap
   // every iteration so both trees grow (Kuffner & LaValle 2000). Pointer identity
-  // against &tree_start decides splice orientation regardless of the swap parity.
+  // against &tree_start decides the direction of the path regardless of the swap parity.
   Tree* ta = &tree_start;
   Tree* tb = &tree_goal;
   core::PlanResult<Point> result;
@@ -76,17 +76,17 @@ core::PlanResult<Point> RrtConnectPlanner::plan(SamplingSpace<Point>& space, con
       Point q_new = ta->nodes[new_idx];
       int tb_idx = connect(*tb, space, q_new, step_size, goal_tolerance, recorder);
       // CONNECT stops once tb is within the goal tolerance of q_new, which leaves a gap of up to
-      // that length between the two trees. Without this explicit check of the bridge, a path
-      // through a thin wall could be reported as a success (Kuffner & LaValle 2000).
+      // that length between the two trees. Without this explicit check of the connecting segment, a
+      // path through a thin wall could be reported as a success (Kuffner & LaValle 2000).
       if (tb_idx >= 0 && space.is_motion_valid(q_new, tb->nodes[tb_idx])) {
-        std::vector<Point> bridge = extract_path(*ta, new_idx);  // root(ta)...q_new
+        std::vector<Point> joined = extract_path(*ta, new_idx);  // root(ta)...q_new
         std::vector<Point> b_path = extract_path(*tb, tb_idx);   // root(tb)...q_step
-        for (auto rit = b_path.rbegin(); rit != b_path.rend(); ++rit) bridge.push_back(*rit);
-        // bridge runs root(ta)->...->root(tb); reverse it when goal is the extending
+        for (auto rit = b_path.rbegin(); rit != b_path.rend(); ++rit) joined.push_back(*rit);
+        // the joined path runs root(ta)->...->root(tb); reverse it when goal is the extending
         // tree so the returned path always begins at start.
-        if (ta != &tree_start) std::reverse(bridge.begin(), bridge.end());
+        if (ta != &tree_start) std::reverse(joined.begin(), joined.end());
         result.success = true;
-        result.path = std::move(bridge);
+        result.path = std::move(joined);
         result.cost = path_length(space, result.path);
         if (recorder) recorder->path_found(result.path);
         break;

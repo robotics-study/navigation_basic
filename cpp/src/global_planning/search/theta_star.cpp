@@ -57,7 +57,7 @@ core::PlanResult<Cell> ThetaStarPlanner::plan(LineOfSightSpace<Cell>& space, con
   unsigned long long seq = 0;
 
   g[start] = 0.0;
-  parent[start] = start;  // self-parent: grandparent lookup + reconstruct terminate
+  parent[start] = start;  // self-parent: parent(s) lookup + reconstruct terminate
   open.push({h(start), seq++, start});
 
   PlanResult<Cell> result;
@@ -82,7 +82,7 @@ core::PlanResult<Cell> ThetaStarPlanner::plan(LineOfSightSpace<Cell>& space, con
       Cell par;
       double ecost;
       if (space.line_of_sight(p, s2)) {
-        // Path 2 — any-angle shortcut straight from the grandparent.
+        // Path 2 — any-angle shortcut straight from parent(s).
         ecost = euclid(p, s2);
         cand = g[p] + ecost;
         par = p;

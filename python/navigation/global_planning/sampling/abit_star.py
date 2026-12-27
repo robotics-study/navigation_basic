@@ -11,12 +11,12 @@ suboptimality for a much faster first solution and cheaper batches:
    fewer edge processings. ε_infl decays inflation_factor → inflation_final across
    batches, so the last batch recovers BIT*'s admissible ordering.
 2. Truncation factor ε_trunc ≥ 1: a batch stops processing edges once the best
-   remaining edge cannot improve the incumbent by more than a factor ε_trunc,
-   skipping the (expensive) lazy collision checks on edges that can only shave the
-   last sliver of cost. ε_trunc decays truncation_factor → 1.0 across batches.
+   remaining edge cannot improve the current solution by more than a factor ε_trunc,
+   skipping the (expensive) lazy collision checks on edges that can improve the solution
+   only slightly. ε_trunc decays truncation_factor → 1.0 across batches.
 
 The admissibility gates that guarantee an accepted edge genuinely lowers the tree
-cost-to-come (and the incumbent) are left un-inflated, so with ε_infl = ε_trunc = 1
+cost-to-come (and the current solution) are left un-inflated, so with ε_infl = ε_trunc = 1
 the last batch reduces exactly to BIT* and the planner stays asymptotically
 optimal as the schedule reaches 1.
 """
@@ -125,7 +125,7 @@ class ABITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
                 space, start, goal, batch_size, gamma, eps_infl, eps_trunc, rng, tree, recorder
             )
 
-        # --- extract incumbent ------------------------------------------------
+        # --- extract current solution ------------------------------------------------
         success = tree.in_tree[1] and tree.g_t[1] < _INF
         path: list[Point] = []
         if success:
@@ -188,7 +188,7 @@ class ABITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
                     g_t[c] = g_t[u] + space.distance(points[u], points[c])
                     stack.append(c)
 
-        # --- prune samples that can no longer improve the incumbent -------------
+        # --- prune samples that can no longer improve the current solution -------------
         # Admissible bound (un-inflated): inflation must never drop a sample that a
         # later, less-inflated batch could still route through.
         if tree.c_best < _INF:
@@ -247,7 +247,7 @@ class ABITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         def best_e() -> float:
             return q_e[0][0] if q_e else _INF
 
-        # Truncation threshold: stop the batch once no edge can pull the incumbent
+        # Truncation threshold: stop the batch once no edge can pull the current solution
         # below c_best / ε_trunc (Strub & Gammell 2020). ε_trunc = 1 → BIT*'s c_best.
         trunc_bound = tree.c_best / eps_trunc
 

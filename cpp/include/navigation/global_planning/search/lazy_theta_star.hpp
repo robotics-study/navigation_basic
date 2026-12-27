@@ -9,7 +9,7 @@ namespace navigation::global_planning {
 
 // Lazy Theta* (Nash, Koenig & Tovey 2010): any-angle path planning that defers the
 // line-of-sight check. Like Theta* (Nash et al. 2007) but on generating a
-// successor it OPTIMISTICALLY assumes the grandparent is visible (Path 2) without
+// successor it OPTIMISTICALLY assumes parent(s) is visible (Path 2) without
 // checking; the single line-of-sight query is deferred to set_vertex when the
 // vertex is popped, and the parent is repaired to the cheapest settled grid
 // neighbour only if the assumption fails. One check per expanded vertex instead of

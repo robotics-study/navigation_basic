@@ -73,9 +73,9 @@ const GraphSearch = () => {
                 ko={<>
                     <p>
                         이 카테고리의 알고리즘은 간단한 인터페이스로 지도를 본다.{" "}
-                        <code>neighbors(state)</code>는 이웃과 간선 비용을 나열하고,{" "}
+                        <code>neighbors(state)</code>는 이웃과 edge 비용을 나열하고,{" "}
                         <code>heuristic(a, b)</code>는 두 상태 사이의 비용을 추정한다. 뼈대도 같다. 발견한
-                        상태를 frontier에 두고, 우선순위가 가장 좋은 것을 꺼내 나가는 간선을 relax하는 일을
+                        상태를 frontier에 두고, 우선순위가 가장 좋은 것을 꺼내 나가는 edge를 relax하는 일을
                         반복한다. 우선순위는 보통 다음과 같다:
                     </p>
                     <BlockMath math="f(n) = g(n) + w \cdot h(n)"/>
@@ -83,7 +83,7 @@ const GraphSearch = () => {
                         ["f(n)", <>frontier에서 노드 <InlineMath math="n"/>의 우선순위. 가장 작은 것부터 꺼낸다</>],
                         ["g(n)", <>시작에서 <InlineMath math="n"/>까지 지금까지 찾은 가장 싼 경로의 실제 비용</>],
                         ["h(n)", <><InlineMath math="n"/>에서 목표까지 남은 비용의 heuristic 추정치</>],
-                        ["w", <>heuristic 가중치. <InlineMath math="w = 0"/>이면 Dijkstra, <InlineMath math="w = 1"/>이면 A*, <InlineMath math="w > 1"/>이면 더 탐욕적인 weighted A*</>],
+                        ["w", <>heuristic 가중치. <InlineMath math="w = 0"/>이면 Dijkstra, <InlineMath math="w = 1"/>이면 A*, <InlineMath math="w > 1"/>이면 더 greedy인 weighted A*</>],
                     ]}/>
                     <p>
                         우선순위 <InlineMath math="f"/>에 따라 알고리즘이 달라진다. BFS는 hop 수를, Dijkstra는{" "}
@@ -126,7 +126,7 @@ const GraphSearch = () => {
                         search results when the map changes.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>완전성</strong>: 유한 그래프에서 경로가 존재하면 반드시 찾는다.</li>
+                    <li><strong>completeness</strong>: 유한 그래프에서 경로가 존재하면 반드시 찾는다.</li>
                     <li><strong>최적성</strong>: Dijkstra와 A*(admissible <InlineMath math="h"/>)는{" "}
                         <em>그래프 위에서</em> 최소 비용 경로를 반환한다. any-angle 변형은 그래프 위의 최적
                         경로와 실제 최단 경로의 차이를 줄인다.</li>
@@ -136,7 +136,7 @@ const GraphSearch = () => {
                 </ul>}
             />
 
-            <h2>{t("A Map of the Algorithms", "알고리즘 지도")}</h2>
+            <h2>{t("Overview of the Algorithms", "알고리즘 분류")}</h2>
             <T
                 en={<ul>
                     <li><strong>Foundations</strong> — BFS (uniform hops), Dijkstra (weighted costs),
@@ -155,14 +155,14 @@ const GraphSearch = () => {
                 ko={<ul>
                     <li><strong>기초</strong>: BFS(균일 hop), Dijkstra(균일하지 않은 비용),
                         A*(heuristic 유도). 나머지는 이 셋을 바탕으로 한다.</li>
-                    <li><strong>Anytime &amp; incremental</strong>: ARA*(탐욕적으로 시작해 한계를 점차
+                    <li><strong>Anytime &amp; incremental</strong>: ARA*(greedy로 시작해 suboptimality bound를 점차
                         줄인다), LPA*와 D* Lite(지도가 바뀌면 계획을 수정한다), AD*(둘을 함께 한다).</li>
-                    <li><strong>Any-angle</strong>: Theta*와 Lazy Theta*(탐색 중 부모를 지름길로
+                    <li><strong>Any-angle</strong>: Theta*와 Lazy Theta*(탐색 중 부모를 shortcut으로
                         잇는다), Visibility A*(visibility graph 위에서 계획한다), Anya(interval 단위로 탐색해
                         최적 any-angle 경로를 찾는다).</li>
-                    <li><strong>구조 활용</strong>: Jump Point Search는 격자의 대칭 경로를 가지치기해 훨씬
+                    <li><strong>구조 활용</strong>: Jump Point Search는 grid의 대칭 경로를 pruning해 훨씬
                         적은 노드를 확장한다.</li>
-                    <li><strong>기구학 고려</strong>: Hybrid A*는 motion primitive로 연속 heading을 탐색해,
+                    <li><strong>kinematics 고려</strong>: Hybrid A*는 motion primitive로 연속 heading을 탐색해,
                         차량이 따라갈 수 있는 경로를 만든다.</li>
                 </ul>}
             />

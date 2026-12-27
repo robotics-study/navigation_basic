@@ -1,6 +1,6 @@
 """FMT* — Fast Marching Tree (Janson, Schmerling, Clark & Pavone 2015).
 
-Marches a single tree outward from the start over one fixed batch of samples,
+Grows a single tree outward from the start over one fixed batch of samples,
 in order of cost-to-come, using lazy dynamic programming: at each step it takes
 the lowest-cost frontier node ``z`` and, for every unvisited sample near ``z``,
 connects it through its locally cheapest open neighbour — checking collision on

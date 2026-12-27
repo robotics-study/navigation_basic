@@ -44,7 +44,7 @@ const Dwa = () => {
                 </p>}
             />
 
-            <h2>{t("Sampling the Velocity Space", "속도 공간을 샘플링한다")}</h2>
+            <h2>{t("Sampling the Velocity Space", "속도 공간의 sampling")}</h2>
             <T
                 en={<>
                     <p>
@@ -72,22 +72,22 @@ const Dwa = () => {
                 </>}
                 ko={<>
                     <p>
-                        DWA는 로봇의 위치 대신 로봇의 <strong>명령</strong>을 탐색한다. 차동 구동 로봇의 명령은 전진
-                        속도와 회전율의 쌍 <InlineMath math="(v, \omega)"/>이고, 어느 순간이든 이 평면에서 고려할
+                        DWA는 로봇의 위치 대신 로봇의 <strong>명령</strong>을 탐색한다. differential drive 로봇의 명령은 전진
+                        속도와 angular velocity의 쌍 <InlineMath math="(v, \omega)"/>이고, 어느 순간이든 이 평면에서 고려할
                         영역은 일부분이다. R. Simmons의 Curvature-Velocity Method(1996)도 데카르트 공간 대신 속도
-                        공간에서 원호를 채점한다는 점에서 발상이 같다. Fox, Burgard, Thrun의 방법은 모터가 한 제어
+                        공간에서 arc를 채점한다는 점에서 발상이 같다. Fox, Burgard, Thrun의 방법은 모터가 한 제어
                         주기 안에 도달할 수 있는 속도로 탐색 범위를 제한한다는 특징이 있다. 덕분에 탐색할 범위가
                         작아지고 모든 후보가 실제로 실행 가능한 명령이 된다.
                     </p>
                     <p>
-                        이 범위는 두 종류의 한계로 정해진다. 로봇의 최고 속도와 최대 회전율은{" "}
+                        이 범위는 두 종류의 한계로 정해진다. 로봇의 최고 속도와 최대 angular velocity는{" "}
                         <strong>가능한 속도 공간</strong> <InlineMath math="V_s"/>를 정한다. 가속 한계는 그보다 좁은
                         영역을 정한다. 현재 <InlineMath math="(v, \omega)"/>에서 시작해 길이가{" "}
                         <InlineMath math="\Delta t"/>인 제어 주기 한 번 동안에는 현재 속도에서{" "}
                         <InlineMath math="\dot v_b \Delta t"/>, <InlineMath math="\dot\omega_b \Delta t"/>{" "}
                         이내의 속도까지만 도달할 수 있다. 이 도달 가능한 사각형이 <strong>dynamic window</strong>다.
-                        현재 속도를 중심으로 하며 tick마다 함께 움직인다. DWA는 두 영역의 교집합에서만 표본을 뽑는다.
-                        이 구현은 속도의 하한을 0으로 고정해 전진만 표본으로 뽑고 후진은 하지 않는다.
+                        현재 속도를 중심으로 하며 tick마다 함께 움직인다. DWA는 두 영역의 교집합에서만 sample을 뽑는다.
+                        이 구현은 속도의 하한을 0으로 고정해 전진만 sample로 뽑고 후진은 하지 않는다.
                     </p>
                 </>}
             />
@@ -99,7 +99,7 @@ const Dwa = () => {
                     goal, whether it keeps distance from obstacles, and whether it is fast:
                 </p>}
                 ko={<p>
-                    뽑은 후보 명령은 각각 짧은 horizon만큼 롤아웃한 뒤 하나의 목적함수로 채점한다. 목적함수는 로봇을
+                    뽑은 후보 명령은 각각 짧은 horizon만큼 rollout한 뒤 하나의 목적함수로 채점한다. 목적함수는 로봇을
                     goal 쪽으로 향하게 하는지, 장애물과 거리를 두는지, 빠른지를 고정된 가중치로 합친다:
                 </p>}
             />
@@ -116,8 +116,8 @@ const Dwa = () => {
                 ko={<Terms items={[
                     ["G", <>후보 <InlineMath math="(v, \omega)"/>의 총점. admissible 후보 중 총점이 가장 높은 것이
                         명령이 된다</>],
-                    ["H", "goal 방향 정렬도. 롤아웃 종점에서 heading이 goal을 향할수록 1에 가깝다"],
-                    ["C", "정규화된 clearance. 롤아웃 중 장애물에 가장 가까웠던 거리이며 고정된 상한이 있다"],
+                    ["H", "goal 방향 정렬도. rollout 종점에서 heading이 goal을 향할수록 1에 가깝다"],
+                    ["C", "정규화된 clearance. rollout 중 장애물에 가장 가까웠던 거리이며 고정된 상한이 있다"],
                     ["V", "정규화된 속도. 빠를수록 점수가 높아 제자리에 있기보다 전진하게 한다"],
                     ["\\alpha,\\ \\beta,\\ \\gamma", "세 항의 가중치"],
                 ]}/>}
@@ -131,7 +131,7 @@ const Dwa = () => {
                 </p>}
                 ko={<p>
                     각 후보는 다른 후보와 무관하게 채점한다. 원 논문은 항들을 정규화하고 후보들에 걸쳐 목적함수를
-                    스무딩한다. 이 구현은 정규화 상수를 고정해, 같은 tick에 어떤 후보가 함께 뽑혔는지가 점수에 영향을
+                    smoothing한다. 이 구현은 정규화 상수를 고정해, 같은 tick에 어떤 후보가 함께 뽑혔는지가 점수에 영향을
                     주지 않게 했다.
                 </p>}
             />
@@ -160,16 +160,16 @@ const Dwa = () => {
                 ko={<>
                     <ul>
                         <li><strong>비용: tick당 <InlineMath math="O(n_v \cdot n_\omega \cdot n_k)"/>.</strong>{" "}
-                            표본으로 뽑은 명령 <InlineMath math="n_v \cdot n_\omega"/>개를 각각 원호 위{" "}
-                            <InlineMath math="n_k"/>개 지점으로 롤아웃하고, 지점마다 장애물 지도와 대조한다. 일반적인
-                            표본 수라면 제어 주기당 pose를 수백 번 평가하며, 매 tick 전부 다시 계산한다.</li>
-                        <li><strong>국소적이다.</strong> 롤아웃 horizon은 길어야 몇 초다. 그래서 모퉁이 너머의
+                            sample로 뽑은 명령 <InlineMath math="n_v \cdot n_\omega"/>개를 각각 arc 위{" "}
+                            <InlineMath math="n_k"/>개 지점으로 rollout하고, 지점마다 장애물 지도와 대조한다. 일반적인
+                            sample 수라면 제어 주기당 pose를 수백 번 평가하며, 매 tick 전부 다시 계산한다.</li>
+                        <li><strong>국소적이다.</strong> rollout horizon은 길어야 몇 초다. 그래서 모퉁이 너머의
                             장애물이나 horizon 밖의 막다른 길은 알지 못한다. 실제 스택에서는 global planner와 함께
                             쓰이며, 빠르게 반응하는 층을 맡는다.</li>
-                        <li><strong>local minimum에 갇힌다.</strong> U자 막다른 길에서 앞으로 가는 후보는 롤아웃 중에
+                        <li><strong>local minimum에 갇힌다.</strong> U자 막다른 길에서 앞으로 가는 후보는 rollout 중에
                             벽에 부딪혀 탈락하고, 방향을 트는 후보는 heading 점수가 낮다. 결국 거의 움직이지 않는
                             후보가 선택되어 로봇은 벽 앞에서 느려지다가 멈춘다.</li>
-                        <li><strong>형식적인 최적성은 없다.</strong> <InlineMath math="G"/>는 유한한 표본에서만
+                        <li><strong>형식적인 최적성은 없다.</strong> <InlineMath math="G"/>는 유한한 sample에서만
                             최대화되고, 가중치 <InlineMath math="\alpha, \beta, \gamma"/>는 손으로 튜닝한다. 전역적인
                             효율보다 매 tick 안전하고 쓸 만한 명령을 내는 것이 목표다.</li>
                     </ul>
@@ -226,7 +226,7 @@ return (best.v, best.omega)`}/>
                         to a wall is rejected even if its rollout does not collide.</li>
                     <li>Score every candidate that passed both checks with <InlineMath math="G"/> and keep the
                         best.</li>
-                    <li><strong>Pitfall:</strong> it is possible that no candidate in the window is admissible, when
+                    <li><strong>Note:</strong> it is possible that no candidate in the window is admissible, when
                         every direction is blocked too close to stop in time. In that case, brake at the acceleration
                         limits and try again next tick, when the window is centered on a lower speed. Executing a
                         rejected candidate instead could cause a collision.</li>
@@ -237,21 +237,21 @@ return (best.v, best.omega)`}/>
                         급제동하는 일이 없다.</li>
                     <li>window의 속도 범위를 만든다. 현재 전진 속도에서 한 tick 동안 가감속할 수 있는 만큼의 범위를
                         잡고, 절대 속도 한계와 1단계에서 낮춘 상한으로 자른다.</li>
-                    <li>회전율 범위도 같은 방식으로 만들고 절대 회전율 한계로 자른다.</li>
-                    <li>window를 고정된 균등 격자로 훑는다. 바깥 루프는 <InlineMath math="v"/>, 안쪽 루프는{" "}
+                    <li>angular velocity 범위도 같은 방식으로 만들고 절대 angular velocity 한계로 자른다.</li>
+                    <li>window를 고정된 균등 grid로 훑는다. 바깥 루프는 <InlineMath math="v"/>, 안쪽 루프는{" "}
                         <InlineMath math="\omega"/>이고 난수는 쓰지 않는다. 순회 순서가 고정돼 있어 동점 처리와 탐색
                         전체를 재현할 수 있다.</li>
-                    <li>뽑은 명령마다 그 명령을 롤아웃 horizon 동안 유지했을 때 로봇이 어디로 가는지 예측한다. 궤적은
-                        곡률이 일정한 원호이고, 그 위의 몇 개 지점을 closed-form으로 계산한다.</li>
+                    <li>뽑은 명령마다 그 명령을 rollout horizon 동안 유지했을 때 로봇이 어디로 가는지 예측한다. trajectory는
+                        곡률이 일정한 arc이고, 그 위의 몇 개 지점을 closed-form으로 계산한다.</li>
                     <li>그중 어느 지점에서든 로봇의 footprint가 장애물에 닿으면 후보를 버린다. 점수도 매기지
                         않는다.</li>
-                    <li>남은 후보의 clearance를 잰다. 롤아웃 지점에서 가장 가까운 장애물까지의 거리 중 최솟값에서
+                    <li>남은 후보의 clearance를 잰다. rollout 지점에서 가장 가까운 장애물까지의 거리 중 최솟값에서
                         footprint 반경을 뺀 값이다.</li>
                     <li>admissibility를 확인한다. 가속 한계로 제동했을 때 그 clearance 안에서 멈출 수 있는지 보는
-                        것이다. 앞이 트인 빠른 후보는 통과한다. 벽에 너무 가까이 가는 빠른 후보는 롤아웃이 충돌하지
+                        것이다. 앞이 트인 빠른 후보는 통과한다. 벽에 너무 가까이 가는 빠른 후보는 rollout이 충돌하지
                         않더라도 여기서 걸러진다.</li>
                     <li>두 검사를 통과한 후보를 <InlineMath math="G"/>로 채점하고 가장 좋은 것을 기억해 둔다.</li>
-                    <li><strong>함정.</strong> window 안에 admissible한 후보가 하나도 없을 수 있다. 모든 방향이 제때
+                    <li><strong>주의할 점.</strong> window 안에 admissible한 후보가 하나도 없을 수 있다. 모든 방향이 제때
                         멈출 수 없을 만큼 가까이 막혀 있는 경우다. 이때는 가속 한계로 감속하고, 더 낮은 속도를 중심으로
                         한 window로 다음 tick에 다시 시도한다. 탈락한 후보를 그냥 실행하면 충돌할 수 있다.</li>
                 </ol>}
@@ -264,12 +264,12 @@ return (best.v, best.omega)`}/>
                     small steps.
                 </p>}
                 ko={<p>
-                    5단계는 이 원호의 closed-form을 쓴다. 롤아웃 내내 <InlineMath math="(v, \omega)"/>를 고정하면
-                    경로는 원호가 되고 그 위의 모든 점을 정확한 식으로 쓸 수 있다. 그래서 운동을 잘게 나눠 적분하지
-                    않고 몇 개의 표본 시각에서 이 식을 바로 계산한다.
+                    5단계는 이 arc의 closed-form을 쓴다. rollout 내내 <InlineMath math="(v, \omega)"/>를 고정하면
+                    경로는 arc가 되고 그 위의 모든 점을 정확한 식으로 쓸 수 있다. 그래서 운동을 잘게 나눠 적분하지
+                    않고 몇 개의 sample 시각에서 이 식을 바로 계산한다.
                 </p>}
             />
-            <Proof title={t("Derivation (constant-curvature arc rollout)", "유도 (일정 곡률 원호 롤아웃)")}>
+            <Proof title={t("Derivation (constant-curvature arc rollout)", "유도 (일정 곡률 arc rollout)")}>
                 <T
                     en={<>
                         <p>
@@ -352,16 +352,16 @@ return (best.v, best.omega)`}/>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> pose <InlineMath math="(x, y, \theta)"/>에 있는 차동 구동 로봇이
-                            일정한 전진 속도 <InlineMath math="v"/>와 회전율 <InlineMath math="\omega"/>로 움직이면
-                            unicycle 운동학을 따른다:
+                            <strong>가정.</strong> pose <InlineMath math="(x, y, \theta)"/>에 있는 differential drive 로봇이
+                            일정한 전진 속도 <InlineMath math="v"/>와 angular velocity <InlineMath math="\omega"/>로 움직이면
+                            unicycle kinematics를 따른다:
                         </p>
                         <BlockMath math="\dot x = v\cos\theta, \qquad \dot y = v\sin\theta, \qquad \dot\theta = \omega"/>
                         <Terms items={[
                             ["\\dot x,\\ \\dot y", "로봇 world 위치의 시간 미분"],
-                            ["\\dot\\theta", "heading의 시간 미분. 회전율과 같다"],
-                            ["v", "롤아웃 내내 고정된 명령 전진 속도"],
-                            ["\\omega", "롤아웃 내내 고정된 명령 회전율"],
+                            ["\\dot\\theta", "heading의 시간 미분. angular velocity와 같다"],
+                            ["v", "rollout 내내 고정된 명령 전진 속도"],
+                            ["\\omega", "rollout 내내 고정된 명령 angular velocity"],
                             ["\\theta", "world x축에서 잰 로봇 heading"],
                         ]}/>
                         <p>
@@ -370,10 +370,10 @@ return (best.v, best.omega)`}/>
                         </p>
                         <BlockMath math="\theta(t) = \theta_0 + \omega t"/>
                         <Terms items={[
-                            ["\\theta(t)", "롤아웃 시작 후 시간 t에서의 heading"],
-                            ["\\theta_0", "롤아웃 시작 시점의 heading"],
-                            ["\\omega", "일정한 회전율, 위와 동일"],
-                            ["t", "롤아웃 시작 이후 경과 시간"],
+                            ["\\theta(t)", "rollout 시작 후 시간 t에서의 heading"],
+                            ["\\theta_0", "rollout 시작 시점의 heading"],
+                            ["\\omega", "일정한 angular velocity, 위와 동일"],
+                            ["t", "rollout 시작 이후 경과 시간"],
                         ]}/>
                         <p>
                             <strong>위치 (<InlineMath math="\omega \ne 0"/>).</strong>{" "}
@@ -384,42 +384,42 @@ return (best.v, best.omega)`}/>
                         <BlockMath math="x(t) = x_0 + \frac{v}{\omega}\big(\sin(\theta_0 + \omega t) - \sin\theta_0\big)"/>
                         <Terms items={[
                             ["x(t)", "시간 t에서의 world x좌표"],
-                            ["x_0", "롤아웃 시작 시점의 world x좌표"],
-                            ["v,\\ \\omega", "일정한 전진 속도와 회전율, 위와 동일"],
+                            ["x_0", "rollout 시작 시점의 world x좌표"],
+                            ["v,\\ \\omega", "일정한 전진 속도와 angular velocity, 위와 동일"],
                             ["\\theta_0", "시작 heading, 위와 동일"],
-                            ["t", "경과 롤아웃 시간, 위와 동일"],
+                            ["t", "경과 rollout 시간, 위와 동일"],
                         ]}/>
                         <BlockMath math="y(t) = y_0 - \frac{v}{\omega}\big(\cos(\theta_0 + \omega t) - \cos\theta_0\big)"/>
                         <Terms items={[
                             ["y(t)", "시간 t에서의 world y좌표"],
-                            ["y_0", "롤아웃 시작 시점의 world y좌표"],
+                            ["y_0", "rollout 시작 시점의 world y좌표"],
                             ["v,\\ \\omega,\\ \\theta_0,\\ t", "위와 동일"],
                         ]}/>
                         <p>
-                            이 두 식은 원의 매개변수 방정식이다. 로봇은 반지름이 일정한 원호를 따라가고, 반지름은 두
+                            이 두 식은 원의 매개변수 방정식이다. 로봇은 반지름이 일정한 arc를 따라가고, 반지름은 두
                             명령의 비로 정해진다.
                         </p>
                         <BlockMath math="R = \frac{v}{\omega}"/>
                         <Terms items={[
-                            ["R", "명령이 그리는 원호의 부호 있는 반지름"],
+                            ["R", "명령이 그리는 arc의 부호 있는 반지름"],
                             ["v", "일정한 전진 속도, 위와 동일"],
-                            ["\\omega", "일정한 회전율, 위와 동일. 부호가 회전 방향을 정한다"],
+                            ["\\omega", "일정한 angular velocity, 위와 동일. 부호가 회전 방향을 정한다"],
                         ]}/>
                         <p>
-                            <strong>직선 극한 (<InlineMath math="\omega \to 0"/>).</strong> 회전율이 0에 가까워지면
-                            반지름이 무한히 커지고 원호가 펴진다. 위치 식에{" "}
+                            <strong>직선 극한 (<InlineMath math="\omega \to 0"/>).</strong> angular velocity가 0에 가까워지면
+                            반지름이 무한히 커지고 arc가 펴진다. 위치 식에{" "}
                             <InlineMath math="\omega \to 0"/>인 극한을 취하면 시작 heading 방향의 직선 운동이 남는다:
                         </p>
                         <BlockMath math="\lim_{\omega \to 0} x(t) = x_0 + v t\cos\theta_0, \qquad \lim_{\omega \to 0} y(t) = y_0 + v t\sin\theta_0"/>
                         <Terms items={[
-                            ["x(t),\\ y(t)", "회전율이 0인 극한에서 시간 t의 world 좌표"],
+                            ["x(t),\\ y(t)", "angular velocity가 0인 극한에서 시간 t의 world 좌표"],
                             ["x_0,\\ y_0", "시작 world 위치, 위와 동일"],
                             ["v", "일정한 전진 속도, 위와 동일"],
                             ["\\theta_0", "시작 heading. 이 경우 진행 방향이 된다"],
-                            ["t", "경과 롤아웃 시간, 위와 동일"],
+                            ["t", "경과 rollout 시간, 위와 동일"],
                         ]}/>
                         <p>
-                            따라서 일정한 명령이 그리는 궤적은 원호(<InlineMath math="\omega \ne 0"/>)이거나 직선(
+                            따라서 일정한 명령이 그리는 trajectory는 arc(<InlineMath math="\omega \ne 0"/>)이거나 직선(
                             <InlineMath math="\omega = 0"/>)이다. 5단계는 이 closed-form 식을 몇 개의{" "}
                             <InlineMath math="t"/> 값에서 계산한다. 명령이 일정하면 수치 적분보다 계산이 적고 결과도
                             정확하다.
@@ -435,7 +435,7 @@ return (best.v, best.omega)`}/>
                     speed and once to the turn rate.
                 </p>}
                 ko={<p>
-                    8단계의 admissibility 판정은 정지거리 조건이다. 전진 속도와 회전율에 각각 한 번씩 적용한다.
+                    8단계의 admissibility 판정은 정지거리 조건이다. 전진 속도와 angular velocity에 각각 한 번씩 적용한다.
                 </p>}
             />
             <Proof title={t("Derivation (stopping-distance bound)", "유도 (정지거리 부등식)")}>
@@ -508,7 +508,7 @@ return (best.v, best.omega)`}/>
                         </p>
                         <BlockMath math="\frac{v^2}{2\dot v_b} \le \text{dist}"/>
                         <Terms items={[
-                            ["\\text{dist}", "롤아웃을 따라 표본으로 잰 최소 clearance"],
+                            ["\\text{dist}", "rollout을 따라 sample로 잰 최소 clearance"],
                             ["v,\\ \\dot v_b", "위와 동일. 속도와 최대 감속도"],
                         ]}/>
                         <p>
@@ -521,19 +521,19 @@ return (best.v, best.omega)`}/>
                             ["\\text{dist},\\ \\dot v_b", "위와 동일"],
                         ]}/>
                         <p>
-                            같은 조건을 회전율에도 적용한다. <InlineMath math="\dot v_b"/> 자리에 각가속 한계{" "}
+                            같은 조건을 angular velocity에도 적용한다. <InlineMath math="\dot v_b"/> 자리에 각가속 한계{" "}
                             <InlineMath math="\dot\omega_b"/>를 넣으면 판정의 나머지 절반이 나온다:
                         </p>
                         <BlockMath math="|\omega| \le \sqrt{2 \cdot \text{dist} \cdot \dot\omega_b}"/>
                         <Terms items={[
-                            ["\\omega", "이 부등식을 만족해야 admissible한 회전율"],
+                            ["\\omega", "이 부등식을 만족해야 admissible한 angular velocity"],
                             ["\\dot\\omega_b", "각가속 한계의 크기. 곧 최대 각감속도"],
                             ["\\text{dist}", "위와 동일. 두 부등식이 같은 clearance를 쓴다"],
                         ]}/>
                         <p>
                             두 부등식을 모두 만족하는 후보만 admissible하다. 원 논문에서{" "}
-                            <InlineMath math="\text{dist}"/>는 후보의 원호를 따라 잰, 가장 가까운 장애물까지의
-                            거리다. 이 구현은 그 대신 유한한 롤아웃에서 표본으로 잰 최소 clearance를 쓴다. 실제 거리를
+                            <InlineMath math="\text{dist}"/>는 후보의 arc를 따라 잰, 가장 가까운 장애물까지의
+                            거리다. 이 구현은 그 대신 유한한 rollout에서 sample로 잰 최소 clearance를 쓴다. 실제 거리를
                             보수적으로 근사한 값이다.
                         </p>
                     </>}
@@ -546,13 +546,13 @@ return (best.v, best.omega)`}/>
                     The sandbox below runs DWA live in your browser. Every arc sampled this tick is drawn as a thin
                     line fanning out from the robot, colored by whether it passed the collision and admissibility
                     checks. The chosen arc is drawn thick and bright. In the sudden wall preset, more arcs are
-                    rejected as the robot approaches the wall. In the dead end, the robot slows down inside the trap
+                    rejected as the robot approaches the wall. In the dead end, the robot slows down inside it
                     and stops.
                 </p>}
                 ko={<p>
-                    아래 sandbox는 브라우저에서 DWA를 직접 실행한다. 이번 tick에 뽑은 모든 원호가 로봇에서 뻗어
+                    아래 sandbox는 브라우저에서 DWA를 직접 실행한다. 이번 tick에 뽑은 모든 arc가 로봇에서 뻗어
                     나가는 가는 선으로 그려지고, 충돌·admissibility 검사를 통과했는지에 따라 색이 다르다. 선택된
-                    원호는 굵고 밝게 그려진다. 급정지 벽 프리셋에서는 로봇이 벽에 다가갈수록 탈락하는 원호가 늘어난다.
+                    arc는 굵고 밝게 그려진다. sudden wall preset에서는 로봇이 벽에 다가갈수록 탈락하는 arc가 늘어난다.
                     막다른 길에서는 로봇이 안쪽에서 점점 느려지다가 멈춘다.
                 </p>}
             />
@@ -567,7 +567,7 @@ return (best.v, best.omega)`}/>
                 </p>}
                 ko={<p>
                     아래 구현은 위 알고리즘을 그대로 따른다. window 교집합, v를 바깥 루프로 omega를 안쪽 루프로 도는
-                    균등 격자, closed-form 원호 롤아웃, 고정 정규화를 쓰는 목적함수로 이루어진다. 코드는 저장소의 실제
+                    균등 grid, closed-form arc rollout, 고정 정규화를 쓰는 목적함수로 이루어진다. 코드는 저장소의 실제
                     소스다.
                 </p>}
             />
@@ -603,7 +603,7 @@ return (best.v, best.omega)`}/>
                 ]}
                 caption={t(
                     "The window intersection, rollout, and fixed-normalization scoring, embedded from the repository sources",
-                    "window 교집합, 롤아웃, 고정 정규화 채점. 저장소 소스를 그대로 불러온 것이다",
+                    "window 교집합, rollout, 고정 정규화 채점. 저장소 소스를 그대로 불러온 것이다",
                 )}
             />
 

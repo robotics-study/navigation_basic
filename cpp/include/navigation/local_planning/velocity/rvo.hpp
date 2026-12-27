@@ -12,7 +12,7 @@
 // shifted from the obstacle's velocity toward the midpoint of both agents'
 // velocities (`reciprocity`, 0.5 by default), so each side of a symmetric
 // encounter absorbs half the avoidance effort instead of both assuming the
-// other holds course -- the fix for VO's reciprocal-dance oscillation.
+// other holds course -- the fix for VO's oscillation.
 namespace navigation::local_planning {
 
 class Rvo final : public VelocityObstaclePlanner {

@@ -3,7 +3,7 @@ import {discCollides} from "./sampling_space";
 import {EmitFn, integrateUnicycle, Pose, RobotState3, VelocityCommand, xyDist} from "./local_sim";
 import {DynamicObstacle, Point} from "./velocity_obstacle";
 
-// VO/RVO/ORCA 계열의 다중 로봇 폐루프 하니스 — 저장소 velocity/agent_sim.py의
+// VO/RVO/ORCA 계열의 다중 로봇 closed loop 하니스 — 저장소 velocity/agent_sim.py의
 // simulate_agents를 그대로 미러한다.
 //
 // N개 몸체가 맵 하나를 공유하고, 각각은 자신의 velocity-obstacle 전략으로
@@ -105,7 +105,7 @@ function integrateAll(
 
 // planner가 하나라도 딸려 있고(scripted 전용 agent는 REACHED에 관여하지
 // 않는다), agent_sim.py와 동일한 종료 우선순위(충돌 > 전원 도달 > 정체 >
-// 시간초과)로 REACHED/COLLISION/STALLED/TIMEOUT까지 N-body를 폐루프로 돌린다.
+// 시간초과)로 REACHED/COLLISION/STALLED/TIMEOUT까지 N-body를 closed loop로 돌린다.
 // agent_sim.py처럼 종료 시 ego 중심(agent 0) planning_finished를 방출한다.
 // steps/min_pair_clearance는 모든 몸체가 공유하고 success/collided/stalled는
 // agent 0의 상태만 담는다.

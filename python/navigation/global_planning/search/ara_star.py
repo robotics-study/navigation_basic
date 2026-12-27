@@ -101,7 +101,7 @@ class ARAStar(GlobalPlanner[Cell, "DiscreteSpace[Cell]"]):
                             heapq.heappush(heap, (key, next(counter), nb))
                         else:
                             # Already expanded but improved: defer to the next, smaller-ε
-                            # iteration instead of re-expanding now (the ARA* core trick).
+                            # iteration instead of re-expanding now (as in ARA*).
                             incons.add(nb)
 
         best_path: list[Cell] = []

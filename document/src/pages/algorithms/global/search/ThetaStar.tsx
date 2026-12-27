@@ -42,7 +42,7 @@ const ThetaStar = () => {
                 </p>}
             />
 
-            <h2>{t("Grids Lie About Distance", "격자는 거리를 왜곡한다")}</h2>
+            <h2>{t("Grid-Constrained Paths Are Longer", "grid 경로가 실제 최단 경로보다 긴 이유")}</h2>
             <T
                 en={<>
                     <p>
@@ -91,13 +91,13 @@ const ThetaStar = () => {
                     <Terms items={[
                         ["s,\\ s'", "확장 중인 노드와 relax 되는 이웃"],
                         ["g(\\cdot)", "시작점에서 지금까지 찾은 경로의 최소 비용"],
-                        ["c(s, s')", <>일반적인 grid 간선 비용 (1 또는 <InlineMath math="\sqrt 2"/>)</>],
+                        ["c(s, s')", <>일반적인 grid edge 비용 (1 또는 <InlineMath math="\sqrt 2"/>)</>],
                         ["\\text{parent}(s)", <><strong>새로 추가된 항</strong>: <InlineMath math="s"/>의 부모 노드. 여러 칸 떨어져 있을 수 있다</>],
-                        ["\\lVert \\text{parent}(s) - s' \\rVert", "지름길 구간의 유클리드 직선거리"],
+                        ["\\lVert \\text{parent}(s) - s' \\rVert", "shortcut 구간의 유클리드 직선거리"],
                     ]}/>
                     <p>
                         path 2는 <InlineMath math="s"/>를 건너뛰고 이웃을 <InlineMath math="s"/>의
-                        부모에 직선으로 잇는다. 이런 지름길이 이어지면 지그재그 구간 전체가 장애물
+                        부모에 직선으로 잇는다. 이런 shortcut이 이어지면 지그재그 구간 전체가 장애물
                         모서리 가까이를 지나는 긴 직선 하나로 바뀐다.
                     </p>
                 </>}
@@ -163,9 +163,9 @@ while OPEN is not empty:
                     <li>Reconstruction follows parent links. Unlike in A*, consecutive nodes on the
                         path may be many cells apart, and each link is a straight segment.</li>
                     <li>There is one line-of-sight query per generated edge, and it starts from the{" "}
-                        <em>grandparent</em> <InlineMath math="p"/>, not from{" "}
+                        parent <InlineMath math="p"/>, not from{" "}
                         <InlineMath math="s"/>.</li>
-                    <li>Path 2 connects straight to the grandparent. When line of sight holds it is
+                    <li>Path 2 connects straight to <InlineMath math="\text{parent}(s)"/>. When line of sight holds it is
                         never worse than path 1 (proof below), so it is taken without comparing.</li>
                     <li>Path 1 is the ordinary grid step. It is the fallback when a wall blocks the
                         line of sight, and it keeps the search complete.</li>
@@ -173,13 +173,13 @@ while OPEN is not empty:
                 ko={<ol>
                     <li>경로는 부모 링크를 따라가며 복원한다. A*와 달리 이어진 두 노드가 여러 칸
                         떨어져 있을 수 있고, 각 링크가 직선 구간 하나다.</li>
-                    <li>line-of-sight 질의는 생성되는 edge마다 한 번 한다. 출발점은{" "}
-                        <InlineMath math="s"/>가 아니라 <em>조부모</em>{" "}
+                    <li>line-of-sight query는 생성되는 edge마다 한 번 한다. 출발점은{" "}
+                        <InlineMath math="s"/>가 아니라 부모{" "}
                         <InlineMath math="p"/>다.</li>
-                    <li>path 2는 조부모에 직선으로 잇는다. line of sight가 있으면 path 1보다 나쁠 수
+                    <li>path 2는 <InlineMath math="\text{parent}(s)"/>에 직선으로 잇는다. line of sight가 있으면 path 1보다 나쁠 수
                         없으므로(아래 증명) 비교 없이 채택한다.</li>
                     <li>path 1은 일반적인 grid 스텝이다. 벽이 시야를 막을 때 쓰는 fallback이며, 덕분에
-                        탐색의 완전성이 유지된다.</li>
+                        탐색의 completeness가 유지된다.</li>
                 </ol>}
             />
             <Proof title={t("Lemma (path 2 is never worse than path 1)", "보조정리 (path 2는 path 1보다 나쁘지 않다)")}>
@@ -193,7 +193,7 @@ while OPEN is not empty:
                         </p>
                         <BlockMath math="g(p) + \lVert p - s' \rVert \;\overset{\triangle}{\le}\; g(p) + \lVert p - s \rVert + \lVert s - s' \rVert \;=\; g(s) + \lVert s - s' \rVert \;\le\; g(s) + c(s, s')"/>
                         <Terms items={[
-                            ["p", <>the grandparent <InlineMath math="\text{parent}(s)"/>, with line of sight to <InlineMath math="s'"/></>],
+                            ["p", <><InlineMath math="\text{parent}(s)"/>, with line of sight to <InlineMath math="s'"/></>],
                             ["\\lVert \\cdot \\rVert", "Euclidean straight-line distance"],
                             ["\\overset{\\triangle}{\\le}", "triangle inequality: the straight segment p→s' is no longer than the detour p→s→s'"],
                             ["c(s, s')", <>grid edge cost, never below the straight distance <InlineMath math="\lVert s - s' \rVert"/></>],
@@ -213,10 +213,10 @@ while OPEN is not empty:
                         </p>
                         <BlockMath math="g(p) + \lVert p - s' \rVert \;\overset{\triangle}{\le}\; g(p) + \lVert p - s \rVert + \lVert s - s' \rVert \;=\; g(s) + \lVert s - s' \rVert \;\le\; g(s) + c(s, s')"/>
                         <Terms items={[
-                            ["p", <>조부모 <InlineMath math="\text{parent}(s)"/>. <InlineMath math="s'"/>로의 line of sight가 있다</>],
+                            ["p", <><InlineMath math="\text{parent}(s)"/>. <InlineMath math="s'"/>로의 line of sight가 있다</>],
                             ["\\lVert \\cdot \\rVert", "유클리드 직선거리"],
                             ["\\overset{\\triangle}{\\le}", "삼각 부등식. 직선 p→s'는 우회 p→s→s'보다 길 수 없다"],
-                            ["c(s, s')", <>grid 간선 비용. 직선거리 <InlineMath math="\lVert s - s' \rVert"/>보다 작을 수 없다</>],
+                            ["c(s, s')", <>grid edge 비용. 직선거리 <InlineMath math="\lVert s - s' \rVert"/>보다 작을 수 없다</>],
                         ]}/>
                         <p>
                             따라서 path 2는 path 1보다 나쁠 수 없고, 비교 없이 택해도 된다.{" "}
@@ -238,15 +238,15 @@ while OPEN is not empty:
                 ko={<p>
                     첫 번째 figure는 이 사이트의 엔진과 저장소가 함께 쓰는 line-of-sight 검사다. 선분이
                     지나는 모든 셀을 방문하는 supercover 순회를 쓴다. 두 번째는 planner다. 기둥
-                    sandbox에서 A* 겹치기를 켜고, 45° 이동만 하는 점선 경로와 Theta*의 직선 구간을
-                    비교해 보라. 두 경로의 비용도 함께 표시된다.
+                    sandbox에서 A* overlay를 켜고, 45° 이동만 하는 점선 경로와 Theta*의 직선 구간을
+                    비교할 수 있다. 두 경로의 비용도 함께 표시된다.
                 </p>}
             />
             <SupercoverLos/>
             <ThetaStarSandbox/>
             <TraceReplay algo="theta_star" maps={["open01", "maze01"]} label={t(
                 "Traces recorded from the repository's Theta* demo. Parent links skip over many cells where shortcuts form",
-                "저장소의 Theta* demo를 실행해 기록한 trace. 지름길이 생긴 곳에서는 부모 링크가 여러 칸을 건너뛴다",
+                "저장소의 Theta* demo를 실행해 기록한 trace. shortcut이 생긴 곳에서는 부모 링크가 여러 칸을 건너뛴다",
             )}/>
 
             <h2>Implementation</h2>

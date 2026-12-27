@@ -6,9 +6,9 @@ import {useTr} from "../../../libs/i18n";
 import {mulberry32} from "../../../libs/rng";
 
 // 같은 장애물 세계를 두 계열이 각각 어떻게 "보는지" 나란히 그린다:
-// 왼쪽은 격자 이산화(occupied/free 셀), 오른쪽은 무작위 샘플 + 최근접 연결 트리.
+// 왼쪽은 grid 이산화(occupied/free 셀), 오른쪽은 무작위 sample + 최근접 연결 트리.
 const W = 240;
-const N = 12;                       // 격자 해상도
+const N = 12;                       // grid 해상도
 const OBSTACLES = [                 // 정규화 좌표의 원형 장애물 (cx, cy, r)
     {x: 0.32, y: 0.35, r: 0.16},
     {x: 0.72, y: 0.68, r: 0.19},
@@ -31,7 +31,7 @@ const Scene = () => {
     const t = useTr()
     const [seed, setSeed] = useState(7)
 
-    // 오른쪽 패널: 샘플을 뽑아 가장 가까운 기존 노드에 잇는다 (RRT 풍의 트리).
+    // 오른쪽 패널: sample을 뽑아 가장 가까운 기존 노드에 잇는다 (RRT 풍의 트리).
     const tree = useMemo(() => {
         const rand = mulberry32(seed)
         const nodes: Array<[number, number]> = [[0.08, 0.9]]

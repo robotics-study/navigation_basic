@@ -8,10 +8,10 @@ import {useTr} from "../../../../libs/i18n";
 
 // goal 앞에서 멈추는 사례의 데모: 저장소 maps/grid/clutter01.yaml + clutter01_s1의 코너 goal
 // (9.25,9.25). 이 goal은 경계 벽에 붙어 clearance(~0.5 − footprint 0.2 = 0.3)가
-// min_obstacle_dist(0.8)보다 작아 장애물 페널티 등고선 안에 있다 -- goal까지 갈 수는
-// 있지만, goal 인력과 장애물 페널티를 더한 비용이 가장 낮은 지점이 goal보다 앞에 있어
+// min_obstacle_dist(0.8)보다 작아 장애물 penalty 등고선 안에 있다 -- goal까지 갈 수는
+// 있지만, goal attractive force와 장애물 penalty를 더한 비용이 가장 낮은 지점이 goal보다 앞에 있어
 // 로봇이 그 근처에서 멈춘다(약 181 tick 뒤 (8.98, 8.95) 부근에서 STALLED). 비용 자체의
-// 문제라 MPPI처럼 표본을 뽑는 방식도 같은 곳에서 멈춘다.
+// 문제라 MPPI처럼 sample을 뽑는 방식도 같은 곳에서 멈춘다.
 const CLUTTER01_ROWS = [
     "####################", "#..................#", "#..................#", "#..............##..#",
     "#..............##..#", "#....##............#", "#....##......##....#", "#............##....#",
@@ -84,7 +84,7 @@ const NonconvexScene = ({panel = 640}: {panel?: number}) => {
                     <div className="max-w-[24rem]">
                         {t(
                             "The goal sits in the top-right corner, closer to the boundary walls than min_obstacle_dist. The obstacle penalty pushes away from the walls while the goal term pulls toward them, so the cost is lowest some distance before the goal. The robot stops near that point",
-                            "goal은 우상단 코너에 있고, 경계 벽까지의 거리가 min_obstacle_dist보다 가깝다. 장애물 페널티는 벽에서 밀어내고 goal 항은 벽 쪽으로 당기므로, 비용의 최소점이 goal보다 앞쪽에 생긴다. 로봇은 그 근처에서 멈춘다",
+                            "goal은 우상단 코너에 있고, 경계 벽까지의 거리가 min_obstacle_dist보다 가깝다. 장애물 penalty는 벽에서 밀어내고 goal 항은 벽 쪽으로 당기므로, 비용의 최소점이 goal보다 앞쪽에 생긴다. 로봇은 그 근처에서 멈춘다",
                         )}
                     </div>
                     <div className="max-w-[24rem]">
@@ -103,8 +103,8 @@ const MpcNonconvexDemo = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "MPC with a corner goal inside the obstacle-penalty zone. The pull of the goal and the push of the walls cancel before the goal, and the robot stalls there",
-            "goal이 장애물 페널티 구역 안의 코너에 있을 때의 MPC. goal의 인력과 벽의 반발이 goal에 닿기 전에 상쇄되어 로봇이 그 앞에서 정체한다",
+            "MPC with a corner goal inside the obstacle-penalty zone. The goal and obstacle gradients cancel before the goal, and the robot stalls there",
+            "goal이 장애물 penalty 구역 안의 코너에 있을 때의 MPC. goal의 attractive force와 벽의 repulsive force가 goal에 닿기 전에 상쇄되어 로봇이 그 앞에서 멈춘다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<NonconvexScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

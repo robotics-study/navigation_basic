@@ -9,7 +9,7 @@ import {PATH_COLOR} from "../../../../libs/useTheme";
 import cn from "../../../../libs/cn";
 import {rubbleMap, RUBBLE_GOAL, RUBBLE_START} from "../theta_star/presets";
 
-// 라이브 Lazy Theta* sandbox. 잔해 지형에서 Theta*와 Lazy를 같이 돌려, 경로 비용은
+// live Lazy Theta* sandbox. 장애물이 흩어진 맵에서 Theta*와 Lazy를 같이 돌려, 경로 비용은
 // 사실상 같은데 LOS 검사 횟수가 크게 줄어드는 것을 수치로 비교한다.
 type Mode = "theta" | "lazy";
 
@@ -89,8 +89,8 @@ const LazyThetaSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "Live comparison in rubble. The path costs are close, but Lazy Theta* runs one line-of-sight check per expansion instead of one per edge",
-            "잔해 지형에서 하는 라이브 비교. 경로 비용은 비슷하지만, Theta*가 LOS를 edge마다 검사하는 데 비해 Lazy Theta*는 확장마다 한 번만 검사한다",
+            "Live comparison among scattered obstacles. The path costs are close, but Lazy Theta* runs one line-of-sight check per expansion instead of one per edge",
+            "장애물이 흩어진 맵에서 하는 live 비교. 경로 비용은 비슷하지만, Theta*가 LOS를 edge마다 검사하는 데 비해 Lazy Theta*는 확장마다 한 번만 검사한다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<LazyScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

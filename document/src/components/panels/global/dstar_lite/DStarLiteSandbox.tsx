@@ -40,20 +40,20 @@ const DStarLiteScene = ({panel = 640}: {panel?: number}) => {
     )
     const timeline = useMemo(() => buildGridTimeline(run.events), [run])
 
-    // 비교 기준: 같은 belief 변화 시점마다 A*를 처음부터 다시 돌렸다면 확장했을 노드 수.
+    // 비교 기준: 알고 있는 지도가 바뀌는 시점마다 A*를 처음부터 다시 돌렸다면 확장했을 노드 수.
     const naiveExpanded = useMemo(() => {
         let total = 0
-        const beliefRun = (blocked: Set<number>, from: Cell) => {
-            const belief: GridMap = {
+        const knownRun = (blocked: Set<number>, from: Cell) => {
+            const known: GridMap = {
                 ...map,
                 occupied: map.occupied.map((_, i) => blocked.has(i)),
             }
-            const events = runAStar({map: belief, start: from, goal, heuristicWeight: 1, connectivity: 8})
+            const events = runAStar({map: known, start: from, goal, heuristicWeight: 1, connectivity: 8})
             const fin = events[events.length - 1]
             return fin.metrics?.expanded_nodes ?? 0
         }
-        total += beliefRun(new Set(), start)             // 최초 계획
-        for (const snap of run.snapshots) total += beliefRun(snap.blocked, snap.robot)
+        total += knownRun(new Set(), start)             // 최초 계획
+        for (const snap of run.snapshots) total += knownRun(snap.blocked, snap.robot)
         return total
     }, [run, map, start, goal])
 
@@ -111,7 +111,7 @@ const DStarLiteScene = ({panel = 640}: {panel?: number}) => {
                         <span className="font-semibold">{naiveExpanded}</span>
                         {" · "}
                         {t("draw true walls the robot cannot see yet",
-                            "로봇이 아직 못 본 실제 벽을 그려 보라")}
+                            "로봇이 아직 못 본 실제 벽을 그릴 수 있다")}
                     </div>
                 </div>
             }
@@ -124,7 +124,7 @@ const DStarLiteSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live D* Lite. The robot starts without a map, senses walls as it drives, and repairs only the part of the search each wall invalidates. Faint walls have not been found yet",
-            "라이브 D* Lite. 로봇은 지도를 모른 채 출발해 주행 중에 벽을 감지하고, 그 벽이 무효화한 부분만 수리한다. 흐린 벽은 아직 발견하지 못한 벽이다",
+            "live D* Lite. 로봇은 지도를 모른 채 출발해 주행 중에 벽을 감지하고, 그 벽이 무효화한 부분만 repair한다. 흐린 벽은 아직 발견하지 못한 벽이다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<DStarLiteScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

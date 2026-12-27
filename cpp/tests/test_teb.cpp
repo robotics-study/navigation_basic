@@ -21,7 +21,7 @@
 #include "test_util.hpp"
 
 // TEB (Rösmann et al. 2012/2017): a fixed-iteration damped gradient-descent
-// solver jointly optimizing a timed pose chain against reference tracking,
+// solver jointly optimizing a timed pose sequence against reference tracking,
 // obstacle clearance, velocity/acceleration limits, time-optimality, and a
 // nonholonomic two-pose-arc constraint -- verified via the closed-loop
 // simulator on a real map/scenario (a path skimming an obstacle's edge) and

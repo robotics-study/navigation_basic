@@ -6,7 +6,7 @@ params:
     default: 1500
     min: 1
     max: 200000
-    description: roadmap 에 배치할 free 샘플 수 (start/goal 제외).
+    description: roadmap 에 배치할 free sample 수 (start/goal 제외).
   - name: gamma
     type: float
     default: 30.0

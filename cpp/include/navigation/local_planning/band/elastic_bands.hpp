@@ -9,8 +9,8 @@
 
 // Elastic Bands (Quinlan & Khatib, "Elastic bands: connecting path planning
 // and control," ICRA 1993, DOI 10.1109/ROBOT.1993.291936): represents a
-// corridor of free space around a reference path as a chain of bubbles --
-// world-space discs sized to local clearance -- and deforms the chain every
+// corridor of free space around a reference path as a series of bubbles --
+// world-space discs sized to local clearance -- and deforms the series every
 // tick under an internal contraction force (keeps it taut) and an external
 // repulsion force (keeps it off obstacles), then drives toward a lookahead
 // point on the deformed polyline instead of tracking a fixed discrete path.

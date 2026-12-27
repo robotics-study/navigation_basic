@@ -19,17 +19,17 @@ Mechanism implemented here:
     (Gammell, Srinivasa & Barfoot 2014); index 0 = start, 1 = goal.
   * Build the fully connected adjacency over ALL accumulated points, filtered by a
     persistent ``invalid_edges`` set that grows as motions are found in collision —
-    the same adaptive lazy-validation feedback as the AIT*/EIT* lineage, applied to
-    a complete graph instead of a radius graph.
-  * Reverse search: Dijkstra from the goal over that filtered complete graph gives
+    the same adaptive lazy-validation feedback as AIT*/EIT*, applied to
+    a fully connected graph instead of a radius graph.
+  * Reverse search: Dijkstra from the goal over that filtered fully connected graph gives
     an admissible, adaptive cost-to-go heuristic ``h_hat`` for every vertex.
   * Forward search: a lazy-deletion best-first (A*) over ``g + h_hat`` that
     validates each edge with ``is_motion_valid`` only when it would improve a
     vertex, recording newly-invalid motions back into ``invalid_edges``.
 
 Other differences from the paper: ``h_hat``, ``g``, ``parent`` and the open heap are
-rebuilt every batch (only the samples, the incumbent and ``invalid_edges`` persist).
-The sample budget is kept modest because the complete graph has O(n^2) edges; the
+rebuilt every batch (only the samples, the current solution and ``invalid_edges`` persist).
+The sample budget is kept modest because the fully connected graph has O(n^2) edges; the
 paper handles them with per-vertex edge queues and SIMD collision checking, which
 this implementation does not reproduce.
 
@@ -81,7 +81,7 @@ class FCITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
         rng = np.random.default_rng(self.params.get_int("seed"))
 
         # Persistent across batches: sample array (0=start, 1=goal), the adaptive
-        # invalid-motion set, and the incumbent cost / path. Only these carry over —
+        # invalid-motion set, and the best cost / path. Only these carry over —
         # every batch rebuilds its reverse heuristic and forward tree from scratch.
         points: list[Point] = [start, goal]
         invalid_edges: set[tuple[int, int]] = set()
@@ -212,7 +212,7 @@ class FCITStar(GlobalPlanner[Point, "SamplingSpace[Point]"]):
     def _reverse_search(
         space: SamplingSpace[Point], points: list[Point], nbr: list[list[int]]
     ) -> list[float]:
-        """Dijkstra from the goal over the filtered complete graph.
+        """Dijkstra from the goal over the filtered fully connected graph.
 
         Distances are a lower bound on the collision-free cost-to-go (the graph is a
         superset of the validated edges), so h_hat is admissible; and because it is a

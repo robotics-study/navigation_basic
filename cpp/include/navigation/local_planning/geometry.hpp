@@ -13,7 +13,7 @@
 
 // Geometry shared across the local_planning category. The angle utility and the
 // polyline primitives (nearest point on a segment, squared distance, monotonic
-// progress-index advance) stay inline in this header — each needed by both the
+// closest-segment-index advance) stay inline in this header — each needed by both the
 // tracking family (path.hpp's lookahead circle) and the band family (arc-length
 // progress projection), promoted out of tracking/path.{hpp,cpp} so a new family
 // can reuse them without an include across families. The nearest-occupied
@@ -62,7 +62,7 @@ inline double sq_dist(const core::Point& a, const core::Point& b) {
 // Nearest-segment index at or after start_index -- monotonic forward-only so a
 // self-crossing path never snaps tracking backward to an earlier,
 // geometrically-closer crossing.
-inline int advance_progress_index(const std::vector<core::Point>& path, const core::Point& probe,
+inline int advance_closest_index(const std::vector<core::Point>& path, const core::Point& probe,
                                   int start_index) {
   if (path.size() < 2) return start_index;
   int best_index = start_index;

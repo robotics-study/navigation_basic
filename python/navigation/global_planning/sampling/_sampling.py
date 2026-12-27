@@ -171,13 +171,13 @@ def informed_sample(
     c_best: float,
     rng: np.random.Generator,
 ) -> Point:
-    """Draw a state biased toward improving the incumbent solution.
+    """Draw a state biased toward improving the current solution.
 
     Before a solution exists, sample the whole space; after, sample the informed
     ellipse with foci start/goal and transverse diameter c_best (Gammell, Srinivasa
-    & Barfoot 2014), so draws land only where the incumbent can still improve.
+    & Barfoot 2014), so draws land only where the current solution can still improve.
     Shared by every asymptotically-optimal batch/anytime planner (BIT*, Informed
-    RRT*, and the AIT*/EIT*/FCIT* lineage) so the ellipse math and RNG draw order
+    RRT*, and the AIT*/EIT*/FCIT* planners) so the ellipse math and RNG draw order
     live in exactly one place.
     """
     c_min = space.distance(start, goal)

@@ -3,7 +3,7 @@
 Category-internal `_`-prefixed module, mirroring the `global_planning/sampling/
 _sampling.py` precedent for shared machinery that spans more than one family.
 Holds the angle-wrap helper, the polyline primitives (nearest point on a
-segment, squared distance, monotonic progress-index advance) needed by both
+segment, squared distance, monotonic closest-segment-index advance) needed by both
 the tracking family (lookahead-circle path following) and the band family
 (arc-length progress projection), and the nearest-occupied obstacle lookup
 shared by the band family (bubble/pose clearance) and the predictive family
@@ -81,7 +81,7 @@ def nearest_occupied(space: ObstacleQuery, p: Point, radius: float) -> tuple[Poi
     return best, math.sqrt(best_sq)
 
 
-def advance_progress_index(path: tuple[Point, ...], probe: Point, start_index: int) -> int:
+def advance_closest_index(path: tuple[Point, ...], probe: Point, start_index: int) -> int:
     """Nearest-segment index at or after ``start_index`` -- monotonic forward-only
     so a self-crossing path never snaps tracking backward to an earlier,
     geometrically-closer crossing."""

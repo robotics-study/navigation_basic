@@ -3,7 +3,7 @@ import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 import {octile} from "./grid_moves";
 
-// 브라우저 라이브 데모용 JPS. 저장소 구현(no-corner-cutting 변형, Harabor & Grastien
+// 브라우저 live demo용 JPS. 저장소 구현(no-corner-cutting 변형, Harabor & Grastien
 // 2011)을 연산·tie-break·방향 순서까지 미러해 python demo와 확장 수가 일치한다.
 export interface JPSOptions {
     map: GridMap;

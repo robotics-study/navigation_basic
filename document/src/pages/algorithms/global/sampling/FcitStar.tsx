@@ -38,16 +38,16 @@ const FcitStar = () => {
                     persistent set of blocked edges.
                 </p>}
                 ko={<p>
-                    BIT*와 AIT*는 각 표본을 줄어드는 반경 <InlineMath math="r_n"/> 안의 이웃과만 이어 후보
-                    간선 수를 제한한다. 충돌 검사 횟수는 줄지만, 멀리 떨어진 두 표본은 그 사이가 비어 있어도
-                    바로 이을 수 없다. FCIT*(Wilson et al., 2025)는 SIMD 병렬 충돌 검사로 간선 검사가 훨씬
-                    싸졌다는 점에서 출발한다. BIT*에서 반경을 없애고, 모든 표본을 서로 짝지은{" "}
-                    <em>완전 연결</em> 그래프를 탐색한다. 이 저장소는 같은 아이디어를 AIT* 구현에
-                    적용했다. 그래서 장애물을 반영하는 역방향 heuristic과 막힌 간선 집합도 함께 쓴다.
+                    BIT*와 AIT*는 각 sample을 줄어드는 반경 <InlineMath math="r_n"/> 안의 이웃과만 이어 후보
+                    edge 수를 제한한다. collision checking 횟수는 줄지만, 멀리 떨어진 두 sample은 그 사이가 비어 있어도
+                    바로 이을 수 없다. FCIT*(Wilson et al., 2025)는 SIMD 병렬 collision checking으로 edge 검사가 훨씬
+                    싸졌다는 점에서 출발한다. BIT*에서 반경을 없애고, 모든 sample을 서로 짝지은{" "}
+                    <em>fully connected</em> 그래프를 탐색한다. 이 저장소는 같은 아이디어를 AIT* 구현에
+                    적용했다. 그래서 장애물을 반영하는 reverse heuristic과 막힌 edge 집합도 함께 쓴다.
                 </p>}
             />
 
-            <h2>{t("From a Radius Graph to a Complete Graph", "반경 그래프에서 완전 그래프로")}</h2>
+            <h2>{t("The Fully Connected Graph", "fully connected graph")}</h2>
             <T
                 en={<>
                     <p>
@@ -56,7 +56,7 @@ const FcitStar = () => {
                         within the radius <InlineMath math="r_n = \gamma(\log n / n)^{1/d}"/>.
                         Shrinking that radius with <InlineMath math="n"/> keeps the edge count at{" "}
                         <InlineMath math="\Theta(n \log n)"/>. FCIT* replaces the radius graph with
-                        the complete graph:
+                        the fully connected graph:
                     </p>
                     <BlockMath math="E \;=\; \bigl\{\, (u, v) : u, v \in V,\; u \neq v \,\bigr\} \;\setminus\; E_{\text{inv}}."/>
                     <Terms items={[
@@ -91,49 +91,49 @@ const FcitStar = () => {
                         <InlineMath math="g"/>, parents, and open heap are rebuilt in every batch.
                         Only the samples, <InlineMath math="c_{\text{best}}"/> with its path, and{" "}
                         <InlineMath math="E_{\text{inv}}"/> persist. The edge queues and SIMD collision
-                        checks are not implemented, and because the complete graph has{" "}
+                        checks are not implemented, and because the fully connected graph has{" "}
                         <InlineMath math="O(n^2)"/> edges the number of samples is kept small.
                     </p>
                 </>}
                 ko={<>
                     <p>
-                        앞에서 본 batch planner들은 현재 표본 <InlineMath math="V"/> 위에 random geometric
+                        앞에서 본 batch planner들은 현재 sample <InlineMath math="V"/> 위에 random geometric
                         graph를 만든다. 두 점의 거리가 반경{" "}
                         <InlineMath math="r_n = \gamma(\log n / n)^{1/d}"/> 이내일 때만 잇고, 이 반경을{" "}
-                        <InlineMath math="n"/>에 따라 줄여 간선 수를{" "}
-                        <InlineMath math="\Theta(n \log n)"/>으로 유지한다. FCIT*는 반경 그래프 대신 완전
+                        <InlineMath math="n"/>에 따라 줄여 edge 수를{" "}
+                        <InlineMath math="\Theta(n \log n)"/>으로 유지한다. FCIT*는 radius graph 대신 완전
                         그래프를 쓴다.
                     </p>
                     <BlockMath math="E \;=\; \bigl\{\, (u, v) : u, v \in V,\; u \neq v \,\bigr\} \;\setminus\; E_{\text{inv}}."/>
                     <Terms items={[
-                        ["V", <>누적된 표본 집합. index 0이 start, index 1이 goal이다</>],
-                        ["E_{\\text{inv}}", <>전방 탐색에서 충돌로 드러난 간선의 집합. 배치가 바뀌어도 유지된다</>],
-                        ["E", <><strong>새로 추가된 항</strong>. 후보 간선 집합. 막힌 것으로 아는 간선만 뺀 모든 표본 쌍이며, 반경 조건이 없다</>],
+                        ["V", <>누적된 sample 집합. index 0이 start, index 1이 goal이다</>],
+                        ["E_{\\text{inv}}", <>forward search에서 충돌로 드러난 edge의 집합. batch가 바뀌어도 유지된다</>],
+                        ["E", <><strong>새로 추가된 항</strong>. 후보 edge 집합. 막힌 것으로 아는 edge만 뺀 모든 sample 쌍이며, 반경 조건이 없다</>],
                     ]}/>
                     <p>
-                        나머지는 AIT* 구현과 같다. <InlineMath math="E"/> 위에서 goal부터 역방향 Dijkstra를
+                        나머지는 AIT* 구현과 같다. <InlineMath math="E"/> 위에서 goal부터 reverse Dijkstra를
                         돌려 장애물이 반영된 cost-to-go <InlineMath math="\hat h"/>를 얻는다. 그리고{" "}
-                        <InlineMath math="g + \hat h"/>를 key로 쓰는 전방 A*가 트리를 넓히면서, 정점의 비용을
-                        낮출 수 있는 간선만 충돌 검사를 한다. 막힌 간선은{" "}
-                        <InlineMath math="E_{\text{inv}}"/>에 들어가고, 다음 배치의 역방향 탐색은 그 간선을
+                        <InlineMath math="g + \hat h"/>를 key로 쓰는 forward A*가 트리를 넓히면서, vertex의 비용을
+                        낮출 수 있는 edge만 collision checking을 한다. 막힌 edge는{" "}
+                        <InlineMath math="E_{\text{inv}}"/>에 들어가고, 다음 batch의 reverse search는 그 edge를
                         우회한다.
                     </p>
                     <p>
                         <InlineMath math="E"/>에는 반경 안의 쌍도 그보다 먼 쌍도 모두 들어 있으므로, 같은
-                        표본으로 만든 반경 그래프는 그 부분그래프다. 반경 planner가 찾을 수 있는 경로는
-                        FCIT*도 모두 쓸 수 있다. 여기에 더해, 반경 그래프라면 중간 표본을 여러 개 거쳐야 하는
-                        먼 두 표본을 간선 하나로 잇는다. demo에서는 블록이 start와 goal을 잇는 직선을 막고
-                        있어 경로가 몇 번 꺾이지만, 블록 사이의 긴 빈 구간은 간선 하나로 지나간다. 그래서 첫
-                        배치의 비용이 이미 최적에 가깝다.
+                        sample로 만든 radius graph는 그 subgraph다. 반경 planner가 찾을 수 있는 경로는
+                        FCIT*도 모두 쓸 수 있다. 여기에 더해, radius graph라면 중간 sample을 여러 개 거쳐야 하는
+                        먼 두 sample을 edge 하나로 잇는다. demo에서는 블록이 start와 goal을 잇는 직선을 막고
+                        있어 경로가 몇 번 꺾이지만, 블록 사이의 긴 빈 구간은 edge 하나로 지나간다. 그래서 첫
+                        batch의 비용이 이미 최적에 가깝다.
                     </p>
                     <p>
-                        이 구현은 논문과 몇 가지가 다르다. 논문의 FCIT*는 BIT*를 확장한 것으로, 역방향 탐색
-                        없이 미리 정한 heuristic을 쓰고, 간선이 많은 그래프에서 정렬 비용을 줄이려고 정점마다
-                        간선 큐를 따로 둔다. 여기서는 역방향 탐색을 더했고, heuristic과{" "}
-                        <InlineMath math="g"/>, parent, open heap을 배치마다 새로 만든다. 배치 사이에는 표본,{" "}
+                        이 구현은 논문과 몇 가지가 다르다. 논문의 FCIT*는 BIT*를 확장한 것으로, reverse search
+                        없이 미리 정한 heuristic을 쓰고, edge가 많은 그래프에서 정렬 비용을 줄이려고 vertex마다
+                        edge 큐를 따로 둔다. 여기서는 reverse search를 더했고, heuristic과{" "}
+                        <InlineMath math="g"/>, parent, open heap을 batch마다 새로 만든다. batch 사이에는 sample,{" "}
                         <InlineMath math="c_{\text{best}}"/>와 그 경로, <InlineMath math="E_{\text{inv}}"/>만
-                        남는다. 정점별 간선 큐와 SIMD 충돌 검사는 구현하지 않았고, 완전 그래프의 간선이{" "}
-                        <InlineMath math="O(n^2)"/>개라 표본 수를 작게 잡았다.
+                        남는다. vertex별 edge 큐와 SIMD collision checking은 구현하지 않았고, fully connected graph의 edge가{" "}
+                        <InlineMath math="O(n^2)"/>개라 sample 수를 작게 잡았다.
                     </p>
                 </>}
             />
@@ -142,11 +142,11 @@ const FcitStar = () => {
             <T
                 en={<ul>
                     <li><strong>Probabilistically complete, anytime, asymptotically optimal</strong>:
-                        the complete graph contains the RGG on the same samples, so the convergence
+                        the fully connected graph contains the RGG on the same samples, so the convergence
                         guarantees of the radius planners still hold. The returned cost never
                         increases across batches.</li>
                     <li><strong>No worse than a radius graph on the same samples</strong>: over a
-                        fixed sample set the complete graph offers every path the radius graph
+                        fixed sample set the fully connected graph offers every path the radius graph
                         offers and more, so its best solution cannot cost more. The demo compares
                         the result with AIT*.</li>
                     <li><strong>Long direct edges</strong>: two distant samples can be joined by one
@@ -158,29 +158,29 @@ const FcitStar = () => {
                     <li><strong>Admissible</strong>: the reverse search runs over a graph that still
                         contains every collision-free edge, so <InlineMath math="\hat h"/> never
                         overestimates and the forward A* stays optimal on the validated graph.</li>
-                    <li><strong>Cost</strong>: the complete graph has <InlineMath math="O(n^2)"/>{" "}
+                    <li><strong>Cost</strong>: the fully connected graph has <InlineMath math="O(n^2)"/>{" "}
                         edges, compared with <InlineMath math="\Theta(n \log n)"/> for the radius
                         graph. This repository also rebuilds the adjacency, the reverse Dijkstra, and
                         the forward A* in every batch, which is why the sample count is kept small.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>확률적 완전, anytime, 점근 최적</strong>: 완전 그래프는 같은 표본의 RGG를
-                        포함하므로 반경 planner의 수렴 보장이 그대로 성립한다. 반환 비용은 배치가 늘어도
+                    <li><strong>probabilistically complete, anytime, asymptotically optimal</strong>: fully connected graph는 같은 sample의 RGG를
+                        포함하므로 반경 planner의 수렴 보장이 그대로 성립한다. 반환 비용은 batch가 늘어도
                         커지지 않는다.</li>
-                    <li><strong>같은 표본에서 반경 그래프보다 나쁘지 않다</strong>: 표본 집합이 같으면 완전
-                        그래프에는 반경 그래프의 경로가 모두 들어 있고 다른 경로도 더 있다. 그래서 가장 좋은
+                    <li><strong>같은 sample에서 radius graph보다 나쁘지 않다</strong>: sample 집합이 같으면 완전
+                        그래프에는 radius graph의 경로가 모두 들어 있고 다른 경로도 더 있다. 그래서 가장 좋은
                         해의 비용이 더 클 수 없다. demo에서 AIT*와 비교한다.</li>
-                    <li><strong>긴 직행 간선</strong>: 사이가 비어 있으면 먼 두 표본도 간선 하나로 잇는다.
-                        적은 표본으로도 최적에 가까운 경로를 찾을 수 있다.</li>
-                    <li><strong>장애물 반영, adaptive</strong>: AIT* 구현과 마찬가지로 역방향 heuristic이
-                        알려진 장애물을 우회하고, <InlineMath math="E_{\text{inv}}"/>에 무효 간선이
+                    <li><strong>긴 직행 edge</strong>: 사이가 비어 있으면 먼 두 sample도 edge 하나로 잇는다.
+                        적은 sample로도 최적에 가까운 경로를 찾을 수 있다.</li>
+                    <li><strong>장애물 반영, adaptive</strong>: AIT* 구현과 마찬가지로 reverse heuristic이
+                        알려진 장애물을 우회하고, <InlineMath math="E_{\text{inv}}"/>에 무효 edge가
                         쌓일수록 정확해진다.</li>
-                    <li><strong>Admissible</strong>: 역방향 탐색이 도는 그래프에는 충돌 없는 간선이 모두
-                        남아 있어 <InlineMath math="\hat h"/>가 과대평가하지 않는다. 그래서 전방 A*는
+                    <li><strong>Admissible</strong>: reverse search가 도는 그래프에는 충돌 없는 edge가 모두
+                        남아 있어 <InlineMath math="\hat h"/>가 과대평가하지 않는다. 그래서 forward A*는
                         검증된 그래프 위에서 최적이다.</li>
-                    <li><strong>비용</strong>: 완전 그래프의 간선은 <InlineMath math="O(n^2)"/>개로, 반경
+                    <li><strong>비용</strong>: fully connected graph의 edge는 <InlineMath math="O(n^2)"/>개로, 반경
                         그래프의 <InlineMath math="\Theta(n \log n)"/>개보다 많다. 이 저장소는 인접 목록,
-                        역방향 Dijkstra, 전방 A*도 배치마다 처음부터 다시 만들기 때문에 표본 수를 작게
+                        reverse Dijkstra, forward A*도 batch마다 처음부터 다시 만들기 때문에 sample 수를 작게
                         잡는다.</li>
                 </ul>}
             />
@@ -191,24 +191,24 @@ const FcitStar = () => {
                     Three things persist across batches: the growing sample array, the best cost{" "}
                     <InlineMath math="c_{\text{best}}"/> that sets the informed ellipse (with its
                     path), and the invalid-edge set <InlineMath math="E_{\text{inv}}"/>. Each batch
-                    draws samples, builds the complete adjacency without{" "}
+                    draws samples, builds the adjacency of the fully connected graph without{" "}
                     <InlineMath math="E_{\text{inv}}"/>, runs the reverse Dijkstra for the
                     heuristic, then runs a forward A* that extends the tree and validates edges. The
                     invalid edges it finds are used in the next batch's reverse search.
                 </p>}
                 ko={<p>
-                    배치 사이에 유지되는 상태는 세 가지다. 계속 늘어나는 표본 배열, informed 타원을 정하는
-                    최선 비용 <InlineMath math="c_{\text{best}}"/>와 그 경로, 무효 간선 집합{" "}
-                    <InlineMath math="E_{\text{inv}}"/>다. 배치마다 표본을 뽑고,{" "}
-                    <InlineMath math="E_{\text{inv}}"/>를 뺀 완전 그래프의 인접 목록을 만들고, 역방향
-                    Dijkstra로 heuristic을 얻는다. 그다음 전방 A*로 트리를 넓히면서 간선을 검증한다. 이때
-                    찾은 무효 간선은 다음 배치의 역방향 탐색에 쓰인다.
+                    batch 사이에 유지되는 상태는 세 가지다. 계속 늘어나는 sample 배열, informed 타원을 정하는
+                    최선 비용 <InlineMath math="c_{\text{best}}"/>와 그 경로, 무효 edge 집합{" "}
+                    <InlineMath math="E_{\text{inv}}"/>다. batch마다 sample을 뽑고,{" "}
+                    <InlineMath math="E_{\text{inv}}"/>를 뺀 fully connected graph의 인접 목록을 만들고, reverse
+                    Dijkstra로 heuristic을 얻는다. 그다음 forward A*로 트리를 넓히면서 edge를 검증한다. 이때
+                    찾은 무효 edge는 다음 batch의 reverse search에 쓰인다.
                 </p>}
             />
             <Pseudocode code={`V ← [start, goal];  E_inv ← ∅;  c_best ← ∞
 for each batch:
     V ← V + m samples (informed ellipse once c_best < ∞)   # 1
-    build complete adjacency over V, minus E_inv           # 2
+    build fully connected adjacency over V, minus E_inv    # 2
     ĥ ← reverse Dijkstra from goal over that adjacency      # 3
     forward A* from start, key g[v] + ĥ[v]:                # 4
         pop cheapest v; stop this batch when v = goal
@@ -229,7 +229,7 @@ return best path to goal across all batches`}/>
                         those already in <InlineMath math="E_{\text{inv}}"/>. There is no radius or
                         distance threshold, and this is the main difference from the AIT*
                         implementation.</li>
-                    <li>Run Dijkstra from the goal over that complete adjacency, with <em>no</em>{" "}
+                    <li>Run Dijkstra from the goal over that fully connected graph, with <em>no</em>{" "}
                         collision checks. The resulting <InlineMath math="\hat h(x)"/> is the graph
                         cost-to-go, which already avoids the obstacles discovered so far.</li>
                     <li>Run a forward A* keyed on <InlineMath math="g + \hat h"/>. It settles each
@@ -246,29 +246,29 @@ return best path to goal across all batches`}/>
                         informed ellipse for the next batch's samples.</li>
                 </ol>}
                 ko={<ol>
-                    <li>표본을 늘린다. 해가 없을 때는 균일하게 뽑고, 해가 생기면 start와 goal을 초점으로
+                    <li>sample을 늘린다. 해가 없을 때는 균일하게 뽑고, 해가 생기면 start와 goal을 초점으로
                         하고 장축 길이가 <InlineMath math="c_{\text{best}}"/>인 informed 타원에서
                         뽑는다(Gammell et al., 2014). BIT*, AIT*와 같은 방식이다.</li>
-                    <li>후보 그래프를 만든다. <InlineMath math="E_{\text{inv}}"/>에 있는 것을 빼고 모든 표본
-                        쌍이 후보 간선이다. 반경이나 거리 조건은 없으며, 이 점이 AIT* 구현과의 가장 큰
+                    <li>후보 그래프를 만든다. <InlineMath math="E_{\text{inv}}"/>에 있는 것을 빼고 모든 sample
+                        쌍이 후보 edge다. 반경이나 거리 조건은 없으며, 이 점이 AIT* 구현과의 가장 큰
                         차이다.</li>
-                    <li>이 완전 그래프 위에서 goal부터 Dijkstra를 돌린다. 충돌 검사는 하지 <em>않는다</em>.
+                    <li>이 fully connected graph 위에서 goal부터 Dijkstra를 돌린다. collision checking은 하지 <em>않는다</em>.
                         이렇게 얻은 <InlineMath math="\hat h(x)"/>는 지금까지 발견한 장애물을 우회하는
                         그래프 cost-to-go다.</li>
-                    <li><InlineMath math="g + \hat h"/>를 key로 전방 A*를 돌린다. 정점을 key가 작은 순서로 한
-                        번씩 확정하고, 이번 배치의 그래프에서 goal의 비용이 확정되면 배치를 끝낸다.</li>
+                    <li><InlineMath math="g + \hat h"/>를 key로 forward A*를 돌린다. vertex를 key가 작은 순서로 한
+                        번씩 확정하고, 이번 batch의 그래프에서 goal의 비용이 확정되면 batch를 끝낸다.</li>
                     <li><InlineMath math="v"/>를 거칠 때 <InlineMath math="x"/>의 cost-to-come이 더 작아지는
-                        경우만 후보로 본다. 이미 무효로 아는 간선은 건너뛴다.</li>
-                    <li>간선을 lazy하게 검증한다. 전방 탐색은 비용을 낮추는 간선마다 충돌 검사를 하고, 무효면
-                        유지되는 집합에 넣는다. 다음 배치의 역방향 탐색은 그 간선을 우회하고,{" "}
-                        <InlineMath math="x"/>는 다른 간선으로 닿아야 한다.</li>
-                    <li>더 낮은 비용으로 goal에 닿으면 최선 비용을 갱신한다. 다음 배치의 표본을 뽑을 informed
+                        경우만 후보로 본다. 이미 무효로 아는 edge는 건너뛴다.</li>
+                    <li>edge를 lazy하게 검증한다. forward search는 비용을 낮추는 edge마다 collision checking을 하고, 무효면
+                        유지되는 집합에 넣는다. 다음 batch의 reverse search는 그 edge를 우회하고,{" "}
+                        <InlineMath math="x"/>는 다른 edge로 닿아야 한다.</li>
+                    <li>더 낮은 비용으로 goal에 닿으면 최선 비용을 갱신한다. 다음 batch의 sample을 뽑을 informed
                         타원이 그만큼 줄어든다.</li>
                 </ol>}
             />
             <Proof title={t(
                 "Why FCIT* is never worse than a radius graph at equal samples",
-                "같은 표본에서 FCIT*가 반경 그래프보다 나쁘지 않은 이유",
+                "같은 sample에서 FCIT*가 radius graph보다 나쁘지 않은 이유",
             )}>
                 <T
                     en={<>
@@ -282,12 +282,12 @@ return best path to goal across all batches`}/>
                                 The radius planner may use only edges with{" "}
                                 <InlineMath math="\lVert u - v \rVert \le r_n"/>, while FCIT* may use any
                                 pair. Every within-radius edge is also an FCIT* edge, so the radius graph
-                                is a subgraph of the complete graph and
+                                is a subgraph of the fully connected graph and
                         </p>
                         <BlockMath math="\Pi_r(V) \;\subseteq\; \Pi_c(V)."/>
                         <Terms items={[
                             ["\\Pi_r(V)", <>set of collision-free start-to-goal paths using only edges within radius <InlineMath math="r_n"/></>],
-                            ["\\Pi_c(V)", <>set of collision-free start-to-goal paths over the complete graph, <strong>the new term</strong>, which contains every radius path and additionally every path using a longer direct edge</>],
+                            ["\\Pi_c(V)", <>set of collision-free start-to-goal paths over the fully connected graph, <strong>the new term</strong>, which contains every radius path and additionally every path using a longer direct edge</>],
                         ]}/>
                         <p>
                                 because keeping more edges can only add paths. Minimizing over a larger
@@ -295,14 +295,14 @@ return best path to goal across all batches`}/>
                         </p>
                         <BlockMath math="c_c(V) \;=\; \min_{\pi \in \Pi_c(V)} \operatorname{cost}(\pi) \;\le\; \min_{\pi \in \Pi_r(V)} \operatorname{cost}(\pi) \;=\; c_r(V)."/>
                         <Terms items={[
-                            ["c_c(V)", <>the best path cost FCIT* can return over the complete graph on samples <InlineMath math="V"/></>],
+                            ["c_c(V)", <>the best path cost FCIT* can return over the fully connected graph on samples <InlineMath math="V"/></>],
                             ["c_r(V)", <>the best path cost a radius-graph planner can return over the same samples</>],
                             ["\\operatorname{cost}(\\pi)", <>summed Euclidean length of the edges of path <InlineMath math="\pi"/></>],
                         ]}/>
                         <p>
                                 <strong>Conclusion.</strong> <InlineMath math="c_c \le c_r"/> for any
                                 fixed sample set. The difference comes from direct edges longer than{" "}
-                                <InlineMath math="r_n"/>, which only the complete graph contains. For
+                                <InlineMath math="r_n"/>, which only the fully connected graph contains. For
                                 example, when the straight line from start to goal is collision-free,{" "}
                                 <InlineMath math="c_c"/> equals the straight-line distance from the first
                                 batch. If <InlineMath math="r_n"/> is shorter than that line,{" "}
@@ -313,37 +313,37 @@ return best path to goal across all batches`}/>
                     </>}
                     ko={<>
                         <p>
-                                <strong>주장.</strong> 표본 집합이 같으면 FCIT*가 반환하는 비용은 어떤 반경
+                                <strong>주장.</strong> sample 집합이 같으면 FCIT*가 반환하는 비용은 어떤 반경
                                 그래프 planner가 반환하는 비용보다도 크지 않다.
                         </p>
                         <p>
-                                <strong>가정.</strong> <InlineMath math="V"/>를 표본 집합이라 하자. 반경
-                                planner는 <InlineMath math="\lVert u - v \rVert \le r_n"/>인 간선만 쓰고,
-                                FCIT*는 모든 쌍을 쓸 수 있다. 반경 안의 간선은 모두 FCIT*의 간선이기도 하므로
-                                반경 그래프는 완전 그래프의 부분그래프이고
+                                <strong>가정.</strong> <InlineMath math="V"/>를 sample 집합이라 하자. 반경
+                                planner는 <InlineMath math="\lVert u - v \rVert \le r_n"/>인 edge만 쓰고,
+                                FCIT*는 모든 쌍을 쓸 수 있다. 반경 안의 edge는 모두 FCIT*의 edge이기도 하므로
+                                radius graph는 fully connected graph의 subgraph이고
                         </p>
                         <BlockMath math="\Pi_r(V) \;\subseteq\; \Pi_c(V)."/>
                         <Terms items={[
-                            ["\\Pi_r(V)", <>반경 <InlineMath math="r_n"/> 안의 간선만 쓰는, start에서 goal까지의 충돌 없는 경로 집합</>],
-                            ["\\Pi_c(V)", <><strong>새로 추가된 항</strong>. 완전 그래프에서 start부터 goal까지의 충돌 없는 경로 집합. 반경 그래프의 경로를 모두 포함하고, 더 긴 직행 간선을 쓰는 경로도 들어 있다</>],
+                            ["\\Pi_r(V)", <>반경 <InlineMath math="r_n"/> 안의 edge만 쓰는, start에서 goal까지의 충돌 없는 경로 집합</>],
+                            ["\\Pi_c(V)", <><strong>새로 추가된 항</strong>. fully connected graph에서 start부터 goal까지의 충돌 없는 경로 집합. radius graph의 경로를 모두 포함하고, 더 긴 직행 edge를 쓰는 경로도 들어 있다</>],
                         ]}/>
                         <p>
-                                간선을 더 남기면 경로가 늘어날 뿐 없어지지 않기 때문이다. 더 큰 집합 위에서
+                                edge를 더 남기면 경로가 늘어날 뿐 없어지지 않기 때문이다. 더 큰 집합 위에서
                                 최소화하면 최솟값은 같거나 작아지므로
                         </p>
                         <BlockMath math="c_c(V) \;=\; \min_{\pi \in \Pi_c(V)} \operatorname{cost}(\pi) \;\le\; \min_{\pi \in \Pi_r(V)} \operatorname{cost}(\pi) \;=\; c_r(V)."/>
                         <Terms items={[
-                            ["c_c(V)", <>표본 <InlineMath math="V"/>의 완전 그래프에서 FCIT*가 얻을 수 있는 가장 작은 경로 비용</>],
-                            ["c_r(V)", <>같은 표본의 반경 그래프에서 planner가 얻을 수 있는 가장 작은 경로 비용</>],
-                            ["\\operatorname{cost}(\\pi)", <>경로 <InlineMath math="\pi"/>를 이루는 간선의 유클리드 길이 합</>],
+                            ["c_c(V)", <>sample <InlineMath math="V"/>의 fully connected graph에서 FCIT*가 얻을 수 있는 가장 작은 경로 비용</>],
+                            ["c_r(V)", <>같은 sample의 radius graph에서 planner가 얻을 수 있는 가장 작은 경로 비용</>],
+                            ["\\operatorname{cost}(\\pi)", <>경로 <InlineMath math="\pi"/>를 이루는 edge의 유클리드 길이 합</>],
                         ]}/>
                         <p>
-                                <strong>결론.</strong> 표본 집합이 고정되어 있으면 항상{" "}
+                                <strong>결론.</strong> sample 집합이 고정되어 있으면 항상{" "}
                                 <InlineMath math="c_c \le c_r"/>이다. 차이는 <InlineMath math="r_n"/>보다 긴
-                                직행 간선에서 나오며, 이런 간선은 완전 그래프에만 있다. 예를 들어 start와 goal을
-                                잇는 직선에 장애물이 없으면 <InlineMath math="c_c"/>는 첫 배치부터 직선거리와
+                                직행 edge에서 나오며, 이런 edge는 fully connected graph에만 있다. 예를 들어 start와 goal을
+                                잇는 직선에 장애물이 없으면 <InlineMath math="c_c"/>는 첫 batch부터 직선거리와
                                 같다. <InlineMath math="r_n"/>이 그 거리보다 짧으면 <InlineMath math="c_r"/>는
-                                중간 표본을 거쳐야 하고, <InlineMath math="n"/>이 커지면서 직선거리에
+                                중간 sample을 거쳐야 하고, <InlineMath math="n"/>이 커지면서 직선거리에
                                 가까워진다. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -363,9 +363,9 @@ return best path to goal across all batches`}/>
                 </p>}
                 ko={<p>
                     sandbox는 블록 세 개가 엇갈려 놓인 맵에서 FCIT*를 돌린다. 블록이 start와 goal을 잇는
-                    대각선을 막고 있어 최단 경로는 블록을 따라 조금씩 꺾인다. FCIT*는 긴 빈 구간을 간선
-                    하나로 지나가므로 첫 배치부터 최적에 가깝다. 비교를 위해 표본 수가 같은 AIT*도 함께
-                    돌린다. AIT*는 간선 길이가 반경으로 제한되어 중간 표본을 더 거치고, 배치가 쌓이면서
+                    대각선을 막고 있어 최단 경로는 블록을 따라 조금씩 꺾인다. FCIT*는 긴 빈 구간을 edge
+                    하나로 지나가므로 첫 batch부터 최적에 가깝다. 비교를 위해 sample 수가 같은 AIT*도 함께
+                    돌린다. AIT*는 edge 길이가 반경으로 제한되어 중간 sample을 더 거치고, batch가 쌓이면서
                     비용이 비슷해진다. 벽을 칠하면 두 경로가 어떻게 바뀌는지 볼 수 있다. 아래 replay는
                     벤치마크 맵에서 저장소 demo를 실행한 기록이다.
                 </p>}
@@ -373,19 +373,19 @@ return best path to goal across all batches`}/>
             <FcitStarSandbox/>
             <TraceReplay algo="fcit_star" maps={["open01", "maze01"]} label={t(
                 "Traces from the repository's FCIT* demo. Each batch draws informed samples, a reverse search over the fully connected graph builds the heuristic, and the forward search adds long direct edges, validating them lazily",
-                "저장소 FCIT* demo의 trace. 배치마다 informed 표본을 뽑고, 완전 연결 그래프 위의 역방향 탐색으로 heuristic을 만든 뒤, 전방 탐색이 긴 직행 간선을 lazy하게 검증하면서 잇는다",
+                "저장소 FCIT* demo의 trace. batch마다 informed sample을 뽑고, fully connected 그래프 위의 reverse search로 heuristic을 만든 뒤, forward search가 긴 직행 edge를 lazy하게 검증하면서 잇는다",
             )}/>
 
             <h2>Implementation</h2>
             <T
                 en={<p>
                     The informed sampler is shared with the other batch planners. The FCIT* file
-                    contains the complete adjacency, the reverse Dijkstra, the forward A* with lazy
+                    contains the adjacency of the fully connected graph, the reverse Dijkstra, the forward A* with lazy
                     validation, and the persistent invalid-edge set. The full source follows.
                 </p>}
                 ko={<p>
-                    informed 표본 추출은 다른 batch planner들과 공유한다. FCIT* 파일에는 완전 그래프의 인접
-                    목록, 역방향 Dijkstra, 간선을 lazy하게 검증하는 전방 A*, 배치 사이에 유지되는 무효 간선
+                    informed sampling은 다른 batch planner들과 공유한다. FCIT* 파일에는 fully connected graph의 인접
+                    목록, reverse Dijkstra, edge를 lazy하게 검증하는 forward A*, batch 사이에 유지되는 무효 edge
                     집합이 들어 있다. 전체 코드는 아래에 있다.
                 </p>}
             />

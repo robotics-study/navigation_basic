@@ -29,7 +29,7 @@ const SstScene = ({panel = 640}: {panel?: number}) => {
         })),
         [map, start, goal, deltaS, seed],
     )
-    // 같은 예산의 RRT* 참조: 모든 표본 노드를 트리에 남기는 dense 성장. δ_s와 무관하므로
+    // 같은 예산의 RRT* 참조: 모든 sample 노드를 트리에 남기는 dense 성장. δ_s와 무관하므로
     // regrow/편집 때만 다시 돈다.
     const rrtStar = useMemo(() => {
         const tl = buildGridTimeline(runRRTStar({

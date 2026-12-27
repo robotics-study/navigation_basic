@@ -48,7 +48,7 @@ const VoScene = ({panel = 640}: {panel?: number}) => {
 
     const presetLabel = (id: PresetId): string => ({
         crossing: t("crossing", "교차"),
-        head_on: t("head-on", "정면 마주침"),
+        head_on: t("head-on", "head-on encounter"),
     })[id]
 
     return (
@@ -79,13 +79,13 @@ const VoScene = ({panel = 640}: {panel?: number}) => {
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
                             "τ: the time horizon at which the cone is truncated. A larger value reacts earlier but forbids more velocities",
-                            "τ: 원뿔을 자르는 시간 지평. 크면 더 일찍 반응하지만 금지되는 속도가 늘어난다",
+                            "τ: cone을 자르는 time horizon. 크면 더 일찍 반응하지만 금지되는 속도가 늘어난다",
                         )}</span>
                     </div>
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t(
                             "crossing: one robot and a mover that never yields. head-on: both agents repeatedly swerve to the same relative side and return",
-                            "교차: 로봇 하나와 양보하지 않는 mover 하나. 정면 마주침: 두 agent가 자기 기준으로 같은 쪽으로 피했다가 돌아오기를 반복한다",
+                            "교차: 로봇 하나와 양보하지 않는 mover 하나. head-on encounter: 두 agent가 자기 기준으로 같은 쪽으로 피했다가 돌아오기를 반복한다",
                         )}
                     </div>
                 </div>
@@ -99,7 +99,7 @@ const VoSandbox = () => {
     return <CanvasFigure
         label={t(
             "VO running live. The crossing preset has one robot and one moving obstacle, and head-on has two agents facing each other almost symmetrically. In head-on, the chosen velocity (solid) in the ego inset leaves the preferred one (dashed) whenever the cone blocks it",
-            "VO 실시간 실행. crossing 프리셋에는 로봇 하나와 움직이는 장애물 하나가, head-on 프리셋에는 거의 대칭으로 마주 보는 두 agent가 있다. head-on에서 원뿔이 선호 속도(파선)를 막을 때마다 ego inset의 선택 속도(실선)가 그 속도에서 벗어난다",
+            "VO 실시간 실행. crossing preset에는 로봇 하나와 움직이는 장애물 하나가, head-on preset에는 거의 대칭으로 마주 보는 두 agent가 있다. head-on에서 cone이 preferred velocity(파선)를 막을 때마다 ego inset의 선택 속도(실선)가 그 속도에서 벗어난다",
         )}
         tight bodyClassName="w-fit max-w-full" className="w-full"
         modal={<VoScene panel={Math.min(modalCanvasSize(1).width, 720)}/>}

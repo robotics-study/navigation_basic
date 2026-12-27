@@ -4,11 +4,11 @@ import {clamp, rolloutControls, sequenceCost} from "./predictive";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop} from "./local_sim";
 
 // Model Predictive Control (Klančar & Škrjanc, Robotics and Autonomous Systems
-// 55(6):460-469, 2007, DOI 10.1016/j.robot.2007.01.002) 브라우저 라이브 엔진. 저장소
+// 55(6):460-469, 2007, DOI 10.1016/j.robot.2007.01.002) 브라우저 live 엔진. 저장소
 // local_planning/predictive/mpc.py를 연산 순서까지 그대로 미러한다 -- 매 tick 다음 H
-// 스텝을 unicycle 모델로 예측하고 제어열 U를 공유 비용 J(U)에 대해 고정 반복 투영
+// 스텝을 unicycle 모델로 예측하고 control sequence U를 공유 비용 J(U)에 대해 고정 반복 projection
 // 경사하강(central finite-difference)으로 최적화한 뒤 첫 제어 u_0만 실행하고 다음 tick에
-// 재최적화한다(receding horizon). 폐루프 적분·종료 판정은 local_sim.ts의 runClosedLoop이
+// 재최적화한다(receding horizon). closed loop 적분·종료 판정은 local_sim.ts의 runClosedLoop이
 // 맡는다(모든 local 엔진 공유).
 export interface MpcOptions {
     map: GridMap;
@@ -58,8 +58,8 @@ export function runMpc(opts: MpcOptions): TraceEvent[] {
         },
     })
 
-    // tick 간 warm-start를 위해 이어지는 제어열 U. 비어 있으면 cold start(첫 tick / reset
-    // 직후)로 zero 제어 H개를 시드한다 (py MpcPlanner._controls 미러).
+    // tick 간 warm-start를 위해 이어지는 control sequence U. 비어 있으면 cold start(첫 tick / reset
+    // 직후)로 zero 제어 H개를 초기화한다 (py MpcPlanner._controls 미러).
     let controls: Controls = []
 
     const warmStart = (): Controls => {
@@ -73,9 +73,9 @@ export function runMpc(opts: MpcOptions): TraceEvent[] {
         return sequenceCost(map, traj, u, goal, footprintRadius, wGoal, wObstacle, minObstacleDist, wControl)
     }
 
-    // 투영 경사하강 1회: 현재 U에서 2H 성분 전체의 central finite-difference gradient(성분
+    // projected gradient descent 1회: 현재 U에서 2H 성분 전체의 central finite-difference gradient(성분
     // 순서 k 오름차순, v 먼저 ω -- 언어 간 결정론 계약)를 구한 뒤, 성분별 step clamp와 box
-    // 투영(v∈[0,v_max], |ω|≤ω_max)으로 U ← U − step_alpha·grad를 한 번 적용한다 (py
+    // projection(v∈[0,v_max], |ω|≤ω_max)으로 U ← U − step_alpha·grad를 한 번 적용한다 (py
     // MpcPlanner._descent_step 미러).
     const descentStep = (s0: Pose, u: Controls, h: number): void => {
         const n = u.length
@@ -129,7 +129,7 @@ export function runMpc(opts: MpcOptions): TraceEvent[] {
         emitBand(tickEmit, s0, traj, h, totalCost)
 
         // 실행 명령: 시뮬레이터가 넘기는 직전 실행 속도(RobotState.v, DWA처럼 별도 _v_prev
-        // 상태를 두지 않는다)에 대해 병진 가속을 clamp한 뒤 box-clamp해 항상 한계 이내로.
+        // 상태를 두지 않는다)에 대해 translational acceleration을 clamp한 뒤 box-clamp해 항상 한계 이내로.
         let [v0, omega0] = u[0]
         v0 = clamp(v0, state.v - aMax * h, state.v + aMax * h)
         v0 = clamp(v0, 0.0, vMax)

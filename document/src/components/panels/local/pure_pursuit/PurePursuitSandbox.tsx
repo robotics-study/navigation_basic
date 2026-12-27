@@ -13,7 +13,7 @@ import cn from "../../../../libs/cn";
 // 회피 능력이 없는 추종기라 장애물을 두면 오해를 부른다.
 const openHalfGrid = (name: string): GridMap => ({...emptyGrid(name, 20, 20), resolution: 0.5})
 
-// 코너가 촘촘한 지그재그 경로. 두 프리셋이 이 한 경로를 공유하고 L_d(lookahead)만
+// 코너가 촘촘한 지그재그 경로. 두 preset이 이 한 경로를 공유하고 L_d(lookahead)만
 // 바꿔, lookahead 트레이드오프를 나란히 대비시킨다. start heading은 첫 구간(위로 향함)에
 // 맞춰 초기 heading 오차 없이 시작한다.
 const CORNER_PATH: Point[] = [[1, 1], [1, 7], [4, 7], [4, 2], [7, 2], [7, 8], [9, 8]]
@@ -22,7 +22,7 @@ const CORNER_GOAL: [number, number] = [9, 8]
 
 // 짧은/긴 L_d는 엔진 스윕으로 고른 값이다. maxSpeed=0.8(yaml 기본)에서 짧은 L_d(0.2)는
 // 코너를 거의 정확히 추종하되 코너마다 속도를 0.22까지 떨어뜨리고, 긴 L_d(1.1)는 속도를
-// 유지한 채 코너 안쪽을 최대 0.27 m 자른다. clamp-recompute 폐루프라 짧은 L_d에서도
+// 유지한 채 코너 안쪽을 최대 0.27 m 자른다. clamp-recompute closed loop라 짧은 L_d에서도
 // 오버슈트로 발산하지 않아, 대비는 "바짝 추종+감속" 대 "부드럽지만 코너 컷"으로 나타난다.
 const SHORT_LOOKAHEAD = 0.2
 const LONG_LOOKAHEAD = 1.1
@@ -36,11 +36,11 @@ const PRESETS: Record<PresetId, Preset> = {
     long: {lookahead: LONG_LOOKAHEAD},
 }
 
-// configs/local_planning/pure_pursuit.yaml의 공유 폐루프 시뮬레이터 블록 기본값
+// configs/local_planning/pure_pursuit.yaml의 공유 closed loop 시뮬레이터 블록 기본값
 // (lookahead_distance만 sandbox에서 조절한다).
 const SIM_DEFAULTS = {
     maxSpeed: 0.8, maxOmega: 1.5, slowRadius: 0.5, controlDt: 0.1, maxSteps: 1000,
-    // goalTolerance 는 긴 L_d 프리셋에서도 goal 을 스쳐 지나 주위를 도는 orbit 이 생기지
+    // goalTolerance 는 긴 L_d preset에서도 goal 을 스쳐 지나 주위를 도는 orbit 이 생기지
     // 않는 값 — lookahead 원이 goal 을 물고 있는 동안 종료 판정이 잡히게 한다.
     goalTolerance: 0.55, footprintRadius: 0.35, stallWindow: 20, stallDistance: 0.05,
 }
@@ -112,7 +112,7 @@ const PurePursuitScene = ({panel = 640}: {panel?: number}) => {
                     <div className="text-xs text-muted text-center tabular-nums">
                         {t("drag the robot off the path and watch it converge back",
                             "로봇을 경로 밖으로 끌면 다시 경로로 돌아온다")}
-                        {" · "}{t("draw walls to force a collision", "벽을 그려 충돌을 유도해 보라")}
+                        {" · "}{t("draw walls to force a collision", "벽을 그려 충돌을 유도할 수 있다")}
                     </div>
                 </div>
             }
@@ -125,7 +125,7 @@ const PurePursuitSandbox = () => {
     return <CanvasFigure
         label={t(
             "Live Pure Pursuit. The two presets share one path and differ only in L_d. A short L_d stays close at every corner but slows down; a long L_d is smooth and fast but cuts the corners",
-            "라이브 Pure Pursuit. 두 프리셋은 같은 경로를 쓰고 L_d만 다르다. 짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 부드럽고 빠르지만 코너 안쪽을 자른다",
+            "live Pure Pursuit. 두 preset은 같은 경로를 쓰고 L_d만 다르다. 짧은 L_d는 코너마다 바짝 붙으며 감속하고, 긴 L_d는 부드럽고 빠르지만 코너 안쪽을 자른다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<PurePursuitScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

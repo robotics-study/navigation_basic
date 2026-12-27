@@ -3,9 +3,9 @@ import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 import {Key, keyLess, neighbors8, octile} from "./grid_moves";
 
-// 브라우저 라이브 데모용 AD*. 저장소 구현과 같은 improve → move → sense → repair 루프를
+// 브라우저 live demo용 AD*. 저장소 구현과 같은 improve → move → sense → repair 루프를
 // 돌고 같은 trace 이벤트를 방출한다 (Likhachev, Ferguson, Gordon, Stentz & Thrun 2005).
-// D* Lite 뼈대(backward g/rhs + k_m) 위에 ARA*의 ε-팽창 키와 INCONS를 얹은 구조다.
+// D* Lite 뼈대(backward g/rhs + k_m) 위에 ARA*의 ε-inflated 키와 INCONS를 얹은 구조다.
 export interface ADStarOptions {
     map: GridMap;          // 실제 지도 (로봇은 모름)
     start: Cell;
@@ -54,7 +54,7 @@ export function runADStar({map, start, goal, epsStart, epsFinal, epsStep, sensor
     const calcKey = (s: Cell): Key => {
         const gv = gOf(s)
         const rv = rhsOf(s)
-        // over-consistent 정점만 ε를 곱한다 (인상은 admissible 키로 전파돼야 하므로).
+        // over-consistent vertex만 ε를 곱한다 (인상은 admissible 키로 전파돼야 하므로).
         if (gv > rv) return [rv + eps * octile(sStart, s) + kM, rv]
         return [gv + octile(sStart, s) + kM, gv]
     }
@@ -200,7 +200,7 @@ export function runADStar({map, start, goal, epsStart, epsFinal, epsStep, sensor
     let guard = 0
     while (!reached && guard++ < map.width * map.height * 8) {
         if (eps > epsFinal) {
-            // Anytime 개선: ε를 조이고 reopen 후 수리. 로봇은 belief-최적 계획 전에는 안 움직인다.
+            // Anytime 개선: ε를 조이고 reopen 후 repair. 로봇은 알고 있는 지도에서 최적인 계획을 얻기 전에는 안 움직인다.
             eps = Math.max(epsFinal, eps - epsStep)
             reopen()
             computeOrImprovePath()
@@ -233,7 +233,7 @@ export function runADStar({map, start, goal, epsStart, epsFinal, epsStep, sensor
             kM += octile(sLast, sStart)
             sLast = sStart
             for (const v of changed) updateState(v)
-            // 감지된 변화는 유의미한 사건으로 취급: ε를 다시 올려 준최적 해를 빨리 얻고,
+            // 감지된 변화는 유의미한 사건으로 취급: ε를 다시 올려 suboptimal 해를 빨리 얻고,
             // 이후 루프가 eps_final까지 도로 조인다.
             eps = Math.max(epsStart, epsFinal)
             replans++

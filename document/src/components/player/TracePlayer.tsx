@@ -92,7 +92,7 @@ const TracePlayer = ({
         () => timeline.samples.filter((s) => s.step <= step).length,
         [timeline, step],
     )
-    // 트리 노드 수 = 서로 다른 자식 정점 수 + 뿌리 (rewire 중복 간선은 세지 않는다).
+    // 트리 노드 수 = 서로 다른 자식 vertex 수 + root (rewire 중복 edge는 세지 않는다).
     const treeCount = useMemo(() => {
         const children = new Set<string>()
         for (const e of timeline.edges) {
@@ -206,10 +206,10 @@ const TracePlayer = ({
             </div>
 
             <div className="text-xs text-muted text-center tabular-nums">
-                {/* RRT 계열은 node_expanded 없이 자라므로 표본·트리 수를 대신 보여 준다 */}
+                {/* RRT 계열은 node_expanded 없이 자라므로 sample·트리 수를 대신 보여 준다 */}
                 {timeline.expanded.length === 0 && timeline.samples.length > 0
                     ? <>
-                        {t("samples", "표본")}{" "}
+                        {t("samples", "sample")}{" "}
                         <span className="font-semibold" style={{color: "var(--accent)"}}>{sampleCount}</span>
                         {" · "}{t("tree", "트리")}{" "}
                         <span className="font-semibold">{treeCount}</span>

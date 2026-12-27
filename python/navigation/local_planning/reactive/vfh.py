@@ -135,9 +135,9 @@ class Vfh(ObstacleLocalPlanner):
         # goal. The two differ for a valley classified narrow only because its
         # width fell just under wide_valley_sectors: its "steer to center" rule
         # can aim far from the goal even though its border sits right next to
-        # k_target, while a true one-sector sliver directly on the goal bearing
+        # k_target, while a valley one sector wide directly on the goal bearing
         # would otherwise out-rank it by angle alone despite being farther (and a
-        # worse gap to thread).
+        # narrower gap to pass).
         start, end, width = valley
         n = self._num_sectors
         if self._valley_contains(valley, k_target, n):
@@ -152,11 +152,11 @@ class Vfh(ObstacleLocalPlanner):
             # only where the circular array happens to be cut.
             return goal_dir
         # Half the wide-valley threshold also doubles as the minimum border
-        # standoff a target bearing needs before "steer straight at the goal" is
+        # distance a target bearing needs before "steer straight at the goal" is
         # trusted: a target sector right next to a blocked neighbor is one
         # position update away from being outside the valley altogether (the
         # obstacle border does not move with the robot's discretization), so it
-        # gets the same border-hugging treatment as a target outside the valley.
+        # gets the same offset from the border as a target outside the valley.
         margin = min(self._wide_valley_sectors // 2, (width - 1) // 2)
         if self._valley_contains(valley, k_target, n) and min(
             self._circular_dist(start, k_target, n), self._circular_dist(end, k_target, n)
@@ -165,8 +165,8 @@ class Vfh(ObstacleLocalPlanner):
         if width >= self._wide_valley_sectors:
             # Wide (Borenstein & Koren 1991 §IV): don't aim for the far-away full
             # width center -- steer just inside the border nearest the goal
-            # bearing, by half the wide-valley threshold, so the path hugs the
-            # opening closest to the target instead of detouring through the
+            # bearing, by half the wide-valley threshold, so the path stays near
+            # the border closest to the target instead of detouring through the
             # valley's middle.
             offset = self._wide_valley_sectors // 2
             if self._circular_dist(start, k_target, n) <= self._circular_dist(end, k_target, n):
@@ -226,7 +226,7 @@ class Vfh(ObstacleLocalPlanner):
         gaps = [self._nearest_sector_gap(v, k_target) for v in valleys]
         # Tie-break equally-near valleys by width (wider = more clearance to work
         # with) rather than by raw scan order -- two valleys can sit at the same
-        # sector distance from k_target while one is a much safer, roomier gap.
+        # sector distance from k_target while one is a wider gap.
         selected = min(range(len(candidates)), key=lambda i: (gaps[i], -valleys[i][2]))
         theta_sel = candidates[selected]
 

@@ -5,8 +5,8 @@ import {PATH_COLOR, useCanvasColors} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
 
 // Pure Pursuit의 핵심 그림: 로봇은 참조 경로 위에서 lookahead 거리 L_d 앞의 점 하나를 골라,
-// 그 점을 지나는 원호를 따라간다. 조향 곡률은 κ = 2·sin(α)/L_d 하나로 정해진다 (Coulter, 1992).
-// L_d가 짧으면 급하게 꺾어 진동하고, 길면 부드럽지만 모서리를 크게 자른다.
+// 그 점을 지나는 arc를 따라간다. 조향 곡률은 κ = 2·sin(α)/L_d 하나로 정해진다 (Coulter, 1992).
+// L_d가 짧으면 급하게 꺾어 oscillation하고, 길면 부드럽지만 모서리를 크게 자른다.
 const W = 340;
 const H = 300;
 const ROBOT = {x: 70, y: H - 70};        // 로봇 위치(뒷축), 위쪽(-y)이 진행 방향
@@ -46,7 +46,7 @@ const Scene = () => {
     const dy = goal[1] - ROBOT.y
     const alpha = Math.atan2(dx, -dy)        // 오른쪽(+x)이 양의 조향
 
-    // 곡률 κ = 2 sin(α) / L_d → 원호 반경 R = 1/κ. 원 중심은 로봇에서 진행축에 수직(오른/왼).
+    // 곡률 κ = 2 sin(α) / L_d → arc 반경 R = 1/κ. 원 중심은 로봇에서 진행축에 수직(오른/왼).
     const kappa = (2 * Math.sin(alpha)) / ld
     const R = Math.abs(kappa) > 1e-4 ? 1 / kappa : 1e6
     // 진행축(-y)에 수직 = ±x. α>0(goal이 오른쪽)이면 중심은 오른쪽.
@@ -61,7 +61,7 @@ const Scene = () => {
                     {/* 참조 경로 */}
                     <Line points={pathPts} stroke={colors.muted} strokeWidth={2.5}
                           dash={[8, 6]} lineCap="round"/>
-                    {/* 조향 원호: 로봇에서 goal까지 따라갈 원 */}
+                    {/* 조향 arc: 로봇에서 goal까지 따라갈 원 */}
                     {Math.abs(R) < 5000 && (
                         <Circle x={cx} y={cy} radius={Math.abs(R)}
                                 stroke={colors.accent2} strokeWidth={1.5} opacity={0.55}
@@ -105,7 +105,7 @@ const Scene = () => {
             <div className="text-xs text-muted text-center">
                 {t(
                     "a short lookahead stays close to the path but can oscillate; a long one turns smoothly but strays further from the path",
-                    "lookahead가 짧으면 경로에 바짝 붙지만 진동할 수 있고, 길면 부드럽지만 경로에서 더 벗어난다",
+                    "lookahead가 짧으면 경로에 바짝 붙지만 oscillation할 수 있고, 길면 부드럽지만 경로에서 더 벗어난다",
                 )}
             </div>
         </div>
@@ -117,7 +117,7 @@ const LocalPursuitGeometry = () => {
     return <CanvasFigure
         label={t(
             "Pure Pursuit picks the point where the lookahead circle (radius Lₐ) meets the path and follows the one arc through it. The steering curvature is κ = 2·sin(α)/Lₐ. Move Lₐ to compare sharp and gentle turns.",
-            "Pure Pursuit은 lookahead 원(반경 Lₐ)이 경로와 만나는 점을 고르고, 그 점을 지나는 원호를 따라간다. 조향 곡률은 κ = 2·sin(α)/Lₐ다. Lₐ를 움직여 급한 회전과 완만한 회전을 비교해 보라.",
+            "Pure Pursuit은 lookahead 원(반경 Lₐ)이 경로와 만나는 점을 고르고, 그 점을 지나는 arc를 따라간다. 조향 곡률은 κ = 2·sin(α)/Lₐ다. Lₐ를 움직여 급한 회전과 완만한 회전을 비교할 수 있다.",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

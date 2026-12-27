@@ -113,7 +113,7 @@ std::vector<core::Point> sample_reachable_velocities(const core::Point& v_pref, 
 // push along an axis derived from a near-zero relative position. Rather than let a
 // tie-break pick an arbitrary velocity out of a fully forbidden set, the whole
 // family commands a standstill and lets the simulator end the episode as COLLISION.
-// This is the honest output, not a fallback: VO has no admissible velocity to
+// This is the correct output, not a fallback: VO has no admissible velocity to
 // select once penetration has already happened.
 bool already_overlapping(const std::vector<DynamicObstacle>& obstacles, const core::Point& pos,
                          double agent_radius);

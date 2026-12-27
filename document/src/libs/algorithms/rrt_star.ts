@@ -4,10 +4,10 @@ import {NumpyRandom} from "./numpy_rng";
 import {Point, SamplingGrid} from "./sampling_space";
 import {biasedSample, pathLength, Tree} from "./rrt";
 
-// 브라우저 라이브 데모용 RRT* (Karaman & Frazzoli 2011). 저장소 구현을 그대로
-// 미러한다: RRT에 choose-parent(근방 최소 비용 부모)와 rewire(새 노드를 거치면
-// 더 싼 근방 노드의 재배선)를 더하고, 예산이 남는 한 goal 경로를 계속 개선한다
-// (anytime). 같은 seed면 python demo와 표본·트리·개선 열까지 일치한다.
+// 브라우저 live demo용 RRT* (Karaman & Frazzoli 2011). 저장소 구현을 그대로
+// 미러한다: RRT에 choose-parent(neighborhood 최소 비용 부모)와 rewire(새 노드를 거치면
+// 더 싼 neighborhood 노드의 재배선)를 더하고, 예산이 남는 한 goal 경로를 계속 개선한다
+// (anytime). 같은 seed면 python demo와 sample·트리·개선 열까지 일치한다.
 export interface RRTStarOptions {
     map: GridMap;
     start: Point;
@@ -24,17 +24,17 @@ export interface RRTStarOptions {
 
 type Emit = (ev: Omit<TraceEvent, "seq">) => void;
 
-// RRT*의 연결 반경 γ·(log n / n)^(1/(d+1)), d = 2. 표본을 하나씩 더하는 순서까지 고려해야
+// RRT*의 연결 반경 γ·(log n / n)^(1/(d+1)), d = 2. sample을 하나씩 더하는 순서까지 고려해야
 // 최적성이 증명되므로 batch planner의 1/d보다 지수가 작다 (Solovey et al. 2020).
 const rrtStarRadius = (gamma: number, n: number): number =>
     n <= 1 ? Infinity : gamma * Math.pow(Math.log(n) / n, 1 / 3)
 
-// RRT* 계열의 근방 반경: shrinking이면 트리가 커질수록 줄어든다.
+// RRT* 계열의 neighborhood 반경: shrinking이면 트리가 커질수록 줄어든다.
 export const nearRadius = (
     mode: string, fixedRadius: number, gamma: number, n: number,
 ): number => mode === "shrinking" ? rrtStarRadius(gamma, n) : fixedRadius
 
-// choose-parent (Karaman & Frazzoli 2011): 근방에서 최소 비용의 실행 가능 부모.
+// choose-parent (Karaman & Frazzoli 2011): neighborhood에서 최소 비용의 실행 가능 부모.
 export function insertBestParent(
     space: SamplingGrid, tree: Tree, qNew: Point, nearIdx: number,
     neighborhood: number[], emit: Emit,
@@ -57,7 +57,7 @@ export function insertBestParent(
     return newIdx
 }
 
-// rewire: 새 노드를 거치는 편이 싸면 근방 노드를 재배선한다.
+// rewire: 새 노드를 거치는 편이 싸면 neighborhood 노드를 재배선한다.
 export function rewireStep(
     space: SamplingGrid, tree: Tree, newIdx: number, qNew: Point,
     neighborhood: number[], emit: Emit,

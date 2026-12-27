@@ -203,7 +203,7 @@ core::VelocityCommand ElasticBandsPlanner::compute_command(core::ObstacleQuery& 
     if (!maintain(space)) return on_broken(recorder);
   }
 
-  // Front pruning: drop bubbles the robot has already advanced past (its
+  // Removal of passed bubbles: drop bubbles the robot has already advanced past (its
   // position sits within the next bubble's clearance disc), then anchor c_0
   // to the executed pose -- the two endpoints are never moved by
   // deformation, only re-pinned here and at initialization.
@@ -221,7 +221,7 @@ core::VelocityCommand ElasticBandsPlanner::compute_command(core::ObstacleQuery& 
 
   // Command extraction: a lookahead point on the deformed band's own
   // polyline, tracked with plain proportional heading control. The band is
-  // re-deformed whole every tick (not a progress-indexed path), so the
+  // re-deformed whole every tick (not a path with a closest-segment index), so the
   // tracking family's lookahead-circle intersection doesn't apply here.
   const core::Point target = point_at_arclength(centers_, lookahead_distance_);
   const double alpha = wrap_to_pi(std::atan2(target.y - y, target.x - x) - theta);

@@ -4,8 +4,8 @@ import {Cell} from "../trace/timeline";
 import {lineOfSight} from "./theta_star";
 import {euclid, mapNeighbors8} from "./grid_moves";
 
-// 브라우저 라이브 데모용 Visibility A*. 저장소 구현을 그대로 미러한다: cell-centre
-// visibility graph(정점 = 시작의 연결 성분, 간선 = supercover LOS로 서로 보이는
+// 브라우저 live demo용 Visibility A*. 저장소 구현을 그대로 미러한다: cell-centre
+// visibility graph(vertex = 시작의 연결 성분, edge = supercover LOS로 서로 보이는
 // 쌍, 가중치 = 유클리드 직선거리) 위의 plain A*. 같은 연산(sqrt, LOS, FIFO
 // tie-break, 행/열 오름차순 relaxation)을 쓰므로 확장 수까지 python demo와 일치한다.
 export interface VisibilityAStarOptions {
@@ -31,8 +31,8 @@ export function runVisibilityAStar(opts: VisibilityAStarOptions): TraceEvent[] {
 
     const h = (c: Cell) => w * euclid(c, goal)
 
-    // 후보 정점 = 시작의 연결 자유 성분. 도달 가능한 어떤 경로도 이 성분을 벗어나지
-    // 않으므로 정점을 여기로 제한해도 visibility-graph 최적은 보존된다.
+    // 후보 vertex = 시작의 연결 자유 성분. 도달 가능한 어떤 경로도 이 성분을 벗어나지
+    // 않으므로 vertex를 여기로 제한해도 visibility-graph 최적은 보존된다.
     const seen = new Set<number>([idx(start)])
     const stack: Cell[] = [start]
     while (stack.length > 0) {
@@ -99,7 +99,7 @@ export function runVisibilityAStar(opts: VisibilityAStarOptions): TraceEvent[] {
             found = true
             break
         }
-        // root의 가시 영역을 행별 interval로 투영해 그 안의 모든 셀을 relax 한다.
+        // root의 가시 영역을 행별 interval로 projection해 그 안의 모든 셀을 relax 한다.
         // interval = 행에서 연속이고 전부 root에서 보이는 free 셀의 최대 run.
         const gRoot = g.get(rootI)!
         for (const row of rows) {

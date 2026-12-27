@@ -7,17 +7,17 @@ params:
     min: 8
     max: 720
     description: >-
-      폴라 히스토그램 sector 개수 n (sector 0 = world +x, 반시계). (Borenstein & Koren 1991)
+      polar histogram sector 개수 n (sector 0 = world +x, 반시계). (Borenstein & Koren 1991)
       60(6°/sector)은 clutter01 스케일(장애물 간격 0.5~1m)에서 valley 경계를 충분히 세밀하게
-      구분하면서 노이즈에 민감해지지 않는 절충점으로 튜닝.
+      구분하면서 noise에 민감해지지 않는 절충점으로 튜닝.
   - name: window_radius
     type: float
     default: 1.32
     min: 0.1
     max: 20.0
     description: >-
-      히스토그램에 반영할 장애물 탐색 반경 (meters). 너무 크면(2m+) 근처 벽/장애물이 여러 sector에
-      걸쳐 서로 다른 방향으로 낮은 밀도를 흩뿌려 valley 경계가 threshold 근방에서 흔들리므로,
+      histogram에 반영할 장애물 탐색 반경 (meters). 너무 크면(2m+) 근처 벽/장애물이 여러 sector에
+      걸쳐 서로 다른 방향으로 낮은 밀도를 흩뿌려 valley 경계가 threshold 근처에서 흔들리므로,
       로봇 footprint·맵 스케일에 맞춰 1.3m 부근으로 튜닝(구현 보고 참조).
   - name: threshold
     type: float
@@ -25,7 +25,7 @@ params:
     min: 0.0
     max: 1000.0
     description: >-
-      valley 판정 임계값 — smoothed histogram 값이 이 미만인 연속 sector 구간을 통행 가능 valley 로
+      valley 판정 threshold — smoothed histogram 값이 이 미만인 연속 sector 구간을 통행 가능 valley 로
       본다. smoothing_window 로 나눈 뒤 값 스케일이 작아지므로(원 밀도 대비) 그에 맞춰 낮게 튜닝.
   - name: smoothing_window
     type: int
@@ -48,14 +48,14 @@ params:
     min: 0.001
     max: 1000.0
     description: >-
-      밀도 비례 감속의 기준 히스토그램 값 — 선택 sector 밀도가 이 값에 가까울수록 속도를 줄인다.
+      밀도 비례 감속의 기준 histogram 값 — 선택 sector 밀도가 이 값에 가까울수록 속도를 줄인다.
       window_radius/threshold 튜닝에 맞춰 실제 관측되는 smoothed 값 스케일(0~0.3 대) 에 맞게 튜닝.
   - name: k_omega
     type: float
     default: 1.54
     min: 0.001
     max: 100.0
-    description: 조향 오차 -> 각속도 비례 게인.
+    description: 조향 오차 -> angular velocity 비례 gain.
   - name: max_speed
     type: float
     default: 0.44
@@ -69,7 +69,7 @@ params:
     default: 2.86
     min: 0.01
     max: 20.0
-    description: 최대 각속도 (rad/s) — max_speed 를 낮춘 만큼 회전 반응성을 높여 좁은 valley 진입을 돕는다.
+    description: 최대 angular velocity (rad/s) — max_speed 를 낮춘 만큼 회전 반응성을 높여 좁은 valley 진입을 돕는다.
   - name: control_dt
     type: float
     default: 0.1

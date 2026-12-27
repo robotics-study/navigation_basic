@@ -75,7 +75,7 @@ core::PlanResult<Point> AbitStarPlanner::plan(SamplingSpace<Point>& space, const
     const double eps_infl = schedule(batch, max_batches, inflation0, inflation_final);
     const double eps_trunc = schedule(batch, max_batches, truncation0, 1.0);
 
-    // --- prune samples that can no longer improve the incumbent ----------------
+    // --- prune samples that can no longer improve the current solution ----------------
     // Admissible bound (un-inflated): inflation must never drop a sample that a
     // later, less-inflated batch could still route through.
     if (c_best < kInf) {
@@ -155,7 +155,7 @@ core::PlanResult<Point> AbitStarPlanner::plan(SamplingSpace<Point>& space, const
     };
     auto best_e = [&]() -> double { return q_e.empty() ? kInf : std::get<0>(q_e.top()); };
 
-    // Truncation threshold: stop the batch once no edge can pull the incumbent
+    // Truncation threshold: stop the batch once no edge can pull the current solution
     // below c_best / ε_trunc (Strub & Gammell 2020). ε_trunc = 1 -> BIT*'s c_best.
     double trunc_bound = c_best / eps_trunc;
 
@@ -213,7 +213,7 @@ core::PlanResult<Point> AbitStarPlanner::plan(SamplingSpace<Point>& space, const
     }
   }
 
-  // --- extract incumbent -----------------------------------------------------
+  // --- extract current solution -----------------------------------------------------
   bool success = in_tree[1] && g_t[1] < kInf;
   std::vector<Point> path;
   if (success) {

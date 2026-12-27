@@ -5,13 +5,13 @@ import {Point, SamplingGrid} from "./sampling_space";
 import {biasedSample, pathLength, Tree} from "./rrt";
 import {insertBestParent, nearRadius, rewireStep} from "./rrt_star";
 
-// 브라우저 라이브 데모용 Informed RRT* (Gammell, Srinivasa & Barfoot 2014).
-// 트리 성장(choose-parent + rewire + anytime 현직 해)은 RRT*과 완전히 같고,
-// 표본 추출만 바뀐다: 해가 하나라도 생기면 그 뒤로는 시작/goal을 초점으로 현재
-// best 비용을 지름으로 하는 informed 타원 안에서만 표본을 뽑는다. 그래서 해 발견
-// 이후의 표본이 현직 해를 개선할 수 있는 영역에만 떨어진다. planner RNG의 draw
+// 브라우저 live demo용 Informed RRT* (Gammell, Srinivasa & Barfoot 2014).
+// 트리 성장(choose-parent + rewire + anytime 현재 해)은 RRT*과 완전히 같고,
+// sampling만 바뀐다: 해가 하나라도 생기면 그 뒤로는 시작/goal을 초점으로 현재
+// best 비용을 지름으로 하는 informed 타원 안에서만 sample을 뽑는다. 그래서 해 발견
+// 이후의 sample이 현재 해를 개선할 수 있는 영역에만 떨어진다. planner RNG의 draw
 // 순서(uniform 각도 → sqrt 반지름)까지 python 구현과 일치시켜야 같은 seed에서
-// 표본열·트리·개선 열이 그대로 재현된다.
+// sample열·트리·개선 열이 그대로 재현된다.
 export interface InformedRRTStarOptions {
     map: GridMap;
     start: Point;
@@ -26,8 +26,8 @@ export interface InformedRRTStarOptions {
     seed: number;
 }
 
-// informed 타원 표본 (Gammell, Srinivasa & Barfoot 2014): 초점 start/goal, 횡축
-// 지름 c_best 인 타원 안 균일 표본. 아직 해가 없거나(c_best=∞) 이론 하한 이하면
+// informed 타원 sample (Gammell, Srinivasa & Barfoot 2014): 초점 start/goal, 횡축
+// 지름 c_best 인 타원 안 균일 sample. 아직 해가 없거나(c_best=∞) 이론 하한 이하면
 // 전 공간에서 뽑는다. RNG draw 순서(각도 uniform → 반지름 sqrt(random))는 저장소
 // informed_sample을 그대로 미러한다.
 export const informedSample = (
@@ -73,8 +73,8 @@ export function runInformedRRTStar(opts: InformedRRTStarOptions): TraceEvent[] {
     let iterations = 0
     for (let it = 0; it < maxIterations; it++) {
         iterations++
-        // 해가 생기기 전엔 RRT*처럼 균일(goal-bias) 표본, 생긴 뒤엔 현직 해를
-        // 개선할 수 있는 informed 타원 안에서만 표본을 뽑는다.
+        // 해가 생기기 전엔 RRT*처럼 균일(goal-bias) sample, 생긴 뒤엔 현재 해를
+        // 개선할 수 있는 informed 타원 안에서만 sample을 뽑는다.
         const qRand = bestGoalParent !== -1
             ? informedSample(space, start, goal, bestCost, rng)
             : biasedSample(space, goal, goalBias, rng)

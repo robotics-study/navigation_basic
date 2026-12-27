@@ -35,27 +35,27 @@ const FmtStar = () => {
                 </p>}
                 ko={<p>
                     RRT*는 더 싼 부모를 고르고 이웃을 rewire하는 일을 되풀이해 최적성을 얻는다.
-                    이때 후보 간선을 모두 충돌 검사한다. FMT*(Janson, Schmerling, Clark &amp;
-                    Pavone, 2015)는 rewire 없이도 최적으로 수렴한다. 표본 한 배치를 고정해 두고,
+                    이때 후보 edge를 모두 collision checking한다. FMT*(Janson, Schmerling, Clark &amp;
+                    Pavone, 2015)는 rewire 없이도 최적으로 수렴한다. sample 한 batch를 고정해 두고,
                     시작점에서 cost-to-come이 작은 순서로 트리 하나를 바깥으로 넓혀 간다. 노드가
-                    트리에 들어올 때는 근방에서 가장 싼 연결 하나만 충돌 검사한다. 한 번만 훑으면
-                    되고, 충돌 검사 횟수도 훨씬 적다.
+                    트리에 들어올 때는 neighborhood에서 가장 싼 연결 하나만 collision checking한다. 한 번만 훑으면
+                    되고, collision checking 횟수도 훨씬 적다.
                 </p>}
             />
 
-            <h2>{t("From Rewiring to Marching Order", "rewire 대신 cost 순서로")}</h2>
+            <h2>{t("Lazy Dynamic Programming Recursion", "lazy dynamic programming recursion")}</h2>
             <T
                 en={<>
                     <p>
                         FMT* takes two things from PRM*: a single batch of samples and the
                         shrinking connection radius. Instead of building the full graph and then
-                        searching it, FMT* grows the tree with a Dijkstra-like wavefront. The
+                        searching it, FMT* expands the tree in order of cost-to-come, as Dijkstra does. The
                         frontier consists of <em>open</em> nodes. The lowest-cost open node{" "}
                         <InlineMath math="z"/> is processed first, and each of its unconnected
                         neighbors joins the tree through that neighbor's own cheapest open
                         connection. Because nodes are processed in order of cost, a node's
-                        cost-to-come is never revised after it joins. The name{" "}
-                        <em>fast marching</em> refers to this level-set sweep.
+                        cost-to-come is never revised after it joins. The name{" "} <em>fast marching</em> refers
+                        to this expansion in order of cost.
                     </p>
                     <p>
                         The speed comes from <strong>lazy</strong> collision checking. When a
@@ -70,23 +70,22 @@ const FmtStar = () => {
                 </>}
                 ko={<>
                     <p>
-                        FMT*는 PRM*에서 표본 한 배치와 줄어드는 연결 반경을 가져온다. 다만
-                        그래프를 다 만든 뒤 탐색하는 대신, Dijkstra처럼 파면을 넓히며 트리를
-                        바로 키운다. 파면(frontier)은 <em>open</em> 노드들로 이루어진다. 그중
+                        FMT*는 PRM*에서 sample 한 batch와 줄어드는 연결 반경을 가져온다. 다만
+                        그래프를 다 만든 뒤 탐색하는 대신, Dijkstra처럼 cost-to-come 순서로 트리를 바로 확장한다. frontier는 <em>open</em> 노드들로
+                        이루어진다. 그중
                         비용이 가장 낮은 노드 <InlineMath math="z"/>를 먼저 처리한다.{" "}
                         <InlineMath math="z"/>의 이웃 가운데 아직 연결되지 않은 노드는 각자
                         가장 싼 open 노드를 통해 트리에 들어온다. 비용 순서대로 처리하므로 한
                         번 들어온 노드의 cost-to-come은 다시 바뀌지 않는다.{" "}
-                        <em>fast marching</em>이라는 이름은 이렇게 level set을 따라 훑는 방식을
-                        가리킨다.
+                        <em>fast marching</em>이라는 이름은 이렇게 비용 순서로 확장하는 방식을 가리킨다.
                     </p>
                     <p>
-                        빠른 이유는 <strong>lazy</strong> 충돌 검사에 있다. 이웃{" "}
+                        빠른 이유는 <strong>lazy</strong> collision checking에 있다. 이웃{" "}
                         <InlineMath math="x"/>가 들어올 때, FMT*는 우선{" "}
-                        <em>장애물을 무시하고</em> 가장 싼 open 연결을 찾는다. 그리고 그 간선
-                        하나만 충돌 검사한다. RRT*와 PRM*는 이웃 간선을 모두 검사한다. 가장 싼
-                        간선은 대개 충돌이 없다. 충돌하면 <InlineMath math="x"/>는 다음{" "}
-                        <InlineMath math="z"/>를 기다린다. 그 결과 충돌 검사 횟수가{" "}
+                        <em>장애물을 무시하고</em> 가장 싼 open 연결을 찾는다. 그리고 그 edge
+                        하나만 collision checking한다. RRT*와 PRM*는 이웃 edge를 모두 검사한다. 가장 싼
+                        edge는 대개 충돌이 없다. 충돌하면 <InlineMath math="x"/>는 다음{" "}
+                        <InlineMath math="z"/>를 기다린다. 그 결과 collision checking 횟수가{" "}
                         <InlineMath math="\Theta(n \log n)"/>에서 노드당 약 한 번으로 줄어든다.
                     </p>
                 </>}
@@ -110,7 +109,7 @@ const FmtStar = () => {
                     <li><strong>Far fewer collision checks</strong>: roughly one per connected
                         node instead of one per neighbor edge. This is the practical advantage
                         over PRM* and RRT*. The sandbox shows it through the edge counts.</li>
-                    <li><strong>Lazy suboptimality</strong>: only the cheapest edge is tested,
+                    <li><strong>Suboptimal connections from lazy checking</strong>: only the cheapest edge is tested,
                         so when it collides a node may end up on a costlier route. The gap
                         vanishes as <InlineMath math="n \to \infty"/>, but at finite{" "}
                         <InlineMath math="n"/> the result is not guaranteed to match the
@@ -122,29 +121,29 @@ const FmtStar = () => {
                         <InlineMath math="O(n^2)"/> distance checks.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>점근 최적</strong>: 반경은 PRM*와 같은 꼴인{" "}
+                    <li><strong>asymptotically optimal</strong>: 반경은 PRM*와 같은 꼴인{" "}
                         <InlineMath math="r_n = \gamma(\log n / n)^{1/d}"/>이다.{" "}
-                        <InlineMath math="\gamma"/>가 임계값을 넘으면{" "}
+                        <InlineMath math="\gamma"/>가 threshold를 넘으면{" "}
                         <InlineMath math="n \to \infty"/>에서 반환 비용이 최적으로{" "}
                         <em>확률 수렴</em>한다. PRM*에서 증명된 거의 확실한 수렴보다는
                         약한 개념이다.</li>
-                    <li><strong>확률적 완전</strong>: 해가 존재하면 찾을 확률이{" "}
-                        <InlineMath math="n"/>이 커질수록 1로 간다. 특정 배치에서는 놓칠 수
+                    <li><strong>probabilistically complete</strong>: 해가 존재하면 찾을 확률이{" "}
+                        <InlineMath math="n"/>이 커질수록 1로 간다. 특정 batch에서는 놓칠 수
                         있다.</li>
                     <li>PRM*와 달리 <strong>single-query</strong>다. 트리가 시작점에서 뻗어
-                        나오므로 시작–목표 쌍 하나에만 답한다. 질의가 바뀌면 다시 실행해야
+                        나오므로 시작–목표 쌍 하나에만 답한다. query가 바뀌면 다시 실행해야
                         한다.</li>
-                    <li><strong>충돌 검사가 훨씬 적다</strong>: 이웃 간선마다가 아니라 연결된
+                    <li><strong>collision checking이 훨씬 적다</strong>: 이웃 edge마다가 아니라 연결된
                         노드마다 약 한 번이다. PRM*와 RRT*에 비해 실용적인 장점이고, sandbox에서
-                        간선 수로 확인할 수 있다.</li>
-                    <li><strong>Lazy 준최적</strong>: 가장 싼 간선만 검사하므로, 그 간선이
+                        edge 수로 확인할 수 있다.</li>
+                    <li><strong>lazy collision checking 때문에 최적이 아닐 수 있다</strong>: 가장 싼 edge만 검사하므로, 그 edge가
                         막히면 노드가 더 비싼 경로로 연결될 수 있다. 이 격차는{" "}
                         <InlineMath math="n \to \infty"/>에서 사라진다. 유한한{" "}
-                        <InlineMath math="n"/>에서는 표본 그래프 위의 최적과 일치한다는 보장이
+                        <InlineMath math="n"/>에서는 sample 그래프 위의 최적과 일치한다는 보장이
                         없다.</li>
-                    <li><strong>비용</strong>: 탐색 자체는 Dijkstra와 비슷하다. 간선이{" "}
-                        <InlineMath math="\Theta(n \log n)"/>개인 반경 그래프 위에서{" "}
-                        <InlineMath math="O(n \log n)"/>이 든다. 이 저장소는 반경 그래프를
+                    <li><strong>비용</strong>: 탐색 자체는 Dijkstra와 비슷하다. edge가{" "}
+                        <InlineMath math="\Theta(n \log n)"/>개인 radius graph 위에서{" "}
+                        <InlineMath math="O(n \log n)"/>이 든다. 이 저장소는 radius graph를
                         만드는 데 거리 계산을 <InlineMath math="O(n^2)"/>번 한다.</li>
                 </ul>}
             />
@@ -159,8 +158,8 @@ const FmtStar = () => {
                     <InlineMath math="z"/> and moves on to the next.
                 </p>}
                 ko={<p>
-                    상태는 표본 집합 위의 배열 네 개(cost-to-come, parent, <em>open</em> 플래그,
-                    visited 플래그)와, 비용을 키로 하는 open 노드 min-heap이다. 바깥 루프의
+                    상태는 sample 집합 위의 배열 네 개(cost-to-come, parent, <em>open</em> 플래그,
+                    visited 플래그)와, 비용을 key로 하는 open 노드 min-heap이다. 바깥 루프의
                     스텝마다 가장 싼 open 노드 <InlineMath math="z"/>에서 미방문 이웃으로 트리를
                     키운다. 그다음 <InlineMath math="z"/>를 닫고 다음 노드로 넘어간다.
                 </p>}
@@ -191,8 +190,8 @@ loop:
                         <InlineMath math="x"/> on the sample graph.</li>
                     <li>The lazy collision check. Only the locally cheapest edge is tested. If
                         it collides, <InlineMath math="x"/> stays unvisited and may connect
-                        from a later, higher-cost <InlineMath math="z"/>. This causes the lazy
-                        suboptimality described above.</li>
+                        from a later, higher-cost <InlineMath math="z"/>. This is the suboptimal connection
+                        described above.</li>
                     <li>Close <InlineMath math="z"/>, then pop the least-cost open node, as in
                         Dijkstra. Popped costs never decrease and settled costs are never
                         lowered, so one pass suffices.</li>
@@ -203,22 +202,21 @@ loop:
                         final at that point.</li>
                 </ol>}
                 ko={<ol>
-                    <li>연결 반경은 시작·목표를 포함한 최종 표본 수로 한 번만 계산한다. 공식은
-                        PRM*와 같다. 표본을 한 배치로 모두 뽑아 두기 때문에 가능하다.</li>
-                    <li>아직 <em>미방문</em>인 이웃만 본다. 그래서 각 표본은 트리에 많아야 한
+                    <li>연결 반경은 시작·목표를 포함한 최종 sample 수로 한 번만 계산한다. 공식은
+                        PRM*와 같다. sample을 한 batch로 모두 뽑아 두기 때문에 가능하다.</li>
+                    <li>아직 <em>미방문</em>인 이웃만 본다. 그래서 각 sample은 트리에 많아야 한
                         번 들어오고, 이후 rewire되지 않는다.</li>
-                    <li>동적 계획 단계다. <InlineMath math="x"/>의 이웃 중 <em>Open</em>에 있는
+                    <li>dynamic programming 단계다. <InlineMath math="x"/>의 이웃 중 <em>Open</em>에 있는
                         노드 가운데 cost-to-come을 가장 낮게 만드는 것을 고른다. 장애물이
-                        없다면 이 값이 표본 그래프에서 <InlineMath math="x"/>의 최적
+                        없다면 이 값이 sample 그래프에서 <InlineMath math="x"/>의 최적
                         비용이다.</li>
-                    <li>lazy 충돌 검사다. 근방에서 가장 싼 간선 하나만 검사한다. 막히면{" "}
+                    <li>lazy collision checking이다. neighborhood에서 가장 싼 edge 하나만 검사한다. 막히면{" "}
                         <InlineMath math="x"/>는 미방문으로 남고, 나중에 비용이 더 큰{" "}
-                        <InlineMath math="z"/>에서 연결될 수 있다. 위에서 말한 lazy 준최적이
-                        여기서 생긴다.</li>
+                        <InlineMath math="z"/>에서 연결될 수 있다. 위에서 말한 최적이 아닌 연결이 여기서 생긴다.</li>
                     <li><InlineMath math="z"/>를 닫고, Dijkstra처럼 비용이 가장 작은 open
                         노드를 꺼낸다. 꺼내는 비용은 줄어들지 않고 확정된 비용이 낮아지는 일도
                         없으므로 한 번만 훑으면 된다.</li>
-                    <li>frontier가 비면 이 표본 집합에서는 경로를 찾지 못한 것이다.{" "}
+                    <li>frontier가 비면 이 sample 집합에서는 경로를 찾지 못한 것이다.{" "}
                         <InlineMath math="n"/>을 키워 다시 실행한다.</li>
                     <li>목표는 처음 연결될 때가 아니라 Open에서 <em>꺼낼</em> 때 판정한다.
                         Dijkstra·A*와 같은 방식이고, 이 시점에는 비용이 확정되어 있다.</li>
@@ -259,13 +257,13 @@ loop:
                             <InlineMath math="g(z)"/>, so it is final at pop time, and a
                             rewiring pass over the remaining open nodes would not improve it.
                             This is Dijkstra's argument. It says nothing about edges that the
-                            lazy check skipped earlier, so the lazy suboptimality above still
-                            applies. <InlineMath math="\blacksquare"/>
+                            lazy check skipped earlier, so the suboptimal connections described above can
+                            still occur. <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 간선 가중치는 유클리드 거리라{" "}
+                            <strong>가정.</strong> edge 가중치는 유클리드 거리라{" "}
                             <InlineMath math="\|y - x\| \ge 0"/>이다. FMT*는 open 노드를 비용
                             비감소 순으로 꺼내고, 닫힌 노드를 다시 열지 않는다. 방금 꺼낸
                             노드를 <InlineMath math="z"/>, 그 cost-to-come을{" "}
@@ -281,22 +279,22 @@ loop:
                         ]}/>
                         <p>
                             을 만족한다. heap이 최솟값을 돌려주기 때문이다. 앞으로{" "}
-                            <InlineMath math="z"/>로 들어올 간선은{" "}
+                            <InlineMath math="z"/>로 들어올 edge는{" "}
                             <InlineMath math="g(y) \ge g(z)"/>인 어떤 open 노드{" "}
                             <InlineMath math="y"/>를 거친다. 그 후보 비용은
                         </p>
                         <BlockMath math="g(y) + \|y - z\| \;\ge\; g(z) + 0 \;=\; g(z)."/>
                         <Terms items={[
                             ["g(y)", <>나중에 부모가 될 수 있는 <InlineMath math="y"/>의 cost-to-come. <InlineMath math="y"/>도 아직 open이다</>],
-                            ["\\|y - z\\|", <>새 간선의 유클리드 길이. 음수가 아니다</>],
+                            ["\\|y - z\\|", <>새 edge의 유클리드 길이. 음수가 아니다</>],
                             ["g(z)", "꺼낸 노드의 cost-to-come. 이 순간 고정된다"],
                         ]}/>
                         <p>
                             <strong>결론.</strong> 이후의 어떤 연결도{" "}
                             <InlineMath math="g(z)"/>를 낮출 수 없으므로 pop 시점에 비용이
                             확정된다. 남은 open 노드로 rewire를 해도 나아지지 않는다.
-                            Dijkstra의 논증과 같다. 다만 lazy 검사가 앞서 건너뛴 간선에 대해서는
-                            말해 주는 것이 없으므로, 위의 lazy 준최적은 여전히 남는다.{" "}
+                            Dijkstra의 논증과 같다. 다만 lazy 검사가 앞서 건너뛴 edge에 대해서는
+                            말해 주는 것이 없으므로, 위에서 말한 최적이 아닌 연결은 여전히 생길 수 있다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
                     </>}
@@ -314,17 +312,17 @@ loop:
                     maps.
                 </p>}
                 ko={<p>
-                    sandbox는 S자 통로에서 <em>같은 표본</em>으로 FMT*와 PRM*를 돌린다. 비용은
-                    같지만 간선 수가 다르다. FMT*는 노드마다 간선 하나를 만들어 트리를 이룬다.
-                    PRM*는 실행 가능한 이웃 쌍을 모두 이어 간선이 열 배 안팎 또는 그 이상 많다.
-                    표본 수를 올리면 격차가 벌어진다. 아래 replay는 벤치마크 맵에서 돌린 저장소
+                    sandbox는 S자 통로에서 <em>같은 sample</em>로 FMT*와 PRM*를 돌린다. 비용은
+                    같지만 edge 수가 다르다. FMT*는 노드마다 edge 하나를 만들어 트리를 이룬다.
+                    PRM*는 실행 가능한 이웃 쌍을 모두 이어 edge가 열 배 안팎 또는 그 이상 많다.
+                    sample 수를 올리면 격차가 벌어진다. 아래 replay는 벤치마크 맵에서 돌린 저장소
                     demo다.
                 </p>}
             />
             <FmtStarSandbox/>
             <TraceReplay algo="fmt_star" maps={["open01", "maze01"]} label={t(
                 "Traces from the repository's FMT* demo. After the samples are drawn, one pass in cost order connects each node through a single lazily checked edge",
-                "저장소 FMT* demo의 trace. 표본을 뽑은 뒤 cost 순서로 한 번 훑으며, 각 노드를 lazy 검사한 간선 하나로 연결한다",
+                "저장소 FMT* demo의 trace. sample을 뽑은 뒤 cost 순서로 한 번 훑으며, 각 노드를 lazy 검사한 edge 하나로 연결한다",
             )}/>
 
             <h2>Implementation</h2>
@@ -335,8 +333,8 @@ loop:
                     check. The full source follows.
                 </p>}
                 ko={<p>
-                    반경 그래프와 줄어드는 반경 공식은 다른 batch planner들과 공유한다. FMT*
-                    파일에는 lazy 충돌 검사가 들어 있는 본 루프가 있다. 전체 코드는 아래에 있다.
+                    radius graph와 줄어드는 반경 공식은 다른 batch planner들과 공유한다. FMT*
+                    파일에는 lazy collision checking이 들어 있는 본 루프가 있다. 전체 코드는 아래에 있다.
                 </p>}
             />
             <CodeTabs

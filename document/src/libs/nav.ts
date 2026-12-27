@@ -3,7 +3,7 @@ import {useLocation, useNavigate, useSearchParams} from "react-router-dom";
 import {AlgoCategory, AlgoSection} from "../../types/global";
 
 // 페이지 전환 단일 진입점. 알고리즘은 /algo/<slug>, 대분류 소개는 /section/<key>,
-// 중분류 소개는 /category/<key> 경로로, 언어는 ?lang=ko 쿼리로, 섹션 딥링크는 #anchor
+// 중분류 소개는 /category/<key> 경로로, 언어는 ?lang=ko 쿼리로, 섹션 deep link는 #anchor
 // 해시로 표현한다. 경로 기반이라 빌드 시 페이지별 정적 셸을 미리 만들 수 있고, 크롤러가
 // 페이지마다 다른 메타를 본다. go(null)은 홈(랜딩). anchor가 있으면 TOC가 헤딩에 id를
 // 부여한 뒤 해당 위치로 스크롤하고, 없으면 최상단으로 올린다.

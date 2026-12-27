@@ -49,7 +49,7 @@ class LocalPlanner {
   virtual std::string name() const = 0;
   virtual std::set<Capability> required_capabilities() const = 0;
   // Episode-start hook for stateful planners (e.g. Pure Pursuit's monotonic
-  // path-progress index). Not abstract: stateless planners (Potential Fields,
+  // index of the closest path segment). Not abstract: stateless planners (Potential Fields,
   // VFH) would otherwise be forced to implement an empty override for no
   // reason.
   virtual void reset() {}

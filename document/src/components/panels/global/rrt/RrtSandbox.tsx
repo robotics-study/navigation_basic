@@ -97,8 +97,8 @@ const RrtSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "RRT escaping a bug trap. The tree must find the left opening before it can go around to the goal. Compare the iteration counts at bias 0 (pure exploration) and 0.05",
-            "bug trap을 빠져나오는 RRT. 트리가 왼쪽 출구를 찾아야 goal로 돌아갈 수 있다. bias 0(순수 탐사)과 0.05의 반복 수를 비교해 보라",
+            "RRT inside a bug trap. The tree must find the left opening before it can go around to the goal. Compare the iteration counts at bias 0 (pure exploration) and 0.05",
+            "bug trap을 빠져나오는 RRT. 트리가 왼쪽 출구를 찾아야 goal로 돌아갈 수 있다. bias 0(순수 탐사)과 0.05의 반복 수를 비교할 수 있다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<RrtScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

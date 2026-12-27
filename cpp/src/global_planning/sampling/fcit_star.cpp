@@ -27,7 +27,7 @@ std::pair<int, int> edge_key(int a, int b) {
 using Pq = std::priority_queue<std::pair<double, int>, std::vector<std::pair<double, int>>,
                                std::greater<std::pair<double, int>>>;
 
-// Reverse search: Dijkstra from the goal over the filtered complete graph. The
+// Reverse search: Dijkstra from the goal over the filtered fully connected graph. The
 // resulting distances lower-bound the collision-free cost-to-go (the graph is a
 // superset of the validated edges), so the heuristic is admissible; being a
 // shortest-path metric on that graph it is also consistent for the forward search
@@ -59,7 +59,7 @@ std::vector<double> reverse_search(SamplingSpace<Point>& space, const std::vecto
   return dist;
 }
 
-std::vector<Point> extract_incumbent(const std::vector<Point>& points,
+std::vector<Point> extract_solution(const std::vector<Point>& points,
                                      const std::vector<int>& parent) {
   std::vector<Point> path;
   for (int node = kGoal; node != -1; node = parent[static_cast<size_t>(node)]) {
@@ -79,7 +79,7 @@ core::PlanResult<Point> FcitStarPlanner::plan(SamplingSpace<Point>& space, const
 
   auto t0 = std::chrono::steady_clock::now();
   // Persistent across batches: sample array (0=start, 1=goal), the adaptive
-  // invalid-motion set, and the incumbent cost / path. Everything else is rebuilt
+  // invalid-motion set, and the best cost / path. Everything else is rebuilt
   // fresh per batch.
   std::vector<Point> points{start, goal};
   std::set<std::pair<int, int>> invalid_edges;
@@ -161,14 +161,14 @@ core::PlanResult<Point> FcitStarPlanner::plan(SamplingSpace<Point>& space, const
         }
         if (x == kGoal && g[static_cast<size_t>(x)] < c_best) {
           c_best = g[static_cast<size_t>(x)];
-          best_path = extract_incumbent(points, parent);
+          best_path = extract_solution(points, parent);
           if (recorder) recorder->path_found(best_path);
         }
       }
     }
   }
 
-  // --- extract incumbent -----------------------------------------------------
+  // --- extract current solution -----------------------------------------------------
   bool success = c_best < kInf;
   std::vector<Point> path = success ? best_path : std::vector<Point>{};
   double cost = success ? path_length(space, path) : 0.0;

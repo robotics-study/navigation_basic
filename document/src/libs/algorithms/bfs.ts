@@ -2,7 +2,7 @@ import {GridMap, isOccupied} from "../grid";
 import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 
-// 브라우저 라이브 데모용 BFS. 저장소 구현과 동일하게 FIFO frontier + 최초 발견 시 부모
+// 브라우저 live demo용 BFS. 저장소 구현과 동일하게 FIFO frontier + 최초 발견 시 부모
 // 고정으로 hop-최단 경로를 찾고, 보고 비용은 실제 edge cost 누적이다 (hop 최단 경로가
 // 기하학적으로는 비쌀 수 있음을 그대로 드러낸다). trace 이벤트 계약도 동일하다.
 export interface BFSOptions {

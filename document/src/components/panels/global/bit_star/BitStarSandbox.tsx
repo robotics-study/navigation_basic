@@ -31,7 +31,7 @@ const BitStarScene = ({panel = 640}: {panel?: number}) => {
         })),
         [map, start, goal, numBatches, seed],
     )
-    // 같은 표본 예산(배치 수 × 배치 크기 = 반복 횟수)의 Informed RRT* 비교.
+    // 같은 sample 예산(batch 수 × batch 크기 = 반복 횟수)의 Informed RRT* 비교.
     const informed = useMemo(() => {
         const tl = buildGridTimeline(runInformedRRTStar({
             map, start, goal, maxIterations: numBatches * BIT_BATCH_SIZE, stepSize: 1.0,
@@ -76,7 +76,7 @@ const BitStarScene = ({panel = 640}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5">
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
-                        <ParamSlider label={t("batches", "배치")} value={numBatches} min={1} max={8} step={1} onCommit={setNumBatches}/>
+                        <ParamSlider label={t("batches", "batch")} value={numBatches} min={1} max={8} step={1} onCommit={setNumBatches}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
                             {t("resample", "다시 뽑기")}
@@ -102,7 +102,7 @@ const InfoRow = ({success, cost, edges, improves, informed, t}: {
             ? <>
                 BIT*{" "}
                 <span className="font-semibold">{edges}</span>
-                {" " + t("edges", "간선") + " · "}
+                {" " + t("edges", "edge") + " · "}
                 <span className="font-semibold" style={{color: PATH_COLOR}}>
                     {cost?.toFixed(2)}
                 </span>
@@ -120,8 +120,8 @@ const BitStarSandbox = () => {
     const t = useTr()
     return <CanvasFigure
         label={t(
-            "BIT* through a pillar field. With more batches the path shortens until it hugs the pillar corners. Informed RRT* with the same sample budget has often not found a path yet, because BIT*'s edge queue reaches the goal with far fewer samples",
-            "기둥 사이를 지나는 BIT*. 배치 수를 늘리면 경로가 기둥 모서리에 붙을 만큼 짧아진다. 같은 표본 예산의 Informed RRT*는 아직 경로를 못 찾은 경우가 많다. BIT*는 간선 큐 덕분에 훨씬 적은 표본으로 목표에 닿는다",
+            "BIT* through a pillar field. With more batches the path shortens until it touches the pillar corners. Informed RRT* with the same sample budget has often not found a path yet, because BIT*'s edge queue reaches the goal with far fewer samples",
+            "기둥 사이를 지나는 BIT*. batch 수를 늘리면 경로가 기둥 모서리에 붙을 만큼 짧아진다. 같은 sample 예산의 Informed RRT*는 아직 경로를 못 찾은 경우가 많다. BIT*는 edge 큐 덕분에 훨씬 적은 sample로 목표에 닿는다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<BitStarScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

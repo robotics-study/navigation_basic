@@ -150,7 +150,7 @@ std::vector<std::pair<Cell, double>> OccupancyGrid2D::neighbors(const Cell& s) c
 
 std::vector<std::pair<Cell, double>> OccupancyGrid2D::passable_neighbors(
     const Cell& s, const std::set<Cell>& blocked) const {
-  // Belief successors: a cell is enterable iff in bounds and not (yet) known blocked;
+  // Successors on the known map: a cell is enterable iff in bounds and not (yet) known blocked;
   // real occupancy is invisible here (only is_blocked reads it). Same worker + corner
   // rule as neighbors(), so a discovered-free grid gives identical successors to truth.
   return neighbors_impl(s, [this, &blocked](int row, int col) {

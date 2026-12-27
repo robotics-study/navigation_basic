@@ -1,9 +1,9 @@
 import {GridMap, worldToCellIndex} from "../grid";
 import {NumpyRandom} from "./numpy_rng";
 
-// 저장소 OccupancyGrid2D의 SamplingSpace capability 미러. sampling 계열 라이브
-// 엔진들이 공유한다. 표본 좌표는 world (x, y)이고, python demo와 같은 seed 면
-// 같은 표본열이 나온다 (NumpyRandom이 numpy PCG64를 그대로 재현).
+// 저장소 OccupancyGrid2D의 SamplingSpace capability 미러. sampling 계열 live
+// 엔진들이 공유한다. sample 좌표는 world (x, y)이고, python demo와 같은 seed 면
+// 같은 sample열이 나온다 (NumpyRandom이 numpy PCG64를 그대로 재현).
 export type Point = [number, number];
 
 // 내접원 footprint의 disc-셀 겹침 충돌 — 저장소 OccupancyGrid2D.is_collision 미러.

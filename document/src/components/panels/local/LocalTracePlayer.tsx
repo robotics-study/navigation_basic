@@ -10,14 +10,14 @@ import cn from "../../../libs/cn";
 
 // local planner sandbox 3종(potential fields, VFH, pure pursuit)이 공유하는 재생기.
 // TracePlayer(global)와 같은 골격(고정 배속 재생, 배속 버튼 없음, scrub, reset)이지만
-// local 전용 오버레이(로봇 trail·heading, force 화살표, histogram rose, candidate,
+// local 전용 오버레이(로봇 trail·heading, force 화살표, polar histogram, candidate,
 // 참조 경로, 종료 status 배지)를 그린다. 알고리즘 상태는 전부 trace 이벤트에서만
 // 읽는다 — 엔진 내부 상태 접근 금지(시각화에 필요한 정보는 trace 이벤트로 방출되어야
 // 한다는 저장소 계약).
 const BASE_DURATION_MS = 3000;
 const TICK_MS = 30;
 // heading ray 전용 색. 차체·lookahead가 쓰는 accent 계열과도, goal/충돌의 적색과도
-// 구분되어야 세 요소(현재 방향·겨냥점·목표)가 한눈에 분리된다. 양 테마에서 대비 확보.
+// 구분되어야 세 요소(현재 방향·겨냥점·목표)가 서로 구별된다. 양 테마에서 대비 확보.
 const HEADING_COLOR = "#f59e0b";
 
 type Pose = [number, number, number];
@@ -32,7 +32,7 @@ interface CandidateTick {
     step: number;
     pos: [number, number];
     selected: boolean;
-    // 롤아웃 채점 계열(DWA)의 예측 궤적 폴리라인·admissible 플래그. 방출하지 않는
+    // rollout 채점 계열(DWA)의 예측 trajectory polyline·admissible 플래그. 방출하지 않는
     // 엔진(PF/VFH/추종 계열)에서는 rollout이 없어 기존 렌더가 그대로 유지된다.
     admissible: boolean;
     rollout?: [number, number][];
@@ -188,14 +188,14 @@ export interface LocalTracePlayerProps {
     // 기본 3초 압축이 너무 빨라 길게 준다.
     durationMs?: number;
     // 셀 스칼라 장(row-major, 0..1, null = 미표시)을 RViz costmap풍 히트맵으로 벽 아래에
-    // 깐다. Potential Fields처럼 로봇이 "지형의 내리막"을 굴러가는 알고리즘에서, 그 지형
+    // 깐다. Potential Fields처럼 로봇이 "맵의 내리막"을 굴러가는 알고리즘에서, 그 맵
     // 자체를 보여 주기 위한 것이다. 값의 의미는 넘겨주는 sandbox가 정한다.
     cellHeat?: (number | null)[];
     // Stanley: crosstrack 선분(측정점→참조 경로 최근접점)을 그린다. Stanley는 오차를
     // 로봇 중심이 아니라 전륜축에서 재므로, crosstrackWheelbase가 주어지면 측정점을
     // pose에서 heading 방향으로 그만큼 앞선 전륜축으로 옮긴다.
     showCrosstrack?: boolean;
-    // Stanley 전륜축 오프셋(가상 축간거리 L). 주면 crosstrack 측정점이 전륜축이 된다.
+    // Stanley 전륜축 offset(가상 축간거리 L). 주면 crosstrack 측정점이 전륜축이 된다.
     crosstrackWheelbase?: number;
     // 로봇 중심에 항상 그리는 보조 반경(world 단위, 예: RPP 의 근접 감속 반경 d_prox).
     auxCircleRadius?: number;
@@ -299,7 +299,7 @@ const LocalTracePlayer = ({
         return latest
     }, [timeline, step])
     const currentCandidates = useMemo(() => {
-        // 가장 최근 tick 한 번 분량만 — 누적하면 궤적 전체가 후보로 뒤덮여 "이번 tick이
+        // 가장 최근 tick 한 번 분량만 — 누적하면 trajectory 전체가 후보로 뒤덮여 "이번 tick이
         // 무엇을 평가했는지"라는 교육 목적을 잃는다. 한 tick은 [candidate_evaluated* →
         // robot_moved] 순으로 방출되므로, 직전 robot_moved(있다면)와 현재 step 사이가
         // "완결됐거나 진행 중인 최신 tick"의 경계다.
@@ -343,8 +343,8 @@ const LocalTracePlayer = ({
         }}
     }, [robotTrail, finished, timeline, vmax, size, colors])
 
-    // tick 오버레이는 재생/스크럽 중에만 — 종료 화면은 궤적 + 로봇만 남겨 마지막 tick의
-    // 히스토그램/후보가 goal 위에 박제되는 것을 막는다.
+    // tick 오버레이는 재생/스크럽 중에만 — 종료 화면은 trajectory + 로봇만 남겨 마지막 tick의
+    // histogram/후보가 goal 위에 박제되는 것을 막는다.
     const overlay = useMemo<Layers>(() => {
         if (finished) return {}
         const out: Layers = {}
@@ -368,7 +368,7 @@ const LocalTracePlayer = ({
             out.blocked = {kind: "areas", polygons: wedges(true), color: PATH_COLOR, opacity: 0.45}
         }
 
-        // 이번 tick의 후보와 예측 궤적. 기각 후보는 더 옅게, 선택한 후보는 굵게 맨 위에 그린다.
+        // 이번 tick의 후보와 예측 trajectory. 기각 후보는 더 옅게, 선택한 후보는 굵게 맨 위에 그린다.
         const groups = [
             ["rejected", currentCandidates.filter((c) => !c.selected && !c.admissible), colors.muted, 0.25],
             ["admissible", currentCandidates.filter((c) => !c.selected && c.admissible), colors.muted, 0.6],
@@ -445,7 +445,7 @@ const LocalTracePlayer = ({
         const [x, y, yaw] = currentPose
         const ray = Math.max(2.2 * size, 3 * radius)
         return {
-            // 충돌 검사에 쓰는 원. 로봇은 네 모서리가 이 원 안에 들어가는 크기로 그린다.
+            // collision checking에 쓰는 원. 로봇은 네 모서리가 이 원 안에 들어가는 크기로 그린다.
             footprint: {
                 kind: "line", points: circle([x, y], radius), width: 0.09 * radius, dash: [0.3 * radius, 0.2 * radius],
                 color: colors.accent2,
@@ -479,7 +479,7 @@ const LocalTracePlayer = ({
     const statusLabel = (s: SimStatus): string => ({
         reached: t("reached", "도달"),
         collision: t("collision", "충돌"),
-        stalled: t("stalled", "정체"),
+        stalled: t("stalled", "stall"),
         timeout: t("timeout", "시간 초과"),
     })[s]
     const statusColor = (s: SimStatus): string => ({

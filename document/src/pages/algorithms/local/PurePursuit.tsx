@@ -38,8 +38,8 @@ const PurePursuit = () => {
                 </p>}
                 ko={<p>
                     Pure Pursuit은 주어진 경로 위에서 일정 거리 앞의 점 하나를 고르고, 그 점에 닿는
-                    원호를 따라 조향한다. 횡방향 오차 항도, 별도의 heading 오차 항도, 둘 사이를 조율할
-                    gain도 없다. 두 조건으로 정해지는 원호의 기하가 그 역할을 대신한다. R. Craig
+                    arc를 따라 조향한다. crosstrack 오차 항도, 별도의 heading 오차 항도, 둘 사이를 조율할
+                    gain도 없다. 두 조건으로 정해지는 arc의 기하가 그 역할을 대신한다. R. Craig
                     Coulter가 1992년 Carnegie Mellon 로보틱스 연구소 리포트에서 이 방법을 정리했다.
                     연구소의 야외 주행 차량인 Terragator와 이후의 NavLab에서 이미 여러 해 쓰던
                     방법이었다. 지금도 창고 로봇부터 실제 크기의 자율주행차까지 경로 추종에 같은 구성을
@@ -47,7 +47,7 @@ const PurePursuit = () => {
                 </p>}
             />
 
-            <h2>{t("Chasing a Point on the Path", "경로 위의 점을 쫓는다")}</h2>
+            <h2>{t("Pursuing a Goal Point on the Path", "경로 위의 lookahead point")}</h2>
             <T
                 en={<>
                     <p>
@@ -112,7 +112,7 @@ const PurePursuit = () => {
                             constant curvature. The derivation below only constructs the arc through the
                             lookahead point and says nothing about long-run tracking error.</li>
                         <li><strong>Cost: <InlineMath math="O(\text{remaining path})"/> per tick, not{" "}
-                            <InlineMath math="O(1)"/>.</strong> The progress index only moves forward, so
+                            <InlineMath math="O(1)"/>.</strong> The closest-segment index only moves forward, so
                             the controller does not re-examine the part of the path already passed. Within
                             one tick, however, it scans every segment <em>after</em> the index to find the
                             nearest one and does not stop early. The cost is linear in the path still to
@@ -123,26 +123,26 @@ const PurePursuit = () => {
                 </>}
                 ko={<>
                     <ul>
-                        <li><strong>planner가 아니라 반응형 추종기다.</strong> Pure Pursuit은 경로를
+                        <li><strong>planner가 아니라 reactive 추종기다.</strong> Pure Pursuit은 경로를
                             탐색하지도, 장애물을 인지하지도 않는다. 주어진 경로를 추종할 뿐이다. 벽을
                             관통하는 경로를 주면 그대로 벽에 부딪힌다.</li>
                         <li><strong>corner-cutting은 구조적으로 생긴다.</strong> 로봇이 코너에 닿기 전에
                             lookahead 점은 이미 코너를 지나 다음 구간으로 넘어간다. 그래서 로봇은 일찍 돌기
                             시작해 코너 안쪽을 자른다. 벗어나는 정도는 <InlineMath math="L_d"/>와 함께
-                            커진다. lookahead 거리를 늘리면 명령이 매끄럽고 덜 진동하지만 추종 정확도가
+                            커진다. lookahead 거리를 늘리면 명령이 매끄럽고 덜 oscillation하지만 추종 정확도가
                             떨어진다. <InlineMath math="L_d"/>가 작으면 경로에 바짝 붙는 대신 작은 꺾임과
                             센서 잡음에도 반응해 떨릴 수 있다.</li>
                         <li><strong>수렴은 단순한 경로에 대해서만 분석되어 있다.</strong> Coulter(1992)는
                             기하와 운용 경험으로 동작을 설명하고 증명은 하지 않는다. Ollero와
                             Heredia(1995)가 직선 경로와 곡률이 일정한 경로에 대해 안정성을 분석했다. 아래
-                            유도는 lookahead 점을 지나는 원호를 구성할 뿐이며, 장기 추종 오차에 대해서는
+                            유도는 lookahead 점을 지나는 arc를 구성할 뿐이며, 장기 추종 오차에 대해서는
                             말하지 않는다.</li>
                         <li><strong>비용: tick당 <InlineMath math="O(1)"/>이 아니라{" "}
-                            <InlineMath math="O(\text{남은 경로})"/>.</strong> progress index는 앞으로만
+                            <InlineMath math="O(\text{남은 경로})"/>.</strong> closest-segment index는 앞으로만
                             움직이므로 이미 지나온 구간은 다시 보지 않는다. 하지만 한 tick 안에서는 인덱스{" "}
                             <em>이후</em>의 구간을 끝까지 훑어 가장 가까운 것을 찾는다. 그래서 비용은 남은
                             경로 길이에 비례한다. 인덱스를 앞으로만 움직이는 것은 속도가 아니라 올바른
-                            동작을 위해서다. 전역 최근접점을 찾으면 경로가 자기 자신과 교차하는 곳에서
+                            동작을 위해서다. 경로 전체에서 최근접점을 찾으면 경로가 자기 자신과 교차하는 곳에서
                             앞서 지나온 구간으로 되돌아갈 수 있는데, 이 규칙이 그것을 막는다.</li>
                     </ul>
                 </>}
@@ -151,13 +151,13 @@ const PurePursuit = () => {
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    The only state carried between ticks is the <strong>progress index</strong>, the
+                    The only state carried between ticks is the <strong>closest-segment index</strong>, the
                     path segment from which the search resumes. Everything else is recomputed every
                     tick.
                 </p>}
                 ko={<p>
                     tick 사이에 유지되는 상태는 탐색을 재개할 경로 구간을 가리키는{" "}
-                    <strong>progress index</strong> 하나뿐이다. 나머지는 매 tick 처음부터 다시 계산한다.
+                    <strong>closest-segment index</strong> 하나뿐이다. 나머지는 매 tick 처음부터 다시 계산한다.
                 </p>}
             />
             <Pseudocode code={`i ← advance_forward(path, i, robot_xy)                       # 1
@@ -171,12 +171,12 @@ if omega was clamped:                                          # 7
 return (v, omega)                                               # 8`}/>
             <T
                 en={<ol>
-                    <li>Update the progress index to the path segment closest to the robot, scanning
+                    <li>Update the closest-segment index to the path segment closest to the robot, scanning
                         forward from its last value and never backward. On a self-crossing path this keeps
                         the lookahead point from snapping back to a segment the robot has already
                         passed.</li>
                     <li>Find the lookahead point as in the previous section. Take the first segment at or
-                        after the progress index that crosses the <InlineMath math="L_d"/>-circle, and if
+                        after the closest-segment index that crosses the <InlineMath math="L_d"/>-circle, and if
                         it crosses twice, take the crossing further along the segment. If the remaining
                         path is shorter than <InlineMath math="L_d"/>, there is no crossing, so aim at the
                         last point of the path (the goal). The curvature is still divided by the
@@ -203,10 +203,10 @@ return (v, omega)                                               # 8`}/>
                         controller again on the next tick.</li>
                 </ol>}
                 ko={<ol>
-                    <li>progress index를 마지막 값부터 앞으로만 훑어, 로봇에 가장 가까운 경로 구간으로
+                    <li>closest-segment index를 마지막 값부터 앞으로만 훑어, 로봇에 가장 가까운 경로 구간으로
                         갱신한다. 뒤로는 가지 않는다. 자기 자신과 교차하는 경로에서 lookahead 점이 이미
                         지나온 구간으로 되돌아가지 않게 하는 규칙이다.</li>
-                    <li>앞 절과 같은 방식으로 lookahead 점을 찾는다. progress index 이후에서{" "}
+                    <li>앞 절과 같은 방식으로 lookahead 점을 찾는다. closest-segment index 이후에서{" "}
                         <InlineMath math="L_d"/> 원과 만나는 첫 번째 구간을 찾고, 그 구간에 교점이 둘이면 더
                         앞선 쪽을 고른다. 남은 경로가 <InlineMath math="L_d"/>보다 짧으면 교점이 없으므로
                         경로의 마지막 점(goal)을 겨눈다. 이때 goal은 <InlineMath math="L_d"/>보다 가까운데도
@@ -219,15 +219,15 @@ return (v, omega)                                               # 8`}/>
                     <li>그 방위를 곡률로 바꾼다. 유도는 아래에 있다.</li>
                     <li>goal에서 일정 반경 안에 들어오면 전진 속도를 선형으로 줄여, 전속력으로 goal을
                         지나치지 않게 한다.</li>
-                    <li>회전율은 속도와 곡률의 곱이다. 로봇이 물리적으로 낼 수 있는 값으로
-                        클램프한다.</li>
-                    <li>클램프로 <InlineMath math="\omega"/>가 바뀌었다면, 클램프된{" "}
+                    <li>angular velocity는 속도와 곡률의 곱이다. 로봇이 물리적으로 낼 수 있는 값으로
+                        clamp한다.</li>
+                    <li>clamp로 <InlineMath math="\omega"/>가 바뀌었다면, clamp된{" "}
                         <InlineMath math="\omega"/>와 <em>원래의</em> <InlineMath math="\kappa"/>로{" "}
                         <InlineMath math="v"/>를 다시 계산한다. 놓치기 쉬운 부분이다.{" "}
-                        <InlineMath math="\omega"/>만 클램프하고 <InlineMath math="v"/>를 그대로 두면,
+                        <InlineMath math="\omega"/>만 clamp하고 <InlineMath math="v"/>를 그대로 두면,
                         실행되는 <InlineMath math="(v, \omega)"/>가 <InlineMath math="\kappa"/>보다 완만한
-                        원호를 그려 로봇이 덜 돈다.</li>
-                    <li>명령을 반환한다. 폐루프 시뮬레이터가 이를 적분하고 다음 tick에 제어기를 다시
+                        arc를 그려 로봇이 덜 돈다.</li>
+                    <li>명령을 반환한다. closed loop 시뮬레이터가 이를 적분하고 다음 tick에 제어기를 다시
                         부른다.</li>
                 </ol>}
             />
@@ -243,11 +243,11 @@ return (v, omega)                                               # 8`}/>
                 ko={<p>
                     <InlineMath math="\kappa = 2\sin\alpha / L_d"/>는 기하 사실 하나에서 나온다.
                     로봇의 위치에서 현재 heading에 접하는 원들 가운데 lookahead 점까지 지나는 원은
-                    하나뿐이다. Pure Pursuit은 그 원의 원호를 따라간다. 아래에서 이 원을 구성한다.
+                    하나뿐이다. Pure Pursuit은 그 원의 arc를 따라간다. 아래에서 이 원을 구성한다.
                 </p>}
             />
             <LookaheadGeometryFigure/>
-            <Proof title={t("Derivation (curvature of the pursuit arc)", "유도 (추종 원호의 곡률)")}>
+            <Proof title={t("Derivation (curvature of the pursuit arc)", "유도 (추종 arc의 곡률)")}>
                 <T
                     en={<>
                         <p>
@@ -335,7 +335,7 @@ return (v, omega)                                               # 8`}/>
                             lookahead 점이 그 직선 위의 위치를 하나로 정하고, 로봇에서 그 위치까지의
                             거리가 <InlineMath math="R"/>이다. 따라서 <InlineMath math="R"/>은 두 조건을
                             함께 만족하는 유일한 원의 반지름이다.{" "}
-                            <InlineMath math="\alpha \to 0"/>이면 원호는 직선이 되고{" "}
+                            <InlineMath math="\alpha \to 0"/>이면 arc는 직선이 되고{" "}
                             <InlineMath math="\kappa = 0"/>이다.
                         </p>
                         <p>
@@ -343,13 +343,13 @@ return (v, omega)                                               # 8`}/>
                         </p>
                         <BlockMath math="\kappa = \frac{1}{R} = \frac{2\sin\alpha}{L_d}"/>
                         <Terms items={[
-                            ["\\kappa", "추종 원호의 부호 있는 곡률. 양수면 왼쪽으로 돈다(\\alpha의 부호와 일치)"],
+                            ["\\kappa", "추종 arc의 부호 있는 곡률. 양수면 왼쪽으로 돈다(\\alpha의 부호와 일치)"],
                             ["R", "위 현 관계식에서 나온 반지름"],
                             ["\\alpha,\\ L_d", "위와 동일: 접선-현 각과 lookahead 거리"],
                         ]}/>
                         <p>
                             알고리즘이 매 tick 계산하는 <InlineMath math="\kappa"/>가 이 값이다. 이
-                            곡률을 명령하면 로봇은 현재 heading에서 출발해 lookahead 점에 닿는 원호를
+                            곡률을 명령하면 로봇은 현재 heading에서 출발해 lookahead 점에 닿는 arc를
                             따라간다.
                         </p>
                     </>}
@@ -368,12 +368,12 @@ return (v, omega)                                               # 8`}/>
                     <InlineMath math="L_d"/> between the two presets to compare values in between.
                 </p>}
                 ko={<p>
-                    아래 sandbox는 지그재그 경로를 따라 브라우저에서 Pure Pursuit을 라이브로 실행한다. 두
-                    프리셋은 같은 경로를 쓰고 <InlineMath math="L_d"/>만 다르다.{" "}
+                    아래 sandbox는 지그재그 경로를 따라 브라우저에서 Pure Pursuit을 실시간으로 실행한다. 두
+                    preset은 같은 경로를 쓰고 <InlineMath math="L_d"/>만 다르다.{" "}
                     <InlineMath math="L_d"/>가 짧으면 코너마다 경로에 바짝 붙지만 크게 감속한다.{" "}
                     <InlineMath math="L_d"/>가 길면 속도를 유지하며 부드럽게 돌지만, 일찍 돌기 시작해
                     코너 안쪽을 최대 0.27 m쯤 자른다. 로봇을 경로 밖으로 끌면 다시 경로로 돌아오는 모습을 볼 수
-                    있고, <InlineMath math="L_d"/>를 두 프리셋 사이에서 움직이면 중간값도 비교할 수 있다.
+                    있고, <InlineMath math="L_d"/>를 두 preset 사이에서 움직이면 중간값도 비교할 수 있다.
                 </p>}
             />
             <PurePursuitSandbox/>
@@ -382,11 +382,11 @@ return (v, omega)                                               # 8`}/>
             <T
                 en={<p>
                     The implementation below follows the algorithm above closely: one forward-only scan
-                    for the progress index, one circle–segment intersection for the lookahead point, and
+                    for the closest-segment index, one circle–segment intersection for the lookahead point, and
                     the closed-form curvature.
                 </p>}
                 ko={<p>
-                    아래 구현은 위 알고리즘을 거의 그대로 옮긴 것이다. progress index를 갱신하는 전진
+                    아래 구현은 위 알고리즘을 거의 그대로 옮긴 것이다. closest-segment index를 갱신하는 전진
                     스캔 한 번, lookahead 점을 찾는 원-선분 교차 계산, closed-form 곡률로 이루어진다.
                 </p>}
             />

@@ -39,18 +39,18 @@ const Orca = () => {
                     field, <strong>multi-agent planning</strong>.
                 </p>}
                 ko={<p>
-                    VO와 RVO는 금지된 속도를 원뿔로 나타낸 뒤 유한한 후보 격자를 표본으로 뽑는다. 여러 원뿔을 제외하고 남은
-                    영역은 비볼록이라, 그 안에서 가장 가까운 점을 바로 계산하기 어렵기 때문이다. 표본을 쓰면 타협이
-                    필요하다. 격자가 성기면 계산은 싸지만 떨리고, 촘촘하면 매끄럽지만 비싸다. 어느 쪽도 정확한 답은 아니다.
+                    VO와 RVO는 금지된 속도를 cone으로 나타낸 뒤 유한한 후보 grid를 sample로 뽑는다. 여러 cone을 제외하고 남은
+                    영역은 nonconvex라, 그 안에서 가장 가까운 점을 바로 계산하기 어렵기 때문이다. sample을 쓰면 타협이
+                    필요하다. grid가 성기면 계산은 싸지만 떨리고, 촘촘하면 매끄럽지만 비싸다. 어느 쪽도 정확한 답은 아니다.
                     Jur van den Berg, Stephen Guy, Ming Lin, Dinesh Manocha가 2011년에 발표한 Optimal Reciprocal
-                    Collision Avoidance(ORCA)는 원뿔 대신 obstacle마다 half-plane을 하나씩 쓴다. 이 half-plane에는
-                    두 agent가 회피를 나눠 맡는다는 전제가 이미 들어 있다. 허용 영역이 볼록해지므로 선형계획으로 정확한
-                    해를 구할 수 있다. ORCA도 매 tick 속도 하나를 고르는 반응형 방법이다. 로봇 여러 대의 전체 경로를
+                    Collision Avoidance(ORCA)는 cone 대신 obstacle마다 half-plane을 하나씩 쓴다. 이 half-plane에는
+                    두 agent가 회피를 나눠 맡는다는 전제가 이미 들어 있다. 허용 영역이 convex해지므로 linear program으로 정확한
+                    해를 구할 수 있다. ORCA도 매 tick 속도 하나를 고르는 reactive 방법이다. 로봇 여러 대의 전체 경로를
                     미리 계획하는 문제는 <strong>multi-agent planning</strong>에서 다룬다.
                 </p>}
             />
 
-            <h2>{t("From Cones to Half-Planes", "원뿔에서 half-plane으로")}</h2>
+            <h2>{t("Half-Planes of Permitted Velocities", "허용 속도의 half-plane")}</h2>
             <T
                 en={<p>
                     Work with the relative velocity <InlineMath math="v_A - v_B"/> instead of the absolute one. In
@@ -61,9 +61,9 @@ const Orca = () => {
                 </p>}
                 ko={<p>
                     절대 속도 대신 상대 속도 <InlineMath math="v_A - v_B"/>로 생각하자. 이 공간에서 truncated cone의
-                    apex는 원점에 있다. 현재 상대 속도를 원뿔의 경계로 옮기는 최소 변화량을{" "}
+                    apex는 원점에 있다. 현재 상대 속도를 cone의 경계로 옮기는 최소 변화량을{" "}
                     <InlineMath math="u"/>라고 하자. 가장 가까운 경계점은 두 접선 leg 중 하나에 있거나{" "}
-                    <InlineMath math="\tau"/>에서 잘린 원호 위에 있다:
+                    <InlineMath math="\tau"/>에서 잘린 arc 위에 있다:
                 </p>}
             />
             <BlockMath math="u = \operatorname*{arg\,min}_{w \in \partial\,VO_A^\tau(B)} \lVert w - (v_A - v_B) \rVert - \big(v_A - v_B\big)"/>
@@ -80,9 +80,9 @@ const Orca = () => {
                 ko={<Terms items={[
                     ["u", "현재 상대 속도를 VO의 경계로 옮기는 최소 벡터. 상대 속도가 VO 안에 있으면 바깥쪽을 향하고, 이미 밖에 있으면 경계 쪽을 향한다"],
                     ["VO_A^\\tau(B)", <>VO 페이지에서 본 truncated velocity obstacle. 상대 속도로 나타내면 apex가 0에 있고,
-                        반각은 <InlineMath math="r_A + r_B"/>와 거리로 정해진다</>],
+                        half-angle은 <InlineMath math="r_A + r_B"/>와 거리로 정해진다</>],
                     ["\\partial\\, VO_A^\\tau(B)", <>VO의 경계. 두 접선 leg와 <InlineMath math="\tau"/>에서 잘린
-                        원호로 이루어진다</>],
+                        arc로 이루어진다</>],
                     ["v_A,\\ v_B", "A와 B의 현재 절대 속도"],
                 ]}/>}
             />
@@ -131,11 +131,11 @@ const Orca = () => {
                     velocity whose largest violation is smallest.
                 </p>}
                 ko={<p>
-                    근처 obstacle마다 half-plane을 하나씩 만들면 회피는 2D 선형계획이 된다. max-speed 원판 안에서 모든
+                    근처 obstacle마다 half-plane을 하나씩 만들면 회피는 2D linear program이 된다. max-speed 원판 안에서 모든
                     half-plane을 만족하면서 <InlineMath math="v_{\text{pref}}"/>에 가장 가까운 점을 찾는 문제다. RVO2
                     라이브러리가 쓰는 점증적 알고리즘은 half-plane을 하나씩 추가하며, 위반된 line이 있으면 그 line을 따라
                     다시 최적화한다. obstacle이 너무 많아 어떤 속도도 모든 half-plane을 만족하지 못할 때는 두 번째 단계인
-                    3D 선형계획이 가장 큰 위반량을 최소로 하는 속도를 찾는다.
+                    3D linear program이 가장 큰 위반량을 최소로 하는 속도를 찾는다.
                 </p>}
             />
 
@@ -163,11 +163,11 @@ const Orca = () => {
                         section below explains what this means for a differential-drive robot.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>표본을 쓰지 않고 정확한 해를 구한다.</strong> half-plane이 주어지면 선형계획은 가장 가까운
-                        feasible 점을 찾고, feasible 점이 없으면 위반이 최소인 점을 찾는다. 튜닝할 격자 해상도나 후보
-                        개수가 없고, 표본 간격 때문에 생기는 떨림도 없다.</li>
+                    <li><strong>sample을 쓰지 않고 정확한 해를 구한다.</strong> half-plane이 주어지면 linear program은 가장 가까운
+                        feasible 점을 찾고, feasible 점이 없으면 위반이 최소인 점을 찾는다. 튜닝할 grid 해상도나 후보
+                        개수가 없고, sample 간격 때문에 생기는 jitter도 없다.</li>
                     <li><strong>obstacle이 <InlineMath math="m"/>개일 때 tick당 비용은 half-plane 구성에{" "}
-                        <InlineMath math="O(m)"/>, 2D 선형계획에 기대 <InlineMath math="O(m)"/>, 최악{" "}
+                        <InlineMath math="O(m)"/>, 2D linear program에 기대 <InlineMath math="O(m)"/>, 최악{" "}
                         <InlineMath math="O(m^2)"/>이다.</strong>{" "}
                         위반된 line마다 그 이전의 모든 line과 1차원 부분문제를 풀어야 한다. 기대 비용은 line을 무작위
                         순서로 처리한다고 가정한 값이다. 이 구현은 고정된 순서로 처리한다.</li>
@@ -177,8 +177,8 @@ const Orca = () => {
                         알고리즘을 쓰고, 서로의 상태를 정확히 관측하며, 모든 half-plane을 만족하는 속도를 찾으면 agent
                         수와 무관하게 적어도 <InlineMath math="\tau"/> 동안 충돌하지 않음을 보였다. 3D 단계가 필요할 만큼
                         밀집한 상황, 센싱 잡음, 다르게 행동하는 agent는 이 보장에 포함되지 않는다.</li>
-                    <li><strong>홀로노믹 움직임을 가정한다.</strong> half-plane과 선형계획은 모두 원판 안의 어떤 속도로든
-                        즉시 바꿀 수 있는 agent를 전제로 한다. 차동 구동 로봇에서 어떤 문제가 생기는지는 아래 홀로노믹
+                    <li><strong>holonomic 움직임을 가정한다.</strong> half-plane과 linear program은 모두 원판 안의 어떤 속도로든
+                        즉시 바꿀 수 있는 agent를 전제로 한다. differential drive 로봇에서 어떤 문제가 생기는지는 아래 holonomic
                         가정의 한계 절에서 다룬다.</li>
                 </ul>}
             />
@@ -190,7 +190,7 @@ const Orca = () => {
                     static cells with a separately configured one. The 3D step handles the infeasible case.
                 </p>}
                 ko={<p>
-                    두 종류의 half-plane이 하나의 선형계획에 들어간다. 움직이는 이웃과 정적 셀이며, 시간 지평은 각각 따로
+                    두 종류의 half-plane이 하나의 linear program에 들어간다. 움직이는 이웃과 정적 셀이며, time horizon은 각각 따로
                     설정한다. infeasible한 경우는 3D 단계가 처리한다.
                 </p>}
             />
@@ -221,7 +221,7 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                         the lookahead that suits a moving agent does not necessarily suit a wall. A wall does not avoid
                         anyone, so the robot takes all of <InlineMath math="u"/>.</li>
                     <li>Solve a single 2D linear program over both groups.</li>
-                    <li><strong>Pitfall:</strong> <InlineMath math="\text{ok}"/> must be checked. If the 2D program
+                    <li><strong>Note:</strong> <InlineMath math="\text{ok}"/> must be checked. If the 2D program
                         fails, it returns the index of the line it failed on
                         (<InlineMath math="\text{fail}"/>) and a velocity that satisfies only the lines before it.
                         Executing that velocity would ignore the remaining obstacles.</li>
@@ -231,27 +231,27 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                         discusses the error this introduces.</li>
                 </ol>}
                 ko={<ol>
-                    <li>VO, RVO와 마찬가지로 감지 범위 안의 점유 셀을 속도가 0인 obstacle로 바꾼다.</li>
-                    <li>goal을 향하는 선호 속도는 VO, RVO와 같다.</li>
+                    <li>VO, RVO와 마찬가지로 감지 범위 안의 occupied cell을 속도가 0인 obstacle로 바꾼다.</li>
+                    <li>goal을 향하는 preferred velocity는 VO, RVO와 같다.</li>
                     <li>로봇 자신의 속도는 RVO의 <InlineMath math="v_{\text{self}}"/>처럼 전진 속력과 heading으로
                         계산한다.</li>
                     <li>움직이는 이웃마다 <InlineMath math="\text{time\_horizon}"/>을 써서 half-plane을 하나씩 만든다.
                         위에서 본 기하를 그대로 쓴다. 마지막 인자는 <InlineMath math="u"/> 중 이 로봇이 맡는
                         몫이고, agent끼리는 절반이다.</li>
-                    <li>정적 obstacle 셀마다 별도의 시간 지평{" "}
+                    <li>정적 obstacle 셀마다 별도의 time horizon{" "}
                         <InlineMath math="\text{time\_horizon\_obst}"/>를 써서 half-plane을 하나씩 만든다. 움직이는
-                        agent에 맞는 시간 지평이 벽에도 맞는다는 법은 없어서 파라미터를 나눠 둔다. 벽은 피해 주지 않으므로{" "}
+                        agent에 맞는 time horizon이 벽에도 맞는다는 법은 없어서 파라미터를 나눠 둔다. 벽은 피해 주지 않으므로{" "}
                         <InlineMath math="u"/> 전부를 로봇이 맡는다.</li>
-                    <li>두 종류를 합쳐 하나의 2D 선형계획으로 푼다.</li>
-                    <li><strong>함정.</strong> <InlineMath math="\text{ok}"/>를 반드시 확인해야 한다. 2D 풀이가
+                    <li>두 종류를 합쳐 하나의 2D linear program으로 푼다.</li>
+                    <li><strong>주의할 점.</strong> <InlineMath math="\text{ok}"/>를 반드시 확인해야 한다. 2D 풀이가
                         실패하면 실패한 line의 번호(<InlineMath math="\text{fail}"/>)와 함께, 그 앞의 line만 만족하는
                         속도를 반환한다. 이 속도를 그대로 실행하면 나머지 obstacle을 무시하게 된다.</li>
                     <li>3D 단계는 실패한 line부터 이어서 가장 큰 위반량을 최소화한다. 그래서 아무리 붐비는 장면에서도
                         속도를 반환한다.</li>
-                    <li>VO, RVO와 같은 방식으로 차동 구동 명령으로 바꾼다. 이때 생기는 오차는 다음 절에서 다룬다.</li>
+                    <li>VO, RVO와 같은 방식으로 differential drive 명령으로 바꾼다. 이때 생기는 오차는 다음 절에서 다룬다.</li>
                 </ol>}
             />
-            <Proof title={t("Why the linear program always returns a velocity", "선형계획이 항상 속도를 반환하는 이유")}>
+            <Proof title={t("Why the linear program always returns a velocity", "linear program이 항상 속도를 반환하는 이유")}>
                 <T
                     en={<>
                         <p>
@@ -315,7 +315,7 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                             <strong>3D 단계.</strong> line <InlineMath math="i"/>부터 시작해 지금까지의 최대 위반량{" "}
                             <InlineMath math="\text{distance}"/>를 유지한다. 어떤 line의 위반이 이 값보다 크면, 이전의
                             어떤 line도 이 line보다 크게 위반되지 않는다는 조건 아래에서 이 line의 위반이 가장 작은 속도를
-                            찾는다. 이 문제도 2D 선형계획이며, 제약은 이 line과 이전 line을 하나씩 짝지어 만든다. line의
+                            찾는다. 이 문제도 2D linear program이며, 제약은 이 line과 이전 line을 하나씩 짝지어 만든다. line의
                             위반량은 다음과 같이 재고, 0까지 줄어들 필요는 없다:
                         </p>
                         <BlockMath math="\text{distance}_{i} = -\big(v - p_i\big) \cdot n_i"/>
@@ -325,7 +325,7 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                             ["p_i,\\ n_i", "half-plane i를 정의하는 점과 법선"],
                         ]}/>
                         <p>
-                            원리적으로 이 안쪽 선형계획은 항상 feasible하다. 현재 결과가 그 제약을 만족하기 때문이다. 다만
+                            원리적으로 이 안쪽 linear program은 항상 feasible하다. 현재 결과가 그 제약을 만족하기 때문이다. 다만
                             반올림 오차 때문에 실패가 보고될 수 있다. 그때는 이전 결과를 유지하고 계속 진행한다. 따라서 두
                             풀이의 모든 분기는 속도를 반환하며 끝난다. <InlineMath math="\blacksquare"/>
                         </p>
@@ -333,7 +333,7 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                 />
             </Proof>
 
-            <h2>{t("The Holonomic Assumption", "홀로노믹 가정의 한계")}</h2>
+            <h2>{t("The Holonomic Assumption", "holonomic 가정의 한계")}</h2>
             <T
                 en={<p>
                     The derivation above assumes a robot that can take any velocity in the max-speed disc from the
@@ -345,10 +345,10 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                 </p>}
                 ko={<p>
                     위의 유도는 다음 tick부터 max-speed 원판 안의 어떤 속도로든 움직일 수 있고 방향 전환에 비용이 들지 않는
-                    로봇을 가정한다. 차동 구동 로봇은 그럴 수 없다. 현재 heading 방향으로만 이동하고, 회전에는{" "}
+                    로봇을 가정한다. differential drive 로봇은 그럴 수 없다. 현재 heading 방향으로만 이동하고, 회전에는{" "}
                     <InlineMath math="\text{max\_omega}"/>로 제한되는 시간이 걸린다. ORCA가 구한 속도{" "}
                     <InlineMath math="v_{\text{new}}"/>는 VO, RVO와 같은 조향 법칙을 거쳐{" "}
-                    <InlineMath math="(v, \omega)"/> 명령으로 바뀐다. 그래서 로봇의 실제 속도는 선형계획의 정확한 해와
+                    <InlineMath math="(v, \omega)"/> 명령으로 바뀐다. 그래서 로봇의 실제 속도는 linear program의 정확한 해와
                     달라진다:
                 </p>}
             />
@@ -392,8 +392,8 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                     ORCA가 구한 속도는 <InlineMath math="\theta"/>가 따라잡는 몇 tick 뒤에야 실현된다. 그동안 다른
                     agent들은 이 로봇이 회피의 절반을 바로 맡는다고 가정하고 half-plane을 만들지만, 실제로는 그렇지
                     않다. 그래서 ORCA는 쿼드로터, 전방향 베이스, 군중 시뮬레이션의 점 agent처럼 어느 방향으로든 움직일 수
-                    있는 대상에 잘 맞는다. 차량형이나 차동 구동 로봇에서는 보통 ORCA 속도를 별도의 추종 제어기에 참조값으로
-                    주거나, 전체 경로를 미리 계산하는 planner가 운동학을 처리하게 한다.
+                    있는 대상에 잘 맞는다. 차량형이나 differential drive 로봇에서는 보통 ORCA 속도를 별도의 추종 제어기에 참조값으로
+                    주거나, 전체 경로를 미리 계산하는 planner가 kinematics를 처리하게 한다.
                 </p>}
             />
 
@@ -402,13 +402,13 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                 en={<p>
                     Both presets reuse the scenarios from the RVO page. In head-on, the ego inset draws a half-plane
                     line instead of a cone, and once the constraint is active the chosen velocity lies on that line. In
-                    circle swap, as with RVO, the lane offsets are enough for the four agents to pass without swerving
+                    circle swap, as with RVO, the lane offsets are enough for the four agents to pass without turning
                     at the default settings.
                 </p>}
                 ko={<p>
-                    두 프리셋 모두 RVO 페이지의 시나리오를 다시 쓴다. head-on에서는 ego inset에 원뿔 대신 half-plane 경계선이
+                    두 preset 모두 RVO 페이지의 시나리오를 다시 쓴다. head-on에서는 ego inset에 cone 대신 half-plane 경계선이
                     그려지고, 제약이 걸리면 선택된 속도가 그 선 위에 놓인다. circle swap에서는 RVO와 마찬가지로 기본 설정에서
-                    레인 오프셋만으로 네 agent가 방향을 틀지 않고 지나간다.
+                    lane offset만으로 네 agent가 방향을 틀지 않고 지나간다.
                 </p>}
             />
             <OrcaSandbox/>
@@ -423,7 +423,7 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                 </p>}
                 ko={<p>
                     <InlineMath math="\text{orca.py}"/>와 <InlineMath math="\text{orca.cpp}"/>는 두 종류의 half-plane을
-                    만들고 2D, 3D 선형계획을 호출한다. half-plane 구성과 두 solver는 VO, RVO와 공유하는 모듈에 있다. 두
+                    만들고 2D, 3D linear program을 호출한다. half-plane 구성과 두 solver는 VO, RVO와 공유하는 모듈에 있다. 두
                     물체가 이미 겹쳤으면 접선 leg가 없어 위 유도를 적용할 수 없으므로 정지를 명령한다.
                 </p>}
             />
@@ -474,7 +474,7 @@ return velocity_to_command(v_new, theta, max_omega, heading_gain)           # 9`
                 ]}
                 caption={t(
                     "The half-plane construction and the 2D/3D linear program, embedded from the repository sources",
-                    "half-plane 구성과 2D/3D 선형계획. 저장소 소스를 그대로 불러온 것이다",
+                    "half-plane 구성과 2D/3D linear program. 저장소 소스를 그대로 불러온 것이다",
                 )}
             />
 

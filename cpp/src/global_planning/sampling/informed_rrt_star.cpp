@@ -34,7 +34,7 @@ core::PlanResult<Point> InformedRrtStarPlanner::plan(SamplingSpace<Point>& space
     ++iterations;
     // Before a solution exists, sample uniformly (goal-biased) like RRT*; after,
     // draw from the informed ellipse so samples focus on the region that can still
-    // beat the incumbent (Gammell, Srinivasa & Barfoot 2014).
+    // beat the current solution (Gammell, Srinivasa & Barfoot 2014).
     Point q_rand;
     if (best_goal_parent >= 0) {
       q_rand = informed_sample(space, start, goal, best_goal_cost, rng);

@@ -34,15 +34,15 @@ const VisibilityAstar = () => {
                     &amp; Wesley (1979), here built on cell centres.
                 </p>}
                 ko={<p>
-                    Theta*는 grid 탐색에 직선 지름길을 하나씩 더한다. Visibility A*는 grid 인접 관계를
+                    Theta*는 grid 탐색에 직선 shortcut을 하나씩 더한다. Visibility A*는 grid 인접 관계를
                     아예 쓰지 않고 <em>line of sight 자체</em>를 successor 관계로 삼는다. 보이는 모든
                     셀이 직선거리 비용의 이웃이 되고, 여기에 A*를 돌리면 셀 중심을 지나는 최단
-                    폴리라인이 나온다. Theta*는 이 결과를 근사할 뿐이다. 이 방법은 Lozano-Pérez &amp;
+                    polyline이 나온다. Theta*는 이 결과를 근사할 뿐이다. 이 방법은 Lozano-Pérez &amp;
                     Wesley(1979)의 visibility graph를 셀 중심 위에 만든 것이다.
                 </p>}
             />
 
-            <h2>{t("From Shortcut to Successor", "지름길에서 successor로")}</h2>
+            <h2>{t("The Cell-Centre Visibility Graph", "셀 중심 visibility graph")}</h2>
             <T
                 en={<>
                     <p>
@@ -69,13 +69,13 @@ const VisibilityAstar = () => {
                 ko={<>
                     <p>
                         <em>셀 중심 visibility graph</em>{" "}
-                        <InlineMath math="G_{\text{vis}} = (V, E)"/>를 정의하자. 정점은 시작점에서
+                        <InlineMath math="G_{\text{vis}} = (V, E)"/>를 정의하자. vertex는 시작점에서
                         도달할 수 있는 free 셀이다. 두 셀 중심을 잇는 선분이 free 셀만 지나면{" "}
                         <InlineMath math="(u, v) \in E"/>이고, 가중치는 유클리드 거리{" "}
                         <InlineMath math="\lVert u - v \rVert"/>다. Theta*는 이 그래프를 만들지
-                        않는다. grid 위를 이동하면서 relaxation마다 부모 후보 하나로 가는 지름길을
-                        시험할 뿐이다. 그래서 최적 경로가 꺾이는 지점을 찾을지는 탐색이 어떤 부모
-                        사슬을 따라왔는지에 달려 있다.
+                        않는다. grid 위를 이동하면서 relaxation마다 부모 후보 하나로 가는 shortcut을
+                        시험할 뿐이다. 그래서 최적 경로가 꺾이는 지점을 찾을지는 탐색이 어떤 parent
+                        chain을 따라왔는지에 달려 있다.
                     </p>
                     <p>
                         Visibility A*는 <InlineMath math="G_{\text{vis}}"/>를 직접 탐색한다.{" "}
@@ -112,7 +112,7 @@ const VisibilityAstar = () => {
                 ko={<ul>
                     <li><strong>셀 중심 visibility graph 위에서 최적</strong>: 유클리드
                         heuristic이 이 그래프에서 admissible이고 consistent이므로 A*가 셀 중심을
-                        지나는 최단 폴리라인을 반환한다. <InlineMath math="w > 1"/>로 가중하면
+                        지나는 최단 polyline을 반환한다. <InlineMath math="w > 1"/>로 가중하면
                         빨라지는 대신 이 보장을 잃는다 (Pohl, 1970).</li>
                     <li>같은 문제에서 <strong>Theta*보다 나쁠 수 없다</strong>: Theta*의 출력도{" "}
                         <InlineMath math="G_{\text{vis}}"/>의 경로이기 때문이다 (아래 증명).
@@ -136,7 +136,7 @@ const VisibilityAstar = () => {
                     cells:
                 </p>}
                 ko={<p>
-                    successor 루프만 다르고 나머지는 일반적인 A*다. 후보 정점은 grid 이웃 관계로
+                    successor 루프만 다르고 나머지는 일반적인 A*다. 후보 vertex는 grid 이웃 관계로
                     시작점과 연결된 free 셀 전체이며, 처음에 한 번만 구한다. 이후 확장할 때마다 이 연결
                     성분을 행 단위로 훑어 보이는 셀을 찾는다:
                 </p>}
@@ -171,10 +171,10 @@ while OPEN is not empty:
                         needed.</li>
                 </ol>}
                 ko={<ol>
-                    <li>정점을 시작점의 연결 성분으로 제한해도 잃는 것이 없다. 가능한 경로는 모두 그
+                    <li>vertex를 시작점의 연결 성분으로 제한해도 잃는 것이 없다. 가능한 경로는 모두 그
                         안에 있고, 성분 밖의 목표에는 어차피 도달할 수 없다.</li>
                     <li>경로는 부모 링크를 따라가며 복원한다. 이어진 두 노드가 멀리 떨어져 있을 수
-                        있고, 링크 하나가 폴리라인의 직선 구간 하나다.</li>
+                        있고, 링크 하나가 polyline의 직선 구간 하나다.</li>
                     <li>interval은 같은 행에서 이어져 있고 모두 <InlineMath math="s"/>에서 보이는
                         free 셀의 최대 구간이다. 재생 화면에서는 이 구간으로 부채꼴을 그린다.</li>
                     <li>edge 비용은 <InlineMath math="s"/>에서 셀까지의 직선거리다. Theta*와 달리 grid
@@ -212,14 +212,14 @@ while OPEN is not empty:
                         <p>
                             <strong>가정.</strong> Theta*가 비용이{" "}
                             <InlineMath math="C_\Theta = \sum_i \lVert v_i - v_{i+1} \rVert"/>인
-                            폴리라인 <InlineMath math="v_0, v_1, \dots, v_k"/>를 반환했다고 하자. 모든{" "}
+                            polyline <InlineMath math="v_0, v_1, \dots, v_k"/>를 반환했다고 하자. 모든{" "}
                             <InlineMath math="v_i"/>는 셀 중심이다. Theta*는 line of sight가 있는 부모
                             링크만 남기므로, 이어진 두 점 사이에는 항상 line of sight가 있다.
                         </p>
                         <BlockMath math="(v_i, v_{i+1}) \in E \;\;\forall i \;\Rightarrow\; v_0 \dots v_k \text{ 는 } G_{\text{vis}} \text{ 의 경로} \;\Rightarrow\; \mathrm{opt}(G_{\text{vis}}) \le C_\Theta"/>
                         <Terms items={[
-                            ["v_0, \\dots, v_k", "Theta* 폴리라인의 꼭짓점들. 전부 셀 중심이고, 연속한 쌍은 서로 보인다"],
-                            ["E", <>셀 중심 visibility graph <InlineMath math="G_{\text{vis}}"/>의 간선 집합. line of sight가 있는 셀 쌍이고 가중치는 직선거리</>],
+                            ["v_0, \\dots, v_k", "Theta* polyline의 꼭짓점들. 전부 셀 중심이고, 연속한 쌍은 서로 보인다"],
+                            ["E", <>셀 중심 visibility graph <InlineMath math="G_{\text{vis}}"/>의 edge 집합. line of sight가 있는 셀 쌍이고 가중치는 직선거리</>],
                             ["C_\\Theta", "Theta* 경로의 총비용"],
                             ["\\mathrm{opt}(G_{\\text{vis}})", <><InlineMath math="G_{\text{vis}}"/> 최단 경로의 비용. Visibility A*가 반환하는 값</>],
                         ]}/>
@@ -233,7 +233,7 @@ while OPEN is not empty:
                 />
             </Proof>
 
-            <h2>{t("Not the True Optimum", "참 최적은 아니다")}</h2>
+            <h2>{t("Gap to the True Shortest Path", "실제 최단 경로와의 차이")}</h2>
             <T
                 en={<>
                     <p>
@@ -254,11 +254,11 @@ while OPEN is not empty:
                 </>}
                 ko={<>
                     <p>
-                        고전적인 visibility graph는 정점을 <em>장애물 모서리</em>에 둔다. 평면의
+                        고전적인 visibility graph는 vertex를 <em>장애물 모서리</em>에 둔다. 평면의
                         최단 경로는 그곳에서만 꺾이기 때문이다. 셀 중심은 이 모서리를 대신하는
                         점이라, 꺾을 때마다 최대 셀 대각선의 절반만큼 어긋난다. 그래서 셀 중심
                         최적은 실제 최적보다 길 수 있다. 차이는 작고 grid 해상도를 높이면 줄어든다.
-                        하지만 올바른 꺾임 지점이 정점 집합에 없으므로 탐색을 더 해도 없어지지는
+                        하지만 올바른 꺾임 지점이 vertex 집합에 없으므로 탐색을 더 해도 없어지지는
                         않는다.
                     </p>
                     <p>

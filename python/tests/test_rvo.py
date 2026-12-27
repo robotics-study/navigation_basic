@@ -153,7 +153,7 @@ def test_reciprocity_zero_matches_plain_vo_apex() -> None:
 def test_penetrated_obstacle_commands_standstill(tmp_path: Path) -> None:
     """A wall cell directly under the robot satisfies d <= agent_radius +
     obstacle_radius. RVO's forbidden region degenerates there (no tangent line
-    left to build), so no admissible velocity exists at all. The honest command is
+    left to build), so no admissible velocity exists at all. The correct command is
     a standstill -- before this branch existed every candidate violated and the
     tie-break fell through to v_pref, i.e. full speed straight into the wall the
     robot already sits inside."""

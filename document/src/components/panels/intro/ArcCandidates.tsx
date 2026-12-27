@@ -4,12 +4,12 @@ import CanvasFigure from "../../CanvasFigure";
 import {PATH_COLOR, useCanvasColors} from "../../../libs/useTheme";
 import {useTr} from "../../../libs/i18n";
 
-// local planning의 핵심 그림: 로봇이 (v, ω) 후보 궤적(호)들을 전방 시뮬레이션하고
+// local planning의 핵심 그림: 로봇이 (v, ω) 후보 trajectory(호)들을 forward simulation하고
 // 충돌·진행도로 채점한다. 장애물을 끌면 채점이 즉시 바뀐다 (DWA 풍).
 const W = 320;
 const H = 300;
 const ROBOT = {x: W / 2, y: H - 34};
-const HORIZON = 150;                 // 호 길이(px) — 전방 시뮬레이션 지평
+const HORIZON = 150;                 // 호 길이(px) — forward simulation 지평
 const CURVATURES = [-3.2, -2.2, -1.4, -0.7, 0, 0.7, 1.4, 2.2, 3.2];  // 1/반경 스케일
 
 // 곡률 k의 호를 점열로 편다 (로봇 기준 위쪽 진행).
@@ -80,7 +80,7 @@ const Scene = () => {
                             })}/>
                     <Rect x={ROBOT.x - 9} y={ROBOT.y - 9} width={18} height={18} cornerRadius={4}
                           fill={colors.text}/>
-                    <Text x={8} y={H - 20} text={t("drag the obstacle", "장애물을 끌어 보라")}
+                    <Text x={8} y={H - 20} text={t("drag the obstacle", "장애물을 끌 수 있다")}
                           fontSize={11} fill={colors.muted}/>
                 </Layer>
             </Stage>
@@ -104,7 +104,7 @@ const ArcCandidates = () => {
     return <CanvasFigure
         label={t(
             "How a sampling-based local planner chooses a motion: simulate (v, ω) candidates forward, discard the arcs that collide, and pick the one with the best score",
-            "후보를 뽑아 고르는 local planner의 동작. (v, ω) 후보 arc들을 전방 시뮬레이션하고, 충돌하는 arc를 버리고, 점수가 가장 높은 arc를 고른다",
+            "후보를 뽑아 고르는 local planner의 동작. (v, ω) 후보 arc들을 forward simulation하고, 충돌하는 arc를 버리고, 점수가 가장 높은 arc를 고른다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene/>}

@@ -37,18 +37,18 @@ const AitStar = () => {
                     more accurate as obstacles are discovered.
                 </p>}
                 ko={<p>
-                    BIT*는 간선 큐를 <InlineMath math="g + \hat h"/>로 정렬한다. 여기서{" "}
+                    BIT*는 edge 큐를 <InlineMath math="g + \hat h"/>로 정렬한다. 여기서{" "}
                     <InlineMath math="\hat h(x) = \lVert x - x_{\text{goal}} \rVert"/>는 goal까지의
                     직선거리다. 이 추정은 장애물을 고려하지 않는다. 상태와 goal 사이에 벽이 있으면
                     벽을 관통하는 거리를 내놓고, 탐색도 벽 쪽으로 쏠린다. AIT*(Strub &amp; Gammell,
-                    2020)는 BIT*의 배치 표본 추출을 유지하고 heuristic을 바꾼다. 전방 탐색이 쓰는
-                    것과 같은 표본 그래프 위에서 <em>역방향 탐색</em>을 돌려 cost-to-go를 계산하므로
-                    장애물을 우회하는 비용이 추정에 반영된다. 전방 탐색에서 막힌 것으로 드러난 간선은
-                    역방향 탐색에 다시 반영되고, 장애물이 발견될수록 heuristic이 정확해진다.
+                    2020)는 BIT*의 batch sampling을 유지하고 heuristic을 바꾼다. forward search가 쓰는
+                    것과 같은 sample 그래프 위에서 <em>reverse search</em>를 돌려 cost-to-go를 계산하므로
+                    장애물을 우회하는 비용이 추정에 반영된다. forward search에서 막힌 것으로 드러난 edge는
+                    reverse search에 다시 반영되고, 장애물이 발견될수록 heuristic이 정확해진다.
                 </p>}
             />
 
-            <h2>{t("From a Straight Line to a Reverse Search", "직선에서 역방향 탐색으로")}</h2>
+            <h2>{t("The Adaptive Heuristic", "adaptive heuristic")}</h2>
             <T
                 en={<>
                     <p>
@@ -85,25 +85,25 @@ const AitStar = () => {
                         heuristic이 실제 cost-to-go에 가까울수록 A*를 잘 이끈다. 직선거리 추정은
                         admissible이라 최적성을 깨지는 않지만 장애물 근처에서는 느슨하다. 실제 경로는
                         벽을 돌아가는데 벽을 관통하는 거리를 내놓기 때문이다. AIT*는{" "}
-                        <strong>lazy 역방향 탐색</strong>으로 더 tight한 추정을 만든다. 이 구현에서는 현재
+                        <strong>lazy reverse search</strong>로 더 tight한 추정을 만든다. 이 구현에서는 현재
                         random geometric graph(RGG) 위에서 goal을 시작점으로 Dijkstra를 돌린다. 그래서{" "}
                         <InlineMath math="\hat h(x)"/>는 직선이 아니라 그래프의 연결 관계를 따른 비용이
                         된다.
                     </p>
                     <p>
-                        역방향 탐색은 <em>낙관적</em>이다. 간선의 충돌 검사를 하지 않고, 검증은 전방 탐색에
-                        맡긴다. 전방 탐색은 간선을 relax할 때마다 충돌 검사를 한다.{" "}
-                        <strong>무효</strong>로 드러난 간선은 한 번 기록되면 역방향 탐색이 쓰는 그래프에서
-                        계속 제외된다. 그래서 다음 배치의 역방향 heuristic은 새로 발견된 장애물을 우회한다.
-                        전방 탐색의 결과가 heuristic에 반영되는 이 과정이 AIT*의 <em>adaptive</em>한
+                        reverse search는 <em>낙관적</em>이다. edge의 collision checking을 하지 않고, 검증은 forward search에
+                        맡긴다. forward search는 edge를 relax할 때마다 collision checking을 한다.{" "}
+                        <strong>무효</strong>로 드러난 edge는 한 번 기록되면 reverse search가 쓰는 그래프에서
+                        계속 제외된다. 그래서 다음 batch의 reverse heuristic은 새로 발견된 장애물을 우회한다.
+                        forward search의 결과가 heuristic에 반영되는 이 과정이 AIT*의 <em>adaptive</em>한
                         부분이다(Strub &amp; Gammell, 2020).
                     </p>
                     <p>
                         이 저장소는 탐색을 갱신하는 방식을 단순화했다. 원 알고리즘은 LPA* 기반의 incremental
-                        역방향 탐색을 써서, 무효 간선이 발견되면 같은 배치 안에서 역방향 트리를 고친다.
-                        여기서는 배치마다 역방향 heuristic과 전방 트리를 누적된 전체 표본 위에서 처음부터
-                        다시 계산한다. 이전 계산을 재사용하는 이점은 없지만, 지금까지 발견한 무효 간선이
-                        반영된 역방향 heuristic으로 전방 탐색을 이끈다는 점은 같다.
+                        reverse search를 써서, 무효 edge가 발견되면 같은 batch 안에서 reverse 트리를 고친다.
+                        여기서는 batch마다 reverse heuristic과 forward 트리를 누적된 전체 sample 위에서 처음부터
+                        다시 계산한다. 이전 계산을 재사용하는 이점은 없지만, 지금까지 발견한 무효 edge가
+                        반영된 reverse heuristic으로 forward search를 이끈다는 점은 같다.
                     </p>
                 </>}
             />
@@ -138,25 +138,25 @@ const AitStar = () => {
                         previous batch's work.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>거의 확실히 점근 최적</strong>: RGG 반경{" "}
-                        <InlineMath math="r_n = \gamma(\log n / n)^{1/d}"/>의 계수가 임계값보다 크면{" "}
+                    <li><strong>거의 확실히 asymptotically optimal</strong>: RGG 반경{" "}
+                        <InlineMath math="r_n = \gamma(\log n / n)^{1/d}"/>의 계수가 threshold보다 크면{" "}
                         <InlineMath math="n \to \infty"/>에서 반환 비용이 최적으로 수렴한다. BIT*와 같은
                         보장이다.</li>
-                    <li><strong>확률적 완전</strong>, <strong>anytime</strong>: 지금까지 찾은 최선 비용은
-                        늘지 않고, informed 타원이 이후 표본을 해를 개선할 수 있는 영역으로 제한한다. 배치마다
-                        반경이 줄어들기 때문에 마지막 배치의 트리에는 이전보다 긴 경로가 남을 수 있다.
+                    <li><strong>probabilistically complete</strong>, <strong>anytime</strong>: 지금까지 찾은 최선 비용은
+                        늘지 않고, informed 타원이 이후 sample을 해를 개선할 수 있는 영역으로 제한한다. batch마다
+                        반경이 줄어들기 때문에 마지막 batch의 트리에는 이전보다 긴 경로가 남을 수 있다.
                         그래서 최선 경로를 따로 보관했다가 반환한다.</li>
-                    <li><strong>장애물을 반영하는 heuristic</strong>: 역방향 그래프 추정은 벽을 돌아가는
+                    <li><strong>장애물을 반영하는 heuristic</strong>: reverse 그래프 추정은 벽을 돌아가는
                         비용을 담으므로, 장애물이 직선을 막는 곳에서는 직선거리보다 tight하다. demo에서
                         두 값을 함께 보여 준다.</li>
-                    <li><strong>Admissible</strong>: 역방향 탐색이 도는 그래프에는 충돌 없는 간선이 모두
-                        남아 있어 과대평가하지 않는다. 그래서 전방 탐색은 검증된 그래프 위에서 최적이다.</li>
-                    <li><strong>Adaptive</strong>: 무효 간선은 배치가 바뀌어도 남아 역방향 그래프에서
+                    <li><strong>Admissible</strong>: reverse search가 도는 그래프에는 충돌 없는 edge가 모두
+                        남아 있어 과대평가하지 않는다. 그래서 forward search는 검증된 그래프 위에서 최적이다.</li>
+                    <li><strong>Adaptive</strong>: 무효 edge는 batch가 바뀌어도 남아 reverse 그래프에서
                         제외된다. 그만큼 heuristic이 실제 cost-to-go 쪽으로 올라간다.</li>
-                    <li><strong>비용</strong>: 배치마다 역방향 Dijkstra와 전방 A*가 각각{" "}
-                        <InlineMath math="m = \Theta(n \log n)"/>개의 반경 그래프 간선 위에서{" "}
-                        <InlineMath math="O(m \log n)"/>이다. 반경 그래프는 모든 쌍을 비교해 만들므로{" "}
-                        <InlineMath math="O(n^2)"/>번의 거리 계산이 들고, 두 탐색은 이전 배치의 결과를
+                    <li><strong>비용</strong>: batch마다 reverse Dijkstra와 forward A*가 각각{" "}
+                        <InlineMath math="m = \Theta(n \log n)"/>개의 radius graph edge 위에서{" "}
+                        <InlineMath math="O(m \log n)"/>이다. radius graph는 모든 쌍을 비교해 만들므로{" "}
+                        <InlineMath math="O(n^2)"/>번의 거리 계산이 들고, 두 탐색은 이전 batch의 결과를
                         재사용하지 않고 매번 다시 계산한다.</li>
                 </ul>}
             />
@@ -172,11 +172,11 @@ const AitStar = () => {
                     search are used in the next batch's reverse search.
                 </p>}
                 ko={<p>
-                    배치 사이에 유지되는 상태는 세 가지다. 계속 늘어나는 표본 배열, informed 타원을 정하는
-                    최선 비용 <InlineMath math="c_{\text{best}}"/>와 그 경로, 무효로 드러난 간선 집합이다. 배치마다
-                    표본을 뽑아 반경 그래프를 만들고, 역방향 탐색으로 heuristic을 얻은 뒤, 전방 A*로
-                    트리를 넓히면서 간선을 검증한다. 전방 탐색이 찾은 무효 간선은 다음 배치의 역방향
-                    탐색에 쓰인다.
+                    batch 사이에 유지되는 상태는 세 가지다. 계속 늘어나는 sample 배열, informed 타원을 정하는
+                    최선 비용 <InlineMath math="c_{\text{best}}"/>와 그 경로, 무효로 드러난 edge 집합이다. batch마다
+                    sample을 뽑아 radius graph를 만들고, reverse search로 heuristic을 얻은 뒤, forward A*로
+                    트리를 넓히면서 edge를 검증한다. forward search가 찾은 무효 edge는 다음 batch의 reverse
+                    search에 쓰인다.
                 </p>}
             />
             <Pseudocode code={`V ← [start, goal];  E_inv ← ∅;  c_best ← ∞
@@ -217,27 +217,27 @@ return best path to goal across all batches`}/>
                         the informed ellipse for the next batch's samples.</li>
                 </ol>}
                 ko={<ol>
-                    <li>그래프를 키운다. 해가 없을 때는 표본을 균일하게 뽑고, 해가 생기면 start와 goal을
+                    <li>그래프를 키운다. 해가 없을 때는 sample을 균일하게 뽑고, 해가 생기면 start와 goal을
                         초점으로 하고 장축 길이가 <InlineMath math="c_{\text{best}}"/>인 informed
                         타원에서 뽑는다. Informed RRT*, BIT*와 같은 방식이다.</li>
-                    <li>RGG 반경을 배치마다 현재 표본 수로 한 번 계산한다. PRM*, FMT*, BIT*와 같은
+                    <li>RGG 반경을 batch마다 현재 sample 수로 한 번 계산한다. PRM*, FMT*, BIT*와 같은
                         공식이다.</li>
-                    <li>무효로 알려진 간선을 뺀 RGG 위에서 goal부터 Dijkstra를 돌린다. 충돌 검사는 하지{" "}
+                    <li>무효로 알려진 edge를 뺀 RGG 위에서 goal부터 Dijkstra를 돌린다. collision checking은 하지{" "}
                         <em>않는다</em>. 이렇게 얻은 <InlineMath math="\hat h(x)"/>는 지금까지 발견한
                         장애물을 우회하는 그래프 cost-to-go다.</li>
-                    <li><InlineMath math="g + \hat h"/>를 key로 전방 A*를 돌린다.{" "}
+                    <li><InlineMath math="g + \hat h"/>를 key로 forward A*를 돌린다.{" "}
                         <InlineMath math="\hat h"/>에 알려진 장애물이 반영되어 있어, 탐색이 벽으로 향하지
                         않고 우회로를 따라간다.</li>
-                    <li>이미 무효로 아는 간선은 건너뛴다. 역방향 탐색에서 제외하는 것과 같은 집합이다.</li>
-                    <li>간선을 lazy하게 검증한다. 전방 탐색은 relax하려는 간선마다 충돌 검사를 하고, 무효면
-                        유지되는 집합에 넣는다. 다음 배치의 역방향 탐색은 그 간선을 우회한다.</li>
-                    <li>더 낮은 비용으로 goal에 닿으면 최선 비용을 갱신한다. 다음 배치의 표본을 뽑을
+                    <li>이미 무효로 아는 edge는 건너뛴다. reverse search에서 제외하는 것과 같은 집합이다.</li>
+                    <li>edge를 lazy하게 검증한다. forward search는 relax하려는 edge마다 collision checking을 하고, 무효면
+                        유지되는 집합에 넣는다. 다음 batch의 reverse search는 그 edge를 우회한다.</li>
+                    <li>더 낮은 비용으로 goal에 닿으면 최선 비용을 갱신한다. 다음 batch의 sample을 뽑을
                         informed 타원이 그만큼 줄어든다.</li>
                 </ol>}
             />
             <Proof title={t(
                 "Why the reverse heuristic keeps the forward search optimal",
-                "역방향 heuristic이 전방 탐색을 최적으로 유지하는 이유",
+                "reverse heuristic이 forward search를 최적으로 유지하는 이유",
             )}>
                 <T
                     en={<>
@@ -283,35 +283,35 @@ return best path to goal across all batches`}/>
                     </>}
                     ko={<>
                         <p>
-                                <strong>주장.</strong> 역방향 heuristic은 충돌 없는 표본 그래프 위의 실제
+                                <strong>주장.</strong> reverse heuristic은 충돌 없는 sample 그래프 위의 실제
                                 cost-to-go를 과대평가하지 않는다. 그래서 <InlineMath math="g + \hat h"/>를
                                 key로 쓰는 A*는 그 그래프의 최적 비용을 반환한다.
                         </p>
                         <p>
                                 <strong>가정.</strong> <InlineMath math="G_{\text{free}}"/>는 RGG에서 충돌
-                                없는 간선만 남긴 표본 그래프이고, <InlineMath math="G_{\text{rev}}"/>는
-                                역방향 탐색이 도는 그래프, 곧 RGG에서 무효로 드러난 간선을 뺀 것이다. 충돌
-                                없는 간선은 무효로 판정되지 않으므로 제거되지 않는다. 따라서
+                                없는 edge만 남긴 sample 그래프이고, <InlineMath math="G_{\text{rev}}"/>는
+                                reverse search가 도는 그래프, 곧 RGG에서 무효로 드러난 edge를 뺀 것이다. 충돌
+                                없는 edge는 무효로 판정되지 않으므로 제거되지 않는다. 따라서
                         </p>
                         <BlockMath math="\Pi_{\text{free}}(x) \subseteq \Pi_{\text{rev}}(x),"/>
                         <Terms items={[
-                            ["\\Pi_{\\text{free}}(x)", <><InlineMath math="G_{\text{free}}"/>에서 <InlineMath math="x"/>부터 goal까지의 경로 집합 (충돌 없는 간선만)</>],
-                            ["\\Pi_{\\text{rev}}(x)", <><InlineMath math="G_{\text{rev}}"/>에서 <InlineMath math="x"/>부터 goal까지의 경로 집합. <strong>역방향 탐색 그래프</strong>에는 아직 무효로 드러나지 않은 간선이 모두 들어 있다</>],
+                            ["\\Pi_{\\text{free}}(x)", <><InlineMath math="G_{\text{free}}"/>에서 <InlineMath math="x"/>부터 goal까지의 경로 집합 (충돌 없는 edge만)</>],
+                            ["\\Pi_{\\text{rev}}(x)", <><InlineMath math="G_{\text{rev}}"/>에서 <InlineMath math="x"/>부터 goal까지의 경로 집합. <strong>reverse search 그래프</strong>에는 아직 무효로 드러나지 않은 edge가 모두 들어 있다</>],
                         ]}/>
                         <p>
-                                무효 간선만 지우면 충돌 없는 경로는 없어지지 않기 때문이다. 더
+                                무효 edge만 지우면 충돌 없는 경로는 없어지지 않기 때문이다. 더
                                 큰 집합 위에서 최소화하면 최솟값은 같거나 작아지므로
                         </p>
                         <BlockMath math="\hat h(x) \;=\; \min_{\pi \in \Pi_{\text{rev}}(x)} \operatorname{cost}(\pi) \;\le\; \min_{\pi \in \Pi_{\text{free}}(x)} \operatorname{cost}(\pi) \;=\; c^*(x)."/>
                         <Terms items={[
-                            ["\\hat h(x)", <><InlineMath math="x"/>에서의 역방향 탐색 추정. <InlineMath math="G_{\text{rev}}"/> 위 최단 경로 비용이다</>],
-                            ["\\operatorname{cost}(\\pi)", <>경로 <InlineMath math="\pi"/>를 이루는 간선의 유클리드 길이 합</>],
-                            ["c^*(x)", <><strong>실제 cost-to-go</strong>. 표본 그래프에서 <InlineMath math="x"/>부터 goal까지 충돌 없는 최단 경로 비용이다</>],
+                            ["\\hat h(x)", <><InlineMath math="x"/>에서의 reverse search 추정. <InlineMath math="G_{\text{rev}}"/> 위 최단 경로 비용이다</>],
+                            ["\\operatorname{cost}(\\pi)", <>경로 <InlineMath math="\pi"/>를 이루는 edge의 유클리드 길이 합</>],
+                            ["c^*(x)", <><strong>실제 cost-to-go</strong>. sample 그래프에서 <InlineMath math="x"/>부터 goal까지 충돌 없는 최단 경로 비용이다</>],
                         ]}/>
                         <p>
                                 <strong>결론.</strong> <InlineMath math="\hat h \le c^*"/>는
-                                admissibility의 정의이므로 전방 A*는 <InlineMath math="G_{\text{free}}"/>{" "}
-                                위의 최적 비용을 반환한다. 표본 그래프가 고정되어 있으면, 무효 간선이 새로
+                                admissibility의 정의이므로 forward A*는 <InlineMath math="G_{\text{free}}"/>{" "}
+                                위의 최적 비용을 반환한다. sample 그래프가 고정되어 있으면, 무효 edge가 새로
                                 발견될 때마다 <InlineMath math="G_{\text{rev}}"/>가{" "}
                                 <InlineMath math="G_{\text{free}}"/>에 가까워지고{" "}
                                 <InlineMath math="\hat h"/>는 <InlineMath math="c^*"/> 쪽으로 오르기만 한다.
@@ -337,15 +337,15 @@ return best path to goal across all batches`}/>
                 ko={<p>
                     sandbox는 위쪽에만 문이 난 두꺼운 벽이 있는 맵에서 AIT*를 돌리고, 시작점의
                     cost-to-go 추정 두 개를 표시한다. 직선거리 heuristic은 벽을 관통하므로 비용을 낮게
-                    잡는다. AIT*의 역방향 그래프 heuristic은 문을 지나는 비용이라 실제로 찾은 경로 비용에
-                    가깝다. 배치를 늘리면 추정이 바뀌고, 더 짧은 경로를 찾으면 경로도 바뀐다. 벽을 지우면 직선을 막는 것이 없어 두
+                    잡는다. AIT*의 reverse 그래프 heuristic은 문을 지나는 비용이라 실제로 찾은 경로 비용에
+                    가깝다. batch를 늘리면 추정이 바뀌고, 더 짧은 경로를 찾으면 경로도 바뀐다. 벽을 지우면 직선을 막는 것이 없어 두
                     추정이 거의 같아진다. 아래 replay는 벤치마크 맵에서 저장소 demo를 실행한 기록이다.
                 </p>}
             />
             <AitStarSandbox/>
             <TraceReplay algo="ait_star" maps={["open01", "maze01"]} label={t(
                 "Traces from the repository's AIT* demo. Each batch draws informed samples, a reverse search builds the obstacle-aware heuristic, and the forward search extends the tree while validating edges",
-                "저장소 AIT* demo의 trace. 배치마다 informed 표본을 뽑고, 역방향 탐색으로 heuristic을 만든 뒤, 전방 탐색이 간선을 검증하면서 트리를 넓힌다",
+                "저장소 AIT* demo의 trace. batch마다 informed sample을 뽑고, reverse search로 heuristic을 만든 뒤, forward search가 edge를 검증하면서 트리를 넓힌다",
             )}/>
 
             <h2>Implementation</h2>
@@ -357,9 +357,9 @@ return best path to goal across all batches`}/>
                     follows.
                 </p>}
                 ko={<p>
-                    informed 표본 추출, 줄어드는 반경, 반경 그래프는 다른 batch planner들과 공유한다.
-                    AIT* 파일에는 역방향 탐색, 간선을 lazy하게 검증하는 전방 A*, 배치 사이에 유지되는 무효
-                    간선 집합이 들어 있다. 전체 코드는 아래에 있다.
+                    informed sampling, 줄어드는 반경, radius graph는 다른 batch planner들과 공유한다.
+                    AIT* 파일에는 reverse search, edge를 lazy하게 검증하는 forward A*, batch 사이에 유지되는 무효
+                    edge 집합이 들어 있다. 전체 코드는 아래에 있다.
                 </p>}
             />
             <CodeTabs

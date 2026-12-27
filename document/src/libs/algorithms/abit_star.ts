@@ -5,16 +5,16 @@ import {Point, SamplingGrid} from "./sampling_space";
 import {rggRadius} from "./prm";
 import {informedSample} from "./informed_rrt_star";
 
-// 브라우저 라이브 데모용 ABIT* — Advanced Batch Informed Trees (Strub & Gammell
+// 브라우저 live demo용 ABIT* — Advanced Batch Informed Trees (Strub & Gammell
 // 2020). 저장소 python 구현을 연산 순서·RNG·tie-break·이벤트 순서까지 그대로
-// 미러한다. BIT*의 배치 RGG + vertex/edge 큐 + lazy 충돌 검사 위에 두 가지를 얹는다:
+// 미러한다. BIT*의 batch RGG + vertex/edge 큐 + lazy collision checking 위에 두 가지를 얹는다:
 // (1) 큐 키의 cost-to-go 항을 ε_infl(≥1)로 부풀려(weighted-A*/ARA* 순서; Likhachev,
-// Gordon & Thrun 2003) 초반 배치가 goal 쪽으로 탐욕적으로 정렬돼 첫 해에 빨리 닿고,
-// (2) 현재 해를 ε_trunc(≥1)배 이상 줄이지 못하는 간선 처리를 조기 종료(truncation)해
-// 마지막 비싼 충돌 검사를 건너뛴다. 두 계수는 배치마다 각각 inflation_final, 1.0으로
-// 단조 감소해 마지막 배치가 정확히 BIT*로 환원되므로 점근 최적성이 유지된다. 표본은
+// Gordon & Thrun 2003) 초반 batch가 goal 쪽 edge를 먼저 처리해 첫 해에 빨리 닿고,
+// (2) 현재 해를 ε_trunc(≥1)배 이상 줄이지 못하는 edge 처리를 early termination(truncation)해
+// 마지막 비싼 collision checking을 건너뛴다. 두 계수는 batch마다 각각 inflation_final, 1.0으로
+// 단조 감소해 마지막 batch가 정확히 BIT*로 환원되므로 asymptotic optimality가 유지된다. sample은
 // space RNG(첫 해 이전 균일)와 planner RNG(informed 타원)에서 나오고 둘 다 같은 seed로
-// numpy PCG64를 미러하므로, 같은 seed면 python demo와 표본·간선·확장 수까지 일치한다.
+// numpy PCG64를 미러하므로, 같은 seed면 python demo와 sample·edge·확장 수까지 일치한다.
 export interface ABITStarOptions {
     map: GridMap;
     start: Point;
@@ -28,7 +28,7 @@ export interface ABITStarOptions {
     seed: number;
 }
 
-// python heapq 미러: number[] 튜플을 사전순 비교하는 이진 최소 힙. q_v는 [key, v],
+// python heapq 미러: number[] 튜플을 lexicographic 비교하는 이진 최소 힙. q_v는 [key, v],
 // q_e는 [key, vm, xm]을 담아 같은 key의 tie-break(정수 인덱스 오름차순)가 python heapq
 // 와 정확히 일치한다.
 class TupleHeap {
@@ -88,9 +88,9 @@ class TupleHeap {
     }
 }
 
-// 배치마다 초기값 → 최종값으로 단조 선형 감소하는 ε 스케줄 (ARA* 방식; Likhachev,
-// Gordon & Thrun 2003): 첫 배치는 부풀려 빠른 첫 해를 얻고, 마지막 배치에서 최종값으로
-// 풀어 최적성을 회복한다. 배치가 하나뿐이면 초기값을 유지한다.
+// batch마다 초기값 → 최종값으로 단조 선형 감소하는 ε 스케줄 (ARA* 방식; Likhachev,
+// Gordon & Thrun 2003): 첫 batch는 부풀려 빠른 첫 해를 얻고, 마지막 batch에서 최종값으로
+// 풀어 최적성을 회복한다. batch가 하나뿐이면 초기값을 유지한다.
 const schedule = (batch: number, maxBatches: number, initial: number, final: number): number => {
     if (maxBatches <= 1) return initial
     return initial + (final - initial) * (batch / (maxBatches - 1))
@@ -100,7 +100,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
     const {map, start, goal, batchSize, maxBatches, gamma, inflationFactor,
            inflationFinal, truncationFactor, seed} = opts
     const space = new SamplingGrid(map, seed)
-    // planner RNG: 첫 해가 생긴 뒤 informed 타원 draw 전용. 첫 해 이전 균일 표본은
+    // planner RNG: 첫 해가 생긴 뒤 informed 타원 draw 전용. 첫 해 이전 균일 sample은
     // space 자체 RNG(space.sample)를 쓰므로 두 스트림이 독립이다 (python 미러).
     const rng = new NumpyRandom(seed)
     const events: TraceEvent[] = []
@@ -111,7 +111,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
                    inflation_factor: inflationFactor, inflation_final: inflationFinal,
                    truncation_factor: truncationFactor, seed}})
 
-    // 트리 상태: index 0 = start(root), 1 = goal(영구 표본). samples는 아직 트리에 없는
+    // 트리 상태: index 0 = start(root), 1 = goal(영구 sample). samples는 아직 트리에 없는
     // index 집합, g_t[i]는 cost-to-come(미연결이면 ∞).
     const points: Point[] = [start, goal]
     const gT: number[] = [0, Infinity]
@@ -151,12 +151,12 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
 
     for (let batch = 0; batch < maxBatches; batch++) {
         // ε_infl은 inflation_final로, ε_trunc는 1.0(무-truncation)으로 감소해 마지막
-        // 배치가 admissible·untruncated, 곧 정확히 BIT*가 된다.
+        // batch가 admissible·untruncated, 곧 정확히 BIT*가 된다.
         const epsInfl = schedule(batch, maxBatches, inflationFactor, inflationFinal)
         const epsTrunc = schedule(batch, maxBatches, truncationFactor, 1.0)
 
-        // 현재 해를 더는 개선할 수 없는 표본을 쳐낸다. 경계는 un-inflated(admissible)라
-        // 덜 부풀려질 다음 배치가 아직 경유할 표본을 떨구지 않는다.
+        // 현재 해를 더는 개선할 수 없는 sample을 제거한다. 경계는 un-inflated(admissible)라
+        // 덜 부풀려질 다음 batch가 아직 경유할 sample을 떨구지 않는다.
         if (cBest < Infinity) {
             const toDrop: number[] = []
             for (const s of samples) {
@@ -165,7 +165,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
             for (const x of toDrop) samples.delete(x)
         }
 
-        // 새 배치 draw (해가 있으면 informed 타원 안).
+        // 새 batch draw (해가 있으면 informed 타원 안).
         let drawn = 0
         for (let k = 0; k < batchSize * 40; k++) {
             if (drawn >= batchSize) break
@@ -178,7 +178,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
 
         const n = points.length
         const radius = rggRadius(gamma, n)
-        // 배치 반경 그래프를 한 번 미리 계산한다 (오름차순 index로 채워 tie-break가
+        // batch radius graph를 한 번 미리 계산한다 (오름차순 index로 채워 tie-break가
         // python과 같다).
         const nbr: number[][] = Array.from({length: n}, () => [])
         for (let i = 0; i < n; i++) {
@@ -191,7 +191,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
             }
         }
 
-        // 큐: 확장할 정점 + 후보 간선. 키는 cost-to-go 항을 ε_infl로 부풀린다.
+        // 큐: 확장할 vertex + 후보 edge. 키는 cost-to-go 항을 ε_infl로 부풀린다.
         const qV = new TupleHeap()
         const qE = new TupleHeap()
         for (let v = 0; v < n; v++) {
@@ -203,13 +203,13 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
             for (const x of nbr[v]) {
                 const d = space.distance(points[v], points[x])
                 if (samples.has(x)) {
-                    // 미연결 표본으로의 후보 간선. enqueue 게이트는 admissible, 정렬 키만
+                    // 미연결 sample로의 후보 edge. enqueue 게이트는 admissible, 정렬 키만
                     // 부풀린다.
                     if (gHat(v) + d + hHat(x) < cBest) {
                         qE.push([gT[v] + d + epsInfl * hHat(x), v, x])
                     }
                 } else if (inTree[x] && x !== parent[v]) {
-                    // v를 통한 기존 정점 rewire 후보.
+                    // v를 통한 기존 vertex rewire 후보.
                     if (gHat(v) + d + hHat(x) < cBest && gT[v] + d < gT[x]) {
                         qE.push([gT[v] + d + epsInfl * hHat(x), v, x])
                     }
@@ -230,12 +230,12 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
         }
         const bestE = (): number => (qE.size > 0 ? qE.peek()[0] : Infinity)
 
-        // truncation 임계: 어떤 간선도 현직 해를 c_best / ε_trunc 아래로 못 끌면 배치를
+        // truncation 임계: 어떤 edge도 현재 해를 c_best / ε_trunc 아래로 못 끌면 batch를
         // 멈춘다 (Strub & Gammell 2020). ε_trunc = 1 → BIT*의 c_best.
         let truncBound = cBest / epsTrunc
 
         for (;;) {
-            // 최선 간선을 이길 수 있는 정점 확장을 먼저 소진한다.
+            // 최선 edge를 이길 수 있는 vertex 확장을 먼저 소진한다.
             while (qV.size > 0 && bestV() <= bestE()) {
                 const [, v] = qV.pop()
                 if (expandedV.has(v)) continue
@@ -245,17 +245,17 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
             if (qE.size === 0) break
             const [, vm, xm] = qE.pop()
             const dVmXm = space.distance(points[vm], points[xm])
-            // 이 간선을 통한 해의 admissible(un-inflated) 추정.
+            // 이 edge를 통한 해의 admissible(un-inflated) 추정.
             const aKey = gT[vm] + dVmXm + hHat(xm)
-            // truncation: 최선 정렬 간선조차 경계를 넘어 개선하지 못한다.
+            // truncation: 최선 정렬 edge조차 경계를 넘어 개선하지 못한다.
             if (aKey >= truncBound) break
-            // 이 간선이 x_m의 cost-to-come을 조금이라도 낮추는가?
+            // 이 edge가 x_m의 cost-to-come을 조금이라도 낮추는가?
             if (gT[vm] + dVmXm >= gT[xm]) continue
             if (!space.isMotionValid(points[vm], points[xm])) continue
             const edgeCost = dVmXm
             const newG = gT[vm] + edgeCost
             if (newG + hHat(xm) >= cBest || newG >= gT[xm]) continue
-            // 간선 채택: 표본을 잇거나 정점을 v_m 아래로 rewire.
+            // edge 채택: sample을 잇거나 vertex를 v_m 아래로 rewire.
             if (inTree[xm]) {
                 children[parent[xm]].delete(xm)
             } else {
@@ -267,7 +267,7 @@ export function runABITStar(opts: ABITStarOptions): TraceEvent[] {
             children[vm].add(xm)
             propagate(xm)
             expanded++
-            expandedV.delete(xm)  // 개선됨: 이 배치에서 재확장 허용
+            expandedV.delete(xm)  // 개선됨: 이 batch에서 재확장 허용
             qV.push([gT[xm] + epsInfl * hHat(xm), xm])
             emit({event: "edge_added", state: [points[xm][0], points[xm][1]],
                   parent: [points[vm][0], points[vm][1]], cost: edgeCost})

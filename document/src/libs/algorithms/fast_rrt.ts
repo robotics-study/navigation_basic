@@ -5,16 +5,16 @@ import {Point, SamplingGrid} from "./sampling_space";
 import {pathLength, Tree} from "./rrt";
 import {insertBestParent, nearRadius, rewireStep} from "./rrt_star";
 
-// 브라우저 라이브 데모용 Fast-RRT (Wu et al. 2021, Applied Sciences 11(24):11777).
+// 브라우저 live demo용 Fast-RRT (Wu et al. 2021, Applied Sciences 11(24):11777).
 // 저장소 구현을 그대로 미러한다: RRT* 트리 위에 세 가지 가속을 얹는다 —
-// Fast-Sampling(기존 노드 근방 표본 거부로 미탐사 공간 집중), Random Steering(직선
+// Fast-Sampling(기존 노드 neighborhood sample 거부로 미탐사 공간 집중), Random Steering(직선
 // 확장이 막히면 무작위 방향으로 재시도), Fast-Optimal(경로가 생기면 삼각 부등식으로
-// 지름길 pruning). planner RNG와 map RNG가 같은 seed의 독립 numpy 스트림이라는 것,
-// 그리고 goal_bias 동전과 random steering 각도는 planner RNG, 표본은 map RNG라는
-// draw 순서까지 미러하므로 같은 seed면 python demo와 표본·트리·개선 열이 일치한다.
+// shortcut pruning). planner RNG와 map RNG가 같은 seed의 독립 numpy 스트림이라는 것,
+// 그리고 goal_bias 동전과 random steering 각도는 planner RNG, sample은 map RNG라는
+// draw 순서까지 미러하므로 같은 seed면 python demo와 sample·트리·개선 열이 일치한다.
 // 논문과의 의도된 편차: Wu et al.은 plain RRT를 외곽 루프마다 재초기화하고 여러
 // 경로를 교차점에서 융합(Fast-Optimal, Alg. 3/4/7)하지만, 이 저장소(와 이 미러)는
-// 지속되는 RRT* 트리 + 단일 경로 삼각부등식 shortcut으로 대체한다. 점근 최적성은
+// 지속되는 RRT* 트리 + 단일 경로 삼각부등식 shortcut으로 대체한다. asymptotic optimality는
 // RRT* rewire가 진다. Fast-Sampling/Random Steering은 논문 그대로다 (Alg. 5/6).
 export interface FastRRTOptions {
     map: GridMap;
@@ -32,8 +32,8 @@ export interface FastRRTOptions {
     seed: number;
 }
 
-// Fast-Sampling (Wu et al. 2021): goal-biased 표본은 goal 도달을 위해 항상 받고,
-// 자유 표본은 어떤 트리 노드의 reached_radius 안이면 (steering_attempts 상한 내)
+// Fast-Sampling (Wu et al. 2021): goal-biased sample은 goal 도달을 위해 항상 받고,
+// 자유 sample은 어떤 트리 노드의 reached_radius 안이면 (steering_attempts 상한 내)
 // 거부해 미탐사 공간에 집중시킨다. 이로써 search-time variance가 줄어든다.
 function fastSample(
     space: SamplingGrid, tree: Tree, goal: Point, goalBias: number,
@@ -66,7 +66,7 @@ function randomSteer(
 }
 
 // Fast-Optimal (Wu et al. 2021): 유지된 각 waypoint에서 충돌 없는 직선 구간으로
-// 닿는 가장 먼 이후 waypoint로 뛰는 greedy 지름길 pass. C++ shortcut_prune과
+// 닿는 가장 먼 이후 waypoint로 뛰는 greedy shortcut pass. C++ shortcut_prune과
 // i/j 스캔 순서·is_motion_valid 호출 열이 같아 양 언어가 동일 결과를 낸다.
 function shortcut(space: SamplingGrid, path: Point[]): Point[] {
     if (path.length <= 2) return path
@@ -99,7 +99,7 @@ export function runFastRRT(opts: FastRRTOptions): TraceEvent[] {
     })
 
     const tree = new Tree(start)
-    // goal은 트리에 넣지 않는다 (성장/rewire 후보가 되면 안 된다). 지름길 pruning된
+    // goal은 트리에 넣지 않는다 (성장/rewire 후보가 되면 안 된다). shortcut pruning된
     // 최선 경로와 그 비용만 추적한다 (anytime).
     let bestPath: Point[] = []
     let bestCost = Infinity

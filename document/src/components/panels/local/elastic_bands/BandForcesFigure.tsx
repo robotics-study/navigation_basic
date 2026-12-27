@@ -4,8 +4,8 @@ import CanvasFigure, {modalScale} from "../../../CanvasFigure";
 import {useCanvasColors} from "../../../../libs/useTheme";
 import {useTr} from "../../../../libs/i18n";
 
-// 본문 "Forces on the Band"의 세 식(내부 수축력 f_c, 외부 반발력 f_r, 접선 제거 후
-// 합력 f̃)을 고정 toy 밴드 위에 그대로 계산해 화살표로 그린다 -- elastic_bands.py의
+// 본문 "Forces on the Band"의 세 식(내부 contraction force f_c, 외부 repulsive force f_r, 접선 제거 후
+// 합력 f̃)을 고정 toy band 위에 그대로 계산해 화살표로 그린다 -- elastic_bands.py의
 // k_contraction=1.0, k_repulsion=2.0, rho_influence=1.0, rho_max=1.5 기본값을 그대로
 // 쓴다(다른 해석식으로 대체하지 않는다). c1은 장애물에서 멀어 f_r이 0에 가깝고, c3은
 // 장애물 뭉치에 바짝 붙어 f_r이 f_c를 압도한다 -- 두 경우를 나란히 보여준다.
@@ -17,11 +17,11 @@ const EPS_SQ = 1e-12
 
 type Vec = [number, number]
 
-// world(m) 밴드 -- 대각으로 나아가다 c2/c3 부근에서 장애물 뭉치를 스치는 7개 bubble.
+// world(m) band -- 대각으로 나아가다 c2/c3 부근에서 장애물 뭉치를 스치는 7개 bubble.
 const CENTERS: Vec[] = [
     [0.5, 1.0], [1.8, 1.6], [3.0, 2.4], [4.1, 2.9], [5.3, 3.3], [6.6, 3.7], [7.6, 4.2],
 ]
-// occupied cell 중심 4개 -- c2/c3 진행 방향 위쪽에 뭉쳐 있어 반발이 아래로 민다.
+// occupied cell 중심 4개 -- c2/c3 진행 방향 위쪽에 뭉쳐 있어 repulsive force가 아래로 민다.
 const OBSTACLES: Vec[] = [[3.35, 2.85], [3.85, 2.85], [3.35, 3.35], [3.85, 3.35]]
 
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]]
@@ -41,8 +41,8 @@ function clearance(c: Vec): number {
     return Math.min(best, RHO_MAX)
 }
 
-// elastic_bands.py의 힘 계산식 그대로: 내부 수축력(양 이웃 방향 단위벡터 합) + 외부
-// 반발력(rho_influence 내 occupied 점 합산) + 접선 제거는 반발력에만.
+// elastic_bands.py의 힘 계산식 그대로: 내부 contraction force(양 이웃 방향 단위벡터 합) + 외부
+// repulsive force(rho_influence 내 occupied 점 합산) + 접선 제거는 repulsive force에만.
 function forcesAt(i: number): {fc: Vec; frDetangented: Vec; resultant: Vec} {
     const c = CENTERS[i]
     let fc: Vec = [0, 0]
@@ -130,7 +130,7 @@ const BandForcesFigure = () => {
     return <CanvasFigure
         label={t(
             "Contraction (blue), repulsion after tangent removal (red), and their sum f̃ (black), computed with the force equations above on a fixed toy band. Bubbles far from the obstacle cluster feel only contraction, while those next to it are pushed away by repulsion",
-            "위의 힘 수식을 고정된 toy 밴드에 적용해 계산한 수축력(파랑), 접선 제거 후 반발력(빨강), 그 합 f̃(검정). 장애물 뭉치에서 먼 bubble에는 수축력만 작용하고, 뭉치 옆의 bubble은 반발력에 밀려난다",
+            "위의 힘 수식을 고정된 toy band에 적용해 계산한 contraction force(파랑), 접선 제거 후 repulsive force(빨강), 그 합 f̃(검정). 장애물 뭉치에서 먼 bubble에는 contraction force만 작용하고, 뭉치 옆의 bubble은 repulsive force에 밀려난다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(W, H)}/>}

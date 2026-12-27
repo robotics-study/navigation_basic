@@ -30,10 +30,10 @@ core::VelocityCommand PurePursuitPlanner::compute_command(core::ObstacleQuery& s
   const double x = state.pose.x, y = state.pose.y, theta = state.pose.theta;
   const core::Point robot_xy{x, y};
 
-  progress_index_ = advance_progress_index(path, robot_xy, progress_index_);
+  closest_index_ = advance_closest_index(path, robot_xy, closest_index_);
 
   const double lookahead_distance = params_.get_float("lookahead_distance");
-  const core::Point target = lookahead_point(path, progress_index_, robot_xy, lookahead_distance);
+  const core::Point target = lookahead_point(path, closest_index_, robot_xy, lookahead_distance);
 
   const double alpha = wrap_to_pi(std::atan2(target.y - y, target.x - x) - theta);
   const double kappa = 2.0 * core::libm_sin(alpha) / lookahead_distance;

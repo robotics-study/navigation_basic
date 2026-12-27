@@ -46,15 +46,15 @@ core::VelocityCommand StanleyPlanner::compute_command(core::ObstacleQuery& space
   const double wheelbase = params_.get_float("wheelbase");
   const core::Point front{x + wheelbase * core::libm_cos(theta), y + wheelbase * core::libm_sin(theta)};
 
-  progress_index_ = advance_progress_index(path, front, progress_index_);
+  closest_index_ = advance_closest_index(path, front, closest_index_);
   // The tangent divides by the segment length, so a duplicated waypoint
   // (zero-length segment) or a single-point path has no defined tangent: use
-  // the first non-degenerate segment at or after the progress index, and fall
+  // the first non-degenerate segment at or after the closest-segment index, and fall
   // back to aiming at the path's end otherwise -- a finite command instead of
   // a NaN silently propagating into the simulator (the path-end fallback
   // mirrors Pure Pursuit's lookahead convention).
   int segment_index = -1;
-  for (int j = progress_index_; j < static_cast<int>(path.size()) - 1; ++j) {
+  for (int j = closest_index_; j < static_cast<int>(path.size()) - 1; ++j) {
     if (sq_dist(path[static_cast<size_t>(j)], path[static_cast<size_t>(j) + 1]) >= kSegEpsSq) {
       segment_index = j;
       break;

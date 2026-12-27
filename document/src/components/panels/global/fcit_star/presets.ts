@@ -2,12 +2,12 @@ import {emptyGrid, GridMap} from "../../../../libs/grid";
 import {Point} from "../../../../libs/algorithms/sampling_space";
 
 // FCIT* 전용: 대각선을 엇갈리게 막는 블록 셋. 최적 경로는 블록 사이 긴 자유 구간을
-// 직선으로 꿰어야 하는데, FCIT*의 완전 연결 그래프는 그 먼 표본 쌍을 직행 간선
-// 하나로 이어 첫 배치부터 최적 근처에 붙는다. 줄어드는 반경 RGG인 AIT*는 같은
-// 거리를 중간 표본 사슬로 이어야 해 배치가 쌓여야 따라온다. batchSize 20 엔진
-// 실측 (AIT*는 gamma 30, 같은 표본 예산):
-//   seed 1: 1배치 FCIT* 30.01 vs AIT* 35.94 · 2배치 30.01 vs 33.44 · 4배치 29.85 vs 30.10
-//   seed 3: 1배치 FCIT* 30.06 vs AIT* 32.84 · 4배치 29.89 vs 29.96
+// 직선으로 꿰어야 하는데, FCIT*의 fully connected graph는 그 먼 sample 쌍을 직행 edge
+// 하나로 이어 첫 batch부터 최적 근처에 붙는다. 줄어드는 반경 RGG인 AIT*는 같은
+// 거리를 중간 sample chain으로 이어야 해 batch가 쌓여야 따라온다. batchSize 20 엔진
+// 실측 (AIT*는 gamma 30, 같은 sample 예산):
+//   seed 1: 1batch FCIT* 30.01 vs AIT* 35.94 · 2batch 30.01 vs 33.44 · 4batch 29.85 vs 30.10
+//   seed 3: 1batch FCIT* 30.06 vs AIT* 32.84 · 4batch 29.89 vs 29.96
 // (Wilson, Thomason, Kingston, Kavraki & Gammell 2025)
 export const FCIT_N = 26;
 export const FCIT_START: Point = [2.5, 2.5];

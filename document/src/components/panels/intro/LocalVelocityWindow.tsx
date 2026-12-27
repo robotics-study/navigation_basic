@@ -7,10 +7,10 @@ import {useTr} from "../../../libs/i18n";
 import {wrapToPi} from "../../../libs/algorithms/local_sim";
 
 // DWA의 핵심 그림 (Fox, Burgard & Thrun 1997). 왼쪽은 실제 장면(로봇·장애물·goal·
-// 명령이 그리는 원호), 오른쪽은 같은 장면의 (v, ω) 속도 공간이다. 오른쪽의 충돌 위험
+// 명령이 그리는 arc), 오른쪽은 같은 장면의 (v, ω) 속도 공간이다. 오른쪽의 충돌 위험
 // 영역은 지어낸 모양이 아니라 논문의 admissible velocity 조건
 //   v ≤ sqrt(2 · dist(v, ω) · v̇_b)
-// 을 원호를 따라가는 충돌 거리 dist로 그대로 계산해 칠한다. 선택 명령도 논문의
+// 을 arc를 따라가는 충돌 거리 dist로 그대로 계산해 칠한다. 선택 명령도 논문의
 // 목적함수(heading + clearance + velocity 가중합)를 window ∩ admissible 위에서 최대화한다.
 const V_MAX = 1.0;                 // m/s
 const OM_MAX = 1.4;                // rad/s
@@ -23,7 +23,7 @@ const OBST_R = 0.28;
 const GOAL: [number, number] = [-0.35, 2.3];   // 장애물 왼쪽 뒤편
 const S_MAX = 4;                   // 충돌 거리 탐색 상한 (m)
 
-// 곡률 κ 원호를 따라 장애물(로봇 반경으로 팽창)까지의 거리. 로봇은 원점, 전방 +y.
+// 곡률 κ arc를 따라 장애물(로봇 반경으로 팽창)까지의 거리. 로봇은 원점, 전방 +y.
 // 장애물 거리 obstY 는 슬라이더로 움직인다 — admissible 영역이 장면에 따라 변하는 것을
 // 보여주는 것이 이 figure 의 핵심 조작이다.
 function arcDistToObstacle(kappa: number, obstY: number): number {
@@ -47,7 +47,7 @@ const admissibleV = (v: number, om: number, obstY: number): boolean => {
     return v <= Math.sqrt(2 * A_BRAKE * dist)
 }
 
-// 원호 폴리라인 (좌표는 로봇 기준 m). length만큼 전진했을 때의 자취.
+// arc polyline (좌표는 로봇 기준 m). length만큼 전진했을 때의 자취.
 function arcPoints(kappa: number, length: number): [number, number][] {
     const pts: [number, number][] = [[0, 0]]
     let x = 0
@@ -95,7 +95,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
     const wLeft = clamp(oc - A_OM, -OM_MAX, OM_MAX)
     const wRight = clamp(oc + A_OM, -OM_MAX, OM_MAX)
 
-    // admissible 격자 (오른쪽 평면 채색용) — 60×40 셀.
+    // admissible grid (오른쪽 평면 채색용) — 60×40 셀.
     const NC = 60
     const NR = 40
     const grid = useMemo(() => {
@@ -125,7 +125,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                 const kappa = v > 0 ? om / v : 0
                 const s = v * T
                 const thEnd = kappa * s
-                // 원호 끝점 (근사 적분과 동일한 기하)
+                // arc 끝점 (근사 적분과 동일한 기하)
                 const pts = arcPoints(kappa, Math.max(s, 0.01))
                 const [ex, ey] = pts[pts.length - 1]
                 const angToGoal = Math.atan2(-(GOAL[0] - ex), GOAL[1] - ey)
@@ -139,7 +139,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
         return bestCmd
     }, [wLo, wHi, wLeft, wRight, obstY])
 
-    // 왼쪽 장면에 그릴 후보 원호들 (window 모서리 + 중앙 열) — admissible 여부로 색 구분.
+    // 왼쪽 장면에 그릴 후보 arc들 (window 모서리 + 중앙 열) — admissible 여부로 색 구분.
     const sampleArcs = useMemo(() => {
         const arcs: {pts: [number, number][], ok: boolean}[] = []
         const T = 1.4
@@ -149,7 +149,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
             const ok = admissibleV(v, om, obstY)
             const kappa = v > 0 ? om / v : 0
             const dist = arcDistToObstacle(kappa, obstY)
-            // admissible 이라도 v·T 롤아웃이 충돌 거리보다 길 수 있다(제동으로 그 전에
+            // admissible 이라도 v·T rollout이 충돌 거리보다 길 수 있다(제동으로 그 전에
             // 멈춘다는 뜻일 뿐) — 그림은 장애물 앞에서 끊어야 관통해 보이지 않는다.
             const len = Math.min(dist, v * T)
             arcs.push({pts: arcPoints(kappa, Math.max(len, 0.05)), ok})
@@ -172,7 +172,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                         {/* 장애물 */}
                         <Circle x={sx(OBST_X)} y={sy(obstY)} radius={OBST_R * SCALE}
                                 fill={colors.text} opacity={0.75}/>
-                        {/* 후보 원호: admissible = 회색, 위험(제때 못 멈춤) = 경고색 */}
+                        {/* 후보 arc: admissible = 회색, 위험(제때 못 멈춤) = 경고색 */}
                         {sampleArcs.map((a, i) => (
                             <Line key={`arc${i}`}
                                   points={a.pts.flatMap(([mx, my]) => [sx(mx), sy(my)])}
@@ -180,13 +180,13 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                                   strokeWidth={a.ok ? 1.3 : 1.6} opacity={a.ok ? 0.5 : 0.7}
                                   dash={a.ok ? undefined : [4, 3]}/>
                         ))}
-                        {/* 위험 원호가 장애물에 닿는 지점 — "제때 못 멈춰 들이받는" 명령임을 명시 */}
+                        {/* 위험 arc가 장애물에 닿는 지점 — "제때 못 멈춰 들이받는" 명령임을 명시 */}
                         {sampleArcs.filter((a) => !a.ok).map((a, i) => {
                             const [mx, my] = a.pts[a.pts.length - 1]
                             return <Circle key={`hit${i}`} x={sx(mx)} y={sy(my)} radius={3}
                                            fill={PATH_COLOR} stroke={colors.bg} strokeWidth={1}/>
                         })}
-                        {/* 선택 명령의 원호 — 충돌 거리 앞에서 끊는다 (관통해 보이지 않게) */}
+                        {/* 선택 명령의 arc — 충돌 거리 앞에서 끊는다 (관통해 보이지 않게) */}
                         {best && (() => {
                             const kappa = best.v > 0 ? best.om / best.v : 0
                             const len = Math.min(arcDistToObstacle(kappa, obstY), best.v * 1.4)
@@ -209,7 +209,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                 <Stage width={VW * scale} height={VH * scale}
                        className="bg-surface border border-border rounded-lg overflow-hidden">
                     <Layer scaleX={scale} scaleY={scale}>
-                        {/* admissible 격자: 위험 셀만 칠한다 */}
+                        {/* admissible grid: 위험 셀만 칠한다 */}
                         <Shape listening={false} sceneFunc={(ctx: Konva.Context, shape: Konva.Shape) => {
                             const cw = PLOT / NC
                             const ch = PLOT / NR
@@ -257,14 +257,14 @@ const Scene = ({scale = 1}: {scale?: number}) => {
                     <input type="range" min={0.02} max={V_MAX} step={0.01} value={vc}
                            onChange={(e) => setVc(parseFloat(e.target.value))}
                            className="flex-1 accent-[var(--accent)]"
-                           aria-label={t("current translational velocity", "현재 병진 속도")}/>
+                           aria-label={t("current translational velocity", "현재 translational velocity")}/>
                 </label>
                 <label className="flex items-center gap-2">
                     <span className="w-14 shrink-0">ω = {oc.toFixed(2)}</span>
                     <input type="range" min={-OM_MAX} max={OM_MAX} step={0.01} value={oc}
                            onChange={(e) => setOc(parseFloat(e.target.value))}
                            className="flex-1 accent-[var(--accent)]"
-                           aria-label={t("current angular velocity", "현재 각속도")}/>
+                           aria-label={t("current angular velocity", "현재 angular velocity")}/>
                 </label>
                 <label className="flex items-center gap-2">
                     <span className="w-14 shrink-0">d = {obstY.toFixed(2)}</span>
@@ -295,7 +295,7 @@ const Scene = ({scale = 1}: {scale?: number}) => {
             <div className="text-xs text-muted text-center flex items-center justify-center gap-3 flex-wrap">
                 {([
                     ["var(--accent)", t("purple box = dynamic window", "보라 상자 = dynamic window")],
-                    ["var(--accent-2)", t("teal = chosen command and its arc", "청록 = 선택된 명령과 그 원호")],
+                    ["var(--accent-2)", t("teal = chosen command and its arc", "청록 = 선택된 명령과 그 arc")],
                     [PATH_COLOR, t("red region = commands that cannot stop before the obstacle",
                         "빨간 영역 = 장애물 앞에서 못 멈추는 명령들")],
                 ] as const).map(([c, label]) => (
@@ -320,7 +320,7 @@ const LocalVelocityWindow = () => {
     return <CanvasFigure
         label={t(
             "Left: the robot, an obstacle on the way, and the circular arcs its commands trace. Right: the same scene in velocity space. A command (v, ω) is inadmissible (red) when v exceeds √(2·dist·brake), the highest speed from which the robot can still stop along its arc before the obstacle. DWA scores only the admissible part of the dynamic window, the box of velocities reachable within one cycle. It picks the command that best balances heading to the goal, clearance, and speed.",
-            "왼쪽은 로봇과 앞을 막은 장애물, 각 명령이 그리는 원호다. 오른쪽은 같은 장면의 속도 공간이다. 원호를 따라가다 장애물 앞에서 멈출 수 있는 최대 속도는 √(2·dist·brake)다. v가 이보다 큰 명령 (v, ω)는 빨간 영역에 속하며 제외된다. DWA는 한 주기에 도달할 수 있는 속도 상자(dynamic window) 중 제외되지 않은 부분만 채점한다. 그중 goal 방향, 여유 거리, 속도의 균형이 가장 좋은 명령을 고른다.",
+            "왼쪽은 로봇과 앞을 막은 장애물, 각 명령이 그리는 arc다. 오른쪽은 같은 장면의 속도 공간이다. arc를 따라가다 장애물 앞에서 멈출 수 있는 최대 속도는 √(2·dist·brake)다. v가 이보다 큰 명령 (v, ω)는 빨간 영역에 속하며 제외된다. DWA는 한 주기에 도달할 수 있는 속도 상자(dynamic window) 중 제외되지 않은 부분만 채점한다. 그중 goal 방향, clearance, 속도의 균형이 가장 좋은 명령을 고른다.",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<Scene scale={modalScale(SW + VW + 8, VH)}/>}

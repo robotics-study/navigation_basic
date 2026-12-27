@@ -8,7 +8,7 @@ params:
     max: 10.0
     description: >-
       최초 반복의 heuristic 가중치 ε0 (f = g + ε·h). 클수록 첫 해를 빨리 얻지만
-      준최적. 이후 ε 를 줄여가며 개선한다. (Likhachev, Gordon & Thrun 2003)
+      suboptimal. 이후 ε 를 줄여가며 개선한다. (Likhachev, Gordon & Thrun 2003)
   - name: eps_final
     type: float
     default: 1.0

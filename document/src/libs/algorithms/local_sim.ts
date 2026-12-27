@@ -3,7 +3,7 @@ import {TraceEvent} from "../trace/types";
 import {discCollides} from "./sampling_space";
 import {distanceToNearest} from "./obstacle_grid";
 
-// 브라우저 라이브 local planner 데모의 폐루프 실행 하니스. 저장소
+// 브라우저 live local planner 데모의 closed loop 실행 하니스. 저장소
 // local_planning/simulation.py의 tick 루프를 그대로 미러한다 — 3개 엔진(potential
 // fields, VFH, pure pursuit)이 이 한 곳을 공유해, 적분·종료 판정·trace 방출 순서가
 // python demo와 정확히 일치한다 (parity 전제).
@@ -30,7 +30,7 @@ export interface ClosedLoopResult {
     timeToGoal: number;
     distanceTraveled: number;
     minClearance: number;
-    trajectory: Pose[];   // 시작 pose 포함 실행 궤적
+    trajectory: Pose[];   // 시작 pose 포함 실행 trajectory
 }
 
 export interface ClosedLoopOptions {
@@ -53,7 +53,7 @@ export type EmitFn = (ev: Omit<TraceEvent, "seq">) => void;
 // robot_moved를 방출하는 순서라, 같은 seq 순서를 지켜야 parity가 성립한다.
 export type ClosedLoopTick = (state: RobotState3, dt: number, emit: EmitFn) => VelocityCommand;
 
-// 각속도가 이 이하면 원호 닫힌형의 division-by-omega가 수치적으로 불안정해 직선 극한으로
+// angular velocity가 이 이하면 arc 닫힌형의 division-by-omega가 수치적으로 불안정해 직선 극한으로
 // 대체한다 — 튜닝 대상 tolerance가 아니라서 옵션으로 노출하지 않는다(python 미러).
 const OMEGA_EPS = 1e-9;
 
@@ -64,7 +64,7 @@ export function wrapToPi(angle: number): number {
 }
 
 // 조향 법칙(heading error -> 속도 명령), reactive/_steering.py의 heading_command 미러.
-// PF와 VFH가 공유한다. omega는 게인 클램프, v는 cos(theta_err) 게이트로 목표가 뒤에
+// PF와 VFH가 공유한다. omega는 gain clamp, v는 cos(theta_err) 게이트로 목표가 뒤에
 // 있으면 제자리 회전한다. 호출자가 자기 유효 속도를 maxSpeed로 넘기므로 이 함수는
 // 조향 법칙만 담당한다.
 export function headingCommand(
@@ -75,8 +75,8 @@ export function headingCommand(
     return {v, omega}
 }
 
-// 상수 (v, omega) 구간의 정확한 원호 적분(closed form) — dt 크기와 무관하게 정확해
-// Euler 이산화 오차가 알고리즘 특성(PF 진동, PP 추종오차)과 섞이지 않는다.
+// 상수 (v, omega) 구간의 정확한 arc 적분(closed form) — dt 크기와 무관하게 정확해
+// Euler 이산화 오차가 알고리즘 특성(PF oscillation, PP 추종오차)과 섞이지 않는다.
 export function integrateUnicycle(pose: Pose, cmd: VelocityCommand, dt: number): Pose {
     const [x, y, theta] = pose
     const {v, omega} = cmd
@@ -92,7 +92,7 @@ export function integrateUnicycle(pose: Pose, cmd: VelocityCommand, dt: number):
 export const xyDist = (a: [number, number] | Pose, b: [number, number] | Pose): number =>
     Math.hypot(a[0] - b[0], a[1] - b[1])
 
-// 시작 pose부터 planner를 폐루프로 돌려 REACHED/COLLISION/STALLED/TIMEOUT까지 진행한다.
+// 시작 pose부터 planner를 closed loop로 돌려 REACHED/COLLISION/STALLED/TIMEOUT까지 진행한다.
 // robot_moved(매 tick) / path_found(성공 시) / planning_finished 방출은 여기 한 곳뿐이다
 // (엔진은 자신의 planning_started + 알고리즘 고유 이벤트만 emit한다).
 export function runClosedLoop(

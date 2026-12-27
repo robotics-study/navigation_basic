@@ -3,14 +3,14 @@ import {TraceEvent} from "../trace/types";
 import {Point} from "./sampling_space";
 import {nearestOccupied} from "./obstacle_grid";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop, wrapToPi} from "./local_sim";
-import {advanceProgressIndex, closestPointOnSegment, resamplePolyline, sqDist} from "./polyline";
+import {advanceClosestIndex, closestPointOnSegment, resamplePolyline, sqDist} from "./polyline";
 
 // Timed Elastic Band (Rösmann, Feiten, Wösch, Hoffmann & Bertram, ROBOTIK 2012;
 // 확장 Rösmann et al., Robotics and Autonomous Systems 88:142-153, 2017,
-// DOI 10.1016/j.robot.2016.11.007) 브라우저 라이브 엔진. 저장소
+// DOI 10.1016/j.robot.2016.11.007) 브라우저 live 엔진. 저장소
 // local_planning/band/teb.py를 연산 순서까지 그대로 미러한다 -- (pose, 구간시간 dt)
-// 열을 다목적 비용(추종·장애물·속도/가속·시간최적성·비홀로노믹 제약)에 대해 고정
-// 반복 damped gradient descent로 최적화하고 첫 구간에서 명령을 뽑는다. 폐루프
+// 열을 다목적 비용(추종·장애물·속도/가속·시간최적성·nonholonomic 제약)에 대해 고정
+// 반복 damped gradient descent로 최적화하고 첫 구간에서 명령을 뽑는다. closed loop
 // 적분·종료 판정은 local_sim.ts의 runClosedLoop이 맡는다.
 export interface TebOptions {
     map: GridMap;
@@ -54,7 +54,7 @@ function clampSym(value: number, bound: number): number {
     return Math.max(-bound, Math.min(bound, value))
 }
 
-// 밴드의 첫 구간 a->b 위 probe의 (클램프하지 않은) 사영 매개변수 -- warm start가
+// band의 첫 구간 a->b 위 probe의 (clamp하지 않은) 사영 매개변수 -- warm start가
 // 로봇이 이 구간을 t>=1로 이미 지나쳤는지 알아야 하므로 clamp된 점이 아니라 t
 // 자체가 필요하다 (py teb._segment_t 미러).
 function segmentT(probe: Point, a: Point, b: Point): number {
@@ -64,7 +64,7 @@ function segmentT(probe: Point, a: Point, b: Point): number {
     return ((probe[0] - a[0]) * dx + (probe[1] - a[1]) * dy) / segLenSq
 }
 
-// clip된 참조 경로 폴리라인 위 p의 최근접점 (advanceProgressIndex와 달리 단조
+// clip된 참조 경로 polyline 위 p의 최근접점 (advanceClosestIndex와 달리 단조
 // 제약 없음 -- tick마다의 anchor 조회) (py teb._closest_point_on_polyline 미러).
 function closestPointOnPolyline(points: Point[], p: Point): Point {
     let best = points[0]
@@ -105,12 +105,12 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
         },
     })
 
-    // 밴드 상태: poses[0]/poses[-1]은 매 tick 실행된 로봇 pose/현재 local goal로
-    // 덮어써진다. 비어 있으면 재초기화 (py _poses/_dts 미러). progressIndex는
-    // 밴드 자체의 warm-start 커서(segmentT)와 별개인, 참조 경로 위 전진 사영 커서.
+    // band 상태: poses[0]/poses[-1]은 매 tick 실행된 로봇 pose/현재 local goal로
+    // 덮어써진다. 비어 있으면 재초기화 (py _poses/_dts 미러). closestIndex는
+    // band 자체의 warm-start index(segmentT)와 별개인, 참조 경로 위 전진 사영 index.
     let poses: Pose[] = []
     let dts: number[] = []
-    let progressIndex = 0
+    let closestIndex = 0
 
     // 참조 경로를 origin에서 arc-length horizon까지 잘라낸 조각과 그 끝점(local
     // goal)을 반환한다. 남은 경로가 horizon보다 짧으면 local goal은 최종 goal 자신
@@ -145,7 +145,7 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
         return [[last[0], last[1], goalTheta], points]
     }
 
-    // 재초기화: clip된 경로를 v_max*dt_ref 간격으로 재샘플. dT_i = ell_i/(0.5*v_max)는
+    // 재초기화: clip된 경로를 v_max*dt_ref 간격으로 resampling. dT_i = ell_i/(0.5*v_max)는
     // 의도적으로 보수적인(느린) 초기값 -- 시간 최적성 항이 이후 줄인다 (py
     // teb._init_band 미러).
     const initBand = (clipPoints: Point[], localGoalTheta: number): [Pose[], number[]] => {
@@ -339,7 +339,7 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
     }
 
     // 최종 최적화 상태에서 모든 비용 항을 (gradient 없이) 재평가 -- band_updated의
-    // total_cost 필드용. 솔버 hot loop와 분리된 별도 pass (py teb._total_cost 미러).
+    // total_cost 필드용. solver hot loop와 분리된 별도 pass (py teb._total_cost 미러).
     const totalCost = (p: Pose[], d: number[], anchors: Point[]): number => {
         const n = p.length
         let total = 0.0
@@ -400,10 +400,10 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
         const [x, y, theta] = state.pose
         const robotXy: Point = [x, y]
 
-        progressIndex = advanceProgressIndex(referencePath, robotXy, progressIndex)
+        closestIndex = advanceClosestIndex(referencePath, robotXy, closestIndex)
         const origin = closestPointOnSegment(
-            robotXy, referencePath[progressIndex], referencePath[progressIndex + 1])
-        const [localGoal, clipPoints] = clip(progressIndex, origin, goal[2])
+            robotXy, referencePath[closestIndex], referencePath[closestIndex + 1])
+        const [localGoal, clipPoints] = clip(closestIndex, origin, goal[2])
 
         const needReinit = poses.length === 0 || Math.sqrt(sqDist(
             [poses[poses.length - 1][0], poses[poses.length - 1][1]],
@@ -415,8 +415,8 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
         } else {
             p = poses
             d = dts
-            // Warm start: 위 참조 경로 진행 index가 아니라 밴드 자신의 첫 구간을
-            // 기준으로 한다 -- 밴드는 최적화가 남겨둔 속도로 로봇을 뒤따른다.
+            // Warm start: 위 참조 경로 최근접 구간 index가 아니라 band 자신의 첫 구간을
+            // 기준으로 한다 -- band는 최적화가 남겨둔 속도로 로봇을 뒤따른다.
             while (p.length > 2 && segmentT(robotXy, [p[0][0], p[0][1]], [p[1][0], p[1][1]]) >= 1.0) {
                 p.shift()
                 d.shift()
@@ -428,9 +428,9 @@ export function runTeb(opts: TebOptions): TraceEvent[] {
 
         if (p.length < 3) {
             // 퇴화 케이스: 로봇이 사실상 local goal에 도달해 최적화할 내부 pose가
-            // 없다 -- 솔버를 생략하고 goal을 향해 비례 heading 제어로 직진한다
-            // (Elastic Bands의 명령 추출과 같은 구조). 게인은 omega_max/pi -- TEB는
-            // 전용 heading_gain을 선언하지 않으므로, |alpha|가 pi를 넘지 않아 클램프가
+            // 없다 -- solver를 생략하고 goal을 향해 비례 heading 제어로 직진한다
+            // (Elastic Bands의 명령 추출과 같은 구조). gain은 omega_max/pi -- TEB는
+            // 전용 heading_gain을 선언하지 않으므로, |alpha|가 pi를 넘지 않아 clamp가
             // 구조적으로 no-op이 되게 하는 값을 쓴다 (임의 상수 도입 대신).
             poses = p
             dts = d

@@ -132,7 +132,7 @@ TEST(AdStar, BadEpsStartThrows) {
 }
 
 // (e) anytime: an inflated first trajectory, then repair to the optimum. Large sensor
-// radius makes belief == truth from the start, isolating the ε sweep to a static
+// radius makes the known map equal to the truth from the start, isolating the ε sweep to a static
 // improvement so the first (ε fixed high) executed trajectory is strictly suboptimal.
 TEST(AdStar, AnytimeSolutionsImproveToOptimum) {
   auto grid = test::make_grid(kField);

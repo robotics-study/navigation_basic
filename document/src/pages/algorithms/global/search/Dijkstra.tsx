@@ -41,7 +41,7 @@ const Dijkstra = () => {
                 </p>}
             />
 
-            <h2>{t("From BFS to Dijkstra", "BFS에서 Dijkstra로")}</h2>
+            <h2>{t("Expansion in Order of Path Cost", "경로 비용 순서의 확장")}</h2>
             <T
                 en={<>
                     <p>
@@ -74,7 +74,7 @@ const Dijkstra = () => {
                     <Terms items={[
                         ["g(n)", <>지금까지 찾은 시작→<InlineMath math="n"/> 경로의 최소 비용. settle 될 때 실제 최솟값과 같아진다</>],
                         ["s", "시작 노드"],
-                        ["c(e)", <><strong>새로 추가된 항</strong>: 간선 <InlineMath math="e"/>의 비용(음수 아님). BFS는 모든 간선의 비용을 암묵적으로 1로 본 셈이다</>],
+                        ["c(e)", <><strong>새로 추가된 항</strong>: edge <InlineMath math="e"/>의 비용(음수 아님). BFS는 모든 edge의 비용을 암묵적으로 1로 본 셈이다</>],
                     ]}/>
                     <p>
                         이 순서를 유지하려고 FIFO 큐 대신 priority queue를 쓴다. BFS는 처음 발견할 때
@@ -127,10 +127,10 @@ const Dijkstra = () => {
                     cheaper route to a neighbor appears, it is recorded and the neighbor is pushed.
                 </p>}
                 ko={<p>
-                    상태는 <InlineMath math="g"/>를 키로 하는 min-heap <InlineMath math="Q"/>와
+                    상태는 <InlineMath math="g"/>를 key로 하는 min-heap <InlineMath math="Q"/>와
                     노드별 <InlineMath math="g"/> 값, 부모로 이루어진다. 매 반복에서 가장 싼 노드를
                     꺼내 settle 한다. 이때 그 노드의 비용이 확정된다. 이어서 목표인지 확인하고,
-                    나가는 간선을 모두 <em>relax</em> 한다. 이웃으로 가는 더 싼 길이 나오면 기록하고
+                    나가는 edge를 모두 <em>relax</em> 한다. 이웃으로 가는 더 싼 길이 나오면 기록하고
                     그 이웃을 push 한다.
                 </p>}
             />
@@ -152,7 +152,7 @@ return failure`}/>
                     <li>Pop the cheapest frontier node. By the theorem below, its{" "}
                         <InlineMath math="g"/> is now the true shortest distance.</li>
                     <li>Skip stale entries. The same node may sit in the heap several times with
-                        outdated costs. This is called a <em>lazy queue</em>, and it needs no
+                        outdated costs. This is called <em>lazy deletion</em>, and it needs no
                         decrease-key.</li>
                     <li>Check the goal at pop time. A popped node is settled, so the path is
                         optimal.</li>
@@ -165,30 +165,30 @@ return failure`}/>
                     <li>frontier에서 가장 싼 노드를 꺼낸다. 아래 정리에 의해 이때의{" "}
                         <InlineMath math="g"/>가 실제 최단 거리다.</li>
                     <li>stale 항목은 건너뛴다. 같은 노드가 갱신 전 비용으로 heap에 여러 번
-                        들어 있을 수 있다. 이 방식을 <em>lazy queue</em>라 하며, decrease-key가
+                        들어 있을 수 있다. 이 방식을 <em>lazy deletion</em>이라 하며, decrease-key가
                         필요 없다.</li>
                     <li>목표 검사는 pop 시점에 한다. 꺼낸 노드는 settle 되므로 이때의 경로가
                         최적이다.</li>
-                    <li>나가는 간선을 모두 relax 한다. <InlineMath math="n"/>을 거치는 길이{" "}
+                    <li>나가는 edge를 모두 relax 한다. <InlineMath math="n"/>을 거치는 길이{" "}
                         <InlineMath math="n'"/>까지 지금까지 알려진 가장 싼 길보다 더 싸면,
                         기록하고 <InlineMath math="n'"/>을 (다시) push 한다.</li>
                 </ol>}
             />
             <T
                 en={<p>
-                    This repository uses the lazy queue. Instead of a structure that supports
+                    This repository uses lazy deletion. Instead of a structure that supports
                     decrease-key, it pushes duplicates and skips stale entries when they are popped
                     (the settled check). The queue holds a few extra entries, and the implementation
                     is much simpler.
                 </p>}
                 ko={<p>
-                    이 저장소도 lazy queue를 쓴다. decrease-key를 지원하는 자료구조 대신 중복해서
+                    이 저장소도 lazy deletion을 쓴다. decrease-key를 지원하는 자료구조 대신 중복해서
                     push 하고, stale 항목은 꺼낼 때 settle 여부를 검사해 건너뛴다. 큐 항목이 조금
                     늘지만 구현은 훨씬 단순해진다.
                 </p>}
             />
 
-            <h2>{t("Why Greedy Works", "Greedy가 왜 통하는가")}</h2>
+            <h2>{t("Why the Greedy Choice Is Correct", "Greedy 선택이 옳은 이유")}</h2>
             <T
                 en={<p>
                     Settling the cheapest frontier node is a greedy choice, and greedy choices often
@@ -234,7 +234,7 @@ return failure`}/>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 간선 비용은 <InlineMath math="\ge 0"/>이다. 꺼낸
+                            <strong>가정.</strong> edge 비용은 <InlineMath math="\ge 0"/>이다. 꺼낸
                             순서에 대한 귀납법을 쓴다. 이미 settle 된 모든 <InlineMath math="u"/>는{" "}
                             <InlineMath math="g(u) = \delta(s, u)"/>를 만족한다. 이제{" "}
                             <InlineMath math="n"/>이 <InlineMath math="g(n) > \delta(s, n)"/>인
@@ -242,18 +242,18 @@ return failure`}/>
                         </p>
                         <p>
                             <InlineMath math="n"/>으로 가는 최단 경로 <InlineMath math="\sigma"/>에서
-                            settle 집합을 처음 벗어나는 간선을 <InlineMath math="(u, v)"/>라 하면
+                            settle 집합을 처음 벗어나는 edge를 <InlineMath math="(u, v)"/>라 하면
                             다음이 성립한다.
                         </p>
                         <BlockMath math="g(v) \;\overset{\text{relaxed}}{\le}\; \delta(s, u) + c(u, v) \;\overset{c\,\ge\,0}{\le}\; \delta(s, n) \;<\; g(n)"/>
                         <Terms items={[
                             ["\\delta(s, x)", <>시작→<InlineMath math="x"/>의 실제 최단 비용</>],
-                            ["(u, v)", <>최단 경로 <InlineMath math="\sigma"/>가 settle 집합을 처음 벗어나는 간선. <InlineMath math="u"/>는 settle 되었고 <InlineMath math="v"/>는 아직 아니다</>],
+                            ["(u, v)", <>최단 경로 <InlineMath math="\sigma"/>가 settle 집합을 처음 벗어나는 edge. <InlineMath math="u"/>는 settle 되었고 <InlineMath math="v"/>는 아직 아니다</>],
                             ["g(\\cdot)", "지금까지 찾은 최소 비용. (u, v)를 relax 할 때 g(v)는 이미 δ(s,u) + c(u,v) 이하가 되었다"],
                         ]}/>
                         <p>
                             따라서 <InlineMath math="v"/>가 <InlineMath math="n"/>보다 먼저 꺼내졌어야
-                            하므로 모순이다. 음수 간선이 있으면 가운데 부등호가 깨진다. 그런
+                            하므로 모순이다. 음수 edge가 있으면 가운데 부등호가 깨진다. 그런
                             그래프에는 Bellman–Ford 같은 알고리즘이 필요하다.{" "}
                             <InlineMath math="\blacksquare"/>
                         </p>
@@ -266,13 +266,13 @@ return failure`}/>
                 en={<p>
                     The sandbox solves the same problem with BFS and with Dijkstra. The grid is
                     8-connected, so diagonal steps cost <InlineMath math="\sqrt{2}"/>. Switch the queue
-                    type and compare. The frontier changes from hop rings to cost contours, and the
+                    type and compare. The frontier then follows contours of path cost and not of hop count, and the
                     reported path cost goes down. A path with the fewest edges is not necessarily the
                     cheapest.
                 </p>}
                 ko={<p>
                     sandbox는 같은 문제를 BFS와 Dijkstra로 각각 푼다. 8-connected grid라 대각 스텝의
-                    비용은 <InlineMath math="\sqrt{2}"/>다. 큐 종류를 바꿔 가며 비교해 보라. frontier가
+                    비용은 <InlineMath math="\sqrt{2}"/>다. 큐 종류를 바꿔 가며 비교할 수 있다. frontier가
                     hop 동심원에서 비용 등고선으로 바뀌고, path cost가 내려간다. edge 수가 최소라고
                     해서 비용도 최소인 것은 아니다.
                 </p>}

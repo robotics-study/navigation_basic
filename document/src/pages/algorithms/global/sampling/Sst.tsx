@@ -33,23 +33,23 @@ const Sst = () => {
                     Bekris, 2016) does without a steering function. It picks a node, applies a{" "}
                     <em>random control</em> for a random duration, and adds the state where the
                     vehicle ends up. Growing the tree only by forward propagation produces many
-                    redundant nodes, so SST adds a witness rule that keeps only the cheapest node in
+                    redundant nodes, so SST maintains a set of witnesses and keeps only the cheapest node in
                     each neighborhood and prunes the rest.
                 </p>}
                 ko={<p>
                     앞에서 본 RRT* 계열은 모두 <em>steering function</em>을 전제한다. 두 상태가 주어지면 그
-                    사이를 잇는 간선을 만들 수 있어야 한다. 실제 차량에서는 이것이 쉽지 않다. 자동차는
-                    옆으로 미끄러져 표본 점에 갈 수 없고, 동역학을 지키며 두 자세를 이으려면 two-point
+                    사이를 잇는 edge를 만들 수 있어야 한다. 실제 차량에서는 이것이 쉽지 않다. 자동차는
+                    옆으로 미끄러져 sample 점에 갈 수 없고, dynamics를 지키며 두 자세를 이으려면 two-point
                     boundary value problem을 풀어야 하는데 현실적으로 풀기 어려운 경우가 많다. SST(Stable
                     Sparse RRT, Li, Littlefield &amp; Bekris, 2016)는 steering function을 쓰지 않는다.
-                    노드 하나를 골라 <em>랜덤 control</em>을 랜덤한 시간 동안 적용하고, 차량이 도착한
+                    노드 하나를 골라 <em>random control</em>을 random한 시간 동안 적용하고, 차량이 도착한
                     상태를 트리에 추가한다. 이렇게 forward propagation으로만 키우면 비슷한 노드가 많이
-                    쌓인다. 그래서 SST는 근방마다 비용이 가장 작은 노드만 남기고 나머지를 가지치기하는
-                    witness 규칙을 함께 쓴다.
+                    쌓인다. 그래서 SST는 neighborhood마다 비용이 가장 작은 노드만 남기고 나머지를 pruning한다. neighborhood는 witness
+                    집합으로 정한다.
                 </p>}
             />
 
-            <h2>{t("Growing Without a Steering Function", "steer 없이 트리를 키운다")}</h2>
+            <h2>{t("Forward Propagation Without a Steering Function", "steering function 없는 forward propagation")}</h2>
             <T
                 en={<>
                     <p>
@@ -90,29 +90,29 @@ const Sst = () => {
                         이 저장소는 SST를 2D 공간에서 돌린다. 맵은 위치, 이동, 원판 모양 footprint에 충돌이
                         없는지만 답하고, planner가 간단한 unicycle 모델을 갖고 있다. 상태는{" "}
                         <InlineMath math="(x, y, \theta)"/>, control은 일정하게 유지하는 전진 속도와 회전
-                        속도 <InlineMath math="(v, \omega)"/>, 간선은 이를 Euler 적분해 얻은 호다. 비용은
-                        호의 길이라서 앞의 planner들과 비교할 수 있다. 알고리즘에는 반경이 두 개 있다.
+                        속도 <InlineMath math="(v, \omega)"/>, edge는 이를 Euler 적분해 얻은 호다. 비용은
+                        arc의 길이라서 앞의 planner들과 비교할 수 있다. 알고리즘에는 반경이 두 개 있다.
                     </p>
                     <BlockMath math="x_{\text{sel}} = \arg\min_{x \in V_{\text{act}} \,\cap\, B(s, \delta_{\text{BN}})} \mathrm{cost}(x) \qquad\qquad \text{keep } x_{\text{new}} \iff \mathrm{cost}(x_{\text{new}}) < \mathrm{cost}\bigl(\mathrm{rep}(w)\bigr)"/>
                     <Terms items={[
                         ["x_{\\text{sel}}", "이번 반복에서 propagation을 시작할 노드 (BestNear)"],
                         ["V_{\\text{act}}", "active 노드 집합. 선택되어 자랄 수 있는 노드들"],
-                        ["s", "이번 반복에 뽑은 표본 (goal bias 적용)"],
-                        ["B(s, \\delta_{\\text{BN}})", <>표본 둘레 반경 <InlineMath math="\delta_{\text{BN}}"/>의 공</>],
+                        ["s", "이번 반복에 뽑은 sample (goal bias 적용)"],
+                        ["B(s, \\delta_{\\text{BN}})", <>sample 둘레 반경 <InlineMath math="\delta_{\text{BN}}"/>의 공</>],
                         ["\\mathrm{cost}(x)", <>시작점에서 <InlineMath math="x"/>까지 누적된 호 길이</>],
-                        ["\\delta_{\\text{BN}}", <><strong>새로 추가된 항</strong>: BestNear 반경. 표본에서 가장 가까운 노드가 아니라 이 반경 안에서 비용이 가장 작은 active 노드를 골라, 비용이 낮은 경로를 따라 트리가 자라게 한다</>],
-                        ["x_{\\text{new}}", "고른 노드에서 랜덤 control을 적용해 도착한 상태"],
+                        ["\\delta_{\\text{BN}}", <><strong>새로 추가된 항</strong>: BestNear 반경. sample에서 가장 가까운 노드가 아니라 이 반경 안에서 비용이 가장 작은 active 노드를 골라, 비용이 낮은 경로를 따라 트리가 자라게 한다</>],
+                        ["x_{\\text{new}}", "고른 노드에서 random control을 적용해 도착한 상태"],
                         ["w = \\mathrm{witness}(x_{\\text{new}})", <><strong>새로 추가된 항</strong>: <InlineMath math="x_{\text{new}}"/>을 담당하는 witness. 가장 가까운 witness 점이고, <InlineMath math="\delta_s"/> 안에 하나도 없으면 새로 만든다</>],
-                        ["\\mathrm{rep}(w)", <>witness <InlineMath math="w"/>의 현재 active 대표 노드 (새 witness면 없음)</>],
+                        ["\\mathrm{rep}(w)", <>witness <InlineMath math="w"/>의 현재 active representative 노드 (새 witness면 없음)</>],
                     ]}/>
                     <p>
                         BestNear 반경 <InlineMath math="\delta_{\text{BN}}"/>은 어떤 노드에서 자랄지를
-                        정한다. 표본 근방의 active 노드 중 비용이 가장 작은 것을 고르므로 트리가 비용이 낮은
+                        정한다. sample neighborhood의 active 노드 중 비용이 가장 작은 것을 고르므로 트리가 비용이 낮은
                         경로를 따라 뻗는다. witness 반경 <InlineMath math="\delta_s"/>는 어떤 노드를 남길지를
                         정한다. witness 점들은 서로 <InlineMath math="\delta_s"/>보다 멀리 떨어져 있고, 각
-                        witness는 active 대표 노드를 하나만 갖는다. 새 노드는 담당 witness의 대표보다 비용이
-                        작을 때만 추가된다. 밀려난 노드는 비활성화되고, 자식이 없으면 자식 없이 남은 비활성
-                        조상들과 함께 가지치기된다.
+                        witness는 active representative 노드를 하나만 갖는다. 새 노드는 담당 witness의 representative보다 비용이
+                        작을 때만 추가된다. 밀려난 노드는 inactive가 되고, 자식이 없으면 자식 없이 남은 inactive
+                        조상들과 함께 pruning된다.
                     </p>
                 </>}
             />
@@ -141,22 +141,22 @@ const Sst = () => {
                         arc. There is no near-set search or rewiring.</li>
                 </ul>}
                 ko={<ul>
-                    <li><strong>steering과 경계값 solver가 필요 없음</strong>: 트리가 랜덤 control의 forward
-                        propagation으로만 자라므로, 두 상태를 잇기 어려운 동역학에도 쓸 수 있다.</li>
-                    <li><strong>희소하고 유계인 active 집합</strong>: witness들이 서로{" "}
-                        <InlineMath math="\delta_s"/>보다 멀리 떨어져 있고 각자 대표를 하나만 갖는다.
+                    <li><strong>steering과 경계값 solver가 필요 없음</strong>: 트리가 random control의 forward
+                        propagation으로만 자라므로, 두 상태를 잇기 어려운 dynamics에도 쓸 수 있다.</li>
+                    <li><strong>sparse하고 bounded인 active 집합</strong>: witness들이 서로{" "}
+                        <InlineMath math="\delta_s"/>보다 멀리 떨어져 있고 각자 representative를 하나만 갖는다.
                         그래서 <InlineMath math="\delta_s"/>가 고정이면 active 노드 수는 반복 횟수와
-                        관계없이 유계다. sandbox에서 <InlineMath math="\delta_s"/>를 키우면 이 수가
+                        관계없이 bounded다. sandbox에서 <InlineMath math="\delta_s"/>를 키우면 이 수가
                         줄어든다.</li>
                     <li><strong>anytime, 점근적 near-optimal</strong>: 최선 비용은 늘지 않는다. 반경이
                         고정된 SST는 최적에 가까운 비용으로 수렴하고, 반복에 따라{" "}
                         <InlineMath math="\delta_{\text{BN}}"/>과 <InlineMath math="\delta_s"/>를 줄이는
-                        SST*는 점근 최적이다.</li>
-                    <li><strong>확률적 완전</strong>: <InlineMath math="\delta"/>-robust 의미에서 성립한다.
+                        SST*는 asymptotically optimal이다.</li>
+                    <li><strong>probabilistically complete</strong>: <InlineMath math="\delta"/>-robust 의미에서 성립한다.
                         선택한 반경에 비해 장애물과 여유가 있는 해가 존재하는 문제에 대한 보장이다.</li>
                     <li><strong>비용</strong>: 반복마다 active 집합을 훑는 BestNear 한
                         번(<InlineMath math="O(|V_{\text{act}}|)"/>), 가장 가까운 witness를 찾는 스캔 한
-                        번(<InlineMath math="O(|W|)"/>), propagation한 호의 충돌 검사가 든다. near 집합
+                        번(<InlineMath math="O(|W|)"/>), propagation한 arc의 collision checking이 든다. near 집합
                         탐색과 rewire는 없다.</li>
                 </ul>}
             />
@@ -164,11 +164,11 @@ const Sst = () => {
             <h2>{t("The Algorithm", "알고리즘")}</h2>
             <T
                 en={<p>
-                    Each iteration does one selection, one random propagation, and one domination
-                    test:
+                    Each iteration does one selection, one random propagation, and one test of whether the
+                    new node is locally the best:
                 </p>}
                 ko={<p>
-                    반복마다 노드를 하나 고르고, 랜덤 control로 한 번 propagation하고, 새 노드를 남길지 한 번
+                    반복마다 노드를 하나 고르고, random control로 한 번 propagation하고, 새 노드를 남길지 한 번
                     검사한다.
                 </p>}
             />
@@ -193,7 +193,7 @@ repeat max_iterations times:
                         collision-checked, and any collision discards the whole arc.</li>
                     <li>Find the witness first. A new witness has no representative yet, so the first
                         node to reach it always passes the next test.</li>
-                    <li>Domination test: a node is kept only if it is strictly cheaper than the
+                    <li>Test whether the node is locally the best: it is kept only if it is strictly cheaper than the
                         current representative of its witness. This keeps the active set sparse.</li>
                     <li>Pruning starts at the deactivated node and walks up, removing inactive nodes
                         that have no children, so a whole dead branch is removed at once.</li>
@@ -201,23 +201,23 @@ repeat max_iterations times:
                         loop. The search uses the full iteration budget to improve it.</li>
                 </ol>}
                 ko={<ol>
-                    <li>BestNear는 표본을 중심으로 한 공 안의 active 노드 중 비용이 가장 작은 것을 고른다.
+                    <li>BestNear는 sample을 중심으로 한 공 안의 active 노드 중 비용이 가장 작은 것을 고른다.
                         공 안에 노드가 없으면 가장 가까운 active 노드를 쓴다.</li>
-                    <li>steering 대신 forward propagation을 한다. 랜덤{" "}
-                        <InlineMath math="(v, \omega)"/>를 랜덤한 시간 동안 유지하며 Euler 적분하고,
-                        waypoint와 그 사이 chord마다 충돌 검사를 한다. 하나라도 부딪히면 호 전체를
+                    <li>steering 대신 forward propagation을 한다. random{" "}
+                        <InlineMath math="(v, \omega)"/>를 random한 시간 동안 유지하며 Euler 적분하고,
+                        waypoint와 그 사이 chord마다 collision checking을 한다. 하나라도 부딪히면 호 전체를
                         버린다.</li>
-                    <li>담당 witness를 먼저 찾는다. 새로 만든 witness에는 대표가 없으므로, 처음 도착한
+                    <li>담당 witness를 먼저 찾는다. 새로 만든 witness에는 representative가 없으므로, 처음 도착한
                         노드는 다음 검사를 항상 통과한다.</li>
-                    <li>지배 검사다. 새 노드는 담당 witness의 현재 대표보다 비용이 작을 때만 남는다. 이
-                        규칙이 active 집합을 희소하게 유지한다.</li>
-                    <li>가지치기는 비활성화된 노드에서 시작해 위로 올라가며 자식이 없는 비활성 노드를
+                    <li>새 노드가 locally the best인지 검사한다. 새 노드는 담당 witness의 현재 representative보다 비용이 작을 때만 남는다. 이
+                        규칙이 active 집합을 sparse하게 유지한다.</li>
+                    <li>pruning은 inactive가 된 노드에서 시작해 위로 올라가며 자식이 없는 inactive 노드를
                         제거한다. 쓰이지 않는 가지가 한 번에 없어진다.</li>
                     <li>goal 영역에 닿으면 최선 해를 갱신하지만 루프를 멈추지는 않는다. 남은 반복을 모두
                         써서 해를 개선한다.</li>
                 </ol>}
             />
-            <Proof title={t("Why the active set stays bounded", "active 집합이 유계로 남는 이유")}>
+            <Proof title={t("Why the active set stays bounded", "active 집합이 bounded로 남는 이유")}>
                 <T
                     en={<>
                         <p>
@@ -276,7 +276,7 @@ repeat max_iterations times:
                         <BlockMath math="|V_{\text{act}}| \;\le\; |W| \;\le\; \frac{\mu\!\left(X \oplus B(0, \delta_s/2)\right)}{\mu\!\left(B(0, \delta_s/2)\right)} \;=\; N_{\text{pack}}(\delta_s)"/>
                         <Terms items={[
                             ["|V_{\\text{act}}|", "active 노드 수"],
-                            ["|W|", <>witness 수. 각 witness의 active 대표가 많아야 하나이므로 <InlineMath math="|V_{\text{act}}| \le |W|"/></>],
+                            ["|W|", <>witness 수. 각 witness의 active representative가 많아야 하나이므로 <InlineMath math="|V_{\text{act}}| \le |W|"/></>],
                             ["\\mu(\\cdot)", "영역의 넓이 (Lebesgue 측도)"],
                             ["X \\oplus B(0, \\delta_s/2)", <>도달 가능한 자유 영역 <InlineMath math="X"/>를 <InlineMath math="\delta_s/2"/> 공으로 팽창시킨 것 (Minkowski 합)</>],
                             ["N_{\\text{pack}}(\\delta_s)", <><strong>새로 추가된 항</strong>: packing number의 상한. 유한하고, 반복 횟수가 아니라 <InlineMath math="\delta_s"/>와 영역으로 정해진다</>],
@@ -306,14 +306,14 @@ repeat max_iterations times:
                     <InlineMath math="\delta_s"/>를 0.3에서 0.5로 올리면 active 노드가 약 730개에서 약
                     320개로 줄어든다(seed 1). 반복 횟수가 같은 RRT*는 약 3,100개의 노드를 모두 유지한다.
                     아래 replay는 벤치마크 grid에서 저장소 demo를 실행한 기록이다. 각 호는 unicycle
-                    control을 forward propagation한 것이고, 비용이 더 작은 대표가 생기면 밀려난 가지가
+                    control을 forward propagation한 것이고, 비용이 더 작은 representative가 생기면 밀려난 가지가
                     사라진다.
                 </p>}
             />
             <SstSandbox/>
             <TraceReplay vehicle algo="sst" maps={["maze01", "open01"]} label={t(
                 "Traces from the repository's SST demo. Random controls are propagated forward into arcs, and witness pruning keeps the active tree sparse",
-                "저장소 SST demo의 trace. 랜덤 control을 forward propagation해 호를 만들고, witness 규칙에 따른 가지치기로 active 트리를 희소하게 유지한다",
+                "저장소 SST demo의 trace. random control을 forward propagation해 arc를 만들고, witness 규칙에 따른 pruning으로 active 트리를 sparse하게 유지한다",
             )}/>
 
             <h2>Implementation</h2>
@@ -325,8 +325,8 @@ repeat max_iterations times:
                     languages follows.
                 </p>}
                 ko={<p>
-                    planner는 unicycle propagation과 witness 관리(active 집합, witness별 대표, leaf-chain
-                    가지치기)를 자체 노드 배열로 구현한다. 공용 sampling 트리에는 이런 기능이 없기
+                    planner는 unicycle propagation과 witness 관리(active 집합, witness별 representative, leaf-chain
+                    pruning)를 자체 노드 배열로 구현한다. 공용 sampling 트리에는 이런 기능이 없기
                     때문이다. 두 언어의 전체 코드는 아래에 있다.
                 </p>}
             />

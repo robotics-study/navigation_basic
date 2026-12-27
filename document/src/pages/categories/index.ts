@@ -19,7 +19,7 @@ const data: ICategoryIntro[] = [
             {en: "What Graph Search Is", ko: "Graph Search란"},
             {en: "The Search Model", ko: "탐색 모델"},
             {en: "Guarantees", ko: "보장"},
-            {en: "A Map of the Algorithms", ko: "알고리즘 지도"},
+            {en: "Overview of the Algorithms", ko: "알고리즘 분류"},
         ],
     },
     {
@@ -30,7 +30,7 @@ const data: ICategoryIntro[] = [
             {en: "The Building Blocks", ko: "구성 요소"},
             {en: "Trees and Roadmaps", ko: "Tree와 Roadmap"},
             {en: "Guarantees", ko: "보장"},
-            {en: "A Map of the Algorithms", ko: "알고리즘 지도"},
+            {en: "Overview of the Algorithms", ko: "알고리즘 분류"},
         ],
     },
 ]

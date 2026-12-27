@@ -2,8 +2,8 @@ import {emptyGrid, GridMap} from "../../../../libs/grid";
 import {Cell} from "../../../../libs/trace/timeline";
 import {mulberry32} from "../../../../libs/rng";
 
-// maps/grid/dstar_trap01 과 같은 배치 — 목표 쪽으로 열린 C자 함정. 로봇은 지도를
-// 모른 채 함정 안으로 들어갔다가, 벽을 발견하며 국소 수리로 빠져나온다.
+// maps/grid/dstar_trap01 과 같은 배치 — 목표 쪽으로 열린 C자 trap. 로봇은 지도를
+// 모른 채 trap 안으로 들어갔다가, 벽을 발견하며 국소 repair로 빠져나온다.
 export const TRAP_N = 17;
 export const TRAP_START: Cell = [15, 1];
 export const TRAP_GOAL: Cell = [1, 15];
@@ -19,8 +19,8 @@ export function trapMap(): GridMap {
     return map
 }
 
-// 흩어진 소형 장애물 — 발견 하나가 국소 수리로 끝나는 일반적인 상황. 이런 지형에서
-// incremental 수리가 매번 A* 재실행을 크게 이긴다 (trap은 반대의 최악 케이스).
+// 흩어진 소형 장애물 — 발견 하나가 국소 repair로 끝나는 일반적인 상황. 이런 맵에서
+// incremental repair가 매번 A* 재실행을 크게 이긴다 (trap은 반대의 최악 케이스).
 export const SCATTER_N = 24;
 export const SCATTER_START: Cell = [21, 2];
 export const SCATTER_GOAL: Cell = [2, 21];

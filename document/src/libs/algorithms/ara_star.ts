@@ -3,7 +3,7 @@ import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 import {mapNeighbors8, octile} from "./grid_moves";
 
-// 브라우저 라이브 데모용 ARA*. 저장소 구현과 같은 ε-스케줄 + INCONS 재사용 구조로
+// 브라우저 live demo용 ARA*. 저장소 구현과 같은 ε-스케줄 + INCONS 재사용 구조로
 // 같은 trace 이벤트를 방출한다 (Likhachev, Gordon & Thrun 2003).
 export interface ARAStarOptions {
     map: GridMap;

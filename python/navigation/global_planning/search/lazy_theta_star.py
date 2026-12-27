@@ -2,7 +2,7 @@
 
 Nash, Koenig & Tovey (2010). Structurally identical to Theta* (Nash et al. 2007) but it
 changes *when* line of sight is checked. On generating a successor it
-OPTIMISTICALLY assumes the grandparent is visible (Path 2), setting
+OPTIMISTICALLY assumes parent(s) is visible (Path 2), setting
 parent(s2)=parent(s) and g(s2)=g(parent(s))+euclid without any check. The single
 line-of-sight query is deferred to ``set_vertex`` when the vertex is popped for
 expansion: if the assumed parent is not actually visible, the parent is repaired
@@ -73,7 +73,7 @@ class LazyThetaStar(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
             return w * _euclid(c, goal)
 
         g: dict[Cell, float] = {start: 0.0}
-        parent: dict[Cell, Cell] = {start: start}  # self-parent: grandparent + reconstruct stop
+        parent: dict[Cell, Cell] = {start: start}  # self-parent: parent(s) + reconstruct stop
         closed: set[Cell] = set()
         counter = itertools.count()  # stable tie-break, keeps heap entries comparable
         frontier: list[tuple[float, int, Cell]] = [(h(start), next(counter), start)]
@@ -88,7 +88,7 @@ class LazyThetaStar(GlobalPlanner[Cell, "LineOfSightSpace[Cell]"]):
             # per expanded vertex.
             p = parent[s]
             if p != s and not space.line_of_sight(p, s):
-                # Repair: the optimistic grandparent is not actually visible, so adopt
+                # Repair: the assumed parent(s) is not actually visible, so adopt
                 # the cheapest already-settled grid neighbour as parent. Path 1 between
                 # adjacent cells is always a valid move, so the generator (in `closed`)
                 # is a guaranteed visible fallback.

@@ -71,7 +71,7 @@ def test_reaches_goal_on_clutter_map_weaving_a_gap(tmp_path: Path) -> None:
 
 # --- (b) fully enclosed: every sector blocked -> no forward command -> STALLED -
 def test_fully_enclosed_emits_no_forward_command_and_stalls(tmp_path: Path) -> None:
-    # A single free cell boxed in on all 8 neighbors, resolution small enough
+    # A single free cell blocked on all 8 neighbors, resolution small enough
     # (0.2 m) that window_radius=1.32 (default) comfortably covers even the
     # diagonal neighbors (0.283 m away) well above threshold, so every sector
     # -- not just the 4 cardinal ones -- reads as blocked.
@@ -186,7 +186,7 @@ def test_frontal_obstacle_with_open_side_steers_toward_opening_and_reports_bins(
 @pytest.mark.parametrize("goal", [(8.5, 4.5), (8.5, 4.2), (4.5, 8.5), (0.5, 4.4), (2.0, 1.0)])
 def test_open_field_steers_straight_at_the_goal(tmp_path: Path, goal: tuple[float, float]) -> None:
     # With every sector open the valley has no border, so goals whose bearing is
-    # near sector 0 must not be treated as hugging one.
+    # near sector 0 must not be treated as next to one.
     grid = grid_from(["." * 9] * 9)
     params = _config(tmp_path)
     buf = io.StringIO()

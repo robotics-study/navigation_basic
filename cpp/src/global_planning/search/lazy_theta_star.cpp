@@ -58,7 +58,7 @@ core::PlanResult<Cell> LazyThetaStarPlanner::plan(LineOfSightSpace<Cell>& space,
   unsigned long long seq = 0;
 
   g[start] = 0.0;
-  parent[start] = start;  // self-parent: grandparent lookup + reconstruct terminate
+  parent[start] = start;  // self-parent: parent(s) lookup + reconstruct terminate
   open.push({h(start), seq++, start});
 
   PlanResult<Cell> result;
@@ -74,7 +74,7 @@ core::PlanResult<Cell> LazyThetaStarPlanner::plan(LineOfSightSpace<Cell>& space,
     // vertex.
     Cell p = parent[s];
     if (!(p == s) && !space.line_of_sight(p, s)) {
-      // Repair: the optimistic grandparent is not actually visible, so adopt the
+      // Repair: the assumed parent(s) is not actually visible, so adopt the
       // cheapest already-settled grid neighbour as parent. Path 1 between adjacent
       // cells is always a valid move, so the generator (settled) is a guaranteed
       // visible fallback.

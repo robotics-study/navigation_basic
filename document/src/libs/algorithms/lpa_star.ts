@@ -3,11 +3,11 @@ import {TraceEvent} from "../trace/types";
 import {Cell} from "../trace/timeline";
 import {Key, keyLess, neighbors8, octile} from "./grid_moves";
 
-// 브라우저 라이브 데모용 LPA* (lifelong replanner). 저장소 구현과 move-for-move
+// 브라우저 live demo용 LPA* (lifelong replanner). 저장소 구현과 move-for-move
 // bit-identical — 같은 DELTAS 순서, 같은 strict-< 최솟값 선택, 같은 heap tie-break
 // (key 다음 삽입 counter)로 python trace와 이벤트 열까지 일치한다. LPA*는 고정
 // start/goal의 forward 탐색: g/rhs는 시작 거리 추정이고 heuristic 기준(goal)이
-// 움직이지 않으므로 D* Lite와 달리 k_m 오프셋이 없다 (Koenig & Likhachev 2001,
+// 움직이지 않으므로 D* Lite와 달리 k_m offset이 없다 (Koenig & Likhachev 2001,
 // "Incremental A*"; 저널 버전 Koenig, Likhachev & Furcy 2004).
 export interface LpaStarRevision {
     cells: Cell[];      // 반전할 셀들 (world가 아니라 grid cell — 데모 시나리오와 동일)
@@ -18,7 +18,7 @@ export interface LpaStarOptions {
     map: GridMap;                  // ground truth — LPA*는 round 0부터 이것을 안다
     start: Cell;
     goal: Cell;                    // 고정 goal (start가 움직이는 문제는 D* Lite가 다룬다)
-    revisions: Array<LpaStarRevision>;  // plan 라운드 사이에 "알려진" cost change 배치
+    revisions: Array<LpaStarRevision>;  // plan 라운드 사이에 "알려진" cost change batch
 }
 
 export interface LpaStarRun {
@@ -36,16 +36,16 @@ export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaSt
     const W = map.width
     const idx = (c: Cell) => c[0] * W + c[1]
 
-    // 모델: 첫 plan()에서 ground truth 전체로 시드 — LPA*는 아는 것으로 계획한다.
+    // 모델: 첫 plan()에서 ground truth 전체로 초기화한다 — LPA*는 아는 것으로 계획한다.
     const blocked = new Set<number>()
     for (let i = 0; i < map.occupied.length; i++) if (map.occupied[i]) blocked.add(i)
 
     const g = new Map<number, number>()     // 시작 거리 추정 (없으면 INF)
     const rhs = new Map<number, number>()    // predecessor에 대한 one-step lookahead
-    const keyOf = new Map<number, Key>()      // 큐에 있는 각 vertex의 현재 키
+    const keyOf = new Map<number, Key>()      // 큐에 있는 각 vertex의 현재 key
     const open: Array<{key: Key; id: number; cell: Cell}> = []
     let counter = 0     // 안정 tie-break — python heap tuple (key, counter) 순서와 동일
-    let expanded = 0    // 모든 burst 누적 확장 수
+    let expanded = 0    // 전체 search의 누적 확장 수
     let replans = 0     // 완료된 re-plan 라운드 수
 
     const gOf = (c: Cell) => g.get(idx(c)) ?? INF
@@ -90,7 +90,7 @@ export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaSt
     }
 
     const updateVertex = (u: Cell) => {
-        // UpdateVertex(u): rhs = predecessor에 대한 min (격자는 무향이라 u의 통과
+        // UpdateVertex(u): rhs = predecessor에 대한 min (grid는 무향이라 u의 통과
         // 가능 이웃이 곧 predecessor). start는 rhs=0 고정.
         if (u[0] !== start[0] || u[1] !== start[1]) {
             let best = INF
@@ -147,7 +147,7 @@ export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaSt
 
     // parent chain을 goal에서 거꾸로 걷기: u에서 cost + g(p) == rhs(u)를 만족하는
     // 첫 neighbor p는 정확히 rhs(u)를 설정한 predecessor (연산자·순서 동일 → 등호가
-    // bit-exact). 체인 vertex는 burst 종료 시 모두 locally consistent.
+    // bit-exact). chain vertex는 search 종료 시 모두 locally consistent.
     const extractPath = (): {path: Cell[]; cost: number} => {
         if (gOf(goal) === INF) return {path: [], cost: 0}
         const rev: Cell[] = [goal]
@@ -188,7 +188,7 @@ export function runLpaStar({map, start, goal, revisions}: LpaStarOptions): LpaSt
         })
     }
 
-    round()   // round 0 — 시드된 모델 위의 전체 burst
+    round()   // round 0 — 초기화한 모델 위의 전체 search
     for (const rev of revisions) {
         // 논문의 Main(): 열린 셀은 자기와 통과 가능 neighbor를 UpdateVertex, 막히는
         // 셀은 U에서 제거한다(막힌 vertex가 낡은 키로 pop 되어 헛확장하는 일 없이).

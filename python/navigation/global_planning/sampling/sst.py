@@ -11,7 +11,7 @@ obstacles along the whole arc.
 The "stable" + "sparse" behaviour comes from a WITNESS set with sparsification
 radius delta_s: every witness keeps at most one ACTIVE representative — the
 lowest-cost node in its delta_s ball — and dominated leaves are pruned. This bounds
-the number of active nodes and makes the incumbent cost improve monotonically
+the number of active nodes and makes the best cost improve monotonically
 (anytime), where a naive RRT tree would grow without bound. SST* additionally
 shrinks delta_BN and delta_s over iterations to recover asymptotic optimality
 (Li, Littlefield & Bekris 2016).

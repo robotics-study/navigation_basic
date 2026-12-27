@@ -16,7 +16,7 @@ from navigation.core.trace import TraceRecorder
 from navigation.core.types import LocalTask, Point, RobotState, VelocityCommand
 
 from .._geometry import wrap_to_pi
-from ._path import advance_progress_index, closest_point_on_segment, sq_dist
+from ._path import advance_closest_index, closest_point_on_segment, sq_dist
 
 # Below this |tan(delta)| the clamp-recompute step (v = omega*L/tan(delta)) would
 # divide by a near-zero denominator. max_steer is declared < pi/2 (see
@@ -39,7 +39,7 @@ class Stanley(ObstacleLocalPlanner):
         super().__init__(params)
         # Index of the reference-path segment currently tracked at the front
         # axle. Monotonic forward-only, same rationale as PurePursuit.
-        self._progress_index = 0
+        self._closest_index = 0
 
     @property
     def name(self) -> str:
@@ -52,7 +52,7 @@ class Stanley(ObstacleLocalPlanner):
         return True
 
     def reset(self) -> None:
-        self._progress_index = 0
+        self._closest_index = 0
 
     def compute_command(
         self,
@@ -77,15 +77,15 @@ class Stanley(ObstacleLocalPlanner):
         wheelbase = self.params.get_float("wheelbase")
         front: Point = (x + wheelbase * math.cos(theta), y + wheelbase * math.sin(theta))
 
-        self._progress_index = advance_progress_index(path, front, self._progress_index)
+        self._closest_index = advance_closest_index(path, front, self._closest_index)
         # The tangent divides by the segment length, so a duplicated waypoint
         # (zero-length segment) or a single-point path has no defined tangent:
-        # use the first non-degenerate segment at or after the progress index,
+        # use the first non-degenerate segment at or after the closest-segment index,
         # and fall back to aiming at the path's end otherwise -- a finite
         # command instead of a NaN silently propagating into the simulator
         # (the path-end fallback mirrors Pure Pursuit's lookahead convention).
         segment: tuple[Point, Point] | None = None
-        for j in range(self._progress_index, len(path) - 1):
+        for j in range(self._closest_index, len(path) - 1):
             if sq_dist(path[j], path[j + 1]) >= _SEG_EPS_SQ:
                 segment = (path[j], path[j + 1])
                 break

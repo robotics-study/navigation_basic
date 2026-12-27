@@ -96,7 +96,7 @@ const Scene = () => {
                     : t("line of sight: blocked", "line of sight: 차단됨")}
                 {" · "}
                 {t("drag the endpoints, click cells to toggle walls",
-                    "끝점을 끌고, 셀을 클릭해 벽을 토글해 보라")}
+                    "끝점을 끌고, 셀을 클릭해 벽을 토글할 수 있다")}
             </div>
         </div>
     )

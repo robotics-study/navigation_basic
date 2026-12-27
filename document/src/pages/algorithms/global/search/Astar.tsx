@@ -41,7 +41,7 @@ const Astar = () => {
                 </p>}
             />
 
-            <h2>{t("From Dijkstra to A*", "Dijkstra에서 A*로")}</h2>
+            <h2>{t("The Evaluation Function f = g + h", "평가 함수 f = g + h")}</h2>
             <T
                 en={<>
                     <p>
@@ -131,7 +131,7 @@ const Astar = () => {
                 </>}
                 ko={<>
                     <ul>
-                        <li><strong>완전성</strong>: 유한 그래프에서 경로가 존재하면 반드시 찾는다.</li>
+                        <li><strong>completeness</strong>: 유한 그래프에서 경로가 존재하면 반드시 찾는다.</li>
                         <li><strong>최적성</strong>: <InlineMath math="h"/>가 admissible이면 최적이다.
                             한번 확장한 노드를 다시 열지 않는 구현이라면 consistent이기도 해야 한다.
                             가중치 <InlineMath math="w > 1"/>에서는 비용이 최대{" "}
@@ -139,7 +139,7 @@ const Astar = () => {
                         <li><strong>최적 효율성</strong>: consistent heuristic에서는, 같은 heuristic
                             정보를 쓰는 어떤 최적 알고리즘도 tie-breaking 차이를 빼면 A*보다 적은
                             노드를 확장할 수 없다 (Dechter &amp; Pearl, 1985).</li>
-                        <li><strong>비용</strong>: 최악의 경우 시간과 메모리 모두 분기 계수{" "}
+                        <li><strong>비용</strong>: 최악의 경우 시간과 메모리 모두 branching factor{" "}
                             <InlineMath math="b"/>와 해 깊이 <InlineMath math="d"/>에 대해{" "}
                             <InlineMath math="O(b^d)"/>다. 좋은 heuristic은 실제 확장 수를 크게 줄이지만
                             이 최악의 경우를 바꾸지는 못한다. 보통 메모리가 먼저 바닥난다. 제한 시간
@@ -284,7 +284,7 @@ return failure`}/>
                             않는다는 뜻이다. A*가 반환하는 경로가 최적인 것은 이 성질 덕분이다.
                         </li>
                         <li>
-                            <strong>Consistent</strong> (monotone): 모든 간선에서{" "}
+                            <strong>Consistent</strong> (monotone): 모든 edge에서{" "}
                             <InlineMath math="h(n) \le c(n, n') + h(n')"/>이다. 일종의 삼각 부등식이다.
                             목표에서 <InlineMath math="h"/>가 0이면 consistency는 admissibility를
                             함의한다. 또한 한번 확장된 노드의 <InlineMath math="g"/>가 최종값임을
@@ -306,7 +306,7 @@ return failure`}/>
                     <p>
                         admissible heuristic에 가중치를 곱하면 <strong>weighted A*</strong>(Pohl,
                         1970)가 된다. frontier를 <InlineMath math="f = g + w\,h"/>
-                        (<InlineMath math="w > 1"/>)로 정렬한다. 탐색은 더 탐욕적이 되고 보통 확장
+                        (<InlineMath math="w > 1"/>)로 정렬한다. 탐색은 greedy해지고 보통 확장
                         노드가 줄어든다. 최적성은 잃지만, 반환 경로의 비용은 최적의{" "}
                         <InlineMath math="w"/>배를 넘지 않는다. <InlineMath math="w = 0"/>이면
                         Dijkstra이고, <InlineMath math="w"/>가 커질수록 greedy best-first에 가까워진다.
@@ -360,7 +360,7 @@ return failure`}/>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> <InlineMath math="h"/>는 admissible이고 간선 비용은
+                            <strong>가정.</strong> <InlineMath math="h"/>는 admissible이고 edge 비용은
                             양수다. 더 싼 경로가 발견된 노드는 다시 연다고 하자 (consistent{" "}
                             <InlineMath math="h"/>에서는 이런 일이 생기지 않는다). 귀류법으로 목표가{" "}
                             <InlineMath math="g(\text{goal}) > C^*"/>인 상태로 꺼내졌다고 하자.
@@ -410,14 +410,14 @@ return failure`}/>
                     </>}
                     ko={<>
                         <p>
-                            <strong>가정.</strong> 모든 간선에서 consistency{" "}
+                            <strong>가정.</strong> 모든 edge에서 consistency{" "}
                             <InlineMath math="h(n) \le c(n, n') + h(n')"/>이 성립한다. 그러면 임의의
                             확장에서 다음이 성립한다.
                         </p>
                         <BlockMath math="f(n') = g(n) + c(n, n') + h(n') \;\overset{\text{consistency}}{\ge}\; g(n) + h(n) = f(n)"/>
                         <Terms items={[
                             ["n,\\ n'", <>확장 한 스텝: <InlineMath math="n"/>이 꺼내지고, 이웃 <InlineMath math="n'"/>이 <InlineMath math="n"/>을 거쳐 relax 된다</>],
-                            ["c(n, n')", "두 노드를 잇는 간선의 비용"],
+                            ["c(n, n')", "두 노드를 잇는 edge의 비용"],
                             ["f(\\cdot)", <>frontier 우선순위 <InlineMath math="g + h"/>. 부등식은 <InlineMath math="h(n) \le c(n, n') + h(n')"/>에서 나온다</>],
                         ]}/>
                         <p>
@@ -442,9 +442,9 @@ return failure`}/>
                     at <InlineMath math="w = 3"/>.
                 </p>}
                 ko={<p>
-                    아래 sandbox는 브라우저에서 A*를 라이브로 실행한다. grid를 드래그해 벽을
+                    아래 sandbox는 브라우저에서 A*를 실시간으로 실행한다. grid를 드래그해 벽을
                     그리거나 지우고, 두 끝점을 끌어 시작과 목표를 옮기고, 가중치{" "}
-                    <InlineMath math="w"/>를 바꿔 보라. <InlineMath math="w"/>가 커질수록 탐색
+                    <InlineMath math="w"/>를 바꿀 수 있다. <InlineMath math="w"/>가 커질수록 탐색
                     영역(남색)의 모양이 달라진다. <InlineMath math="w = 0"/>이면 모든 방향으로 고르게
                     퍼진다. <InlineMath math="w"/>가 크면 U자 pocket 안으로 들어갔다가 더 긴 경로를
                     반환한다. 기본 맵에서 최적 비용은 29.90이고, <InlineMath math="w = 3"/>이면

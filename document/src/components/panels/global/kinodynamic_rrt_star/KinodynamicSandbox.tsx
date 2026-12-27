@@ -61,7 +61,7 @@ const KinodynamicScene = ({panel = 640}: {panel?: number}) => {
             footer={
                 <div className="flex flex-col items-center gap-1.5">
                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted flex-wrap tabular-nums">
-                        <span>{t("control penalty r", "제어 페널티 r")}</span>
+                        <span>{t("control penalty r", "제어 penalty r")}</span>
                         <ParamSlider label="r" value={weight} min={0.2} max={3} step={0.1} onCommit={setWeight}/>
                         <button type="button" onClick={() => setSeed((s) => s + 1)}
                                 className="px-2 py-0.5 rounded border border-border hover:bg-surface">
@@ -91,7 +91,7 @@ const KinodynamicSandbox = () => {
     return <CanvasFigure
         label={t(
             "Kinodynamic RRT* around a diagonal wall. The double integrator has momentum, so the car rounds the free end of the wall in a wide arc. Raising the control penalty r makes the trajectories smoother and the cost higher",
-            "대각선 벽을 돌아가는 Kinodynamic RRT*. double integrator에는 관성이 있어 차가 벽 끝을 넓은 호로 돈다. 제어 페널티 r을 키우면 궤적이 완만해지고 비용이 커진다",
+            "대각선 벽을 돌아가는 Kinodynamic RRT*. double integrator에는 관성이 있어 차가 벽 끝을 넓은 호로 돈다. 제어 penalty r을 키우면 trajectory가 완만해지고 비용이 커진다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<KinodynamicScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

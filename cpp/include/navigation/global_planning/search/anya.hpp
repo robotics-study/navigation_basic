@@ -11,7 +11,7 @@ namespace navigation::global_planning {
 // Grastien, Öz & Aksakalli, JAIR 56, 2016). Unlike Theta*/Visibility A* (which pin
 // turning points to cell CENTRES and are only any-angle approximations), Anya
 // searches over (root, interval) nodes whose turning points are grid CORNERS
-// (vertices). A shortest Euclidean path in a blocked-cell domain is a taut string
+// (vertices). A shortest Euclidean path in a blocked-cell domain is a taut path
 // that bends only at convex obstacle corners, so rooting turns exactly there lets
 // Anya return the TRUE continuous Euclidean shortest any-angle path, not a
 // cell-centre approximation.

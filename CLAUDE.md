@@ -179,6 +179,7 @@ React 18 + Vite + TS + Tailwind SPA. 개념 그림은 Konva(2D), planner 데모�
 ### 한국어 작문 규칙
 
 - 기술 용어 과잉 번역 금지: 헤딩·UI 는 Demo / Parameters / References 처럼 영어 유지. "인터랙티브 데모" 같은 음차 금지.
+- **용어는 원 논문을 따른다**: 개념, 방법, 지표의 이름은 인용한 논문이나 교과서의 용어를 쓰고 새로 만들지 않는다. 실무에서 영어로 부르는 용어(collision checking, replanning, closed loop 등)는 한국어 문장에서도 영어로 쓴다.
 - **직역 금지**: 한국어는 영어 번역이 아니라 같은 내용을 한국어로 새로 쓴다. "어른이 된 BFS"(BFS grown up), "비용 물결"(cost ripple) 류 번역투 금지 — 자연스러운 표현(비용 등고선, 맹목 탐색 등)으로.
 - 한국어 산문에서 em-dash 삽입구("A — B — C") 금지. 문장 분리나 쉼표/괄호로 재구성.
 - **조사는 선행 영어 토큰에 붙인다**: "BFS 는" ❌ → "BFS는" ✅, "frontier 를" ❌ → "frontier를" ✅. 수식 컴포넌트(`<InlineMath/>`) 뒤 조사도 동일.

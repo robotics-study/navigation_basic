@@ -36,12 +36,12 @@ const AraStar = () => {
                     로봇의 planner는 최적 경로가 나올 때까지 기다릴 수 없는 경우가 많다. 제어
                     루프에 마감 시간이 있기 때문이다. 우선 쓸 만한 경로가 필요하고, 시간이 남으면
                     그 경로를 개선하면 된다. ARA*(Likhachev, Gordon &amp; Thrun, 2003)는 weighted
-                    A* 탐색을 연달아 돌린다. 첫 탐색이 준최적 한계가 보장된 경로를 빠르게 내놓고,
+                    A* 탐색을 연달아 돌린다. 첫 탐색이 suboptimality bound가 보장된 경로를 빠르게 내놓고,
                     이후 탐색은 이미 계산한 결과를 재사용하며 최적에 가까워진다.
                 </p>}
             />
 
-            <h2>{t("From Weighted A* to Anytime", "Weighted A*에서 Anytime으로")}</h2>
+            <h2>{t("Weighted A* with a Decreasing Inflation Factor", "inflation factor를 줄여 가는 Weighted A*")}</h2>
             <T
                 en={<>
                     <p>
@@ -110,7 +110,7 @@ const AraStar = () => {
                 ko={<ul>
                     <li><strong>Anytime</strong>: 첫 반복이 끝나면 쓸 만한 경로가 생기고, 그 뒤
                         언제 중단해도 그때까지의 최선 경로가 남는다.</li>
-                    <li><strong>경로마다 준최적 한계 보장</strong>: 팽창 계수{" "}
+                    <li><strong>경로마다 suboptimality bound 보장</strong>: inflation factor{" "}
                         <InlineMath math="\varepsilon"/>에서 찾은 경로의 비용은 최대{" "}
                         <InlineMath math="\varepsilon \cdot C^*"/>다. <InlineMath math="C^*"/>는 최적
                         비용이다. 마지막 반복(<InlineMath math="\varepsilon = 1"/>)의 경로는
@@ -175,12 +175,12 @@ main:
                 </ol>}
                 ko={<ol>
                     <li>goal의 비용이 OPEN의 최소 key 이하가 되면 멈춘다. 이때 이미{" "}
-                        <InlineMath math="\varepsilon"/>-한계가 성립하므로 이번 반복에서는 더 확장할
+                        <InlineMath math="\varepsilon"/>-suboptimality bound가 성립하므로 이번 반복에서는 더 확장할
                         필요가 없다.</li>
                     <li>이미 확장한 상태로 가는 더 싼 길이 나오면 처리를 미룬다. 지금 재확장하면
                         재확장이 연쇄로 이어질 수 있고, 다음 반복이 더 작은{" "}
                         <InlineMath math="\varepsilon"/>으로 처리하게 된다.</li>
-                    <li>발표하는 경로의 비용은 최적의 <InlineMath math="\varepsilon"/>배 이내다.
+                    <li>publish하는 경로의 비용은 최적의 <InlineMath math="\varepsilon"/>배 이내다.
                         호출자는 이 경로로 바로 움직여도 되고 다음 경로를 기다려도 된다.</li>
                     <li>frontier와 미뤄 둔 상태를 합쳐 작아진{" "}
                         <InlineMath math="\varepsilon"/> 기준으로 다시 정렬하면 새 frontier가 된다.
@@ -188,7 +188,7 @@ main:
                 </ol>}
             />
 
-            <h2>{t("Why the Bound Holds", "한계가 성립하는 이유")}</h2>
+            <h2>{t("Why the Bound Holds", "suboptimality bound가 성립하는 이유")}</h2>
             <T
                 en={<p>
                     The guarantee follows from the order of expansion, the stopping test, and a
@@ -198,7 +198,7 @@ main:
                     이 보장은 확장 순서, 종료 검사, consistent한 heuristic에서 나온다.
                 </p>}
             />
-            <Proof title={t("Theorem (ε-suboptimality at publication)", "정리 (발표 시점의 ε-준최적성)")}>
+            <Proof title={t("Theorem (ε-suboptimality at publication)", "정리 (발표 시점의 ε-suboptimal성)")}>
                 <T
                     en={<>
                         <p>
@@ -259,7 +259,7 @@ main:
                         </p>
                         <BlockMath math="g(s) \;\le\; g(s') + \varepsilon\bigl(h(s') - h(s)\bigr) \;\overset{\text{consistent}}{\le}\; \varepsilon\bigl(g^*(s') + c^*(s', s)\bigr) \;=\; \varepsilon\, g^*(s)"/>
                         <Terms items={[
-                            ["\\varepsilon", <>현재의 heuristic 팽창 계수 (<InlineMath math="\varepsilon \ge 1"/>). frontier는 <InlineMath math="g + \varepsilon h"/>로 정렬된다</>],
+                            ["\\varepsilon", <>현재의 heuristic inflation factor (<InlineMath math="\varepsilon \ge 1"/>). frontier는 <InlineMath math="g + \varepsilon h"/>로 정렬된다</>],
                             ["g(s)", <>지금까지 찾은 <InlineMath math="s"/>까지의 최선 경로 비용</>],
                             ["g^*(s)", <>시작점에서 <InlineMath math="s"/>까지의 최적 비용</>],
                             ["h(s)", <><InlineMath math="s"/>에서 goal까지의 heuristic 추정치. consistent하다는 것은 <InlineMath math="h(s') \le c^*(s', s) + h(s)"/>라는 뜻이다</>],

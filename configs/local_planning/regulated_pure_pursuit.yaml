@@ -42,7 +42,7 @@ params:
     default: 0.05
     min: 0.005
     max: 1.0
-    description: 명령 원호를 따라 충돌을 검사하는 호길이 간격 (meters). (Macenski et al. 2023)
+    description: 명령 arc를 따라 충돌을 검사하는 호길이 간격 (meters). (Macenski et al. 2023)
   - name: max_speed
     type: float
     default: 0.8
@@ -54,7 +54,7 @@ params:
     default: 1.5
     min: 0.01
     max: 20.0
-    description: 최대 각속도 (rad/s).
+    description: 최대 angular velocity (rad/s).
   - name: slow_radius
     type: float
     default: 0.5

@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 
 // sandbox 수치 파라미터용 슬라이더. 드래그 중에는 값 표시만 갱신하고, 놓는 순간
-// (pointerup/keyup) 커밋해 엔진을 재실행한다 — 라이브 planner 재계산이 드래그를
+// (pointerup/keyup) 커밋해 엔진을 재실행한다 — live planner 재계산이 드래그를
 // 버벅이게 하지 않도록.
 interface ParamSliderProps {
     label: string;

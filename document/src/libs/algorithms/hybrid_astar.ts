@@ -2,7 +2,7 @@ import {GridMap} from "../grid";
 import {discCollides} from "./sampling_space";
 import {TraceEvent} from "../trace/types";
 
-// 브라우저 라이브 데모용 Hybrid A*. 저장소 구현(Dolgov, Thrun, Montemerlo & Diebel
+// 브라우저 live demo용 Hybrid A*. 저장소 구현(Dolgov, Thrun, Montemerlo & Diebel
 // 2008 단순화판: Euclidean h, analytic expansion 없음)을 미러한다. 상태는 연속
 // SE(2) pose (x, y, θ)이고, closed set은 (x, y, θ) bin 위에서 관리된다.
 // sin/cos는 libm 구현별로 1 ULP 차이가 날 수 있어 python demo와는 허용 오차
