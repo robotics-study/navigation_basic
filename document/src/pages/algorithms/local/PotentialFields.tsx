@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../libs/i18n";
+import Proof from "../../../components/Proof";
 import Terms from "../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import Pseudocode from "../../../components/Pseudocode";
@@ -11,14 +11,6 @@ import potentialFieldsPy from "../../../../../python/navigation/local_planning/r
 import potentialFieldsCpp from "../../../../../cpp/src/local_planning/reactive/potential_fields.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 논증 블록 — 다른 알고리즘 페이지와 같은 패턴(본문은 직관, 형식 논증은 원할 때만).
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const PotentialFields = () => {
     const t = useTr()

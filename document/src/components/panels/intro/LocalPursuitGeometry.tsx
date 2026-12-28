@@ -11,7 +11,7 @@ const W = 340;
 const H = 300;
 const ROBOT = {x: 70, y: H - 70};        // 로봇 위치(뒷축), 위쪽(-y)이 진행 방향
 
-// 참조 경로: 오른쪽으로 완만히 휘는 곡선. t∈[0,1] 매개변수.
+// 참조 경로: 오른쪽으로 완만히 휘는 곡선. t∈[0,1] parameter.
 const pathPoint = (u: number): [number, number] => {
     const x = ROBOT.x + u * 250
     const y = ROBOT.y - 30 - Math.sin(u * 1.5) * 150

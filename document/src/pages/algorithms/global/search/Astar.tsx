@@ -1,9 +1,9 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../../libs/i18n";
 import Terms from "../../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../../components/math/Tex";
 import AStarSandbox from "../../../../components/panels/global/astar/AStarSandbox";
 import TraceReplay from "../../../../components/panels/global/TraceReplay";
+import Proof from "../../../../components/Proof";
 import CodeTabs from "../../../../components/CodeTabs";
 import Pseudocode from "../../../../components/Pseudocode";
 import astarPy from "../../../../../../python/navigation/global_planning/search/astar.py?raw";
@@ -12,14 +12,6 @@ import astarCpp from "../../../../../../cpp/src/global_planning/search/astar.cpp
 import discreteSearchHpp from "../../../../../../cpp/include/navigation/global_planning/search/discrete_search.hpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 증명 블록 — 본문 흐름은 직관 중심으로 유지하고, 형식 증명은 원할 때만 편다.
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const Astar = () => {
     const t = useTr()
@@ -134,7 +126,7 @@ const Astar = () => {
                         <li><strong>completeness</strong>: 유한 그래프에서 경로가 존재하면 반드시 찾는다.</li>
                         <li><strong>최적성</strong>: <InlineMath math="h"/>가 admissible이면 최적이다.
                             한번 확장한 노드를 다시 열지 않는 구현이라면 consistent이기도 해야 한다.
-                            가중치 <InlineMath math="w > 1"/>에서는 비용이 최대{" "}
+                            weight <InlineMath math="w > 1"/>에서는 비용이 최대{" "}
                             <InlineMath math="w \cdot C^*"/>다.</li>
                         <li><strong>최적 효율성</strong>: consistent heuristic에서는, 같은 heuristic
                             정보를 쓰는 어떤 최적 알고리즘도 tie-breaking 차이를 빼면 A*보다 적은
@@ -304,13 +296,13 @@ return failure`}/>
                         ["(\\sqrt{2}-1)\\min(\\Delta r, \\Delta c)", <>대각 스텝 <InlineMath math="\min(\Delta r, \Delta c)"/>개의 추가 비용. 각각 1 대신 <InlineMath math="\sqrt 2"/>가 든다</>],
                     ]}/>
                     <p>
-                        admissible heuristic에 가중치를 곱하면 <strong>weighted A*</strong>(Pohl,
+                        admissible heuristic에 weight를 곱하면 <strong>weighted A*</strong>(Pohl,
                         1970)가 된다. frontier를 <InlineMath math="f = g + w\,h"/>
                         (<InlineMath math="w > 1"/>)로 정렬한다. 탐색은 greedy해지고 보통 확장
                         노드가 줄어든다. 최적성은 잃지만, 반환 경로의 비용은 최적의{" "}
                         <InlineMath math="w"/>배를 넘지 않는다. <InlineMath math="w = 0"/>이면
                         Dijkstra이고, <InlineMath math="w"/>가 커질수록 greedy best-first에 가까워진다.
-                        이 저장소에서는 <code>heuristic_weight</code> parameter가 이 가중치다.
+                        이 저장소에서는 <code>heuristic_weight</code> parameter가 이 weight다.
                     </p>
                 </>}
             />
@@ -443,7 +435,7 @@ return failure`}/>
                 </p>}
                 ko={<p>
                     아래 sandbox는 브라우저에서 A*를 실시간으로 실행한다. grid를 드래그해 벽을
-                    그리거나 지우고, 두 끝점을 끌어 시작과 목표를 옮기고, 가중치{" "}
+                    그리거나 지우고, 두 끝점을 끌어 시작과 목표를 옮기고, weight{" "}
                     <InlineMath math="w"/>를 바꿀 수 있다. <InlineMath math="w"/>가 커질수록 탐색
                     영역(남색)의 모양이 달라진다. <InlineMath math="w = 0"/>이면 모든 방향으로 고르게
                     퍼진다. <InlineMath math="w"/>가 크면 U자 pocket 안으로 들어갔다가 더 긴 경로를
@@ -483,7 +475,7 @@ return failure`}/>
                 </p>}
                 ko={<p>
                     이 저장소에서 Dijkstra와 A*는 하나의 best-first 루프(lazy priority queue, edge
-                    relaxation, trace 방출)를 공유한다. A*는 heuristic을 켜고 parameter에서 가중치{" "}
+                    relaxation, trace 방출)를 공유한다. A*는 heuristic을 켜고 parameter에서 weight{" "}
                     <InlineMath math="w"/>를 읽어 오는 작은 subclass다. 아래 코드는 전체 소스다.
                 </p>}
             />

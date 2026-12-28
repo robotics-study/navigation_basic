@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../libs/i18n";
+import Proof from "../../../components/Proof";
 import Terms from "../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import MpcSandbox from "../../../components/panels/local/mpc/MpcSandbox";
@@ -12,14 +12,6 @@ import mpcHpp from "../../../../../cpp/include/navigation/local_planning/predict
 import mpcCpp from "../../../../../cpp/src/local_planning/predictive/mpc.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 유도 블록. 다른 알고리즘 페이지와 같은 패턴(본문은 직관, 형식적 전개는 원할 때만 편다).
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const Mpc = () => {
     const t = useTr()
@@ -111,7 +103,7 @@ const Mpc = () => {
                     ["c_k", "p_k의 clearance. 가장 가까운 occupied cell 중심까지의 연속 거리에서 footprint 반경을 뺀 값"],
                     ["d_{\\min}", "장애물 활성화 거리. clearance가 d_{\\min} 이상이면 penalty는 0"],
                     ["v_{k-1},\\ \\omega_{k-1}", "스텝 k를 만든 제어. control effort를 작게 유지하려고 penalty를 준다"],
-                    ["w_{\\text{goal}},\\ w_{\\text{obstacle}},\\ w_{\\text{control}}", "세 항의 가중치"],
+                    ["w_{\\text{goal}},\\ w_{\\text{obstacle}},\\ w_{\\text{control}}", "세 항의 weight"],
                 ]}/>}
             />
             <T

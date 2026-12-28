@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../libs/i18n";
+import Proof from "../../../components/Proof";
 import Terms from "../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import TebSandbox from "../../../components/panels/local/teb/TebSandbox";
@@ -12,14 +12,6 @@ import tebHpp from "../../../../../cpp/include/navigation/local_planning/band/te
 import tebCpp from "../../../../../cpp/src/local_planning/band/teb.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 유도 블록. 다른 알고리즘 페이지와 같은 패턴(본문은 직관, 형식적 전개는 원할 때만 편다).
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const Teb = () => {
     const t = useTr()
@@ -98,7 +90,7 @@ const Teb = () => {
                     optimization. If it were allowed to move, the term would never settle:
                 </p>}
                 ko={<p>
-                    비용은 여섯 개의 soft-constraint 항을 각자의 가중치로 더한 값이고, 매 tick gradient descent로
+                    비용은 여섯 개의 soft-constraint 항을 각자의 weight로 더한 값이고, 매 tick gradient descent로
                     최소화한다. 첫 항은 band를 참조 경로 쪽으로 당긴다. 각 pose를 당기는 기준점은 tick 시작 시점의
                     pose 위치로 정하고 최적화 동안 고정한다. 기준점이 함께 움직이면 이 항은 안정되지 않는다:
                 </p>}
@@ -133,7 +125,7 @@ const Teb = () => {
                     ["p_i", "내부 pose i의 (x, y) 위치. 최적화 변수"],
                     ["v_i", <>pose i의 참조점. 이번 tick의 최적화를 시작할 때 <InlineMath math="p_i"/>에서 가장 가까운,
                         잘라낸 참조 경로 위의 점이며 tick 내내 고정된다</>],
-                    ["w_{\\text{path}}", "참조 경로 추종 가중치"],
+                    ["w_{\\text{path}}", "참조 경로 추종 weight"],
                 ]}/>}
             />
             <T
@@ -168,7 +160,7 @@ const Teb = () => {
                     ["g_i", <>pose i의 clearance 위반량. <InlineMath math="p_i"/>가 장애물에{" "}
                         <InlineMath math="d_{\min}"/>보다 가까울 때만 양수</>],
                     ["f_{\\text{obs}}", "장애물 clearance 비용"],
-                    ["w_{\\text{obstacle}}", "장애물 clearance 가중치"],
+                    ["w_{\\text{obstacle}}", "장애물 clearance weight"],
                 ]}/>}
             />
             <T
@@ -203,7 +195,7 @@ const Teb = () => {
                     ["v_{\\max},\\ \\omega_{\\max}", "로봇의 최고 속도와 최대 angular velocity"],
                     ["f_{\\text{vel}}", <>속도 한계 비용. <InlineMath math="v_i"/>와{" "}
                         <InlineMath math="\omega_i"/>가 모두 한계 안이면 0</>],
-                    ["w_{\\text{velocity}}", "속도 한계 가중치"],
+                    ["w_{\\text{velocity}}", "속도 한계 weight"],
                 ]}/>}
             />
             <BlockMath math="a_i = \frac{v_{i+1} - v_i}{0.5(\Delta T_i + \Delta T_{i+1})}, \qquad f_{\text{acc}} = w_{\text{acceleration}} \sum_{i=0}^{n-3} \max(0, |a_i| - a_{\max})^2"/>
@@ -218,7 +210,7 @@ const Teb = () => {
                     ["a_i", "구간 i와 i+1 사이의 translational 가속도"],
                     ["a_{\\max}", "로봇의 가속 한계"],
                     ["f_{\\text{acc}}", "가속 한계 비용. 이 구현은 translational 가속도만 다루고 회전 가속도 항은 뺐다"],
-                    ["w_{\\text{acceleration}}", "가속 한계 가중치"],
+                    ["w_{\\text{acceleration}}", "가속 한계 weight"],
                 ]}/>}
             />
             <T
@@ -240,7 +232,7 @@ const Teb = () => {
                 ]}/>}
                 ko={<Terms items={[
                     ["f_{\\text{time}}", "시간 최적성 비용. 계획한 전체 시간에 비례한다"],
-                    ["w_{\\text{time}}", <>시간 최적성 가중치. 올릴수록 나머지 다섯 항이 허용하는 범위에서{" "}
+                    ["w_{\\text{time}}", <>시간 최적성 weight. 올릴수록 나머지 다섯 항이 허용하는 범위에서{" "}
                         <InlineMath math="\Delta T"/>가 줄어든다</>],
                 ]}/>}
             />
@@ -286,7 +278,7 @@ const Teb = () => {
                     ["h_i", <>two-pose arc 잔차. <InlineMath math="s_i"/>와 <InlineMath math="s_{i+1}"/>이 곡률이 일정한
                         같은 arc 위에 있으면 0이 된다 (Rösmann et al. 2012)</>],
                     ["f_{\\text{kin}}", "nonholonomic kinematics 비용 (Rösmann et al. 2012)"],
-                    ["w_{\\text{kinematics}}", "kinematics 가중치. 보통 여섯 항 중 가장 크다. 로봇이 따라갈 수 없는 pose sequence라면 나머지 항을 줄여도 의미가 없기 때문이다"],
+                    ["w_{\\text{kinematics}}", "kinematics weight. 보통 여섯 항 중 가장 크다. 로봇이 따라갈 수 없는 pose sequence라면 나머지 항을 줄여도 의미가 없기 때문이다"],
                 ]}/>}
             />
             <TebOptimizationFigure/>
@@ -536,7 +528,7 @@ return (v, omega)`}/>
                         ]}/>
                         <p>
                             좌변은 위 비용 항의 <InlineMath math="h_i"/>다. 따라서 two-pose arc 가정을 만족하는 pose
-                            쌍에서는 <InlineMath math="h_i = 0"/>이다. 이를 제곱해 가중치를 곱하면 제약이 soft penalty로
+                            쌍에서는 <InlineMath math="h_i = 0"/>이다. 이를 제곱해 weight를 곱하면 제약이 soft penalty로
                             바뀐다. 가정을 만족하는 pose 쌍은 비용이 0이고, 현이 이등분선 방향에서 벗어날수록 비용이
                             커진다.
                         </p>

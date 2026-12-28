@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../libs/i18n";
+import Proof from "../../../components/Proof";
 import Terms from "../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import MppiSandbox from "../../../components/panels/local/mppi/MppiSandbox";
@@ -12,14 +12,6 @@ import mppiHpp from "../../../../../cpp/include/navigation/local_planning/predic
 import mppiCpp from "../../../../../cpp/src/local_planning/predictive/mppi.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 유도 블록. 다른 알고리즘 페이지와 같은 패턴(본문은 직관, 형식적 전개는 원할 때만 편다).
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const Mppi = () => {
     const t = useTr()
@@ -99,7 +91,7 @@ const Mppi = () => {
                 </p>}
             />
 
-            <h2>{t("The Path-Integral Weights", "path integral 가중치")}</h2>
+            <h2>{t("The Path-Integral Weights", "path integral weight")}</h2>
             <T
                 en={<p>
                     Each sample is scored by the cost defined on the MPC page:{" "}
@@ -110,7 +102,7 @@ const Mppi = () => {
                 ko={<p>
                     각 sample의 비용은 MPC 페이지에서 정의한 비용으로 계산한다. <InlineMath math="V_k"/>를 unicycle
                     모델로 rollout해 goal, obstacle, control 항을 합산하고, 그 값을{" "}
-                    <InlineMath math="S_k = J(V_k)"/>라 한다. sample들은 비용이 클수록 지수적으로 작아지는 가중치로
+                    <InlineMath math="S_k = J(V_k)"/>라 한다. sample들은 비용이 클수록 지수적으로 작아지는 weight로
                     합친다:
                 </p>}
             />
@@ -127,7 +119,7 @@ const Mppi = () => {
                 ko={<Terms items={[
                     ["S_k", <>sample k의 비용. MPC 페이지의 <InlineMath math="J(U)"/>를 <InlineMath math="V_k"/>에 대해 계산한 값으로, goal 거리, obstacle hinge, control 노력을 horizon에 걸쳐 합산한다</>],
                     ["\\beta", "최소 비용 \\min_k S_k. 수치 안정을 위해 빼며 비율에서 상쇄된다"],
-                    ["\\lambda", "temperature. 작으면 가중치가 최소비용 sample에 몰리고, 크면 균일하게 퍼진다"],
+                    ["\\lambda", "temperature. 작으면 weight가 최소비용 sample에 몰리고, 크면 균일하게 퍼진다"],
                     ["w_k", "sample k의 softmax importance weight. \\sum_k w_k = 1로 정규화된다"],
                     ["\\varepsilon_k", "sample k의 원래 noise. 갱신에는 clamp된 sample이 아니라 이 noise의 가중 평균을 쓴다"],
                     ["\\hat U", "갱신되는 공칭 control sequence. 첫 제어를 실행하기 전에 box로 projection한다"],
@@ -143,8 +135,8 @@ const Mppi = () => {
                 </p>}
                 ko={<p>
                     temperature <InlineMath math="\lambda"/>는 비용이 갱신에 얼마나 강하게 반영되는지를 정한다.{" "}
-                    <InlineMath math="\lambda \to 0"/>이면 가중치가 argmin이 되어 최소비용 sample 하나만 따라간다.{" "}
-                    <InlineMath math="\lambda \to \infty"/>이면 모든 가중치가 <InlineMath math="1/K"/>에
+                    <InlineMath math="\lambda \to 0"/>이면 weight가 argmin이 되어 최소비용 sample 하나만 따라간다.{" "}
+                    <InlineMath math="\lambda \to \infty"/>이면 모든 weight가 <InlineMath math="1/K"/>에
                     가까워져, 비용을 무시한 단순 평균이 된다.
                 </p>}
             />
@@ -190,7 +182,7 @@ const Mppi = () => {
                         <li><strong><InlineMath math="K"/>, <InlineMath math="\sigma"/>,{" "}
                             <InlineMath math="\lambda"/>에 함께 민감하다.</strong> sample이 너무 적거나 noise가
                             너무 작으면 빠져나갈 길을 덮는 sample이 나오지 않을 수 있다. noise가 너무 크면 평균이
-                            떨린다. temperature가 맞지 않으면 가중치가 sample 하나에 몰리거나 비용을 무시하게 된다. 공칭
+                            떨린다. temperature가 맞지 않으면 weight가 sample 하나에 몰리거나 비용을 무시하게 된다. 공칭
                             control sequence를 지난 tick에서 warm-start하면 연속한 계획이 일관되게 유지된다.</li>
                     </ul>
                 </>}
@@ -205,7 +197,7 @@ const Mppi = () => {
                 </p>}
                 ko={<p>
                     매 tick 공칭 control sequence를 warm-start하고, Gauss noise를 더한 sample{" "}
-                    <InlineMath math="K"/>개를 뽑아 각각의 비용과 softmax 가중치를 구한다. noise의 가중
+                    <InlineMath math="K"/>개를 뽑아 각각의 비용과 softmax weight를 구한다. noise의 가중
                     평균으로 공칭 control sequence를 갱신한 뒤 첫 제어만 실행한다.
                 </p>}
             />
@@ -259,11 +251,11 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
                     <li>각 sample을 rollout해 MPC 페이지와 같은 비용 <InlineMath math="J"/>를 계산한다.</li>
                     <li><strong>underflow 방지.</strong> 지수를 취하기 전에 뺄{" "}
                         <InlineMath math="\beta = \min_k S_k"/>를 구한다. 비용은 수백에서 수천까지 커질 수 있다.
-                        수천인 비용에 그대로 <InlineMath math="\exp(-S_k/\lambda)"/>를 취하면 모든 가중치가
+                        수천인 비용에 그대로 <InlineMath math="\exp(-S_k/\lambda)"/>를 취하면 모든 weight가
                         0으로 underflow해 정규화가 <InlineMath math="0/0"/>이 된다. <InlineMath math="\beta"/>를
                         빼면 최소비용 sample이 <InlineMath math="\exp(0) = 1"/>이 되어 정규화항이 1 이상이고, 뺀
                         값은 비율에서 상쇄된다.</li>
-                    <li>정규화된 softmax 가중치를 만든다.</li>
+                    <li>정규화된 softmax weight를 만든다.</li>
                     <li>공칭 control sequence를 <em>원래 noise</em>의 가중 평균만큼 옮긴 뒤 box로 projection한다.</li>
                     <li>MPC의 첫 제어와 같이, 실행 속도를 현재 속도에서 가속 한계로 낼 수 있는 범위로 제한한 뒤
                         box로 clamp한다.</li>
@@ -274,7 +266,7 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
 
             <Proof title={t(
                 "Derivation (the information-theoretic weight)",
-                "유도 (정보이론 가중치)",
+                "유도 (정보이론 weight)",
             )}>
                 <T
                     en={<>
@@ -344,7 +336,7 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
                             importance weight는 지수 비용을 정규화한 값이다:</p>
                         <BlockMath math="w_k = \frac{\exp(-S_k/\lambda)}{\sum_j \exp(-S_j/\lambda)}, \qquad \mathbb{E}_{q^\star}[V] \approx \sum_k w_k\, V_k"/>
                         <Terms items={[
-                            ["w_k", "sample k의 Monte Carlo importance weight. 위의 softmax 가중치와 같다"],
+                            ["w_k", "sample k의 Monte Carlo importance weight. 위의 softmax weight와 같다"],
                             ["V_k", "base 분포 p에서 뽑은 sample k"],
                         ]}/>
                         <p>모든 비용에서 <InlineMath math="\beta = \min_k S_k"/>를 빼면 분자와 분모에{" "}
@@ -373,11 +365,11 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
                 ko={<p>
                     temperature를 잘못 고르면 MPPI가 제대로 동작하지 않는다. 이를 진단하는 지표가{" "}
                     <strong>effective sample size</strong>{" "}
-                    <InlineMath math="N_{\text{eff}} = (\sum_k w_k)^2 / \sum_k w_k^2"/>다. 의미 있는 가중치를 가진
+                    <InlineMath math="N_{\text{eff}} = (\sum_k w_k)^2 / \sum_k w_k^2"/>다. 의미 있는 weight를 가진
                     sample이 몇 개인지를 나타낸다. <InlineMath math="\lambda"/>가 너무 작으면{" "}
                     <InlineMath math="N_{\text{eff}}"/>가 1에 가까워지고, 갱신이 sample 하나에 좌우되어 분산이
                     커진다. <InlineMath math="\lambda"/>가 너무 크면 <InlineMath math="N_{\text{eff}}"/>가{" "}
-                    <InlineMath math="K"/>에 가까워지지만, 가중치가 좋은 control sequence와 나쁜 control sequence를 구분하지 못한다.
+                    <InlineMath math="K"/>에 가까워지지만, weight가 좋은 control sequence와 나쁜 control sequence를 구분하지 못한다.
                     아래 데모에서 <InlineMath math="\lambda = 0.1"/>이면{" "}
                     <InlineMath math="N_{\text{eff}}"/>가 1에 가까운데도 로봇이 goal에 도달한다.{" "}
                     <InlineMath math="\lambda = 5"/>에서는 느려지다가 goal 바로 앞에서 멈춘다.
@@ -450,14 +442,14 @@ return (clamp(v0,0,v_max), clampsym(Û_0.omega, omega_max))  # 9  execute only �
                 ]}
                 caption={t(
                     "Box–Muller sampling, baseline-shifted softmax weights, and the weighted-average update, embedded from the repository sources",
-                    "Box–Muller sampling, baseline을 뺀 softmax 가중치, 가중 평균 갱신. 저장소 소스를 그대로 불러왔다",
+                    "Box–Muller sampling, baseline을 뺀 softmax weight, 가중 평균 갱신. 저장소 소스를 그대로 불러왔다",
                 )}
             />
 
             <h2>References</h2>
             <ol>
                 <li>
-                    G. Williams, A. Aldrich, E. A. Theodorou,{" "}
+                    G. Williams, P. Drews, B. Goldfain, J. M. Rehg, E. A. Theodorou,{" "}
                     <a href="https://doi.org/10.1109/ICRA.2016.7487277" target="_blank" rel="noopener noreferrer">
                         <em>Aggressive driving with model predictive path integral control</em>
                     </a>, 2016 IEEE International Conference on Robotics and Automation (ICRA), pp. 1433–1440.

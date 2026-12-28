@@ -1,4 +1,4 @@
-"""Model Predictive Path Integral control (Williams, Aldrich & Theodorou, ICRA
+"""Model Predictive Path Integral control (Williams et al., ICRA
 2016, DOI 10.1109/ICRA.2016.7487277; Williams et al., IEEE T-RO 34(6):1603-1622,
 2018, DOI 10.1109/TRO.2018.2865891): each tick draws K Gaussian-perturbed control
 sequences, rolls each out, scores it with the *same* shared receding-horizon cost

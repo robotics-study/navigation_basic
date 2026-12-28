@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../libs/i18n";
+import Proof from "../../../components/Proof";
 import Terms from "../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import OrcaSandbox from "../../../components/panels/local/orca/OrcaSandbox";
@@ -13,13 +13,6 @@ import velocityObstacleHpp from "../../../../../cpp/include/navigation/local_pla
 import velocityObstacleCpp from "../../../../../cpp/src/local_planning/velocity/velocity_obstacle.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const Orca = () => {
     const t = useTr()

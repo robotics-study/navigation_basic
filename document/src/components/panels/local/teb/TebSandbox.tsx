@@ -171,7 +171,7 @@ const TebScene = ({panel = 640}: {panel?: number}) => {
                     <div className="flex flex-col gap-0.5 text-[11px] text-muted text-left max-w-[20rem]">
                         <span>{t(
                             "w_time: weight on finishing early. Raise it and the pose sequence cuts corners more tightly",
-                            "w_time: 빨리 도착하는 데 주는 가중치. 올리면 pose sequence가 코너를 더 바짝 돈다",
+                            "w_time: 빨리 도착하는 데 주는 weight. 올리면 pose sequence가 코너를 더 바짝 돈다",
                         )}</span>
                         <span>{t(
                             "v_max: top speed. Raise it to move faster, though the turn-rate and acceleration limits then apply more often",

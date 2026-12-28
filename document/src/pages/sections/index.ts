@@ -19,6 +19,7 @@ const data: ISectionIntro[] = [
             {en: "Where It Sits in the Navigation Stack", ko: "Navigation Stack에서의 위치"},
             {en: "Two Families: Search and Sampling", ko: "두 계열: Search와 Sampling"},
             {en: "Suggested Reading Order", ko: "권장 읽기 순서"},
+            {en: "References", ko: "References"},
         ],
     },
     {
@@ -30,6 +31,7 @@ const data: ISectionIntro[] = [
             {en: "Families of Local Planners", ko: "Local planner의 계열"},
             {en: "Geometry of DWA and Pure Pursuit", ko: "DWA와 Pure Pursuit의 기하"},
             {en: "What Comes Next", ko: "다음"},
+            {en: "References", ko: "References"},
         ],
     },
 ]

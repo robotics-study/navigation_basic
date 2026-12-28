@@ -94,7 +94,7 @@ const MppiScene = ({panel = 640}: {panel?: number}) => {
                         )}</span>
                         <span>{t(
                             "λ — softmax temperature. Small λ concentrates weight on the cheapest sample, large λ averages the samples uniformly",
-                            "λ: softmax temperature. 작으면 최소비용 sample에 가중치가 몰리고, 크면 sample을 균일하게 평균한다",
+                            "λ: softmax temperature. 작으면 최소비용 sample에 weight가 몰리고, 크면 sample을 균일하게 평균한다",
                         )}</span>
                         <span>{t(
                             "σ_v — spread of the velocity noise. A wider spread explores more but makes the average noisier",

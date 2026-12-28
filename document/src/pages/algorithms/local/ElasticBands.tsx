@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../libs/i18n";
+import Proof from "../../../components/Proof";
 import Terms from "../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import ElasticBandsSandbox from "../../../components/panels/local/elastic_bands/ElasticBandsSandbox";
@@ -12,14 +12,6 @@ import elasticBandsHpp from "../../../../../cpp/include/navigation/local_plannin
 import elasticBandsCpp from "../../../../../cpp/src/local_planning/band/elastic_bands.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 유도 블록. 다른 알고리즘 페이지와 같은 패턴(본문은 직관, 형식적 전개는 원할 때만 편다).
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const ElasticBands = () => {
     const t = useTr()
@@ -185,7 +177,7 @@ const ElasticBands = () => {
                         ]}/>
                         <p>
                             <strong>주장.</strong> 인접한 두 bubble이 겹치면 두 중심을 잇는 선분은 두 원반으로
-                            덮인다. 겹침 조건과 선분의 매개변수 표현은 다음과 같다:
+                            덮인다. 겹침 조건과 선분의 parameter 표현은 다음과 같다:
                         </p>
                         <BlockMath math="\lVert c_i - c_{i+1} \rVert < \rho_i + \rho_{i+1}, \qquad p(t) = (1-t)\,c_i + t\,c_{i+1}, \quad t \in [0, 1]"/>
                         <Terms items={[
@@ -193,7 +185,7 @@ const ElasticBands = () => {
                             ["\\rho_i,\\ \\rho_{i+1}", "그 두 반경"],
                             ["p(t)", <><InlineMath math="c_i"/>(<InlineMath math="t=0"/>)에서{" "}
                                 <InlineMath math="c_{i+1}"/>(<InlineMath math="t=1"/>)까지 선분 위를 움직이는 점</>],
-                            ["t", "선분 위의 위치를 0에서 1 사이로 나타낸 매개변수"],
+                            ["t", "선분 위의 위치를 0에서 1 사이로 나타낸 parameter"],
                         ]}/>
                         <p>
                             <InlineMath math="p(t)"/>에서 두 끝점까지의 거리는 <InlineMath math="t"/>에 대해

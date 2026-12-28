@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../../libs/i18n";
+import Proof from "../../../../components/Proof";
 import Terms from "../../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../../components/math/Tex";
 import Pseudocode from "../../../../components/Pseudocode";
@@ -10,14 +10,6 @@ import sstPy from "../../../../../../python/navigation/global_planning/sampling/
 import sstCpp from "../../../../../../cpp/src/global_planning/sampling/sst.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 논증 블록 — 본문은 직관 중심으로 유지하고, 형식 논증은 원할 때만 편다.
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const Sst = () => {
     const t = useTr()
@@ -58,8 +50,22 @@ const Sst = () => {
                         simple unicycle model. A state is <InlineMath math="(x, y, \theta)"/>, a control
                         is a forward speed and turn rate <InlineMath math="(v, \omega)"/> held constant,
                         and an edge is the arc obtained by Euler integration. Cost is the length of that
-                        arc, so it can be compared with the earlier planners. The algorithm has two
-                        radii:
+                        arc, so it can be compared with the earlier planners. One propagation applies
+                    </p>
+                    <BlockMath math="\theta_{k+1} = \theta_k + \omega\,\Delta t, \qquad \begin{bmatrix} x_{k+1} \\ y_{k+1} \end{bmatrix} = \begin{bmatrix} x_k \\ y_k \end{bmatrix} + v\,\Delta t \begin{bmatrix} \cos\theta_{k+1} \\ \sin\theta_{k+1} \end{bmatrix}"/>
+                    <Terms items={[
+                        ["x_k,\\ y_k,\\ \\theta_k", "position and heading after k integration steps"],
+                        ["v,\\ \\omega", "speed and turn rate, drawn at random and held constant for a random duration T"],
+                        ["\\Delta t", <>integration step <InlineMath math="T/K"/>, where the number of steps <InlineMath math="K"/> is chosen so that waypoints are at most 0.2 m apart</>],
+                    ]}/>
+                    <p>
+                        For <InlineMath math="v = 1"/> m/s, <InlineMath math="\omega = 0.5"/> rad/s
+                        and <InlineMath math="T = 1"/> s this gives five steps of 0.2 s, and starting from
+                        the origin the robot ends at <InlineMath math="(0.946, 0.293)"/> with heading 0.5
+                        rad and cost 1.0. The exact arc ends at <InlineMath math="(0.959, 0.245)"/>. The
+                        difference of 0.05 m does not matter to the planner, because the tree stores the
+                        integrated waypoints and never tries to reach a prescribed state. The algorithm has
+                        two radii:
                     </p>
                     <BlockMath math="x_{\text{sel}} = \arg\min_{x \in V_{\text{act}} \,\cap\, B(s, \delta_{\text{BN}})} \mathrm{cost}(x) \qquad\qquad \text{keep } x_{\text{new}} \iff \mathrm{cost}(x_{\text{new}}) < \mathrm{cost}\bigl(\mathrm{rep}(w)\bigr)"/>
                     <Terms items={[
@@ -91,7 +97,19 @@ const Sst = () => {
                         없는지만 답하고, planner가 간단한 unicycle 모델을 갖고 있다. 상태는{" "}
                         <InlineMath math="(x, y, \theta)"/>, control은 일정하게 유지하는 전진 속도와 회전
                         속도 <InlineMath math="(v, \omega)"/>, edge는 이를 Euler 적분해 얻은 호다. 비용은
-                        arc의 길이라서 앞의 planner들과 비교할 수 있다. 알고리즘에는 반경이 두 개 있다.
+                        arc의 길이라서 앞의 planner들과 비교할 수 있다. propagation 한 번은 다음 식을 반복한다.
+                    </p>
+                    <BlockMath math="\theta_{k+1} = \theta_k + \omega\,\Delta t, \qquad \begin{bmatrix} x_{k+1} \\ y_{k+1} \end{bmatrix} = \begin{bmatrix} x_k \\ y_k \end{bmatrix} + v\,\Delta t \begin{bmatrix} \cos\theta_{k+1} \\ \sin\theta_{k+1} \end{bmatrix}"/>
+                    <Terms items={[
+                        ["x_k,\\ y_k,\\ \\theta_k", "적분 k단계 뒤의 위치와 heading"],
+                        ["v,\\ \\omega", "속도와 회전 속도. random하게 뽑아 random한 시간 T 동안 일정하게 유지한다"],
+                        ["\\Delta t", <>적분 간격 <InlineMath math="T/K"/>. 단계 수 <InlineMath math="K"/>는 waypoint 간격이 0.2 m 이하가 되도록 정한다</>],
+                    ]}/>
+                    <p>
+                        <InlineMath math="v = 1"/> m/s, <InlineMath math="\omega = 0.5"/> rad/s, <InlineMath math="T = 1"/> s이면
+                        0.2초씩 다섯 단계이고, 원점에서 출발한 로봇은 <InlineMath math="(0.946, 0.293)"/>에 heading 0.5 rad, 비용
+                        1.0으로 도착한다. 정확한 호의 끝은 <InlineMath math="(0.959, 0.245)"/>다. 0.05 m의 차이는 planner에 문제가
+                        되지 않는다. 트리는 적분한 waypoint를 저장할 뿐 정해진 상태에 도달하려 하지 않기 때문이다. 알고리즘에는 반경이 두 개 있다.
                     </p>
                     <BlockMath math="x_{\text{sel}} = \arg\min_{x \in V_{\text{act}} \,\cap\, B(s, \delta_{\text{BN}})} \mathrm{cost}(x) \qquad\qquad \text{keep } x_{\text{new}} \iff \mathrm{cost}(x_{\text{new}}) < \mathrm{cost}\bigl(\mathrm{rep}(w)\bigr)"/>
                     <Terms items={[
@@ -116,6 +134,42 @@ const Sst = () => {
                     </p>
                 </>}
             />
+            <h3>{t("The witness test by hand", "손으로 따라가는 witness 검사")}</h3>
+            <T
+                en={<p>
+                    Let <InlineMath math="\delta_s = 0.5"/>, and let the only witness nearby
+                    be <InlineMath math="w_1 = (2, 2)"/>, whose representative <InlineMath math="a"/> has
+                    cost 3.0. Three propagations end in the same area:
+                </p>}
+                ko={<p>
+                    <InlineMath math="\delta_s = 0.5"/>이고 근처의
+                    witness는 <InlineMath math="w_1 = (2, 2)"/> 하나이며, 그
+                    representative <InlineMath math="a"/>의 비용은 3.0이라 하자. 세 번의 propagation이 같은 근방에서 끝난다.
+                </p>}
+            />
+            <table>
+                <thead>
+                <tr><th>{t("New node", "새 노드")}</th><th>{t("Cost", "비용")}</th><th>{t("Distance to w₁", "w₁까지의 거리")}</th><th>{t("Decision", "판정")}</th></tr>
+                </thead>
+                <tbody>
+                <tr><td>p₁ = (2.3, 2.3)</td><td>2.8</td><td>0.424</td><td>{t("belongs to w₁, cheaper than a: kept, a becomes inactive", "w₁ 담당이고 a보다 싸다. 남기고 a는 inactive가 된다")}</td></tr>
+                <tr><td>p₂ = (2.6, 2.5)</td><td>4.0</td><td>0.781</td><td>{t("no witness within 0.5: becomes witness w₂ and is kept", "0.5 안에 witness가 없다. witness w₂가 되고 남는다")}</td></tr>
+                <tr><td>p₃ = (2.2, 2.1)</td><td>2.9</td><td>0.224</td><td>{t("belongs to w₁, not cheaper than p₁: discarded", "w₁ 담당이고 p₁보다 싸지 않다. 버린다")}</td></tr>
+                </tbody>
+            </table>
+            <T
+                en={<p>
+                    The witness stays at <InlineMath math="(2,2)"/> while its representative moves
+                    from <InlineMath math="a"/> to <InlineMath math="p_1"/>. If <InlineMath math="a"/> has
+                    children it remains in the tree as an inactive node, because their paths still pass
+                    through it. If it has none, it is deleted.
+                </p>}
+                ko={<p>
+                    representative는 <InlineMath math="a"/>에서 <InlineMath math="p_1"/>으로 바뀌지만
+                    witness는 <InlineMath math="(2,2)"/>에 그대로 있다. <InlineMath math="a"/>에 자식이 있으면 자식의
+                    경로가 <InlineMath math="a"/>를 지나므로 inactive 노드로 트리에 남는다. 자식이 없으면 삭제된다.
+                </p>}
+            />
 
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
@@ -134,7 +188,8 @@ const Sst = () => {
                         <InlineMath math="\delta_s"/> over iterations, is asymptotically optimal.</li>
                     <li><strong>Probabilistically complete</strong> in the{" "}
                         <InlineMath math="\delta"/>-robust sense: the guarantee covers problems whose
-                        solution has some clearance from obstacles, relative to the chosen radii.</li>
+                        solution has clearance <InlineMath math="\delta > \delta_{\text{BN}} + 2\delta_s"/>. A later section shows
+where this condition comes from.</li>
                     <li><strong>Cost</strong>: per iteration one BestNear scan over the active set
                         (<InlineMath math="O(|V_{\text{act}}|)"/>), one nearest-witness scan
                         (<InlineMath math="O(|W|)"/>), and the collision checks along the propagated
@@ -151,9 +206,10 @@ const Sst = () => {
                     <li><strong>anytime, 점근적 near-optimal</strong>: 최선 비용은 늘지 않는다. 반경이
                         고정된 SST는 최적에 가까운 비용으로 수렴하고, 반복에 따라{" "}
                         <InlineMath math="\delta_{\text{BN}}"/>과 <InlineMath math="\delta_s"/>를 줄이는
-                        SST*는 asymptotically optimal이다.</li>
+                        SST*는 asymptotically optimal하다.</li>
                     <li><strong>probabilistically complete</strong>: <InlineMath math="\delta"/>-robust 의미에서 성립한다.
-                        선택한 반경에 비해 장애물과 여유가 있는 해가 존재하는 문제에 대한 보장이다.</li>
+                        clearance가 <InlineMath math="\delta > \delta_{\text{BN}} + 2\delta_s"/>인 해가 존재하는 문제에 대한 보장이다. 이 조건이 어디서
+나오는지는 뒤의 절에서 보인다.</li>
                     <li><strong>비용</strong>: 반복마다 active 집합을 훑는 BestNear 한
                         번(<InlineMath math="O(|V_{\text{act}}|)"/>), 가장 가까운 witness를 찾는 스캔 한
                         번(<InlineMath math="O(|W|)"/>), propagation한 arc의 collision checking이 든다. near 집합
@@ -253,6 +309,13 @@ repeat max_iterations times:
                                 <InlineMath math="N_{\text{pack}}"/>, and the active count in the sandbox
                                 drops with it. <InlineMath math="\blacksquare"/>
                         </p>
+                        <p>
+                            For the repository defaults, <InlineMath math="\delta_s = 0.5"/> on a 10 × 10 m
+                            map, the bound is <InlineMath math="10.5^2/(\pi \cdot 0.25^2) = 561"/>. The
+                            default run on open01 ends with 167 active nodes after 30,000 iterations. The
+                            bound covers active nodes only. Inactive nodes stay in memory as long as they
+                            have active descendants.
+                        </p>
                     </>}
                     ko={<>
                         <p>
@@ -287,9 +350,175 @@ repeat max_iterations times:
                                 <InlineMath math="N_{\text{pack}}"/>이 작아지고, sandbox의 active 노드 수도
                                 줄어든다. <InlineMath math="\blacksquare"/>
                         </p>
+                        <p>
+                            10 × 10 m 맵에서 저장소 기본값 <InlineMath math="\delta_s = 0.5"/>를 쓰면
+                            상한은 <InlineMath math="10.5^2/(\pi \cdot 0.25^2) = 561"/>이다. open01에서 기본 설정으로
+                            30,000번 반복하면 active 노드는 167개다. 이 상한은 active 노드에만 해당한다. inactive 노드는 active 후손이
+                            있는 동안 메모리에 남는다.
+                        </p>
                     </>}
                 />
             </Proof>
+
+            <h2>{t("Near-Optimality and the Two Radii", "Near-optimality와 두 반경")}</h2>
+            <T
+                en={<>
+                    <p>
+                        Pruning could in principle remove exactly the nodes that lead to a good solution.
+                        The analysis of Li, Littlefield and Bekris (2016) shows when this does not happen.
+                        It assumes a system that can reach a full-dimensional neighborhood in small time,
+                        with Lipschitz dynamics and bounded second derivatives, a cost that is Lipschitz
+                        continuous, additive and increasing along a trajectory, and an optimal trajectory
+                        with clearance <InlineMath math="\delta"/>. Cover that trajectory with balls of
+                        radius <InlineMath math="\delta"/> around states <InlineMath math="x_i^*"/>. The
+                        central step is that a good node, once found, is never lost without a replacement.
+                    </p>
+                    <p>
+                        <strong>Stability.</strong> Let a node <InlineMath math="x"/> land
+                        within <InlineMath math="\delta_c = \delta - \delta_{\text{BN}} - 2\delta_s"/> of <InlineMath math="x_i^*"/>.
+                        Its witness <InlineMath math="w"/> is at distance at
+                        most <InlineMath math="\delta_s"/>, and whichever
+                        node <InlineMath math="x'"/> represents <InlineMath math="w"/> later is again
+                        within <InlineMath math="\delta_s"/> of <InlineMath math="w"/> and costs no more
+                        than <InlineMath math="x"/>. Hence at every later iteration
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        pruning은 원리적으로 좋은 해로 이어지는 노드를 지워 버릴 수도 있다. Li, Littlefield, Bekris(2016)의 분석은 그런 일이
+                        생기지 않는 조건을 보인다. 가정은 다음과 같다. 시스템은 짧은 시간 안에 상태 공간과 차원이 같은 근방에 도달할 수 있고, dynamics는
+                        Lipschitz이며 이계 도함수가 유계다. 비용은 Lipschitz 연속이고 더할 수 있으며 trajectory를 따라 증가한다. 최적 trajectory의
+                        clearance는 <InlineMath math="\delta"/>다. 이 trajectory를 상태 <InlineMath math="x_i^*"/>를 중심으로
+                        하는 반지름 <InlineMath math="\delta"/>의 공들로 덮는다. 핵심은 좋은 노드를 한 번 찾으면 대체할 노드 없이 잃는 일은 없다는
+                        것이다.
+                    </p>
+                    <p>
+                        <strong>안정성.</strong> 노드 <InlineMath math="x"/>가 <InlineMath math="x_i^*"/>에서 <InlineMath math="\delta_c = \delta - \delta_{\text{BN}} - 2\delta_s"/> 이내에
+                        들어왔다고 하자. 담당 witness <InlineMath math="w"/>는 <InlineMath math="\delta_s"/> 이내에 있다.
+                        이후 <InlineMath math="w"/>를 대표하는
+                        노드 <InlineMath math="x'"/>도 <InlineMath math="w"/>에서 <InlineMath math="\delta_s"/> 이내에
+                        있고 비용은 <InlineMath math="x"/>보다 크지 않다. 따라서 이후의 모든 반복에서 다음이 성립한다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="\begin{gathered} \lVert x' - x_i^* \rVert \le \lVert x' - w \rVert + \lVert w - x \rVert + \lVert x - x_i^* \rVert \le \delta_s + \delta_s + \delta_c = \delta - \delta_{\text{BN}}, \\[6pt] \mathrm{cost}(x') \le \mathrm{cost}(x) \end{gathered}"/>
+            <Terms items={[
+                ["x_i^*", t("a state on the optimal trajectory, center of the i-th ball", "최적 trajectory 위의 상태. i번째 공의 중심이다")],
+                ["x,\\ x'", t("the node that first landed near x_i*, and the current representative of its witness", "x_i* 근처에 처음 도착한 노드와, 그 witness의 현재 representative")],
+                ["w", t("witness of x", "x의 witness")],
+                ["\\delta_c", <T en={<><strong>new term</strong>: the radius within which a propagation has to land</>} ko={<><strong>새로 추가된 항</strong>: propagation이 도착해야 하는 반경</>}/>],
+                ["\\delta_{\\text{BN}},\\ \\delta_s,\\ \\delta", t("BestNear radius, witness radius, clearance", "BestNear 반경, witness 반경, clearance")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        <strong>Selection.</strong> If a sample falls
+                        within <InlineMath math="\delta - \delta_{\text{BN}}"/> of <InlineMath math="x_i^*"/> and
+                        within <InlineMath math="\delta_{\text{BN}}"/> of <InlineMath math="x'"/>, BestNear
+                        returns a node whose cost is at most <InlineMath math="\mathrm{cost}(x')"/> and
+                        which still lies in the ball of
+                        radius <InlineMath math="\delta"/> around <InlineMath math="x_i^*"/>. Such samples
+                        fill a region of positive volume, so this happens infinitely often, and each time a
+                        random control has a positive probability of landing
+                        within <InlineMath math="\delta_c"/> of the next
+                        state <InlineMath math="x_{i+1}^*"/>. For this
+                        argument <InlineMath math="\delta_c"/> has to be positive, which gives the condition
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <strong>선택.</strong> sample이 <InlineMath math="x_i^*"/>에서 <InlineMath math="\delta - \delta_{\text{BN}}"/> 이내이고 <InlineMath math="x'"/>에서 <InlineMath math="\delta_{\text{BN}}"/> 이내에
+                        떨어지면, BestNear는
+                        비용이 <InlineMath math="\mathrm{cost}(x')"/> 이하이면서 <InlineMath math="x_i^*"/>를 중심으로 하는
+                        반지름 <InlineMath math="\delta"/>의 공 안에 있는 노드를 반환한다. 이런 sample의 영역은 부피가 양수이므로 이 일은 무한히
+                        자주 일어난다. 그때마다 random control이 다음
+                        상태 <InlineMath math="x_{i+1}^*"/>에서 <InlineMath math="\delta_c"/> 이내에 도착할 확률은 양수다. 이
+                        논증에는 <InlineMath math="\delta_c"/>가 양수여야 하므로 다음 조건이 나온다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="\delta_{\text{BN}} + 2\,\delta_s < \delta \quad\Longrightarrow\quad \Pr\!\left[\limsup_{n \to \infty} Y_n \le \left(1 + \frac{K_x\,\delta}{C_\Delta}\right) C^*\right] = 1"/>
+            <Terms items={[
+                ["Y_n", t("cost of the best solution after n iterations", "반복 n번 뒤 가장 좋은 해의 비용")],
+                ["C^*", t("optimal cost", "최적 비용")],
+                ["K_x", t("Lipschitz constant used in the paper's cost bound", "논문의 비용 상한에 쓰인 Lipschitz 상수")],
+                ["C_\\Delta", t("cost of one segment of the optimal trajectory between consecutive balls", "이웃한 공 사이의 최적 trajectory 한 구간의 비용")],
+                ["\\delta_{\\text{BN}},\\ \\delta_s,\\ \\delta", t("BestNear radius, witness radius, clearance", "BestNear 반경, witness 반경, clearance")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        The factor is the price of fixed radii: at each ball the found trajectory may
+                        deviate by up to <InlineMath math="\delta"/>, and the relative error does not go
+                        away with more iterations. SST* removes it by running SST in stages. After each
+                        stage both radii are multiplied by <InlineMath math="\xi \in (0,1)"/>, and the paper
+                        lets stage <InlineMath math="j"/> run
+                        for <InlineMath math="(1 + \log j)\,\xi^{-(d+l+1)j} N_0"/> iterations,
+                        where <InlineMath math="d"/> and <InlineMath math="l"/> are the dimensions of the
+                        state and control spaces. For the
+                        unicycle, <InlineMath math="d = 3"/> and <InlineMath math="l = 2"/>.
+                        With <InlineMath math="\xi = 0.9"/> the stages grow by a
+                        factor <InlineMath math="0.9^{-6} = 1.88"/>, apart from the logarithm. The option in
+                        this repository uses <InlineMath math="\xi = 0.9"/> with stages that double in
+                        length.
+                    </p>
+                    <p>
+                        <strong>Where this implementation departs from the theory.</strong> The paper
+                        measures both radii in the full state space. The code here measures them between
+                        positions <InlineMath math="(x, y)"/> only. A cheap node that faces a wall can then
+                        replace a slightly more expensive node that faces the opening, and in the stability
+                        argument <InlineMath math="x'"/> is close to <InlineMath math="x_i^*"/> in position
+                        but not in heading. The guarantee above therefore does not carry over. The default
+                        radii would not satisfy the condition
+                        either: <InlineMath math="\delta_{\text{BN}} + 2\delta_s = 1.2 + 2(0.5) = 2.2"/> m,
+                        while the start of open01 is 0.75 m from the border of the map. The planner still
+                        works on these maps, but its success there is an observation and not a consequence
+                        of the theorem.
+                    </p>
+                    <p>
+                        <strong>Choosing the radii.</strong> A small <InlineMath math="\delta_s"/> keeps
+                        more nodes and more alternatives, at a higher cost per iteration. A large one prunes
+                        alternatives that may be needed in a narrow passage. On the sandbox map with 4000
+                        iterations and seeds 1 to 20:
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        이 계수는 반경을 고정한 대가다. 공마다 찾은 trajectory가 <InlineMath math="\delta"/>까지 벗어날 수 있고, 이 상대 오차는 반복을
+                        늘려도 없어지지 않는다. SST*는 SST를 여러 단계로 나누어 실행해 이 오차를 없앤다. 단계가 끝날 때마다 두
+                        반경에 <InlineMath math="\xi \in (0,1)"/>을 곱하고, 논문에서는 <InlineMath math="j"/>번째
+                        단계를 <InlineMath math="(1 + \log j)\,\xi^{-(d+l+1)j} N_0"/>번
+                        반복한다. <InlineMath math="d"/>와 <InlineMath math="l"/>은 상태 공간과 control 공간의 차원이다.
+                        unicycle은 <InlineMath math="d = 3"/>, <InlineMath math="l = 2"/>다. <InlineMath math="\xi = 0.9"/>이면
+                        단계의 길이는 로그 항을 빼고 <InlineMath math="0.9^{-6} = 1.88"/>배씩 늘어난다. 이 저장소의
+                        옵션은 <InlineMath math="\xi = 0.9"/>에 단계 길이를 두 배씩 늘린다.
+                    </p>
+                    <p>
+                        <strong>이 구현이 이론과 다른 점.</strong> 논문은 두 반경을 전체 상태 공간에서 잰다. 이 저장소의 코드는
+                        위치 <InlineMath math="(x, y)"/> 사이의 거리만 잰다. 그러면 벽을 향한 싼 노드가 통로를 향한 조금 더 비싼 노드를 밀어낼 수
+                        있다. 안정성 논증에서 <InlineMath math="x'"/>은 <InlineMath math="x_i^*"/>와 위치는 가깝지만 heading은
+                        가깝지 않다. 따라서 위의 보장은 그대로 적용되지 않는다. 기본 반경도 조건을 만족하지
+                        않는다. <InlineMath math="\delta_{\text{BN}} + 2\delta_s = 1.2 + 2(0.5) = 2.2"/> m인데
+                        open01의 시작점은 맵 경계에서 0.75 m 떨어져 있다. 그래도 planner는 이 맵들에서 해를 찾는다. 다만 이것은 관찰한 결과이지 정리에서
+                        나온 결론이 아니다.
+                    </p>
+                    <p>
+                        <strong>반경의 선택.</strong> <InlineMath math="\delta_s"/>가 작으면 노드와 대안이 많이 남고 반복 한 번의
+                        계산이 늘어난다. 크면 좁은 통로에서 필요할 수 있는 대안까지 pruning된다. sandbox 맵에서 4000번 반복, seed 1–20의 결과는
+                        다음과 같다.
+                    </p>
+                </>}
+            />
+            <table>
+                <thead>
+                <tr><th>δ_s</th><th>{t("Successes", "성공")}</th><th>{t("Active nodes (mean)", "Active 노드 (평균)")}</th><th>{t("Cost (mean of successes)", "비용 (성공한 실행의 평균)")}</th></tr>
+                </thead>
+                <tbody>
+                <tr><td>0.3</td><td>20 / 20</td><td>722</td><td>29.5</td></tr>
+                <tr><td>0.4</td><td>20 / 20</td><td>483</td><td>30.4</td></tr>
+                <tr><td>0.5</td><td>16 / 20</td><td>306</td><td>32.4</td></tr>
+                </tbody>
+            </table>
 
             <h2>Demo</h2>
             <T

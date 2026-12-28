@@ -14,8 +14,9 @@ namespace navigation::global_planning {
 // Divergence from the paper (deliberate): Wu et al. re-initialise a plain RRT per
 // outer iteration and fuse the resulting multiple paths (Alg. 3/4/7); here one
 // persistent RRT*-style tree (choose-parent + rewire) replaces that framework and a
-// single-path triangle-inequality shortcut replaces the multi-path fusion. Asymptotic
-// optimality is carried by the RRT* rewiring. Fast-Sampling / Random Steering follow
+// single-path triangle-inequality shortcut replaces the multi-path fusion. Fast-Sampling
+// skips the explored area, so the optimality proof of RRT*, which assumes uniform
+// samples, does not carry over. Fast-Sampling / Random Steering follow
 // the paper (Alg. 5/6, resample loop capped by steering_attempts).
 class FastRrtPlanner final : public core::SamplingPlanner {
  public:

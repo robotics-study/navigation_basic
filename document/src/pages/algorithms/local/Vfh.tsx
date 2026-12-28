@@ -241,7 +241,7 @@ return heading_command(θ_sel − θ, v)`}/>
                     <li><InlineMath math="w"/>개 sector에 걸친 원형 이동평균으로, 열림/막힘을
                         분류하기 전에 sector 하나짜리 잡음을 지운다. 이 단계가 없으면 장애물 사이의
                         sector 하나짜리 틈이 지나갈 수 없을 만큼 좁은데도 열린 것으로 잡힌다. 논문
-                        식 (5)는 중심 sector에 가장 큰 가중치를 주는 삼각 커널을 쓴다. 이 구현은 더
+                        식 (5)는 중심 sector에 가장 큰 weight를 주는 삼각 커널을 쓴다. 이 구현은 더
                         단순한 균일 이동평균을 쓴다.</li>
                     <li>valley는 threshold 미만인 sector가 이어진 극대 구간이다. smoothing 창보다 좁은
                         구간은 noise로 보고 버린다. 더 넓은 구간이 하나도 없을 때만 남긴다.</li>
