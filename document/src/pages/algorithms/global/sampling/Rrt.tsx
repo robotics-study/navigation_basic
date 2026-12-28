@@ -314,8 +314,8 @@ repeat up to max_iterations:
                     </>}
                 />
                 <BlockMath math={t(
-                    "\\Pr[\\text{no solution after } k] \\le \\exp\\!\\left(-\\frac{(kp - m)^2}{2kp}\\right), \\qquad p = (1-b)\\,\\frac{\\zeta_d (\\nu/5)^d}{\\mu(X)}, \\quad m = \\left\\lceil \\frac{5L}{\\nu} \\right\\rceil",
-                    "\\Pr[k \\text{번 반복 후에도 해가 없음}] \\le \\exp\\!\\left(-\\frac{(kp - m)^2}{2kp}\\right), \\qquad p = (1-b)\\,\\frac{\\zeta_d (\\nu/5)^d}{\\mu(X)}, \\quad m = \\left\\lceil \\frac{5L}{\\nu} \\right\\rceil",
+                    "\\begin{gathered} \\Pr[\\text{no solution after } k] \\le \\exp\\!\\left(-\\frac{(kp - m)^2}{2kp}\\right), \\\\ p = (1-b)\\,\\frac{\\zeta_d (\\nu/5)^d}{\\mu(X)}, \\quad m = \\left\\lceil \\frac{5L}{\\nu} \\right\\rceil \\end{gathered}",
+                    "\\begin{gathered} \\Pr[k \\text{번 반복 후에도 해가 없음}] \\le \\exp\\!\\left(-\\frac{(kp - m)^2}{2kp}\\right), \\\\ p = (1-b)\\,\\frac{\\zeta_d (\\nu/5)^d}{\\mu(X)}, \\quad m = \\left\\lceil \\frac{5L}{\\nu} \\right\\rceil \\end{gathered}",
                 )}/>
                 <Terms items={[
                     ["k", t("number of iterations", "반복 횟수")],
