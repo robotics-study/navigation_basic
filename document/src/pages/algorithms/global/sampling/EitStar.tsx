@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../../libs/i18n";
+import Proof from "../../../../components/Proof";
 import Terms from "../../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../../components/math/Tex";
 import Pseudocode from "../../../../components/Pseudocode";
@@ -10,14 +10,6 @@ import eitStarPy from "../../../../../../python/navigation/global_planning/sampl
 import eitStarCpp from "../../../../../../cpp/src/global_planning/sampling/eit_star.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 논증 블록 — 본문 흐름은 직관 중심으로 유지하고, 형식 논증은 원할 때만 편다.
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const EitStar = () => {
     const t = useTr()
@@ -101,10 +93,10 @@ const EitStar = () => {
                 </>}
                 ko={<>
                     <p>
-                        AIT* 구현은 sample 그래프 위에서 reverse search를 한 번 돌린다. edge 가중치를 유클리드
+                        AIT* 구현은 sample 그래프 위에서 reverse search를 한 번 돌린다. edge weight를 유클리드
                         거리로 두고 goal에서 시작하는 Dijkstra이며, 알려진 장애물이 반영된 cost-to-go{" "}
                         <InlineMath math="\hat h(x)"/>를 준다. EIT*는 이 탐색을 유지하면서 같은 그래프
-                        위에서 탐색을 하나 더 돌린다. 이번에는 edge 가중치가 <strong>effort</strong>다.
+                        위에서 탐색을 하나 더 돌린다. 이번에는 edge weight가 <strong>effort</strong>다.
                         effort는 collision checker가 edge를 고정 간격으로 나눠 검사할 때의 sub-segment 수다. 그
                         결과인 effort-to-go <InlineMath math="\hat e(x)"/>는 미터가 아니라 collision checking 횟수로
                         잰 값이다.
@@ -269,11 +261,11 @@ return best path to goal across all batches`}/>
                         뽑는다. Informed RRT*, BIT*, AIT*와 같은 방식이다.</li>
                     <li>RGG 반경을 batch마다 현재 sample 수로 한 번 계산한다. PRM*, FMT*, BIT*, AIT*와 같은
                         공식이다.</li>
-                    <li>첫 번째 reverse search다. 무효로 알려진 edge를 뺀 RGG 위에서 거리를 가중치로 goal부터
+                    <li>첫 번째 reverse search다. 무효로 알려진 edge를 뺀 RGG 위에서 거리를 weight로 goal부터
                         Dijkstra를 돌린다. collision checking은 하지 않는다. AIT* 구현의 heuristic{" "}
                         <InlineMath math="\hat h"/>와 같다.</li>
                     <li>두 번째 reverse search는 EIT*가 추가한 것이다. 같은 Dijkstra를 effort{" "}
-                        <InlineMath math="e(u, v)"/>를 가중치로 돌려, goal까지 남은 collision checking segment 수의
+                        <InlineMath math="e(u, v)"/>를 weight로 돌려, goal까지 남은 collision checking segment 수의
                         추정치 <InlineMath math="\hat e"/>를 얻는다.</li>
                     <li>(비용, effort) 쌍을 lexicographic key로 forward search를 돌린다. 순서는 비용이 정하고, effort는
                         두 후보의 비용이 같을 때만 비교한다.</li>

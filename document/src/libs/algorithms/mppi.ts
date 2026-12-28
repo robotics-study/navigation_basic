@@ -4,7 +4,7 @@ import {clamp, gaussian, rolloutControls, sequenceCost} from "./predictive";
 import {NumpyRandom} from "./numpy_rng";
 import {EmitFn, Pose, RobotState3, VelocityCommand, runClosedLoop} from "./local_sim";
 
-// Model Predictive Path Integral control (Williams, Aldrich & Theodorou, ICRA 2016,
+// Model Predictive Path Integral control (Williams et al., ICRA 2016,
 // DOI 10.1109/ICRA.2016.7487277; Williams et al., IEEE T-RO 34(6):1603-1622, 2018,
 // DOI 10.1109/TRO.2018.2865891) 브라우저 live 엔진. 저장소
 // local_planning/predictive/mppi.py를 미러한다 -- 매 tick control sequence에 Gauss noise를 K개

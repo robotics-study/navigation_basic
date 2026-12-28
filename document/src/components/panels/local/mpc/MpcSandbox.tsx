@@ -97,7 +97,7 @@ const MpcScene = ({panel = 640}: {panel?: number}) => {
                         )}</span>
                         <span>{t(
                             "w_obstacle — weight of the obstacle term. Raise it and the predicted trajectory bends further from the blocks",
-                            "w_obstacle: 장애물 항의 가중치. 올리면 예측 trajectory가 블록에서 더 멀리 휜다",
+                            "w_obstacle: 장애물 항의 weight. 올리면 예측 trajectory가 블록에서 더 멀리 휜다",
                         )}</span>
                         <span>{t(
                             "iterations — number of gradient-descent steps per tick. More steps bring the sequence closer to a minimum of the cost",

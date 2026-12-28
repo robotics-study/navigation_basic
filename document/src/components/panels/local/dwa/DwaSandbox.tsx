@@ -183,7 +183,7 @@ const DwaScene = ({panel = 640}: {panel?: number}) => {
                         )}</span>
                         <span>{t(
                             "β: weight on keeping distance from obstacles. Raise it to favor arcs farther from walls. At 0, distance no longer affects the score",
-                            "β: 장애물과 거리를 두는 데 주는 가중치. 올리면 벽에서 먼 arc를 선호하고, 0이면 거리가 점수에 반영되지 않는다",
+                            "β: 장애물과 거리를 두는 데 주는 weight. 올리면 벽에서 먼 arc를 선호하고, 0이면 거리가 점수에 반영되지 않는다",
                         )}</span>
                         <span>{t(
                             "max speed: the robot's speed limit. Raising it allows faster motion, but the stopping-distance condition rejects more arcs",
@@ -207,7 +207,7 @@ const DwaSandbox = () => {
     return <CanvasFigure
         label={t(
             "DWA running live. Every candidate arc rolled out this tick is drawn as a thin line, and the chosen one is thick and bright. Raising the clearance weight β favors arcs farther from walls. In the dead end, the robot slows down in front of the wall and stops",
-            "DWA 실시간 실행. 이번 tick에 rollout한 모든 후보 arc는 가는 선으로, 선택된 arc는 굵고 밝게 그려진다. clearance 가중치 β를 올리면 벽에서 먼 arc를 선호한다. 막다른 길에서는 로봇이 벽 앞에서 느려지다가 멈춘다",
+            "DWA 실시간 실행. 이번 tick에 rollout한 모든 후보 arc는 가는 선으로, 선택된 arc는 굵고 밝게 그려진다. clearance weight β를 올리면 벽에서 먼 arc를 선호한다. 막다른 길에서는 로봇이 벽 앞에서 느려지다가 멈춘다",
         )}
         tight bodyClassName="w-fit" className="w-full"
         modal={<DwaScene panel={Math.min(modalCanvasSize(1).width, 960)}/>}

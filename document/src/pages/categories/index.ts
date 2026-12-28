@@ -20,6 +20,9 @@ const data: ICategoryIntro[] = [
             {en: "The Search Model", ko: "탐색 모델"},
             {en: "Guarantees", ko: "보장"},
             {en: "Overview of the Algorithms", ko: "알고리즘 분류"},
+            {en: "The Planners on the Same Maps", ko: "같은 맵에서 비교"},
+            {en: "Choosing an Algorithm", ko: "알고리즘 선택"},
+            {en: "References", ko: "References"},
         ],
     },
     {
@@ -27,10 +30,12 @@ const data: ICategoryIntro[] = [
         contents: lazy(() => import("./Sampling")),
         sections: [
             {en: "Why Sample", ko: "왜 sampling인가"},
+            {en: "Configuration Space and Clearance", ko: "Configuration space와 clearance"},
             {en: "The Building Blocks", ko: "구성 요소"},
             {en: "Trees and Roadmaps", ko: "Tree와 Roadmap"},
             {en: "Guarantees", ko: "보장"},
             {en: "Overview of the Algorithms", ko: "알고리즘 분류"},
+            {en: "References", ko: "References"},
         ],
     },
 ]

@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../../libs/i18n";
+import Proof from "../../../../components/Proof";
 import Terms from "../../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../../components/math/Tex";
 import Pseudocode from "../../../../components/Pseudocode";
@@ -10,14 +10,6 @@ import lqrPy from "../../../../../../python/navigation/global_planning/sampling/
 import lqrCpp from "../../../../../../cpp/src/global_planning/sampling/lqr_rrt_star.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 논증 블록 — 본문은 직관 중심으로 유지하고, 형식 논증은 원할 때만 편다.
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const LqrRrtStar = () => {
     const t = useTr()
@@ -44,7 +36,7 @@ const LqrRrtStar = () => {
                     맵에서는 둘 다 간단하지만 dynamics가 있는 시스템에서는 직접 설계하기 어렵다.
                     LQR-RRT*(Perez, Platt, Konidaris, Kaelbling &amp; Lozano-Pérez, 2012)는 이 둘을{" "}
                     <em>Linear-Quadratic Regulator</em>에서 유도한다. dynamics를 선형화하고 quadratic cost를
-                    정하면, LQR cost-to-go를 metric으로 쓰고 LQR feedback 정책을 앞으로 시뮬레이션해
+                    정하면, LQR cost-to-go를 metric으로 쓰고 LQR feedback policy를 앞으로 시뮬레이션해
                     steering으로 쓸 수 있다. 여기서 쓰는 선형 시스템에서는 planner를 만들 때 Riccati
                     방정식을 한 번만 풀면 되고, two-point boundary value problem은 풀지 않는다.
                 </p>}
@@ -124,7 +116,7 @@ const LqrRrtStar = () => {
                         ["x_{\\text{ref}}", "regulator가 향하는 기준 상태. 여기서는 정지한 waypoint(속도 0)"],
                         ["u", "feedback 법칙이 주는 control(가속도)"],
                         ["A, B", <>double integrator <InlineMath math="\dot{x}=Ax+Bu"/>의 시스템 행렬. 시간에 대해 이산화해 쓴다</>],
-                        ["Q, R", <><InlineMath math="J"/>의 상태 비용과 제어 비용 가중치. 여기서는 <InlineMath math="Q=\mathrm{diag}(q_{\text{pos}}, q_{\text{vel}})"/>, <InlineMath math="R=r\,I"/></>],
+                        ["Q, R", <><InlineMath math="J"/>의 상태 비용과 제어 비용 weight. 여기서는 <InlineMath math="Q=\mathrm{diag}(q_{\text{pos}}, q_{\text{vel}})"/>, <InlineMath math="R=r\,I"/></>],
                         ["P", <><strong>새로 추가된 항</strong>: 아래 Riccati 방정식의 해. quadratic value function의 행렬</>],
                         ["S", <><strong>새로 추가된 항</strong>: 정상 상태의 cost-to-go 행렬(수렴한 <InlineMath math="P"/>). 거리 metric으로 쓴다</>],
                         ["K", <><strong>새로 추가된 항</strong>: LQR feedback gain. <InlineMath math="u=-K(x-x_{\text{ref}})"/>를 앞으로 시뮬레이션한 것이 steering이다</>],
@@ -138,8 +130,8 @@ const LqrRrtStar = () => {
                     <BlockMath math="P \;\leftarrow\; Q + A^\top P A - A^\top P B\,(R + B^\top P B)^{-1} B^\top P A"/>
                     <Terms items={[
                         ["P", "반복해서 갱신하는 Riccati 행렬. Q에서 시작해 수렴할 때까지 돌린다"],
-                        ["Q", <>상태 비용 가중치(위치와 속도 penalty), <InlineMath math="Q \succ 0"/></>],
-                        ["R", <>제어 비용 가중치, <InlineMath math="R \succ 0"/></>],
+                        ["Q", <>상태 비용 weight(위치와 속도 penalty), <InlineMath math="Q \succ 0"/></>],
+                        ["R", <>제어 비용 weight, <InlineMath math="R \succ 0"/></>],
                         ["A, B", "이산화한 double integrator의 시스템 행렬"],
                         ["A^\\top P B\\,(R + B^\\top P B)^{-1} B^\\top P A", <><strong>새로 추가된 항</strong>: feedback을 써서 줄어드는 비용. 이 항이 없으면 제어하지 않는 시스템의 Lyapunov 점화식이 되고, double integrator에서는 수렴하지 않는다</>],
                     ]}/>
@@ -337,7 +329,7 @@ repeat max_iterations times:
                             ["S", "Riccati 방정식의 해. metric과 Lyapunov 행렬로 함께 쓴다"],
                             ["e", <>정지한 waypoint와의 오차 <InlineMath math="x - x_{\text{ref}}"/></>],
                             ["A - BK", "LQR feedback을 적용한 closed loop 시스템 행렬"],
-                            ["Q, R", <>상태 비용과 제어 비용 가중치, <InlineMath math="Q \succ 0"/>, <InlineMath math="R \succ 0"/></>],
+                            ["Q, R", <>상태 비용과 제어 비용 weight, <InlineMath math="Q \succ 0"/>, <InlineMath math="R \succ 0"/></>],
                             ["V(e) = e^\\top S e", <><strong>새로 추가된 항</strong>: Lyapunov 함수 후보. 오차의 cost-to-go와 같다</>],
                         ]}/>
                         <p>

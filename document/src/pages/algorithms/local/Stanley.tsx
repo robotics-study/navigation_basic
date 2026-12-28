@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../libs/i18n";
+import Proof from "../../../components/Proof";
 import Terms from "../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import StanleySandbox from "../../../components/panels/local/stanley/StanleySandbox";
@@ -11,14 +11,6 @@ import stanleyHpp from "../../../../../cpp/include/navigation/local_planning/tra
 import stanleyCpp from "../../../../../cpp/src/local_planning/tracking/stanley.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 유도/증명 블록. 본문 흐름은 직관 중심으로 유지하고, 형식적 전개는 원할 때만 편다.
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const Stanley = () => {
     const t = useTr()

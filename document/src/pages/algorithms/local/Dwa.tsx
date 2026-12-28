@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../libs/i18n";
+import Proof from "../../../components/Proof";
 import Terms from "../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../components/math/Tex";
 import DwaSandbox from "../../../components/panels/local/dwa/DwaSandbox";
@@ -11,14 +11,6 @@ import dwaHpp from "../../../../../cpp/include/navigation/local_planning/reactiv
 import dwaCpp from "../../../../../cpp/src/local_planning/reactive/dwa.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 유도 블록 — 본문 흐름은 직관 중심으로 유지하고, 형식적 전개는 원할 때만 편다.
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const Dwa = () => {
     const t = useTr()
@@ -100,7 +92,7 @@ const Dwa = () => {
                 </p>}
                 ko={<p>
                     뽑은 후보 명령은 각각 짧은 horizon만큼 rollout한 뒤 하나의 목적함수로 채점한다. 목적함수는 로봇을
-                    goal 쪽으로 향하게 하는지, 장애물과 거리를 두는지, 빠른지를 고정된 가중치로 합친다:
+                    goal 쪽으로 향하게 하는지, 장애물과 거리를 두는지, 빠른지를 고정된 weight로 합친다:
                 </p>}
             />
             <BlockMath math="G(v, \omega) = \alpha \cdot H(v, \omega) + \beta \cdot C(v, \omega) + \gamma \cdot V(v, \omega)"/>
@@ -119,7 +111,7 @@ const Dwa = () => {
                     ["H", "goal 방향 정렬도. rollout 종점에서 heading이 goal을 향할수록 1에 가깝다"],
                     ["C", "정규화된 clearance. rollout 중 장애물에 가장 가까웠던 거리이며 고정된 상한이 있다"],
                     ["V", "정규화된 속도. 빠를수록 점수가 높아 제자리에 있기보다 전진하게 한다"],
-                    ["\\alpha,\\ \\beta,\\ \\gamma", "세 항의 가중치"],
+                    ["\\alpha,\\ \\beta,\\ \\gamma", "세 항의 weight"],
                 ]}/>}
             />
             <T
@@ -170,7 +162,7 @@ const Dwa = () => {
                             벽에 부딪혀 탈락하고, 방향을 트는 후보는 heading 점수가 낮다. 결국 거의 움직이지 않는
                             후보가 선택되어 로봇은 벽 앞에서 느려지다가 멈춘다.</li>
                         <li><strong>형식적인 최적성은 없다.</strong> <InlineMath math="G"/>는 유한한 sample에서만
-                            최대화되고, 가중치 <InlineMath math="\alpha, \beta, \gamma"/>는 손으로 튜닝한다. 전역적인
+                            최대화되고, weight <InlineMath math="\alpha, \beta, \gamma"/>는 손으로 튜닝한다. 전역적인
                             효율보다 매 tick 안전하고 쓸 만한 명령을 내는 것이 목표다.</li>
                     </ul>
                 </>}
@@ -396,7 +388,7 @@ return (best.v, best.omega)`}/>
                             ["v,\\ \\omega,\\ \\theta_0,\\ t", "위와 동일"],
                         ]}/>
                         <p>
-                            이 두 식은 원의 매개변수 방정식이다. 로봇은 반지름이 일정한 arc를 따라가고, 반지름은 두
+                            이 두 식은 원의 parameter 방정식이다. 로봇은 반지름이 일정한 arc를 따라가고, 반지름은 두
                             명령의 비로 정해진다.
                         </p>
                         <BlockMath math="R = \frac{v}{\omega}"/>

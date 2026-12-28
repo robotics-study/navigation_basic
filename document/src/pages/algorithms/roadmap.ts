@@ -256,7 +256,7 @@ export const ALGO_BLURBS: AlgoBlurb[] = [
             en: "RRT* with its metric and steering derived from a Linear-Quadratic Regulator. " +
                 "The metric is the LQR cost-to-go, and each edge follows the LQR feedback policy.",
             ko: "거리 metric과 steering을 Linear-Quadratic Regulator에서 유도하는 RRT*. metric은 " +
-                "LQR cost-to-go이고, 각 edge는 LQR feedback 정책을 따라간 trajectory다.",
+                "LQR cost-to-go이고, 각 edge는 LQR feedback policy를 따라간 trajectory다.",
         },
     },
     {

@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
 import {T, useTr} from "../../../../libs/i18n";
+import Proof from "../../../../components/Proof";
 import Terms from "../../../../components/math/Terms";
 import {BlockMath, InlineMath} from "../../../../components/math/Tex";
 import Pseudocode from "../../../../components/Pseudocode";
@@ -10,14 +10,6 @@ import fastRrtPy from "../../../../../../python/navigation/global_planning/sampl
 import fastRrtCpp from "../../../../../../cpp/src/global_planning/sampling/fast_rrt.cpp?raw";
 
 const REPO = "https://github.com/robotics-study/navigation/blob/main"
-
-// 접이식 논증 블록 — 본문 흐름은 직관 중심으로 유지하고, 형식 논증은 원할 때만 편다.
-const Proof = ({title, children}: {title: string; children: ReactNode}) => (
-    <details className="border border-border rounded-xl px-4 py-3 my-4 bg-surface">
-        <summary className="font-semibold cursor-pointer select-none">{title}</summary>
-        <div className="pt-3">{children}</div>
-    </details>
-)
 
 const FastRrt = () => {
     const t = useTr()
@@ -48,10 +40,10 @@ const FastRrt = () => {
             <T
                 en={<>
                     <p>
-                        The base is RRT*: sample, steer toward the sample from the nearest
+                        The base of the version here is RRT*: sample, steer toward the sample from the nearest
                         node, choose the cheapest feasible parent in the neighborhood, and
-                        rewire neighbors that get cheaper through the new node. Fast-RRT adds
-                        three changes.
+                        rewire neighbors that get cheaper through the new node. Three
+                        changes are added to it.
                     </p>
                     <p>
                         <strong>Fast-Sampling.</strong> A free draw is rejected while it
@@ -88,9 +80,9 @@ const FastRrt = () => {
                 </>}
                 ko={<>
                     <p>
-                        기본은 RRT*다. sample을 뽑고, nearest 노드에서 sample 쪽으로 steer하고,
+                        여기 구현의 기본은 RRT*다. sample을 뽑고, nearest 노드에서 sample 쪽으로 steer하고,
                         neighborhood에서 가장 싼 실행 가능한 부모를 고르고, 새 노드를 거쳐 싸지는
-                        이웃을 rewire한다. Fast-RRT는 여기에 세 가지를 더한다.
+                        이웃을 rewire한다. 여기에 세 가지를 더한다.
                     </p>
                     <p>
                         <strong>Fast-Sampling.</strong> goal bias로 뽑힌 것이 아닌 sample은
@@ -125,26 +117,105 @@ const FastRrt = () => {
                     </p>
                 </>}
             />
+            <h3>{t("What the retries achieve", "재시도의 효과")}</h3>
+            <T
+                en={<p>
+                    Let <InlineMath math="\varphi"/> be the fraction of the free space
+                    within <InlineMath math="r"/> of the tree, and let <InlineMath math="\rho"/> be the
+                    fraction of directions in which a step of
+                    length <InlineMath math="\eta"/> from <InlineMath math="q_{\text{near}}"/> is free.
+                    Draws are independent, so
+                </p>}
+                ko={<p>
+                    free 공간 중 트리에서 <InlineMath math="r"/> 이내인
+                    비율을 <InlineMath math="\varphi"/>, <InlineMath math="q_{\text{near}}"/>에서
+                    길이 <InlineMath math="\eta"/>인 스텝에 충돌이 없는 방향의 비율을 <InlineMath math="\rho"/>라 하자. 뽑기는 서로
+                    독립이므로 다음이 성립한다.
+                </p>}
+            />
+            <BlockMath math={t(
+                "\\mathbb{E}[\\#\\text{draws}] = \\sum_{k \\ge 1} k\\,\\varphi^{k-1}(1-\\varphi) = \\frac{1}{1-\\varphi}, \\qquad \\Pr[\\text{escape}] = 1 - (1-\\rho)^m",
+                "\\mathbb{E}[\\text{뽑는 횟수}] = \\sum_{k \\ge 1} k\\,\\varphi^{k-1}(1-\\varphi) = \\frac{1}{1-\\varphi}, \\qquad \\Pr[\\text{탈출}] = 1 - (1-\\rho)^m",
+            )}/>
+            <Terms items={[
+                [t("\\#\\text{draws}", "\\text{뽑는 횟수}"), t("number of samples drawn until one lies outside the explored region, when retries are not limited", "재시도에 제한이 없을 때, 탐사한 영역 밖의 sample이 나올 때까지 뽑는 횟수")],
+                ["\\varphi", <T en={<><strong>new term</strong>: fraction of the free space already within r of a node</>} ko={<><strong>새로 추가된 항</strong>: free 공간 중 어떤 노드에서 r 이내인 비율</>}/>],
+                [t("\\text{escape}", "\\text{탈출}"), t("event that at least one random direction is collision-free", "무작위 방향 중 하나 이상에 충돌이 없는 사건")],
+                ["\\rho,\\ m", t("fraction of free directions, and number of random directions tried", "충돌 없는 방향의 비율과 시도하는 무작위 방향의 수")],
+            ]}/>
+            <T
+                en={<p>
+                    With <InlineMath math="\varphi = 0.8"/> an unlimited loop needs 5 draws on average, and
+                    the number diverges as the tree fills the space. The loop here therefore stops after 10
+                    rejections and takes the next draw as it is. The probability of 10 rejections
+                    is <InlineMath math="0.8^{10} = 0.107"/> at <InlineMath math="\varphi = 0.8"/> and <InlineMath math="0.95^{10} = 0.599"/> at <InlineMath math="\varphi = 0.95"/>,
+                    so sampling returns gradually to uniform. In a narrow spot
+                    with <InlineMath math="\rho = 0.1"/>, one random direction succeeds with probability 0.1
+                    and ten with probability <InlineMath math="1 - 0.9^{10} = 0.651"/>.
+                </p>}
+                ko={<p>
+                    <InlineMath math="\varphi = 0.8"/>이면 제한 없는 루프는 평균 5번 뽑고, 트리가 공간을 채울수록 이 수는 발산한다. 그래서 여기
+                    구현은 10번 거부하면 다음 sample을 그대로 쓴다. 10번 모두 거부될
+                    확률은 <InlineMath math="\varphi = 0.8"/>에서 <InlineMath math="0.8^{10} = 0.107"/>, <InlineMath math="\varphi = 0.95"/>에서 <InlineMath math="0.95^{10} = 0.599"/>다.
+                    따라서 sampling은 점차 균일 분포로 돌아간다. <InlineMath math="\rho = 0.1"/>인 좁은 곳에서 무작위 방향 하나가 성공할 확률은
+                    0.1이고, 열 개를 시도하면 <InlineMath math="1 - 0.9^{10} = 0.651"/>이다.
+                </p>}
+            />
+            <h3>{t("A shortcut by hand", "손으로 계산하는 shortcut")}</h3>
+            <T
+                en={<p>
+                    Take the path <InlineMath math="(0,0), (0.5,1), (1.5,1.2), (2.5,1), (3,0)"/> of length
+                    4.276 and the obstacle <InlineMath math="[1.3,1.7] \times [-0.5,0.3]"/>. The test begins
+                    at the first waypoint with the farthest target. The
+                    segment <InlineMath math="(0,0) \to (3,0)"/> hits the obstacle. The
+                    segment <InlineMath math="(0,0) \to (2.5,1)"/> passes the obstacle at height 0.52 and is
+                    free, so two waypoints are dropped. Only <InlineMath math="(3,0)"/> remains after that.
+                    The result <InlineMath math="(0,0), (2.5,1), (3,0)"/> has
+                    length <InlineMath math="2.693 + 1.118 = 3.811"/>. The shortest collision-free path goes
+                    over the two upper corners of the obstacle and has
+                    length <InlineMath math="2\sqrt{1.3^2 + 0.3^2} + 0.4 = 3.068"/>. A shortcut cannot reach
+                    it, because it deletes waypoints and never moves them.
+                </p>}
+                ko={<p>
+                    길이가 4.276인 경로 <InlineMath math="(0,0), (0.5,1), (1.5,1.2), (2.5,1), (3,0)"/>과
+                    장애물 <InlineMath math="[1.3,1.7] \times [-0.5,0.3]"/>을 생각한다. 첫 waypoint에서 가장 먼 점부터 검사한다.
+                    선분 <InlineMath math="(0,0) \to (3,0)"/>은 장애물에 부딪힌다.
+                    선분 <InlineMath math="(0,0) \to (2.5,1)"/>은 높이 0.52 이상에서 장애물 위를 지나므로 충돌이 없고, waypoint 두
+                    개가 빠진다. 그 뒤에는 <InlineMath math="(3,0)"/>만 남는다.
+                    결과 <InlineMath math="(0,0), (2.5,1), (3,0)"/>의
+                    길이는 <InlineMath math="2.693 + 1.118 = 3.811"/>이다. 충돌 없는 최단 경로는 장애물의 위쪽 두 모서리를 지나고
+                    길이는 <InlineMath math="2\sqrt{1.3^2 + 0.3^2} + 0.4 = 3.068"/>이다. shortcut은 waypoint를 지우기만
+                    하고 옮기지 않으므로 이 경로에 도달할 수 없다.
+                </p>}
+            />
 
             <h2>{t("Properties and Complexity", "성질과 복잡도")}</h2>
             <T
                 en={<ul>
                     <li><strong>No new optimality proof</strong>: the three additions change{" "}
-                        <em>where</em> and <em>how fast</em> the tree explores. The asymptotic
-                        guarantee still comes from the RRT* rewiring. Fast-Sampling and Random
-                        Steering are heuristics that reduce search-time variance, especially
-                        through narrow passages.</li>
-                    <li><strong>Difference from the paper</strong>: Wu et al. restart a plain
-                        RRT in each outer iteration, and their Fast-Optimal <em>fuses
-                        multiple paths</em> at crossing points. This repository keeps one
-                        persistent RRT* tree and shortens a single path with the triangle
-                        inequality instead, which is simpler.</li>
+                        <em>where</em> and <em>how fast</em> the tree explores. The paper calls Fast-Optimal
+                        asymptotically optimal without a proof. The version here keeps the choose-parent and
+                        rewire steps of RRT*, but the optimality proof of RRT* assumes independent uniform
+                        samples, and Fast-Sampling makes each sample depend on the current tree. No proof
+                        for the combination is given here.</li>
+                    <li><strong>Difference from the paper</strong>: Wu et al. run a plain RRT with
+                    Fast-Sampling and Random Steering, called Improved-RRT, several times from scratch.
+                    Their Fast-Optimal <em>fuses the resulting paths</em> where they come within a threshold
+                    of each other, and then fine-tunes the result with straight segments. The fusion is not
+                    implemented here. This repository keeps one persistent RRT* tree and shortens a single
+                    path instead. The paper resamples without a limit and tries one random direction per
+                    blocked extension, while the code here allows up to 10 of each. The paper describes no
+                    goal bias, and the code here uses 0.05.</li>
                     <li><strong>Anytime</strong>: the cheapest shortened path seen so far is
                         kept, so the result only improves. The loop always runs its full
                         budget.</li>
-                    <li><strong>Probabilistically complete</strong>, like RRT. Rejection is
-                        capped at a fixed number of retries, so every region keeps a positive
-                        probability of being sampled.</li>
+                    <li><strong>Probabilistically complete</strong>, like RRT. The proof on the RRT page
+                    only needs the next ball of the chain to be sampled with a probability that stays above
+                    a positive constant. A region outside the explored area is hit at least as often as
+                    under uniform sampling. A region inside it is hit whenever 10 rejections are followed by
+                    a hit, with a probability of at least <InlineMath math="\varphi_0^{10}"/> times the
+                    uniform one, where <InlineMath math="\varphi_0 > 0"/> is the explored fraction of the
+                    start node alone. Without the cap this probability would be zero.</li>
                     <li><strong>Shortcuts never lengthen the path</strong>: replacing a
                         subpath by a straight segment cannot make it longer (proof below).</li>
                     <li><strong>Cost</strong>: each iteration has RRT*'s nearest query,
@@ -158,18 +229,20 @@ const FastRrt = () => {
                 </ul>}
                 ko={<ul>
                     <li><strong>새로운 최적성 증명은 없다</strong>: 세 가지 변경은 트리가{" "}
-                        <em>어디를</em>, <em>얼마나 빨리</em> 탐색하는지만 바꾼다. asymptotically optimal
-                        보장은 여전히 RRT*의 rewire에서 나온다. Fast-Sampling과 Random
-                        Steering은 탐색 시간의 분산을 줄이는 heuristic이고, 특히 좁은
-                        통로에서 효과가 크다.</li>
-                    <li><strong>논문과 다른 점</strong>: Wu et al.은 바깥 루프마다 plain RRT를
-                        새로 시작하고, Fast-Optimal에서 <em>여러 경로를 교차점에서
-                        합친다</em>. 이 저장소는 RRT* 트리 하나를 계속 유지하고, 대신 단일
-                        경로를 삼각 부등식으로 줄인다. 더 단순한 방식이다.</li>
+                        <em>어디를</em>, <em>얼마나 빨리</em> 탐색하는지만 바꾼다. 논문은 Fast-Optimal을 asymptotically optimal하다고 부르지만 증명은 없다. 여기 구현은 RRT*의 choose-parent와 rewire를 그대로 쓴다.
+그러나 RRT*의 최적성 증명은 독립이고 균일한 sample을 가정하는데, Fast-Sampling에서는 sample이 현재 트리에 의존한다. 둘을 합친 경우의 증명은 여기서 다루지
+않는다.</li>
+                    <li><strong>논문과 다른 점</strong>: Wu et al.은 plain RRT에 Fast-Sampling과 Random Steering을 더한
+                    Improved-RRT를 여러 번 새로 실행한다. Fast-Optimal은 이렇게 얻은 <em>경로들이 threshold 안으로 가까워지는 곳에서 이들을
+                    합치고</em>, 결과를 직선 구간으로 다듬는다. 경로를 합치는 단계는 이 저장소에 구현되어 있지 않다. 이 저장소는 RRT* 트리 하나를 유지하고 단일
+                    경로를 줄인다. 또 논문은 제한 없이 다시 뽑고 막힌 확장마다 무작위 방향을 하나만 시도하지만, 여기 코드는 각각 10번까지 시도한다. 논문에는 goal
+                    bias에 대한 설명이 없고, 여기 코드는 0.05를 쓴다.</li>
                     <li><strong>Anytime</strong>: 지금까지 본 가장 싼 경로를 유지하므로 결과는
                         좋아지기만 한다. 루프는 항상 예산을 다 쓴다.</li>
-                    <li>RRT처럼 <strong>probabilistically complete</strong>다. 재시도 횟수에 상한이 있어서
-                        어떤 영역이든 sample이 뽑힐 확률이 양수로 유지된다.</li>
+                    <li>RRT처럼 <strong>probabilistically complete</strong>하다. RRT 페이지의 증명에 필요한 것은 다음 공이 뽑힐
+                    확률이 양의 상수 이상이라는 조건뿐이다. 탐사한 영역 밖은 균일 sampling 이상의 확률로 뽑힌다. 탐사한 영역 안은 10번 거부된 다음에 뽑힐 수 있고,
+                    그 확률은 균일 sampling의 <InlineMath math="\varphi_0^{10}"/>배
+                    이상이다. <InlineMath math="\varphi_0 > 0"/>는 시작 노드 하나가 덮는 비율이다. 상한이 없으면 이 확률은 0이 된다.</li>
                     <li><strong>shortcut은 경로를 늘리지 않는다</strong>: 부분 경로를 직선으로
                         바꾸면 길이가 늘지 않는다 (아래 증명).</li>
                     <li><strong>비용</strong>: 반복마다 RRT*의 nearest query와 near 집합 스캔이
@@ -299,6 +372,91 @@ repeat max_iterations times:
                     </>}
                 />
             </Proof>
+
+            <T
+                en={<p>
+                    The greedy pass is not optimal even among the paths that use a subset of the waypoints.
+                    A long first jump can end at a waypoint with no good continuation, while a shorter jump
+                    would have allowed a longer one afterwards. Testing all pairs of waypoints and running
+                    Dijkstra on the result finds the best subset with <InlineMath math="O(k^2)"/> collision
+                    checks for <InlineMath math="k"/> waypoints. The greedy pass has the same worst case and
+                    usually stops earlier.
+                </p>}
+                ko={<p>
+                    greedy pass는 waypoint의 부분집합으로 만들 수 있는 경로 중에서도 최적이 아닐 수 있다. 첫 점프를 길게 하면 이어 갈 좋은 선분이 없는
+                    waypoint에 도착할 수 있고, 짧게 점프했다면 그다음에 더 길게 갈 수 있는 경우가 있다. waypoint의 모든 쌍을 검사하고 그 결과에
+                    Dijkstra를 적용하면 가장 좋은 부분집합을 찾는다. waypoint가 <InlineMath math="k"/>개면 collision
+                    checking은 <InlineMath math="O(k^2)"/>번이다. greedy pass도 최악의 경우는 같지만 보통 더 일찍 끝난다.
+                </p>}
+            />
+
+            <h2>{t("Reported and Measured Results", "논문의 결과와 측정 결과")}</h2>
+            <T
+                en={<>
+                    <p>
+                        Wu et al. (2021) test in MATLAB on 2D maps of 1200 × 900 with 100 runs per setting.
+                        They report the following:
+                    </p>
+                    <ul>
+                        <li>Improved-RRT needs 0.016 s where RRT needs 0.043 s (first environment, step size
+                        50), with 20.9% of the variance of the search time.</li>
+                        <li>In maps with narrow passages, Improved-RRT takes about 15 to 17% of the time of
+                        RRT.</li>
+                        <li>Fast-RRT finds a near-optimal path about 20 times faster than RRT*. In the first
+                        environment, a path within 5% of the optimum takes 0.322 s against 13.34 s.</li>
+                    </ul>
+                    <p>
+                        These are measurements on the authors&apos; maps and code. The values of the two
+                        thresholds are not listed, so the experiment cannot be repeated exactly, and the
+                        numbers do not describe the variant in this repository. For that variant, the table
+                        gives 800 iterations on the sandbox map below, with seeds 1 to 20.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        Wu et al.(2021)은 1200 × 900 크기의 2D 맵에서 MATLAB으로 조건마다 100번 실행하고 다음 결과를 보고한다.
+                    </p>
+                    <ul>
+                        <li>RRT가 0.043초 걸리는 문제를 Improved-RRT는 0.016초에 푼다(첫 번째 환경, step size 50). 탐색 시간의 분산은
+                        RRT의 20.9%다.</li>
+                        <li>좁은 통로가 있는 맵에서 Improved-RRT의 시간은 RRT의 약 15–17%다.</li>
+                        <li>Fast-RRT는 near-optimal 경로를 RRT*보다 약 20배 빨리 찾는다. 첫 번째 환경에서 최적의 5% 이내 경로를 얻는 데
+                        0.322초가 걸리고 RRT*는 13.34초가 걸린다.</li>
+                    </ul>
+                    <p>
+                        이 값은 저자들의 맵과 코드에서 측정한 것이다. 두 threshold의 값이 논문에 없어 실험을 그대로 재현할 수 없고, 이 저장소의 변형에 해당하는
+                        값도 아니다. 이 변형을 아래 sandbox 맵에서 800번 반복, seed 1–20으로 실행한 결과는 다음과 같다.
+                    </p>
+                </>}
+            />
+            <table>
+                <thead>
+                <tr><th>{t("Planner", "Planner")}</th><th>{t("Successes", "성공")}</th><th>{t("Cost (mean of successes)", "비용 (성공한 실행의 평균)")}</th></tr>
+                </thead>
+                <tbody>
+                <tr><td>RRT</td><td>14 / 20</td><td>36.72</td></tr>
+                <tr><td>RRT*</td><td>14 / 20</td><td>31.08</td></tr>
+                <tr><td>{t("Fast-RRT, 1 attempt", "Fast-RRT, 시도 1번")}</td><td>19 / 20</td><td>29.38</td></tr>
+                <tr><td>{t("Fast-RRT, 10 attempts", "Fast-RRT, 시도 10번")}</td><td>19 / 20</td><td>28.93</td></tr>
+                </tbody>
+            </table>
+            <T
+                en={<p>
+                    One attempt already gives the same success count here, so the larger cap matters little
+                    on this map. The threshold <InlineMath math="r"/> should stay below the step size and
+                    below the width of the narrowest passage of interest. If the balls of
+                    radius <InlineMath math="r"/> around nodes at the mouth of a passage cover its interior,
+                    samples there are rejected and the tree is steered away from the passage it has to
+                    enter. Fast-Sampling also needs the distance to the nearest node for every draw, which
+                    in this code is a scan over the whole tree.
+                </p>}
+                ko={<p>
+                    이 맵에서는 한 번만 시도해도 성공 횟수가 같으므로 상한을 늘린 효과가 작다. threshold <InlineMath math="r"/>은 step
+                    size보다, 그리고 지나야 할 가장 좁은 통로의 폭보다 작아야 한다. 통로 입구에 있는 노드의 반지름 <InlineMath math="r"/>인 공이 통로
+                    안을 덮으면 그 안의 sample이 거부되고, 트리는 들어가야 할 통로에서 멀어진다. Fast-Sampling은 뽑을 때마다 가장 가까운 노드까지의 거리도
+                    필요하다. 이 코드에서는 트리 전체를 훑는다.
+                </p>}
+            />
 
             <h2>Demo</h2>
             <T

@@ -1,6 +1,7 @@
 import {ReactNode} from "react";
 import {T, useTr} from "../../libs/i18n";
-import {InlineMath} from "../../components/math/Tex";
+import Terms from "../../components/math/Terms";
+import {BlockMath, InlineMath} from "../../components/math/Tex";
 import DiscretizeVsSample from "../../components/panels/intro/DiscretizeVsSample";
 import SearchVsSampleLive from "../../components/panels/intro/SearchVsSampleLive";
 
@@ -96,6 +97,136 @@ const GlobalPlanning = () => {
                     </ul>
                 </>}
             />
+            <T
+                en={<>
+                    <p>
+                        <strong>Formal statement.</strong> The set of all positions or poses of the
+                        robot is its <em>configuration space</em> <InlineMath math="\mathcal{C}"/>.
+                        For a robot that is a disk moving in the plane, a configuration is the
+                        position of its centre. For a car it is <InlineMath math="(x, y, \theta)"/>.
+                        The configurations at which the robot touches an obstacle form{" "}
+                        <InlineMath math="\mathcal{C}_{\text{obs}}"/>, and the rest is the free
+                        space <InlineMath math="\mathcal{C}_{\text{free}}"/>. In this space the
+                        robot is a single point, whatever its shape (Lozano-Pérez, 1983). Global
+                        planning then asks for a curve:
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <strong>형식적인 정의.</strong> 로봇이 가질 수 있는 모든 위치 또는 pose의 집합을 <em>configuration
+                        space</em> <InlineMath math="\mathcal{C}"/>라 한다. 평면에서 움직이는 원판형 로봇의
+                        configuration은 중심의 위치이고, 자동차의 configuration은{" "}
+                        <InlineMath math="(x, y, \theta)"/>다. 로봇이 장애물에 닿는 configuration의 집합이{" "}
+                        <InlineMath math="\mathcal{C}_{\text{obs}}"/>, 나머지가 free space{" "}
+                        <InlineMath math="\mathcal{C}_{\text{free}}"/>다. 이 공간에서 로봇은 모양과 상관없이 점 하나가
+                        된다(Lozano-Pérez, 1983). global planning은 다음과 같은 곡선을 구하는 문제다.
+                    </p>
+                </>}
+            />
+            <BlockMath math="\begin{gathered} \min_{\sigma} \; \int_0^1 \mathit{cost}(\sigma(\tau))\, \lVert \dot\sigma(\tau) \rVert\, d\tau \\[6pt] \text{subject to} \quad \sigma(0) = s,\;\; \sigma(1) = g,\;\; \sigma(\tau) \in \mathcal{C}_{\text{free}} \;\;\forall \tau \in [0, 1] \end{gathered}"/>
+            <Terms items={[
+                ["\\sigma", <T en={<>path, a continuous curve <InlineMath math="\sigma : [0, 1] \to \mathcal{C}_{\text{free}}"/></>} ko={<>경로. 연속 곡선 <InlineMath math="\sigma : [0, 1] \to \mathcal{C}_{\text{free}}"/>다</>}/>],
+                ["\\tau", t("parameter along the path. It is not time, and the path carries no speed", "경로를 따라가는 parameter. 시간이 아니며, 경로에는 속도 정보가 없다")],
+                ["\\mathit{cost}", t("non-negative cost per unit length. If it is 1 everywhere, the integral is the length of the path", "단위 길이당 비용이며 음수가 아니다. 어디서나 1이면 적분값은 경로의 길이다")],
+                ["s,\\ g", t("start and goal configurations", "시작과 목표의 configuration")],
+                ["\\mathcal{C}_{\\text{free}}", t("configurations at which the robot touches no obstacle", "로봇이 장애물에 닿지 않는 configuration의 집합")],
+            ]}/>
+            <T
+                en={<>
+                    <p>
+                        <strong>Inflation.</strong> For a disk of radius <InlineMath math="r"/>, a
+                        centre position is free if its distance to every obstacle exceeds{" "}
+                        <InlineMath math="r"/>. <InlineMath math="\mathcal{C}_{\text{obs}}"/> is
+                        therefore the set of obstacles enlarged by <InlineMath math="r"/>, and on a
+                        grid map this enlargement is called inflation. For example, a robot of
+                        radius 0.25 m in a corridor 0.80 m wide leaves the centre a strip of{" "}
+                        <InlineMath math="0.80 - 2 \cdot 0.25 = 0.30"/> m, which is 6 cells at a
+                        resolution of 5 cm. If the corridor is only 0.52 m wide, the strip measures
+                        2 cm. It is smaller than a cell, and the corridor can appear closed on the
+                        grid although the robot fits. The planners on the following pages treat the
+                        robot as a point and assume that the map has been inflated. Hybrid A* checks
+                        a footprint explicitly.
+                    </p>
+                    <p>
+                        <strong>What a planner may guarantee.</strong> The following terms are used
+                        throughout the section.
+                    </p>
+                    <ul>
+                        <li>
+                            <em>Complete</em>: the planner returns a path in finite time if one
+                            exists, and reports failure otherwise.
+                        </li>
+                        <li>
+                            <em>Resolution complete</em>: the same holds provided that the
+                            discretisation is fine enough.
+                        </li>
+                        <li>
+                            <em>Probabilistically complete</em>: if a path with some clearance
+                            exists, the probability of finding one tends to 1 as the number of
+                            samples grows. Failure can never be reported with certainty.
+                        </li>
+                        <li>
+                            <em>Optimal</em> and <em>bounded suboptimal</em>: the returned cost
+                            equals the minimum <InlineMath math="C^*"/>, or is at most{" "}
+                            <InlineMath math="\varepsilon C^*"/> for a known{" "}
+                            <InlineMath math="\varepsilon \ge 1"/>.
+                        </li>
+                        <li>
+                            <em>Asymptotically optimal</em>: the cost converges to the minimum with
+                            probability 1 as the number of samples grows.
+                        </li>
+                    </ul>
+                    <p>
+                        <strong>Why there is no single best method.</strong> The general problem,
+                        with many degrees of freedom, is PSPACE-hard (Reif, 1979), so no known
+                        algorithm is exact, general, and fast in high dimensions. Each family below
+                        gives up one of these properties. In the plane the shortest path among
+                        polygons can be computed exactly and efficiently, and the visibility graph
+                        and Anya pages show how.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <strong>Inflation.</strong> 반지름이 <InlineMath math="r"/>인 원판형 로봇은 중심에서 모든
+                        장애물까지의 거리가 <InlineMath math="r"/>보다 크면 충돌하지 않는다. 따라서{" "}
+                        <InlineMath math="\mathcal{C}_{\text{obs}}"/>는 장애물을 <InlineMath math="r"/>만큼
+                        키운 집합이고, grid 지도에서 이렇게 키우는 일을 inflation이라 한다. 예를 들어 반지름 0.25 m인 로봇이 폭 0.80
+                        m인 복도를 지나면 중심이 있을 수 있는 띠의 폭은 <InlineMath math="0.80 - 2 \cdot 0.25 = 0.30"/>{" "}
+                        m이고, 5 cm 해상도에서 셀 6개다. 복도의 폭이 0.52 m라면 띠의 폭은 2 cm다. 셀보다 작으므로 로봇이 지나갈 수 있는데도
+                        grid에서는 막힌 것으로 나타날 수 있다. 이어지는 페이지의 planner는 로봇을 점으로 취급하고 지도가 이미 inflation
+                        되었다고 가정한다. Hybrid A*는 footprint를 직접 검사한다.
+                    </p>
+                    <p>
+                        <strong>planner가 보장하는 성질.</strong> 이 섹션에서는 다음 용어를 쓴다.
+                    </p>
+                    <ul>
+                        <li>
+                            <em>complete</em>: 경로가 있으면 유한한 시간 안에 반환하고, 없으면 없다고 보고한다.
+                        </li>
+                        <li>
+                            <em>resolution complete</em>: 이산화가 충분히 촘촘할 때 위 성질이 성립한다.
+                        </li>
+                        <li>
+                            <em>probabilistically complete</em>: 장애물과 어느 정도 떨어진 경로가 있으면, sample 수가
+                            늘어날수록 경로를 찾을 확률이 1에 가까워진다. 경로가 없다고 확정할 수는 없다.
+                        </li>
+                        <li>
+                            <em>optimal</em>과 <em>bounded suboptimal</em>: 반환한 비용이 최솟값{" "}
+                            <InlineMath math="C^*"/>와 같거나, 알려진{" "}
+                            <InlineMath math="\varepsilon \ge 1"/>에 대해{" "}
+                            <InlineMath math="\varepsilon C^*"/> 이하다.
+                        </li>
+                        <li>
+                            <em>asymptotically optimal</em>: sample 수가 늘어날수록 비용이 확률 1로 최솟값에 수렴한다.
+                        </li>
+                    </ul>
+                    <p>
+                        <strong>가장 좋은 방법 하나가 없는 이유.</strong> 자유도가 많은 일반적인 문제는 PSPACE-hard다(Reif,
+                        1979). 정확하고 일반적이면서 고차원에서 빠른 알고리즘은 알려져 있지 않다. 아래의 각 계열은 이 성질 중 하나를 포기한다. 평면에서
+                        다각형 사이의 최단 경로는 정확하고 효율적으로 구할 수 있고, 그 방법은 visibility graph와 Anya 페이지에서 다룬다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("Where It Sits in the Navigation Stack", "Navigation Stack에서의 위치")}</h2>
             <StackDiagram/>
@@ -117,6 +248,43 @@ const GlobalPlanning = () => {
                     planner가 다시 계획한다. incremental 계열(LPA*, D* Lite, AD*)은 이 replanning의
                     비용을 줄이는 알고리즘이다.
                 </p>}
+            />
+            <T
+                en={<>
+                    <p>
+                        <strong>Rates.</strong> The difference in rate explains the division of
+                        labour. A robot that drives at 1 m/s and replans once per second has moved 1
+                        m by the time the next global path arrives. An obstacle that appears 0.5 m
+                        ahead has to be handled by the local planner, which typically runs at 10–20
+                        Hz and therefore reacts within 5–10 cm of travel. In the other direction, a
+                        local planner that sees only a few metres cannot recognise a dead end that
+                        is deeper than its window, and it needs the global path to avoid entering
+                        one.
+                    </p>
+                    <p>
+                        <strong>The interface.</strong> The global planner passes on a sequence of
+                        positions and no velocities. The local planner decides how closely to follow
+                        it. Two properties of the path matter to the tracker: its distance from
+                        obstacles, since tracking errors use up the clearance, and its curvature,
+                        since a path with sharp corners cannot be followed at speed. Paths from grid
+                        search usually need inflation costs for the first and smoothing for the
+                        second.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <strong>주기.</strong> 역할을 나누는 이유는 주기의 차이에 있다. 1 m/s로 달리면서 1초에 한 번 다시 계획하는 로봇은
+                        다음 global path가 나올 때까지 1 m를 움직인다. 0.5 m 앞에 나타난 장애물은 local planner가 처리해야 한다.
+                        local planner는 보통 10–20 Hz로 실행되므로 5–10 cm를 움직이기 전에 반응한다. 반대로 몇 m 앞만 보는 local
+                        planner는 자기 창보다 깊은 막다른 곳을 알아볼 수 없다. 그런 곳에 들어가지 않으려면 global path가 필요하다.
+                    </p>
+                    <p>
+                        <strong>인터페이스.</strong> global planner가 넘기는 것은 위치의 나열이고 속도는 들어 있지 않다. 얼마나
+                        가깝게 따라갈지는 local planner가 정한다. 추종하는 쪽에서 중요한 경로의 성질은 두 가지다. 추종 오차만큼 여유 거리가
+                        줄어들므로 장애물과의 거리가 중요하고, 급하게 꺾이는 경로는 빠르게 따라갈 수 없으므로 곡률이 중요하다. grid 탐색으로 얻은 경로에는
+                        보통 앞의 문제를 위해 inflation 비용을, 뒤의 문제를 위해 smoothing을 더한다.
+                    </p>
+                </>}
             />
 
             <h2>{t("Two Families: Search and Sampling", "두 계열: Search와 Sampling")}</h2>
@@ -217,6 +385,58 @@ const GlobalPlanning = () => {
                 </p>}
             />
             <SearchVsSampleLive/>
+            <T
+                en={<>
+                    <p>
+                        <strong>Measured on the benchmark maps.</strong> Both planners of the
+                        repository were run on two maps of 10 m × 10 m, stored as 20 × 20 cells of
+                        0.5 m. A* is deterministic. RRT* was run 20 times each with 500 and
+                        2,000 iterations and 5 times with 8,000, with a different random sequence in
+                        every run. The table gives the smallest and largest length in metres of the
+                        paths found, and the number of runs that found none.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        <strong>벤치마크 맵에서 측정한 결과.</strong> 저장소의 두 planner를 10 m × 10 m 맵 두 개에서 실행했다.
+                        맵은 0.5 m 셀 20 × 20개로 저장되어 있다. A*는 결과가 항상 같다. RRT*는 매번 다른
+                        난수열로 500회와 2,000회 반복은 20번씩, 8,000회 반복은 5번 실행했다. 표에는 찾은 경로 길이의 최솟값과
+                        최댓값을 m 단위로 적고, 경로를 찾지 못한 실행의 수를 함께 적었다.
+                    </p>
+                </>}
+            />
+            <table>
+                <thead>
+                <tr><th>{t("map", "맵")}</th><th>A*</th><th>{t("RRT*, 500 iterations", "RRT*, 500회")}</th><th>{t("RRT*, 2,000 iterations", "RRT*, 2,000회")}</th><th>{t("RRT*, 8,000 iterations", "RRT*, 8,000회")}</th><th>{t("shortest path (Anya)", "최단 경로 (Anya)")}</th></tr>
+                </thead>
+                <tbody>
+                <tr><td>open01</td><td>12.61</td><td>12.07–12.39</td><td>12.05–12.07</td><td>12.05</td><td>12.05</td></tr>
+                <tr><td>maze01</td><td>14.36</td><td>{t("13.54–14.06, 6 of 20 failed", "13.54–14.06, 20번 중 6번 실패")}</td><td>{t("13.48–13.72, 1 of 20 failed", "13.48–13.72, 20번 중 1번 실패")}</td><td>13.44–13.48</td><td>13.40</td></tr>
+                </tbody>
+            </table>
+            <T
+                en={<>
+                    <p>
+                        The grid path keeps its error of 5–7% however long the search runs, because
+                        the error lies in the graph. The RRT* path varies between runs and
+                        approaches the shortest path as samples are added. The failed runs on maze01
+                        show what probabilistic completeness means: a path exists, and a finite
+                        number of samples may still miss it. A* finds its path on every run after
+                        expanding 71 and 108 cells. In two dimensions the grid is therefore a
+                        reliable choice at low cost, and RRT* gives the shorter path when it
+                        succeeds. The main advantage of sampling appears when the dimension grows.
+                    </p>
+                </>}
+                ko={<>
+                    <p>
+                        grid 경로의 5–7% 오차는 탐색을 오래 해도 그대로다. 오차가 그래프에 있기 때문이다. RRT* 경로는 실행할 때마다 다르고,
+                        sample을 늘릴수록 최단 경로에 가까워진다. maze01에서 실패한 실행은 probabilistic completeness의 의미를 보여
+                        준다. 경로가 있어도 유한한 수의 sample로는 찾지 못할 수 있다. A*는 셀 71개와 108개를 확장해 언제나 경로를
+                        찾는다. 따라서 2차원에서는 grid가 적은 비용으로 확실하게 경로를 내고, RRT*는 성공하면 더 짧은 경로를 낸다.
+                        sampling의 주된 이점은 차원이 커질 때 나타난다.
+                    </p>
+                </>}
+            />
 
             <h2>{t("Suggested Reading Order", "권장 읽기 순서")}</h2>
             <T
@@ -264,6 +484,34 @@ const GlobalPlanning = () => {
                     </p>
                 </>}
             />
+
+            <h2>References</h2>
+            <ol>
+                <li>
+                    T. Lozano-Pérez,{" "}
+                    <a href="https://doi.org/10.1109/TC.1983.1676196" target="_blank"
+                       rel="noopener noreferrer">
+                        <em>Spatial Planning: A Configuration Space Approach</em>
+                    </a>,
+                    IEEE Transactions on Computers, C-32(2):108–120, 1983.
+                </li>
+                <li>
+                    J. H. Reif,{" "}
+                    <a href="https://doi.org/10.1109/SFCS.1979.10" target="_blank"
+                       rel="noopener noreferrer">
+                        <em>Complexity of the Mover's Problem and Generalizations</em>
+                    </a>,
+                    IEEE Symposium on Foundations of Computer Science (FOCS), pp. 421–427, 1979.
+                </li>
+                <li>
+                    S. Karaman, E. Frazzoli,{" "}
+                    <a href="https://doi.org/10.1177/0278364911406761" target="_blank"
+                       rel="noopener noreferrer">
+                        <em>Sampling-based Algorithms for Optimal Motion Planning</em>
+                    </a>,
+                    International Journal of Robotics Research, 2011.
+                </li>
+            </ol>
         </>
     )
 }
