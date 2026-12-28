@@ -68,9 +68,9 @@ const FieldStage = (props: FieldProps) => {
         return {from: [from.x, from.y, from.z] as [number, number, number], target}
     }
 
-    const {box, error} = useStage({
+    const {box, error, move} = useStage({
         ...place(SLANT), shadow: 0.75 * size, fov: FOV,
-    }, ({scene, camera, controls, canvas, load}) => {
+    }, ({scene, camera, controls, canvas, load, aim}) => {
         // 바닥에 겹쳐 칠한 층 사이의 간격. 카메라의 near를 멀리 두어야 이만한 간격을 깊이로 구별한다.
         const lift = 0.00006 * size
         camera.near = 0.2 * size
@@ -226,8 +226,6 @@ const FieldStage = (props: FieldProps) => {
         canvas.addEventListener("pointermove", drag)
         canvas.addEventListener("pointerup", release)
         canvas.addEventListener("pointercancel", release)
-        controls.mouseButtons = {LEFT: THREE.MOUSE.ROTATE, MIDDLE: null, RIGHT: THREE.MOUSE.ROTATE}
-        controls.touches = {ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE}
 
         let view = latest.current.above
         let inks: typeof colors | null = null
@@ -240,11 +238,12 @@ const FieldStage = (props: FieldProps) => {
             }
             // 그릴 수 있는 지도에서는 손가락이 페이지를 넘기지 않고 벽을 그린다.
             canvas.style.touchAction = now.edit ? "none" : "pan-y"
+            // 왼쪽 버튼이 벽을 그리는 동안에는 오른쪽 버튼이 회전을 맡고, 이동은 Shift와 함께 끈다.
+            controls.mouseButtons.RIGHT = now.edit ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN
             if (view !== now.above) {
                 view = now.above
                 const {from, target} = place(view ? ABOVE : SLANT)
-                controls.target.set(...target)
-                camera.position.set(...from).add(controls.target)
+                aim(from, target)
             }
             sync()
             drive(elapsed, still)
@@ -253,13 +252,15 @@ const FieldStage = (props: FieldProps) => {
 
     return (
         <>
-            <StageBox box={box} error={error} label={props.label} shape="h-full"/>
+            <StageBox box={box} error={error} label={props.label} move={move} shape="h-full"/>
             <button type="button" onClick={() => setAbove((v) => !v)} aria-pressed={above}
                     className="absolute left-1.5 top-1.5 px-1.5 py-0.5 rounded border border-border bg-surface text-[11px] text-muted hover:text-[var(--accent)]">
                 {above ? t("3D view", "비스듬히 보기") : t("top view", "위에서 보기")}
             </button>
-            <span className="absolute right-2 bottom-1 text-[10px] text-muted pointer-events-none">
-                {props.edit ? t("right-drag to rotate", "오른쪽 버튼으로 끌면 회전") : t("drag to rotate", "끌면 회전")}
+            <span className="absolute left-1.5 bottom-1.5 px-1 rounded bg-surface text-[10px] text-muted pointer-events-none hidden sm:block">
+                {props.edit
+                    ? t("right-drag: rotate, Shift + right-drag: move, Ctrl/⌘ + wheel: zoom", "오른쪽 버튼으로 끌기: 회전, Shift+오른쪽 버튼으로 끌기: 이동, Ctrl/⌘+휠: 확대, 축소")
+                    : t("drag: rotate, right-drag: move, Ctrl/⌘ + wheel: zoom", "끌기: 회전, 오른쪽 버튼으로 끌기: 이동, Ctrl/⌘+휠: 확대, 축소")}
             </span>
         </>
     )
