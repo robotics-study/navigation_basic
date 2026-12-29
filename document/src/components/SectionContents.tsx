@@ -9,7 +9,7 @@ import {useLang, useTr, pick} from "../libs/i18n";
 // 대분류 소개 페이지 래퍼 — AlgorithmContents와 같은 본문 프레임에 소개 콘텐츠를 담는다.
 // pager의 다음은 첫 중분류 소개(있으면), 없으면 그 대분류의 첫 집필 알고리즘이다.
 const SectionContents = ({intro}: {intro: ISectionIntro}) => {
-    const {go, goSection, goCategory} = useAlgoNav()
+    const {toPage, toSection, toCategory} = useAlgoNav()
     const {lang} = useLang()
     const t = useTr()
 
@@ -33,23 +33,23 @@ const SectionContents = ({intro}: {intro: ISectionIntro}) => {
 
                 <nav className="pager">
                     {prevSection
-                        ? <a onClick={() => goSection(prevSection.key)}>
+                        ? <a {...toSection(prevSection.key)}>
                             <div className="dir">{t("← Prev", "← 이전")}</div>
                             <div className="ttl">{pick(lang, prevSection.title)}</div>
                         </a>
-                        : <a onClick={() => go(null)}>
+                        : <a {...toPage(null)}>
                             <div className="dir">{t("← Prev", "← 이전")}</div>
                             <div className="ttl">{t("Home", "홈")}</div>
                         </a>}
                     {firstCatIntro
-                        ? <a className="next" onClick={() => goCategory(firstCatIntro.key)}>
+                        ? <a className="next" {...toCategory(firstCatIntro.key)}>
                             <div className="dir">{t("Next →", "다음 →")}</div>
                             <div className="ttl">
                                 {pick(lang, CATEGORIES.find((c) => c.key === firstCatIntro.key)!.title)}
                             </div>
                         </a>
                         : firstAlgo
-                            ? <a className="next" onClick={() => go(firstAlgo.slug)}>
+                            ? <a className="next" {...toPage(firstAlgo.slug)}>
                                 <div className="dir">{t("Next →", "다음 →")}</div>
                                 <div className="ttl">{pick(lang, firstAlgo.title)}</div>
                             </a>

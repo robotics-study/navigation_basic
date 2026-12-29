@@ -9,7 +9,7 @@
   "homepage": "https://robotics-study.github.io/navigation/",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/gen-sitemap.mjs && vite build && node scripts/prerender.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && NODE_ENV=production node scripts/prerender.mjs",
     "check:parity": "node scripts/check-engine-parity.mjs",
     "preview": "vite preview"
   },

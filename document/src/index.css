@@ -1510,3 +1510,16 @@ a.mini-chip:hover {
         padding: 26px 20px 70px;
     }
 }
+
+/* 정적 본문이 보이는 동안 앱은 같은 폭으로 뒤에서 그려진다. */
+#root.waiting {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    visibility: hidden;
+}
+
+.doc-card a.dc-title {
+    color: inherit;
+}

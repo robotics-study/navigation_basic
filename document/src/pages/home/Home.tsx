@@ -5,18 +5,18 @@ import {ALGO_BLURBS, CATEGORIES, SECTIONS} from "../algorithms/roadmap";
 import BrandLogo from "../../components/BrandLogo";
 import HeroSearch from "../../components/panels/HeroSearch";
 import SiteHighlights from "../../components/panels/home/SiteHighlights";
-import {useAlgoNav} from "../../libs/nav";
+import {PageLinkProps, useAlgoNav} from "../../libs/nav";
 import {useLang, useTr, pick} from "../../libs/i18n";
 import cn from "../../libs/cn";
 
 const REPO = "https://github.com/robotics-study/navigation"
 
-const AlgoCard = ({slug, title, blurb, supportedExample, onOpen}: {
+const AlgoCard = ({slug, title, blurb, supportedExample, link}: {
     slug: string
     title: Localized
     blurb?: Localized
     supportedExample?: ISupportedExample
-    onOpen?: () => void
+    link?: PageLinkProps
 }) => {
     const {lang} = useLang()
     const t = useTr()
@@ -24,16 +24,16 @@ const AlgoCard = ({slug, title, blurb, supportedExample, onOpen}: {
         ? Object.entries(supportedExample).filter(([, v]) => v).map(([codeLang]) => codeLang)
         : []
     return (
-        <div className={cn("doc-card", onOpen ? "clickable" : "dim")}
-             role={onOpen ? "button" : undefined} tabIndex={onOpen ? 0 : undefined}
-             onClick={onOpen}
-             onKeyDown={(e) => onOpen && (e.key === "Enter" || e.key === " ") && onOpen()}>
+        <div className={cn("doc-card", link ? "clickable" : "dim")}
+             onClick={link?.onClick}>
             <div className="dc-head">
-                <span className="dc-title">{pick(lang, title)}</span>
-                {!onOpen && <span className="soon">soon</span>}
+                {/* 클릭은 카드가 받는다. */}
+                {link ? <a className="dc-title" href={link.href}>{pick(lang, title)}</a>
+                    : <span className="dc-title">{pick(lang, title)}</span>}
+                {!link && <span className="soon">soon</span>}
             </div>
             {blurb && <p className="dc-blurb">{pick(lang, blurb)}</p>}
-            {onOpen && langs.length > 0 && (
+            {link && langs.length > 0 && (
                 <div className="chips">
                     {langs.map((codeLang) => {
                         const sub = algorithms.find((a) => a.slug === slug)?.category
@@ -55,7 +55,7 @@ const AlgoCard = ({slug, title, blurb, supportedExample, onOpen}: {
 }
 
 const Home = () => {
-    const {go, goSection, goCategory} = useAlgoNav()
+    const {toPage, toSection, toCategory} = useAlgoNav()
     const {lang} = useLang()
     const t = useTr()
     const ready = algorithms.filter((a) => a.contents)
@@ -86,9 +86,9 @@ const Home = () => {
                 </div>
                 <div className="lander-btns">
                     {first && (
-                        <button className="btn btn-primary" onClick={() => go(first)}>
+                        <a className="btn btn-primary" {...toPage(first)}>
                             {t("Start reading", "학습 시작")}
-                        </button>
+                        </a>
                     )}
                     <a className="btn btn-ghost" href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
                 </div>
@@ -107,7 +107,7 @@ const Home = () => {
                                 <h3>
                                     <span className="part-index">{["I", "II"][si]}</span>
                                     {pick(lang, sec.title)}
-                                    <a className="part-intro" onClick={() => goSection(sec.key)}>
+                                    <a className="part-intro" {...toSection(sec.key)}>
                                         Introduction →
                                     </a>
                                 </h3>
@@ -124,7 +124,7 @@ const Home = () => {
                                                 {pick(lang, cat.title)}
                                                 {hasIntro && (
                                                     <a className="part-intro"
-                                                       onClick={() => goCategory(catKey)}>
+                                                       {...toCategory(catKey)}>
                                                         Introduction →
                                                     </a>
                                                 )}
@@ -135,7 +135,7 @@ const Home = () => {
                                                 <AlgoCard key={a.slug} slug={a.slug} title={a.title}
                                                           blurb={blurbOf(a.slug)}
                                                           supportedExample={a.supportedExample}
-                                                          onOpen={a.contents ? () => go(a.slug) : undefined}/>
+                                                          link={a.contents ? toPage(a.slug) : undefined}/>
                                             ))}
                                         </div>
                                     </div>

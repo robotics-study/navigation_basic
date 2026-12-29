@@ -7,12 +7,13 @@ import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import Toc from "./components/Toc";
 import Footer from "./components/Footer";
+import Settled from "./components/Settled";
 import Home from "./pages/home/Home";
 import AlgorithmContents from "./components/AlgorithmContents";
 import SectionContents from "./components/SectionContents";
 import CategoryContents from "./components/CategoryContents";
-import {BASE_PATH} from "./libs/url";
-import {useNavigate, useLocation, BrowserRouter, Routes, Route} from "react-router-dom";
+import {BASE_PATH, withLang} from "./libs/url";
+import {useNavigate, useLocation, BrowserRouter} from "react-router-dom";
 import {useAlgoNav} from "./libs/nav";
 import cn from "./libs/cn";
 import {LangProvider, useLang} from "./libs/i18n";
@@ -27,11 +28,8 @@ const PageSelector = () => {
 
     // 예전 정적 사이트 링크(/en/algorithms/astar.html 등)는 새 경로로 정리해 준다.
     useEffect(() => {
-        const legacy = location.pathname.match(/^\/(en|ko)\/algorithms\/([a-z0-9_]+)(?:\.html)?$/)
-        if (legacy) {
-            const search = legacy[1] === "ko" ? "?lang=ko" : ""
-            navigate({pathname: `/algo/${legacy[2]}`, search}, {replace: true})
-        }
+        const legacy = location.pathname.match(/^\/(ko\/)?(?:en\/)?algorithms\/([a-z0-9_]+)(?:\.html)?$/)
+        if (legacy) navigate(withLang(legacy[1] ? "ko" : "en", `/algo/${legacy[2]}/`), {replace: true})
     }, [location.pathname, navigate])
 
     const currentAlgo = useMemo(
@@ -75,6 +73,7 @@ const PageSelector = () => {
                                 : currentCatIntro
                                     ? <CategoryContents intro={currentCatIntro}/>
                                     : <AlgorithmContents {...currentAlgo!}/>}
+                            <Settled/>
                         </Suspense>
                         <Toc pageKey={currentIntro
                             ? `section:${currentIntro.key}`
@@ -85,25 +84,19 @@ const PageSelector = () => {
                     <div className={cn("backdrop", menuOpen && "open")} onClick={closeMenu}/>
                 </>
             ) : (
-                <Home/>
+                <>
+                    <Home/>
+                    <Settled/>
+                </>
             )}
             <Footer/>
         </>
     )
 }
 
-const App = () => {
-    return <BrowserRouter basename={BASE_PATH || "/"}>
-        <LangProvider>
-            <Routes>
-                <Route path={"/"} element={<PageSelector/>}/>
-                <Route path={"/algo/:slug"} element={<PageSelector/>}/>
-                <Route path={"/section/:key"} element={<PageSelector/>}/>
-                <Route path={"/category/:key"} element={<PageSelector/>}/>
-                <Route path={"*"} element={<PageSelector/>}/>
-            </Routes>
-        </LangProvider>
-    </BrowserRouter>
-}
+// 정적 HTML을 만들 때는 StaticRouter가 감싼다.
+export const Site = () => <LangProvider><PageSelector/></LangProvider>
+
+const App = () => <BrowserRouter basename={BASE_PATH || "/"}><Site/></BrowserRouter>
 
 export default App

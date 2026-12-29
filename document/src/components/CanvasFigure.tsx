@@ -19,6 +19,7 @@ interface CanvasFigureProps {
 // 모달 확대 캔버스의 픽셀 크기. 모달 헤더/패딩과 캔버스 아래 컨트롤·레전드 몫을 빼고
 // 뷰포트에 맞춰 최대한 크게 잡는다. 모달 인스턴스는 열릴 때 fresh mount 되므로 호출 시점 값으로 충분하다.
 export const modalCanvasSize = (aspect = 1) => {
+    if (typeof window === "undefined") return {width: 300, height: Math.round(300 / aspect)};     // 정적 HTML을 만드는 중
     // 모바일은 모달이 풀스크린 + 얇은 패딩이라 여백 몫이 훨씬 작다.
     const chrome = window.innerWidth <= 640 ? 36 : 120;
     const maxW = Math.min(window.innerWidth - chrome, 1300);
