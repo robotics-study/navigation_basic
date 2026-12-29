@@ -1473,14 +1473,6 @@ a.mini-chip:hover {
     .brandcrumb {
         gap: 8px;
     }
-}
-
-/* 아주 좁은 폭에서는 허브 워드마크/구분자를 접고 로고만 허브 링크로 남긴다. */
-@media (max-width: 430px) {
-    .hub .wm,
-    .crumb-sep {
-        display: none;
-    }
 
     .sidebar {
         position: fixed;
@@ -1508,6 +1500,14 @@ a.mini-chip:hover {
 
     .content {
         padding: 26px 20px 70px;
+    }
+}
+
+/* 아주 좁은 폭에서는 허브 워드마크/구분자를 접고 로고만 허브 링크로 남긴다. */
+@media (max-width: 430px) {
+    .hub .wm,
+    .crumb-sep {
+        display: none;
     }
 }
 
