@@ -18,7 +18,7 @@ const ExtIcon = () => (
 
 // 스티키 상단 바 — 브랜드 · 네비 · 검색. 테마 토글은 없다(시스템 설정을 그대로 따름).
 const Header = ({onMenu, showMenu}: { onMenu: () => void; showMenu: boolean }) => {
-    const {go} = useAlgoNav()
+    const {toPage} = useAlgoNav()
     const t = useTr()
 
     return (
@@ -38,13 +38,13 @@ const Header = ({onMenu, showMenu}: { onMenu: () => void; showMenu: boolean }) =
                     <span className="wm">robotics<span className="wm-dim"> study</span></span>
                 </a>
                 <span className="crumb-sep" aria-hidden="true">/</span>
-                <button className="brand" onClick={() => go(null)} aria-label="Home">
+                <a className="brand" {...toPage(null)} aria-label="Home">
                     <span className="wm">navigation</span>
-                </button>
+                </a>
             </div>
 
             <nav className="topnav">
-                <a onClick={() => go(null)}>{t("Overview", "개요")}</a>
+                <a {...toPage(null)}>{t("Overview", "개요")}</a>
                 <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub<ExtIcon/></a>
             </nav>
 

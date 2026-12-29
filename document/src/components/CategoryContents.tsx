@@ -8,7 +8,7 @@ import {useLang, useTr, pick} from "../libs/i18n";
 // 중분류(카테고리) 소개 페이지 래퍼. pager의 이전은 소속 대분류의 소개,
 // 다음은 이 카테고리의 첫 집필 알고리즘이다 (없으면 숨김).
 const CategoryContents = ({intro}: {intro: ICategoryIntro}) => {
-    const {go, goSection} = useAlgoNav()
+    const {toPage, toSection} = useAlgoNav()
     const {lang} = useLang()
     const t = useTr()
 
@@ -26,12 +26,12 @@ const CategoryContents = ({intro}: {intro: ICategoryIntro}) => {
                 <Contents/>
 
                 <nav className="pager">
-                    <a onClick={() => goSection(section.key)}>
+                    <a {...toSection(section.key)}>
                         <div className="dir">{t("← Prev", "← 이전")}</div>
                         <div className="ttl">{pick(lang, section.title)} · Introduction</div>
                     </a>
                     {firstAlgo
-                        ? <a className="next" onClick={() => go(firstAlgo.slug)}>
+                        ? <a className="next" {...toPage(firstAlgo.slug)}>
                             <div className="dir">{t("Next →", "다음 →")}</div>
                             <div className="ttl">{pick(lang, firstAlgo.title)}</div>
                         </a>

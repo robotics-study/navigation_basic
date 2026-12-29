@@ -5,6 +5,7 @@ export type Theme = "light" | "dark";
 // 캔버스(Konva, three.js)는 CSS 변수를 못 읽으므로 현재 테마를 JS로 직접 판정한다.
 // 우선순위: 명시적 data-theme 속성 > 시스템 prefers-color-scheme.
 function resolveTheme(): Theme {
+    if (typeof document === "undefined") return "light"      // 정적 HTML을 만드는 중
     const attr = document.documentElement.getAttribute("data-theme");
     if (attr === "light" || attr === "dark") return attr;
     return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -44,8 +45,8 @@ export const PATH_COLOR = "#e0533d";
 export function useCanvasColors(): CanvasColors {
     const theme = useTheme();
     return useMemo(() => {
-        const style = getComputedStyle(document.documentElement);
-        const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
+        const style = typeof document === "undefined" ? null : getComputedStyle(document.documentElement);
+        const read = (name: string, fallback: string) => style?.getPropertyValue(name).trim() || fallback;
         return {
             text: read("--text", "#0f172a"),
             muted: read("--muted", "#5b6b82"),

@@ -1,6 +1,4 @@
-// SPA라 페이지 전환은 리로드 없이 일어난다. 크롤러/링크 프리뷰가 현재 뷰를 반영하도록
-// document.title, description, Open Graph, canonical, hreflang, JSON-LD를 클라이언트에서
-// 갱신한다. index.html에 정적으로 심어 둔 태그를 찾아 값만 바꾸고, 없으면 만든다.
+// 페이지의 제목, 설명, Open Graph, canonical, hreflang, JSON-LD. index.html에 심어 둔 태그의 값을 바꾼다.
 // 설명문은 마케팅 문구가 아니라 학습 내용(주제·개념) 중심으로 쓴다.
 
 import {Lang, pick} from "./i18n";
@@ -17,51 +15,42 @@ const SITE: Record<Lang, string> = {
     ko: "Navigation · Study",
 }
 
-function upsertMeta(attr: "name" | "property", key: string, content: string) {
-    let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+const set = (tag: string, key: Attributes, value: Attributes) => {
+    const selector = tag + Object.entries(key).map(([k, v]) => `[${k}="${v}"]`).join("")
+    let el = document.head.querySelector(selector)
     if (!el) {
-        el = document.createElement("meta")
-        el.setAttribute(attr, key)
+        el = document.createElement(tag)
+        for (const [k, v] of Object.entries(key)) el.setAttribute(k, v)
         document.head.appendChild(el)
     }
-    el.setAttribute("content", content)
+    for (const [k, v] of Object.entries(value)) el.setAttribute(k, v)
 }
 
-function upsertLink(rel: string, href: string, hreflang?: string) {
-    const selector = hreflang
-        ? `link[rel="${rel}"][hreflang="${hreflang}"]`
-        : `link[rel="${rel}"]`
-    let el = document.head.querySelector<HTMLLinkElement>(selector)
-    if (!el) {
-        el = document.createElement("link")
-        el.rel = rel
-        if (hreflang) el.hreflang = hreflang
-        document.head.appendChild(el)
-    }
-    el.href = href
+const LONGEST = 160         // 검색 결과가 보통 보여 주는 설명의 길이
+
+// 앞에서부터 정한 길이에 들어가는 문장까지만 둔다. 문장은 중간에서 자르지 않는다.
+function opening(text: string): string {
+    const sentences = text.split(/(?<=\.)\s+(?=[A-Z가-힣])/)
+    let n = sentences.length
+    while (n > 1 && sentences.slice(0, n).join(" ").length > LONGEST) n--
+    return sentences.slice(0, n).join(" ")
 }
 
-function upsertJsonLd(id: string, data: object) {
-    let el = document.head.querySelector<HTMLScriptElement>(`script#${id}`)
-    if (!el) {
-        el = document.createElement("script")
-        el.id = id
-        el.type = "application/ld+json"
-        document.head.appendChild(el)
-    }
-    el.textContent = JSON.stringify(data)
-}
-
-function clamp(text: string, max = 155): string {
-    return text.length <= max ? text : text.slice(0, max - 1).trimEnd() + "…"
+// 소개 뒤에, 정한 길이를 넘지 않을 만큼만 절 제목을 붙인다.
+function describe(lang: Lang, text: string, topics: string[]): string {
+    const intro = opening(text)
+    const label = lang === "ko" ? "주요 내용: " : "Topics: "
+    const join = (n: number) => `${intro} ${label}${topics.slice(0, n).join(", ")}.`.trim()
+    let n = topics.length
+    while (n > 0 && join(n).length > LONGEST) n--
+    return n > 0 ? join(n) : intro
 }
 
 // 해시·잡다한 파라미터를 뺀 정규화 URL. subpath는 "algo/<slug>" | "section/<key>" | 없음(홈),
-// 언어 변형은 ?lang=ko.
+// 한국어는 앞에 ko/를 붙인다.
 export function pageUrl(lang: Lang, subpath?: string): string {
     const path = subpath !== undefined ? `${subpath}/` : ""
-    const qs = lang === "ko" ? "?lang=ko" : ""
-    return `${ORIGIN}${BASE_PATH}${path}${qs}`
+    return `${ORIGIN}${BASE_PATH}${lang === "ko" ? "ko/" : ""}${path}`
 }
 
 declare global {
@@ -91,66 +80,84 @@ export interface PageMeta {
     topics?: string[]
 }
 
-export function applyPageMeta({title, description, lang, subpath, topics}: PageMeta) {
-    const desc = clamp(description)
-    const canonical = pageUrl(lang, subpath)
-    document.title = title
-    document.documentElement.lang = lang
-    upsertMeta("name", "description", desc)
-    upsertMeta("property", "og:title", title)
-    upsertMeta("property", "og:description", desc)
-    upsertMeta("property", "og:url", canonical)
-    upsertMeta("property", "og:locale", lang === "ko" ? "ko_KR" : "en_US")
-    upsertMeta("name", "twitter:title", title)
-    upsertMeta("name", "twitter:description", desc)
-    upsertLink("canonical", canonical)
-    trackPageView(title)
-    // 언어별 대체 URL: 같은 페이지의 en/ko 쌍.
-    upsertLink("alternate", pageUrl("en", subpath), "en")
-    upsertLink("alternate", pageUrl("ko", subpath), "ko")
-    upsertLink("alternate", pageUrl("en", subpath), "x-default")
-    // 페이지 구조화 데이터.
-    if (subpath) {
-        upsertJsonLd("page-jsonld", {
+type Attributes = Record<string, string>
+
+// 문서 머리글. 화면은 이 값으로 태그를 고치고, scripts/prerender.mjs는 같은 값을 HTML에 적는다.
+export interface Head {
+    title: string
+    lang: Lang
+    url: string
+    tags: Array<[tag: "meta" | "link", key: Attributes, value: Attributes]>
+    data: object
+}
+
+export function headOf({title, description, lang, subpath, topics}: PageMeta): Head {
+    const url = pageUrl(lang, subpath)
+    const [en, ko] = [pageUrl("en", subpath), pageUrl("ko", subpath)]
+    const [locale, other] = lang === "ko" ? ["ko_KR", "en_US"] : ["en_US", "ko_KR"]
+    const tags: Head["tags"] = [
+        ["meta", {name: "description"}, {content: description}],
+        ["meta", {property: "og:type"}, {content: subpath ? "article" : "website"}],
+        ["meta", {property: "og:locale"}, {content: locale}],
+        ["meta", {property: "og:locale:alternate"}, {content: other}],
+        ["meta", {property: "og:title"}, {content: title}],
+        ["meta", {property: "og:description"}, {content: description}],
+        ["meta", {property: "og:url"}, {content: url}],
+        ["meta", {name: "twitter:title"}, {content: title}],
+        ["meta", {name: "twitter:description"}, {content: description}],
+        ["link", {rel: "canonical"}, {href: url}],
+        ["link", {rel: "alternate", hreflang: "en"}, {href: en}],
+        ["link", {rel: "alternate", hreflang: "ko"}, {href: ko}],
+        ["link", {rel: "alternate", hreflang: "x-default"}, {href: en}],
+    ]
+    const data = subpath
+        ? {
             "@context": "https://schema.org",
             "@type": "TechArticle",
             headline: title,
-            description: desc,
+            description,
             inLanguage: lang,
-            url: canonical,
+            url,
             isPartOf: {
                 "@type": "WebSite",
                 name: SITE[lang],
                 url: pageUrl(lang),
             },
             about: topics ?? [],
-        })
-    } else {
-        upsertJsonLd("page-jsonld", {
+        }
+        : {
             "@context": "https://schema.org",
             "@type": "LearningResource",
             name: SITE[lang],
-            description: desc,
-            url: canonical,
+            description,
+            url,
             inLanguage: ["en", "ko"],
             learningResourceType: "Study notes",
             about: [
                 "Robotics", "Navigation", "Path Planning", "Motion Planning",
                 "Graph Search", "A*", "Dijkstra", "Sampling-Based Planning", "RRT", "PRM",
             ],
-        })
-    }
+        }
+    return {title, lang, url, tags, data}
+}
+
+export function applyPageMeta(meta: PageMeta) {
+    const {title, lang, tags, data} = headOf(meta)
+    document.title = title
+    document.documentElement.lang = lang
+    for (const [tag, key, value] of tags) set(tag, key, value)
+    const script = document.getElementById("page-jsonld")
+    if (script) script.textContent = JSON.stringify(data)
+    trackPageView(title)
 }
 
 const HOME_DESC: Record<Lang, string> = {
     en:
-        "Study notes on robot navigation algorithms: graph search (Dijkstra, A*, D* Lite, " +
-        "Theta*, JPS, Anya) and sampling-based planners (RRT, RRT*, PRM, Informed RRT*, BIT*), " +
-        "with interactive step-by-step search visualizations and C++/Python implementations.",
+        "Study notes on robot navigation: graph search (A*, D* Lite, JPS), sampling-based planning (RRT*, " +
+        "PRM, BIT*) and local planning (DWA, TEB, MPC), in C++ and Python.",
     ko:
-        "로봇 navigation 알고리즘 학습 노트. Graph search(Dijkstra, A*, D* Lite, Theta*, " +
-        "JPS, Anya)와 sampling 기반 planner(RRT, RRT*, PRM, Informed RRT*, BIT*)를 " +
-        "단계별 탐색 시각화와 C++/Python 구현으로 다룬다.",
+        "로봇 navigation 학습 노트. graph search(A*, D* Lite, JPS), sampling-based planning(RRT*, PRM, BIT*), " +
+        "local planning(DWA, TEB, MPC)을 시각화와 C++, Python 구현으로 다룬다.",
 }
 
 // 알고리즘 → 페이지 메타. 설명은 한 줄 소개(내용 요약) + 주요 절 제목으로 만든다.
@@ -161,14 +168,10 @@ export function algoMeta(lang: Lang, algo?: IAlgoData): PageMeta {
     const title = pick(lang, algo.title)
     const blurb = ALGO_BLURBS.find((b) => b.slug === algo.slug)?.blurb
     const topicList = (algo.sections ?? []).map((s) => pick(lang, s))
-    const topics = topicList.join(", ")
     const intro = blurb ? pick(lang, blurb) : ""
-    const body = lang === "ko"
-        ? `${intro} ${topics ? `주요 내용: ${topics}.` : ""}`.trim()
-        : `${intro} ${topics ? `Topics: ${topics}.` : ""}`.trim()
     return {
         title: `${title} · ${SITE[lang]}`,
-        description: body,
+        description: describe(lang, intro, topicList),
         lang,
         subpath: `algo/${algo.slug}`,
         topics: topicList,
@@ -180,12 +183,9 @@ export function categoryMeta(lang: Lang, intro: ICategoryIntro): PageMeta {
     const category = CATEGORIES.find((c) => c.key === intro.key)!
     const title = pick(lang, category.title)
     const topicList = intro.sections.map((s) => pick(lang, s))
-    const topics = topicList.join(", ")
-    const body = lang === "ko" ? `${title} 소개. 주요 내용: ${topics}.`
-        : `An introduction to ${title.toLowerCase()} for robot navigation. Topics: ${topics}.`
     return {
         title: `${title} · ${SITE[lang]}`,
-        description: body,
+        description: describe(lang, lang === "ko" ? `${title} 소개.` : `An introduction to ${title.toLowerCase()} for robot navigation.`, topicList),
         lang,
         subpath: `category/${intro.key}`,
         topics: topicList,
@@ -197,13 +197,9 @@ export function sectionMeta(lang: Lang, intro: ISectionIntro): PageMeta {
     const section = SECTIONS.find((s) => s.key === intro.key)!
     const title = pick(lang, section.title)
     const topicList = intro.sections.map((s) => pick(lang, s))
-    const topics = topicList.join(", ")
-    const body = lang === "ko"
-        ? `${pick(lang, section.desc)} 주요 내용: ${topics}.`
-        : `${pick(lang, section.desc)} Topics: ${topics}.`
     return {
         title: `${title} · ${SITE[lang]}`,
-        description: body,
+        description: describe(lang, pick(lang, section.desc), topicList),
         lang,
         subpath: `section/${intro.key}`,
         topics: topicList,

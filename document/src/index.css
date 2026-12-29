@@ -1473,14 +1473,6 @@ a.mini-chip:hover {
     .brandcrumb {
         gap: 8px;
     }
-}
-
-/* 아주 좁은 폭에서는 허브 워드마크/구분자를 접고 로고만 허브 링크로 남긴다. */
-@media (max-width: 430px) {
-    .hub .wm,
-    .crumb-sep {
-        display: none;
-    }
 
     .sidebar {
         position: fixed;
@@ -1509,4 +1501,25 @@ a.mini-chip:hover {
     .content {
         padding: 26px 20px 70px;
     }
+}
+
+/* 아주 좁은 폭에서는 허브 워드마크/구분자를 접고 로고만 허브 링크로 남긴다. */
+@media (max-width: 430px) {
+    .hub .wm,
+    .crumb-sep {
+        display: none;
+    }
+}
+
+/* 정적 본문이 보이는 동안 앱은 같은 폭으로 뒤에서 그려진다. */
+#root.waiting {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    visibility: hidden;
+}
+
+.doc-card a.dc-title {
+    color: inherit;
 }

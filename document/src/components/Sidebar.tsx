@@ -18,7 +18,7 @@ const Chevron = () => (
 // 좌측 알고리즘 네비게이션 — 대분류 disclosure 안에 rail 계층으로 중분류를 묶는다.
 // 미집필 항목은 카테고리별 "+ n more soon" 한 줄로 접어, 집필된 페이지 위주로 보여 준다.
 const Sidebar = ({open: mobileOpen, onNavigate}: { open?: boolean; onNavigate?: () => void }) => {
-    const {current, currentSection: introSection, currentCategory, go, goSection, goCategory} = useAlgoNav()
+    const {current, currentSection: introSection, currentCategory, toPage, toSection, toCategory} = useAlgoNav()
     const {lang} = useLang()
     const t = useTr()
 
@@ -54,18 +54,10 @@ const Sidebar = ({open: mobileOpen, onNavigate}: { open?: boolean; onNavigate?: 
         return next
     })
 
-    const open = (slug: string) => {
-        go(slug)
-        onNavigate?.()
-    }
-
     return (
         <aside className={cn("sidebar", mobileOpen && "open")}>
             <h4>{t("Overview", "개요")}</h4>
-            <a className={cn(!current && !introSection && !currentCategory && "active")} onClick={() => {
-                go(null)
-                onNavigate?.()
-            }}>{t("Home", "홈")}</a>
+            <a className={cn(!current && !introSection && !currentCategory && "active")} {...toPage(null, onNavigate)}>{t("Home", "홈")}</a>
 
             {SECTIONS.map((sec) => {
                 const items = algorithms.filter((a) => sec.categories.includes(a.category))
@@ -83,10 +75,7 @@ const Sidebar = ({open: mobileOpen, onNavigate}: { open?: boolean; onNavigate?: 
                         <div className="sb-body">
                             <div>
                                 <a className={cn(introSection === sec.key && "active")}
-                                   onClick={() => {
-                                       goSection(sec.key)
-                                       onNavigate?.()
-                                   }}>
+                                   {...toSection(sec.key, onNavigate)}>
                                     Introduction
                                 </a>
                                 {sec.categories.map((catKey) => {
@@ -100,10 +89,7 @@ const Sidebar = ({open: mobileOpen, onNavigate}: { open?: boolean; onNavigate?: 
                                         <div key={catKey}>
                                             {multiCat && (hasIntro
                                                 ? <a className={cn("sb-sub", currentCategory === catKey && "active")}
-                                                     onClick={() => {
-                                                         goCategory(catKey)
-                                                         onNavigate?.()
-                                                     }}>
+                                                     {...toCategory(catKey, onNavigate)}>
                                                     {pick(lang, cat.title)}
                                                 </a>
                                                 : <div className="sb-sub">{pick(lang, cat.title)}</div>)}
@@ -113,7 +99,7 @@ const Sidebar = ({open: mobileOpen, onNavigate}: { open?: boolean; onNavigate?: 
                                                     ? (
                                                         <a key={a.slug}
                                                            className={cn(current === a.slug && "active")}
-                                                           onClick={() => open(a.slug)}>
+                                                           {...toPage(a.slug, onNavigate)}>
                                                             {pick(lang, a.title)}
                                                         </a>
                                                     ) : (
